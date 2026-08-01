@@ -21,7 +21,12 @@ jobs:
           set -euo pipefail
           source_file="wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64"
           target_file="wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp"
-          base64 --decode "$source_file" > "$target_file"
+          sanitized_file="${RUNNER_TEMP}/gt-marketplace-official-logo.b64"
+          echo "staged-bytes=$(stat -c '%s' "$source_file")"
+          tr -dc 'A-Za-z0-9+/=' < "$source_file" > "$sanitized_file"
+          echo "sanitized-bytes=$(stat -c '%s' "$sanitized_file")"
+          base64 --decode "$sanitized_file" > "$target_file"
+          echo "decoded-bytes=$(stat -c '%s' "$target_file")"
           echo "8ee7bee19783180ed85dce467494e6f55c7c9d977299d321a2fa8c75007898fa  $target_file" | sha256sum --check --strict
           test "$(stat -c '%s' "$target_file")" -eq 172478
           file "$target_file" | grep -F "Web/P image"
