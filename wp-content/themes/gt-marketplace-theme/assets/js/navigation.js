@@ -20,7 +20,9 @@
 
 	const getFocusableElements = (container) =>
 		Array.from(container.querySelectorAll(focusableSelector)).filter(
-			(element) => !element.hidden && element.getAttribute('aria-hidden') !== 'true'
+			(element) =>
+				!element.hidden &&
+				element.getAttribute('aria-hidden') !== 'true'
 		);
 
 	const ensureMainTarget = () => {
@@ -33,7 +35,9 @@
 	const setPanelTriggersExpanded = (panelId, expanded) => {
 		document
 			.querySelectorAll(`[data-gt-panel-open="${panelId}"]`)
-			.forEach((trigger) => trigger.setAttribute('aria-expanded', String(expanded)));
+			.forEach((trigger) =>
+				trigger.setAttribute('aria-expanded', String(expanded))
+			);
 	};
 
 	const closeMegaMenu = () => {
@@ -81,7 +85,8 @@
 
 		closeMegaMenu();
 		activePanel = panel;
-		lastPanelTrigger = trigger instanceof window.HTMLElement ? trigger : null;
+		lastPanelTrigger =
+			trigger instanceof window.HTMLElement ? trigger : null;
 		panel.hidden = false;
 		panel.setAttribute('aria-hidden', 'false');
 		setPanelTriggersExpanded(panelId, true);
@@ -124,7 +129,10 @@
 
 		announcement.hidden = true;
 		try {
-			window.sessionStorage.setItem('gt-marketplace-announcement-dismissed', '1');
+			window.sessionStorage.setItem(
+				'gt-marketplace-announcement-dismissed',
+				'1'
+			);
 		} catch {
 			// Storage can be unavailable in privacy-restricted environments.
 		}
@@ -134,7 +142,11 @@
 
 	if (announcement) {
 		try {
-			if (window.sessionStorage.getItem('gt-marketplace-announcement-dismissed') === '1') {
+			if (
+				window.sessionStorage.getItem(
+					'gt-marketplace-announcement-dismissed'
+				) === '1'
+			) {
 				announcement.hidden = true;
 			}
 		} catch {
@@ -183,7 +195,9 @@
 		if (target.closest('[data-gt-search-focus]')) {
 			event.preventDefault();
 			closePanel(false);
-			const searchInput = document.getElementById('gt-global-search-input');
+			const searchInput = document.getElementById(
+				'gt-global-search-input'
+			);
 			if (searchInput instanceof window.HTMLInputElement) {
 				searchInput.focus();
 				searchInput.scrollIntoView({
@@ -255,7 +269,10 @@
 
 			const input = form.querySelector('input[type="search"]');
 			const status = form.querySelector('[data-gt-search-status]');
-			const value = input instanceof window.HTMLInputElement ? input.value.trim() : '';
+			const value =
+				input instanceof window.HTMLInputElement
+					? input.value.trim()
+					: '';
 
 			if ('' === value) {
 				event.preventDefault();
