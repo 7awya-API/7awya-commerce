@@ -54,13 +54,13 @@ final class WebhookClient {
         $entityType = isset( $event['entity_type'] ) && is_string( $event['entity_type'] )
             ? trim( $event['entity_type'] )
             : null;
-        $entityId = isset( $event['entity_id'] ) && is_scalar( $event['entity_id'] )
+        $entityId   = isset( $event['entity_id'] ) && is_scalar( $event['entity_id'] )
             ? trim( (string) $event['entity_id'] )
             : null;
         $occurredAt = isset( $event['occurred_at'] ) && is_string( $event['occurred_at'] )
             ? $event['occurred_at']
             : gmdate( DATE_ATOM );
-        $payload = isset( $event['payload'] ) && is_array( $event['payload'] )
+        $payload    = isset( $event['payload'] ) && is_array( $event['payload'] )
             ? $event['payload']
             : array();
 
@@ -90,7 +90,7 @@ final class WebhookClient {
                 $body,
                 $this->configuration->secret()
             );
-        } catch ( InvalidArgumentException $exception ) {
+        } catch ( InvalidArgumentException ) {
             return new WP_Error(
                 'gt_supabase_signing_failed',
                 __( 'The Supabase request could not be signed.', 'gt-marketplace-core' )
