@@ -18,19 +18,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function gt_marketplace_navigation_icon( string $name ): string {
+    // phpcs:disable WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned -- SVG keys remain readable without artificial padding.
     $icons = array(
-        'account'      => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="8" r="3.25"></circle><path d="M5.75 19c.75-3.35 3-5.25 6.25-5.25S17.5 15.65 18.25 19"></path></svg>',
-        'cart'         => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3.5 5.25h2l1.7 8.2a2 2 0 0 0 1.95 1.6h7.7a2 2 0 0 0 1.95-1.55l1.05-5.25H6.1"></path><circle cx="9.25" cy="18.5" r="1.25"></circle><circle cx="17.25" cy="18.5" r="1.25"></circle></svg>',
-        'categories'   => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>',
-        'chevron'      => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m8.5 10 3.5 3.5 3.5-3.5"></path></svg>',
-        'close'        => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"></path></svg>',
-        'heart'        => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 19.25 5.4 13a4.45 4.45 0 0 1 6.3-6.3l.3.3.3-.3a4.45 4.45 0 1 1 6.3 6.3Z"></path></svg>',
-        'home'         => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m4 11 8-6.5 8 6.5"></path><path d="M6.5 10v9h11v-9M10 19v-5h4v5"></path></svg>',
-        'location'     => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M19 10c0 4.75-7 10-7 10s-7-5.25-7-10a7 7 0 1 1 14 0Z"></path><circle cx="12" cy="10" r="2.25"></circle></svg>',
-        'menu'         => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"></path></svg>',
-        'notifications'=> '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 5 2 5 2 6.5h-15c0-1.5 2-1.5 2-6.5Z"></path><path d="M9.75 19a2.5 2.5 0 0 0 4.5 0"></path></svg>',
-        'search'       => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.25"></circle><path d="m15.5 15.5 4 4"></path></svg>',
+        'account' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="8" r="3.25"></circle><path d="M5.75 19c.75-3.35 3-5.25 6.25-5.25S17.5 15.65 18.25 19"></path></svg>',
+        'cart' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3.5 5.25h2l1.7 8.2a2 2 0 0 0 1.95 1.6h7.7a2 2 0 0 0 1.95-1.55l1.05-5.25H6.1"></path><circle cx="9.25" cy="18.5" r="1.25"></circle><circle cx="17.25" cy="18.5" r="1.25"></circle></svg>',
+        'categories' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>',
+        'chevron' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m8.5 10 3.5 3.5 3.5-3.5"></path></svg>',
+        'close' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"></path></svg>',
+        'heart' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 19.25 5.4 13a4.45 4.45 0 0 1 6.3-6.3l.3.3.3-.3a4.45 4.45 0 1 1 6.3 6.3Z"></path></svg>',
+        'home' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m4 11 8-6.5 8 6.5"></path><path d="M6.5 10v9h11v-9M10 19v-5h4v5"></path></svg>',
+        'location' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M19 10c0 4.75-7 10-7 10s-7-5.25-7-10a7 7 0 1 1 14 0Z"></path><circle cx="12" cy="10" r="2.25"></circle></svg>',
+        'menu' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"></path></svg>',
+        'notifications' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 5 2 5 2 6.5h-15c0-1.5 2-1.5 2-6.5Z"></path><path d="M9.75 19a2.5 2.5 0 0 0 4.5 0"></path></svg>',
+        'search' => '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.25"></circle><path d="m15.5 15.5 4 4"></path></svg>',
     );
+    // phpcs:enable WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned
 
     return $icons[ $name ] ?? '';
 }
@@ -251,13 +253,15 @@ function gt_marketplace_navigation_brand(): string {
  */
 function gt_marketplace_navigation_cart_link( string $cart_url, string $class_name = '' ): string {
     $count = gt_marketplace_navigation_cart_count();
+    /* translators: %d: Number of products in the shopping cart. */
+    $cart_count_label = sprintf( __( '%d منتجات في السلة', 'gt-marketplace-theme' ), $count );
 
     ob_start();
     ?>
     <a class="gt-header-action gt-cart-entry <?php echo esc_attr( $class_name ); ?>" href="<?php echo esc_url( $cart_url ); ?>">
         <span class="gt-header-action__icon"><?php echo gt_marketplace_navigation_icon( 'cart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
         <span class="gt-header-action__label"><?php esc_html_e( 'السلة', 'gt-marketplace-theme' ); ?></span>
-        <span class="gt-cart-count" aria-label="<?php echo esc_attr( sprintf( __( '%d منتجات في السلة', 'gt-marketplace-theme' ), $count ) ); ?>"><?php echo esc_html( (string) $count ); ?></span>
+        <span class="gt-cart-count" aria-label="<?php echo esc_attr( $cart_count_label ); ?>"><?php echo esc_html( (string) $count ); ?></span>
     </a>
     <?php
 
@@ -272,7 +276,9 @@ function gt_marketplace_render_global_header(): string {
     $market     = gt_marketplace_navigation_market_summary();
     $categories = gt_marketplace_navigation_categories();
     $cart_count = gt_marketplace_navigation_cart_count();
-    $notice     = (string) apply_filters(
+    /* translators: %d: Number of products in the shopping cart. */
+    $cart_count_label = sprintf( __( '%d منتجات في السلة', 'gt-marketplace-theme' ), $cart_count );
+    $notice           = (string) apply_filters(
         'gt_marketplace_announcement_message',
         __( 'GARHY TECH تطوّر GT Marketplace لتجربة تجارة إلكترونية إقليمية آمنة وسريعة.', 'gt-marketplace-theme' )
     );
@@ -379,7 +385,7 @@ function gt_marketplace_render_global_header(): string {
 
     <div class="gt-panel-backdrop" data-gt-panel-backdrop hidden></div>
 
-    <aside id="gt-mobile-navigation" class="gt-navigation-panel" data-gt-panel hidden aria-hidden="true" aria-labelledby="gt-mobile-navigation-title">
+    <aside id="gt-mobile-navigation" class="gt-navigation-panel" data-gt-panel role="dialog" aria-modal="true" hidden aria-hidden="true" aria-labelledby="gt-mobile-navigation-title">
         <div class="gt-navigation-panel__header">
             <h2 id="gt-mobile-navigation-title"><?php esc_html_e( 'القائمة', 'gt-marketplace-theme' ); ?></h2>
             <button class="gt-icon-button" type="button" data-gt-panel-close aria-label="<?php esc_attr_e( 'إغلاق القائمة', 'gt-marketplace-theme' ); ?>">
@@ -403,7 +409,7 @@ function gt_marketplace_render_global_header(): string {
         </div>
     </aside>
 
-    <aside id="gt-market-preferences" class="gt-navigation-panel" data-gt-panel hidden aria-hidden="true" aria-labelledby="gt-market-preferences-title">
+    <aside id="gt-market-preferences" class="gt-navigation-panel" data-gt-panel role="dialog" aria-modal="true" hidden aria-hidden="true" aria-labelledby="gt-market-preferences-title">
         <div class="gt-navigation-panel__header">
             <h2 id="gt-market-preferences-title"><?php esc_html_e( 'إعدادات السوق', 'gt-marketplace-theme' ); ?></h2>
             <button class="gt-icon-button" type="button" data-gt-panel-close aria-label="<?php esc_attr_e( 'إغلاق إعدادات السوق', 'gt-marketplace-theme' ); ?>">
@@ -428,7 +434,7 @@ function gt_marketplace_render_global_header(): string {
         <button type="button" data-gt-panel-open="gt-mobile-navigation" aria-controls="gt-mobile-navigation" aria-expanded="false"><?php echo gt_marketplace_navigation_icon( 'categories' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php esc_html_e( 'الأقسام', 'gt-marketplace-theme' ); ?></span></button>
         <button type="button" data-gt-search-focus><?php echo gt_marketplace_navigation_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php esc_html_e( 'البحث', 'gt-marketplace-theme' ); ?></span></button>
         <a href="<?php echo esc_url( $urls['account'] ); ?>"><?php echo gt_marketplace_navigation_icon( 'account' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php esc_html_e( 'الحساب', 'gt-marketplace-theme' ); ?></span></a>
-        <a class="gt-mobile-cart-entry" href="<?php echo esc_url( $urls['cart'] ); ?>"><?php echo gt_marketplace_navigation_icon( 'cart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php esc_html_e( 'السلة', 'gt-marketplace-theme' ); ?></span><span class="gt-cart-count" aria-label="<?php echo esc_attr( sprintf( __( '%d منتجات في السلة', 'gt-marketplace-theme' ), $cart_count ) ); ?>"><?php echo esc_html( (string) $cart_count ); ?></span></a>
+        <a class="gt-mobile-cart-entry" href="<?php echo esc_url( $urls['cart'] ); ?>"><?php echo gt_marketplace_navigation_icon( 'cart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php esc_html_e( 'السلة', 'gt-marketplace-theme' ); ?></span><span class="gt-cart-count" aria-label="<?php echo esc_attr( $cart_count_label ); ?>"><?php echo esc_html( (string) $cart_count ); ?></span></a>
     </nav>
     <?php
 
@@ -505,10 +511,12 @@ add_shortcode( 'gt_marketplace_global_footer', 'gt_marketplace_render_global_foo
  */
 function gt_marketplace_navigation_cart_fragments( array $fragments ): array {
     $count = gt_marketplace_navigation_cart_count();
+    /* translators: %d: Number of products in the shopping cart. */
+    $cart_count_label = sprintf( __( '%d منتجات في السلة', 'gt-marketplace-theme' ), $count );
 
     $fragments['span.gt-cart-count'] = sprintf(
         '<span class="gt-cart-count" aria-label="%1$s">%2$d</span>',
-        esc_attr( sprintf( __( '%d منتجات في السلة', 'gt-marketplace-theme' ), $count ) ),
+        esc_attr( $cart_count_label ),
         $count
     );
 
