@@ -3,7 +3,6 @@
 
 	const root = document.documentElement;
 	const backdrop = document.querySelector('[data-gt-panel-backdrop]');
-	const panels = Array.from(document.querySelectorAll('[data-gt-panel]'));
 	const megaMenu = document.querySelector('[data-gt-mega-menu]');
 	const megaMenuToggle = document.querySelector('[data-gt-mega-menu-toggle]');
 	const announcement = document.querySelector('[data-gt-announcement]');
@@ -21,7 +20,9 @@
 
 	const getFocusableElements = (container) =>
 		Array.from(container.querySelectorAll(focusableSelector)).filter(
-			(element) => !element.hidden && element.getAttribute('aria-hidden') !== 'true'
+			(element) =>
+				!element.hidden &&
+				element.getAttribute('aria-hidden') !== 'true'
 		);
 
 	const ensureMainTarget = () => {
@@ -34,7 +35,9 @@
 	const setPanelTriggersExpanded = (panelId, expanded) => {
 		document
 			.querySelectorAll(`[data-gt-panel-open="${panelId}"]`)
-			.forEach((trigger) => trigger.setAttribute('aria-expanded', String(expanded)));
+			.forEach((trigger) =>
+				trigger.setAttribute('aria-expanded', String(expanded))
+			);
 	};
 
 	const closeMegaMenu = () => {
@@ -63,7 +66,10 @@
 			backdrop.hidden = true;
 		}
 
-		if (restoreFocus && lastPanelTrigger instanceof HTMLElement) {
+		if (
+			restoreFocus &&
+			lastPanelTrigger instanceof window.HTMLElement
+		) {
 			lastPanelTrigger.focus();
 		}
 
@@ -82,7 +88,8 @@
 
 		closeMegaMenu();
 		activePanel = panel;
-		lastPanelTrigger = trigger instanceof HTMLElement ? trigger : null;
+		lastPanelTrigger =
+			trigger instanceof window.HTMLElement ? trigger : null;
 		panel.hidden = false;
 		panel.setAttribute('aria-hidden', 'false');
 		setPanelTriggersExpanded(panelId, true);
@@ -125,8 +132,11 @@
 
 		announcement.hidden = true;
 		try {
-			window.sessionStorage.setItem('gt-marketplace-announcement-dismissed', '1');
-		} catch (error) {
+			window.sessionStorage.setItem(
+				'gt-marketplace-announcement-dismissed',
+				'1'
+			);
+		} catch {
 			// Storage can be unavailable in privacy-restricted environments.
 		}
 	};
@@ -135,22 +145,26 @@
 
 	if (announcement) {
 		try {
-			if (window.sessionStorage.getItem('gt-marketplace-announcement-dismissed') === '1') {
+			if (
+				window.sessionStorage.getItem(
+					'gt-marketplace-announcement-dismissed'
+				) === '1'
+			) {
 				announcement.hidden = true;
 			}
-		} catch (error) {
+		} catch {
 			// The announcement remains visible when storage is unavailable.
 		}
 	}
 
 	document.addEventListener('click', (event) => {
 		const target = event.target;
-		if (!(target instanceof Element)) {
+		if (!(target instanceof window.Element)) {
 			return;
 		}
 
 		const openTrigger = target.closest('[data-gt-panel-open]');
-		if (openTrigger instanceof HTMLElement) {
+		if (openTrigger instanceof window.HTMLElement) {
 			event.preventDefault();
 			openPanel(openTrigger.dataset.gtPanelOpen || '', openTrigger);
 			return;
@@ -163,7 +177,7 @@
 		}
 
 		const switchTrigger = target.closest('[data-gt-panel-switch]');
-		if (switchTrigger instanceof HTMLElement) {
+		if (switchTrigger instanceof window.HTMLElement) {
 			event.preventDefault();
 			openPanel(switchTrigger.dataset.gtPanelSwitch || '', switchTrigger);
 			return;
@@ -184,10 +198,15 @@
 		if (target.closest('[data-gt-search-focus]')) {
 			event.preventDefault();
 			closePanel(false);
-			const searchInput = document.getElementById('gt-global-search-input');
-			if (searchInput instanceof HTMLInputElement) {
+			const searchInput = document.getElementById(
+				'gt-global-search-input'
+			);
+			if (searchInput instanceof window.HTMLInputElement) {
 				searchInput.focus();
-				searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				searchInput.scrollIntoView({
+					behavior: 'smooth',
+					block: 'center',
+				});
 			}
 			return;
 		}
@@ -234,11 +253,12 @@
 
 		const first = focusable[0];
 		const last = focusable[focusable.length - 1];
+		const activeElement = first.ownerDocument.activeElement;
 
-		if (event.shiftKey && document.activeElement === first) {
+		if (event.shiftKey && activeElement === first) {
 			event.preventDefault();
 			last.focus();
-		} else if (!event.shiftKey && document.activeElement === last) {
+		} else if (!event.shiftKey && activeElement === last) {
 			event.preventDefault();
 			first.focus();
 		}
@@ -246,13 +266,16 @@
 
 	document.querySelectorAll('[data-gt-search-form]').forEach((form) => {
 		form.addEventListener('submit', (event) => {
-			if (!(form instanceof HTMLFormElement)) {
+			if (!(form instanceof window.HTMLFormElement)) {
 				return;
 			}
 
 			const input = form.querySelector('input[type="search"]');
 			const status = form.querySelector('[data-gt-search-status]');
-			const value = input instanceof HTMLInputElement ? input.value.trim() : '';
+			const value =
+				input instanceof window.HTMLInputElement
+					? input.value.trim()
+					: '';
 
 			if ('' === value) {
 				event.preventDefault();
