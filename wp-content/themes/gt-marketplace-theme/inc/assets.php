@@ -25,11 +25,18 @@ function gt_marketplace_theme_assets(): void {
         $version
     );
 
+    wp_enqueue_style(
+        'gt-marketplace-navigation',
+        get_theme_file_uri( 'assets/css/navigation.css' ),
+        array( 'gt-marketplace-theme' ),
+        $version
+    );
+
     if ( is_rtl() ) {
         wp_enqueue_style(
             'gt-marketplace-theme-rtl',
             get_theme_file_uri( 'assets/css/rtl.css' ),
-            array( 'gt-marketplace-theme' ),
+            array( 'gt-marketplace-theme', 'gt-marketplace-navigation' ),
             $version
         );
     }
@@ -50,11 +57,19 @@ function gt_marketplace_theme_assets(): void {
 
     wp_enqueue_script( 'gt-marketplace-storefront' );
 
+    wp_enqueue_script(
+        'gt-marketplace-navigation',
+        get_theme_file_uri( 'assets/js/navigation.js' ),
+        array( 'gt-marketplace-storefront' ),
+        $version,
+        true
+    );
+
     if ( class_exists( 'WooCommerce' ) ) {
         wp_enqueue_style(
             'gt-marketplace-woocommerce',
             get_theme_file_uri( 'assets/css/woocommerce.css' ),
-            array( 'gt-marketplace-theme' ),
+            array( 'gt-marketplace-theme', 'gt-marketplace-navigation' ),
             $version
         );
     }
