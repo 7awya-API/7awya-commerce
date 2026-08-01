@@ -25,7 +25,8 @@
   z-index: 35;
   background: var(--wp--preset--color--gt-gold);
   color: var(--wp--preset--color--gt-carbon);
-  border-block-end: 1px solid color-mix(in srgb, var(--wp--preset--color--gt-carbon) 18%, transparent);
+  border-block-end: 1px solid
+    color-mix(in srgb, var(--wp--preset--color--gt-carbon) 18%, transparent);
 }
 
 .gt-announcement__inner {
@@ -495,7 +496,11 @@ html[dir='rtl'] .gt-global-search button[type='submit'] {
 
 .gt-navigation-state--info {
   border-color: color-mix(in srgb, var(--wp--preset--color--gt-info) 35%, transparent);
-  background: color-mix(in srgb, var(--wp--preset--color--gt-info) 7%, var(--wp--preset--color--gt-white));
+  background: color-mix(
+    in srgb,
+    var(--wp--preset--color--gt-info) 7%,
+    var(--wp--preset--color--gt-white)
+  );
 }
 
 .gt-panel-backdrop {
