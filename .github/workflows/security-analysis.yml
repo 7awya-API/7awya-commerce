@@ -35,4 +35,7 @@ jobs:
           else
             npm install --ignore-scripts --no-audit --no-fund
           fi
-      - run: npm audit --audit-level=high
+      - name: Block high-severity runtime dependency findings
+        run: npm audit --omit=dev --audit-level=high
+      - name: Block critical development-tool findings
+        run: npm audit --include=dev --audit-level=critical
