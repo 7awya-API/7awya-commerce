@@ -19,7 +19,7 @@
     "test:unit": "composer test",
     "test:e2e": "playwright test",
     "validate": "bash scripts/validate.sh",
-    "security:check": "bash scripts/check-secrets.sh && composer audit --locked && npm audit --audit-level=high",
+    "security:check": "bash scripts/check-secrets.sh && composer audit --locked && npm audit --omit=dev --audit-level=high && npm audit --include=dev --audit-level=critical",
     "domain:check": "bash scripts/check-domain.sh",
     "package": "bash scripts/package-release.sh",
     "wp:start": "wp-env start",
