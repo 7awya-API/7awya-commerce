@@ -379,6 +379,26 @@ html[dir='rtl'] .gt-promotion-card a svg {
     block-size: 10rem;
   }
 
+  .gt-home-state {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .gt-home-state > div,
+  .gt-home-state__icon,
+  .gt-home-state__action {
+    grid-column: 1;
+  }
+
+  .gt-home-state > div {
+    min-inline-size: 0;
+  }
+
+  .gt-home-state__action {
+    inline-size: 100%;
+    justify-self: stretch;
+  }
+
   .gt-discovery-column {
     padding: 1rem;
   }
