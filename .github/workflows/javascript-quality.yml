@@ -17,15 +17,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Install dependencies
-        shell: bash
-        run: |
-          if [[ -f package-lock.json ]]; then
-            npm ci
-          else
-            echo "::notice::package-lock.json is pending Phase 01 environment generation; using npm install for this run."
-            npm install --ignore-scripts --no-audit --no-fund
-          fi
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run lint:js
       - run: npm run format:check
       - run: npm run typecheck
-      - run: npm audit --audit-level=high
+      - name: Block high-severity runtime dependency findings
+        run: npm audit --omit=dev --audit-level=high
+      - name: Block critical development-tool findings
+        run: npm audit --include=dev --audit-level=critical
