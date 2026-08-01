@@ -24,12 +24,15 @@ jobs:
           node-version-file: .nvmrc
       - run: bash scripts/check-domain.sh
       - run: bash scripts/check-secrets.sh
+      - name: Install PHP dependency metadata
+        run: composer install --no-interaction --prefer-dist
       - run: composer audit
-      - name: Audit npm dependencies when install metadata is available
+      - name: Install Node dependency metadata
         shell: bash
         run: |
           if [[ -f package-lock.json ]]; then
-            npm audit --audit-level=high
+            npm ci --ignore-scripts --no-audit --no-fund
           else
-            echo "::notice::npm audit is deferred until package-lock.json is generated in Phase 01."
+            npm install --ignore-scripts --no-audit --no-fund
           fi
+      - run: npm audit --audit-level=high
