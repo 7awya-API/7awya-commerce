@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: runtime-e2e-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: runtime-e2e-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   wordpress-runtime:
@@ -67,7 +67,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phase-04-runtime-evidence
+          name: phase-04-runtime-evidence-${{ github.run_id }}
           if-no-files-found: warn
           retention-days: 14
           path: |
