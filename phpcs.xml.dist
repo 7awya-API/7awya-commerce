@@ -17,6 +17,7 @@
     <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
     <exclude name="WordPress.NamingConventions.ValidVariableName"/>
     <exclude name="Generic.WhiteSpace.DisallowSpaceIndent"/>
+    <exclude name="Universal.WhiteSpace.PrecisionAlignment"/>
   </rule>
 
   <rule ref="PHPCompatibilityWP">
