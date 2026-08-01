@@ -10,7 +10,7 @@
     "bootstrap": "bash .codex/setup.sh",
     "build": "npm run typecheck",
     "lint": "npm run lint:js && npm run lint:php",
-    "lint:js": "wp-scripts lint-js --no-error-on-unmatched-pattern \"wp-content/**/*.js\"",
+    "lint:js": "wp-scripts lint-js --no-error-on-unmatched-pattern \"wp-content/**/*.js\" \"tests/**/*.ts\"",
     "lint:php": "composer lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -18,6 +18,7 @@
     "test": "npm run test:unit",
     "test:unit": "composer test",
     "test:e2e": "playwright test",
+    "test:e2e:homepage": "playwright test tests/e2e/smoke.spec.ts",
     "validate": "bash scripts/validate.sh",
     "security:check": "bash scripts/check-secrets.sh && composer audit --locked && npm audit --omit=dev --audit-level=high && npm audit --include=dev --audit-level=critical",
     "domain:check": "bash scripts/check-domain.sh",
@@ -25,8 +26,12 @@
     "wp:start": "wp-env start",
     "wp:stop": "wp-env stop",
     "wp:clean": "wp-env destroy",
-    "wp:setup": "wp-env run cli wp theme activate gt-marketplace-theme && wp-env run cli wp plugin activate woocommerce && wp-env run cli wp plugin activate gt-marketplace-core",
-    "wp:validate": "wp-env run cli wp theme status gt-marketplace-theme && wp-env run cli wp plugin status gt-marketplace-core"
+    "wp:setup": "wp-env run cli wp theme activate gt-marketplace-theme && wp-env run cli wp plugin activate woocommerce gt-marketplace-core gt-marketplace-e2e-fixtures && wp-env run cli wp option update blogname \"GT Marketplace E2E\" && wp-env run cli wp rewrite structure \"/%postname%/\" --hard",
+    "wp:fixtures:reset": "wp-env run cli wp gt-marketplace fixtures reset",
+    "wp:fixtures:seed": "wp-env run cli wp gt-marketplace fixtures seed",
+    "wp:locale:ar": "wp-env run cli wp language core install ar && wp-env run cli wp site switch-language ar && wp-env run cli wp cache flush",
+    "wp:locale:en": "wp-env run cli wp site switch-language en_US && wp-env run cli wp cache flush",
+    "wp:validate": "wp-env run cli wp theme status gt-marketplace-theme && wp-env run cli wp plugin status woocommerce && wp-env run cli wp plugin status gt-marketplace-core && wp-env run cli wp plugin status gt-marketplace-e2e-fixtures"
   },
   "devDependencies": {
     "@playwright/test": "1.62.0",
