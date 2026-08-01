@@ -44,13 +44,26 @@ Do not duplicate WooCommerce domain behavior without a documented architectural 
 1. Confirm the active branch and phase.
 2. Read the relevant file under `CODEX_TASKS/` completely.
 3. Inspect existing code before changing architecture or dependencies.
-4. Work on one phase only.
+4. Work on one phase only per branch or stacked change set.
 5. Keep changes within phase scope.
-6. Run every applicable validation command.
+6. Run every validation command available in the current environment.
 7. Report skipped checks and the exact reason; never claim an unrun check passed.
 8. Summarize changed files, commands, security implications, accessibility implications, and remaining risks.
 9. Prepare a clean pull-request summary.
-10. Stop at the phase boundary.
+10. Stop at the phase boundary before beginning the next phase change set.
+
+## Phone-only implementation mode
+
+The owner currently has phone access only. ChatGPT is the primary code implementer and repository reviewer. Codex will later operate the full computer environment and execute Composer, npm, Docker, wp-env, PHPUnit, PHPStan, PHP_CodeSniffer, Playwright, packaging, and end-to-end validation.
+
+During this temporary mode:
+
+- code-only phases may be prepared as separate stacked branches or draft pull requests;
+- every unexecuted environment check must remain explicitly marked `SKIPPED` or `PENDING RUNTIME VALIDATION`;
+- no phase may be marked fully accepted solely from static review;
+- no draft pull request may be merged into `main` until its required runtime validation is complete;
+- later work must not conceal or reinterpret earlier unvalidated assumptions;
+- Codex must validate phases in dependency order before production release.
 
 ## Commands
 
