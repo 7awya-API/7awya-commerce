@@ -9,6 +9,7 @@ return array(
     'project-id-version' => 'GT Marketplace Theme 0.1.0',
     'po-revision-date'   => '2026-08-01 13:15+0300',
     'x-generator'        => 'GARHY TECH',
+    // phpcs:disable WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned -- Translation source keys intentionally have variable lengths.
     'messages'           => array(
         'العربية' => 'Arabic',
         'اختر موقع التوصيل' => 'Choose delivery location',
@@ -80,4 +81,5 @@ return array(
         'جارٍ تطوير المنصة حاليًا، وسيتم إطلاقها قريبًا — ترقبوا الافتتاح' => 'The platform is currently under development and will launch soon — stay tuned for the opening.',
         'تطوير نشط' => 'Active development',
     ),
+    // phpcs:enable WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned
 );
