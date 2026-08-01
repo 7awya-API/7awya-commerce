@@ -1,0 +1,35 @@
+name: Security analysis
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  policy-and-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: bash scripts/check-domain.sh
+      - run: bash scripts/check-secrets.sh
+      - run: composer audit
+      - name: Audit npm dependencies when install metadata is available
+        shell: bash
+        run: |
+          if [[ -f package-lock.json ]]; then
+            npm audit --audit-level=high
+          else
+            echo "::notice::npm audit is deferred until package-lock.json is generated in Phase 01."
+          fi

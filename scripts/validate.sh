@@ -14,6 +14,12 @@ required=(
   wp-content/themes/gt-marketplace-theme/style.css
   wp-content/themes/gt-marketplace-theme/theme.json
   wp-content/themes/gt-marketplace-theme/templates/index.html
+  wp-content/themes/gt-marketplace-theme/templates/front-page.html
+  wp-content/themes/gt-marketplace-theme/templates/page.html
+  wp-content/themes/gt-marketplace-theme/templates/single.html
+  wp-content/themes/gt-marketplace-theme/templates/archive.html
+  wp-content/themes/gt-marketplace-theme/templates/search.html
+  wp-content/themes/gt-marketplace-theme/templates/404.html
   wp-content/plugins/gt-marketplace-core/gt-marketplace-core.php
   wp-content/plugins/gt-marketplace-core/src/Plugin.php
 )
@@ -22,28 +28,42 @@ for file in "${required[@]}"; do
   [[ -f "$file" ]] || { printf 'ERROR: missing required file %s\n' "$file" >&2; exit 1; }
 done
 
+[[ ! -e vercel.json && ! -e .vercel ]] || {
+  printf 'ERROR: Vercel configuration is prohibited in this repository.\n' >&2
+  exit 1
+}
+
+if grep -RIn --include='*.html' '<?php' wp-content/themes/gt-marketplace-theme/templates wp-content/themes/gt-marketplace-theme/parts; then
+  printf 'ERROR: PHP is not executable inside block-template HTML files.\n' >&2
+  exit 1
+fi
+
 bash scripts/check-domain.sh
 bash scripts/check-secrets.sh
 
 php -r '
-$files = array_merge([".wp-env.json", "package.json", "composer.json", "tsconfig.json"], glob("wp-content/themes/gt-marketplace-theme/*.json"));
+$files = array_merge(
+    [".wp-env.json", "package.json", "composer.json", "tsconfig.json"],
+    glob("wp-content/themes/gt-marketplace-theme/*.json"),
+    glob("wp-content/themes/gt-marketplace-theme/styles/*.json")
+);
 foreach ($files as $file) {
     json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     echo "JSON PASS: {$file}\n";
 }
 '
 
-find wp-content -name '*.php' -print0 | xargs -0 -n1 php -l
+find wp-content tests -name '*.php' -print0 | xargs -0 -n1 php -l
 
 if (( structural_only )); then
   printf 'Structural validation: PASS\n'
   exit 0
 fi
 
-if [[ ! -d vendor ]]; then
+[[ -d vendor ]] || {
   printf 'ERROR: Composer dependencies are not installed. Run bash .codex/setup.sh\n' >&2
   exit 1
-fi
+}
 
 composer validate --strict
 composer lint
@@ -51,10 +71,10 @@ composer analyse
 composer test
 composer audit
 
-if [[ ! -d node_modules ]]; then
+[[ -d node_modules ]] || {
   printf 'ERROR: Node dependencies are not installed. Run bash .codex/setup.sh\n' >&2
   exit 1
-fi
+}
 
 npm run lint:js
 npm run format:check

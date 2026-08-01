@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 namespace GarhyTech\Marketplace;
 
+use GarhyTech\Marketplace\Api\RestNamespace;
 use GarhyTech\Marketplace\Infrastructure\ServiceRegistry;
+use GarhyTech\Marketplace\Integrations\WooCommerce\WooCommerceIntegration;
 use GarhyTech\Marketplace\Localization\LocalizationService;
 use GarhyTech\Marketplace\Support\Requirements;
 
@@ -31,21 +33,30 @@ final class Plugin {
     }
 
     /**
+     * Deactivation is intentionally side-effect free during bootstrap.
+     */
+    public static function deactivate(): void {
+        do_action( 'gt_marketplace_core_deactivated' );
+    }
+
+    /**
      * Boot services when requirements are available.
      */
     public static function boot(): void {
-        $registry = new ServiceRegistry();
-        $registry->add( new LocalizationService() );
-        $registry->registerAll();
+        $foundation = new ServiceRegistry();
+        $foundation->add( new LocalizationService() );
+        $foundation->add( new RestNamespace() );
+        $foundation->registerAll();
 
         if ( ! Requirements::isWooCommerceAvailable() ) {
             add_action( 'admin_notices', array( self::class, 'woocommerceNotice' ) );
             return;
         }
 
-        /**
-         * Fires after GT Marketplace Core has passed its initial requirements.
-         */
+        $commerce = new ServiceRegistry();
+        $commerce->add( new WooCommerceIntegration() );
+        $commerce->registerAll();
+
         do_action( 'gt_marketplace_core_loaded' );
     }
 

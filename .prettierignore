@@ -1,0 +1,8 @@
+node_modules/
+vendor/
+wp-content/plugins/gt-marketplace-core/vendor/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.lock

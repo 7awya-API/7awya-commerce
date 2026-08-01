@@ -45,4 +45,5 @@ if ( is_readable( $autoload ) ) {
 }
 
 register_activation_hook( __FILE__, array( GarhyTech\Marketplace\Plugin::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( GarhyTech\Marketplace\Plugin::class, 'deactivate' ) );
 add_action( 'plugins_loaded', array( GarhyTech\Marketplace\Plugin::class, 'boot' ), 20 );
