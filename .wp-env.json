@@ -1,15 +1,23 @@
 {
   "$schema": "https://schemas.wp.org/trunk/wp-env.json",
-  "core": "WordPress/WordPress#master",
-  "plugins": ["WordPress/woocommerce", "./wp-content/plugins/gt-marketplace-core"],
+  "core": "WordPress/WordPress#7.0.2",
+  "phpVersion": "8.2",
+  "plugins": [
+    "https://downloads.wordpress.org/plugin/woocommerce.10.9.4.zip",
+    "./wp-content/plugins/gt-marketplace-core",
+    "./tests/wp-env/gt-marketplace-e2e-fixtures"
+  ],
   "themes": ["./wp-content/themes/gt-marketplace-theme"],
   "config": {
     "WP_DEBUG": true,
+    "WP_DEBUG_DISPLAY": false,
+    "WP_DEBUG_LOG": true,
     "SCRIPT_DEBUG": true,
     "WP_ENVIRONMENT_TYPE": "local"
   },
   "mappings": {
     "wp-content/themes/gt-marketplace-theme": "./wp-content/themes/gt-marketplace-theme",
-    "wp-content/plugins/gt-marketplace-core": "./wp-content/plugins/gt-marketplace-core"
+    "wp-content/plugins/gt-marketplace-core": "./wp-content/plugins/gt-marketplace-core",
+    "wp-content/plugins/gt-marketplace-e2e-fixtures": "./tests/wp-env/gt-marketplace-e2e-fixtures"
   }
 }
