@@ -1,10 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-import {
-  resetFixtures,
-  seedFixtures,
-  switchLocale,
-} from './support/wp-env';
+import { resetFixtures, seedFixtures, switchLocale } from './support/wp-env';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -16,10 +12,7 @@ const waitForHomepage = async (page: Page): Promise<void> => {
 const expectNoDocumentOverflow = async (page: Page): Promise<void> => {
   const overflow = await page.evaluate(() => {
     const documentElement = document.documentElement;
-    return Math.max(
-      0,
-      documentElement.scrollWidth - documentElement.clientWidth
-    );
+    return Math.max(0, documentElement.scrollWidth - documentElement.clientWidth);
   });
 
   expect(overflow).toBeLessThanOrEqual(1);
@@ -30,7 +23,7 @@ const captureViewport = async (
   testInfo: TestInfo,
   width: number,
   height: number,
-  label: string
+  label: string,
 ): Promise<void> => {
   await page.setViewportSize({ width, height });
   await page.waitForTimeout(150);
@@ -60,14 +53,12 @@ test('empty catalog renders truthful English states without layout overflow', as
     page.getByRole('heading', {
       level: 1,
       name: 'Discover everything you need in one marketplace',
-    })
+    }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Shop by category' })
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Shop by category' })).toBeVisible();
   await expect(page.getByText('No categories are published yet')).toBeVisible();
   await expect(
-    page.getByText('No products are available in this section yet').first()
+    page.getByText('No products are available in this section yet').first(),
   ).toBeVisible();
   await expect(page.locator('.gt-product-card')).toHaveCount(0);
   await expect(page.getByText('The catalog is not connected')).toHaveCount(0);
@@ -91,11 +82,9 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
     page.getByRole('heading', {
       level: 1,
       name: 'اكتشف كل ما تحتاجه في سوق واحد',
-    })
+    }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'تسوق حسب القسم' })
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'تسوق حسب القسم' })).toBeVisible();
   await expect(page.getByText('محتوى برعاية')).toBeVisible();
   await expect(page.getByText('GT Labs').first()).toBeVisible();
   await expect(page.getByText('GARHY Direct').first()).toBeVisible();
@@ -108,44 +97,30 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
   const speakerCard = firstProductCard(page, 'GT Home Speaker');
 
   await expect(headsetCard).toBeVisible();
-  await expect(headsetCard.locator('.gt-product-card__discount')).toContainText(
-    '%'
+  await expect(headsetCard.locator('.gt-product-card__discount')).toContainText('%');
+  await expect(headsetCard.locator('a.gt-product-card__button')).toHaveClass(/ajax_add_to_cart/);
+  await expect(laptopCard.locator('a.gt-product-card__button')).not.toHaveClass(/ajax_add_to_cart/);
+  await expect(laptopCard.locator('a.gt-product-card__button')).toHaveAttribute(
+    'href',
+    /gt-e2e-performance-laptop/,
   );
-  await expect(
-    headsetCard.locator('a.gt-product-card__button')
-  ).toHaveClass(/ajax_add_to_cart/);
-  await expect(
-    laptopCard.locator('a.gt-product-card__button')
-  ).not.toHaveClass(/ajax_add_to_cart/);
-  await expect(
-    laptopCard.locator('a.gt-product-card__button')
-  ).toHaveAttribute('href', /gt-e2e-performance-laptop/);
   await expect(speakerCard.getByText('غير متوفر حاليًا')).toBeVisible();
 
   const headsetMedia = headsetCard.locator('[data-gt-media-loading]');
   await headsetMedia.scrollIntoViewIfNeeded();
   await expect(headsetMedia).not.toHaveClass(/is-loading/);
-  await expect(headsetMedia.locator('img')).toHaveAttribute(
-    'src',
-    /gt-e2e-gaming-headset\.svg/
-  );
+  await expect(headsetMedia.locator('img')).toHaveAttribute('src', /gt-e2e-gaming-headset\.svg/);
 
-  await expect(
-    page.locator('[data-gt-countdown-value]').first()
-  ).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
+  await expect(page.locator('[data-gt-countdown-value]').first()).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
 
   await page.setViewportSize({ width: 820, height: 900 });
   const rail = page.locator('#gt-home-best-sellers [data-gt-product-rail]');
-  const nextControl = page.locator(
-    '#gt-home-best-sellers [data-gt-rail-action="next"]'
-  );
+  const nextControl = page.locator('#gt-home-best-sellers [data-gt-rail-action="next"]');
   await rail.scrollIntoViewIfNeeded();
   await expect(nextControl).toBeEnabled();
   const initialScroll = await rail.evaluate((element) => element.scrollLeft);
   await nextControl.click();
-  await expect
-    .poll(() => rail.evaluate((element) => element.scrollLeft))
-    .not.toBe(initialScroll);
+  await expect.poll(() => rail.evaluate((element) => element.scrollLeft)).not.toBe(initialScroll);
 
   const notice = page.locator('[data-gt-development-notice]');
   await expect(notice).toBeVisible();
@@ -175,18 +150,12 @@ test('populated English storefront performs AJAX add-to-cart and refreshes cart 
     page.getByRole('heading', {
       level: 1,
       name: 'Discover everything you need in one marketplace',
-    })
+    }),
   ).toBeVisible();
   await expect(page.getByText('Sponsored content')).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Featured products' })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Best sellers' })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'New arrivals' })
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Featured products' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Best sellers' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'New arrivals' })).toBeVisible();
 
   const headsetCard = firstProductCard(page, 'GT Gaming Headset');
   const addToCart = headsetCard.locator('a.ajax_add_to_cart');
@@ -194,17 +163,14 @@ test('populated English storefront performs AJAX add-to-cart and refreshes cart 
 
   const addToCartResponse = page.waitForResponse(
     (response) =>
-      response.url().includes('wc-ajax=add_to_cart') &&
-      response.request().method() === 'POST'
+      response.url().includes('wc-ajax=add_to_cart') && response.request().method() === 'POST',
   );
   await addToCart.click();
   expect((await addToCartResponse).ok()).toBe(true);
 
   await expect(addToCart).toHaveClass(/added/);
   await expect(page.locator('.gt-cart-count').first()).toHaveText('1');
-  await expect(
-    headsetCard.getByRole('link', { name: /view cart/i })
-  ).toBeVisible();
+  await expect(headsetCard.getByRole('link', { name: /view cart/i })).toBeVisible();
 
   await captureViewport(page, testInfo, 1440, 1000, 'populated-en-1440');
   await captureViewport(page, testInfo, 390, 860, 'populated-en-390');

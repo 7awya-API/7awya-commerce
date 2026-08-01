@@ -24,8 +24,7 @@ export default defineConfig({
           'html',
           {
             open: 'never',
-            outputFolder:
-              process.env.PLAYWRIGHT_HTML_REPORT ?? 'playwright-report',
+            outputFolder: process.env.PLAYWRIGHT_HTML_REPORT ?? 'playwright-report',
           },
         ],
       ]

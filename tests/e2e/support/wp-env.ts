@@ -3,16 +3,12 @@ import { spawnSync } from 'node:child_process';
 const npxExecutable = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
 export const runWp = (...args: string[]): string => {
-  const result = spawnSync(
-    npxExecutable,
-    ['--no-install', 'wp-env', 'run', 'cli', 'wp', ...args],
-    {
-      cwd: process.cwd(),
-      encoding: 'utf8',
-      env: process.env,
-      timeout: 180_000,
-    }
-  );
+  const result = spawnSync(npxExecutable, ['--no-install', 'wp-env', 'run', 'cli', 'wp', ...args], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    env: process.env,
+    timeout: 180_000,
+  });
 
   if (result.error) {
     throw result.error;
@@ -20,13 +16,9 @@ export const runWp = (...args: string[]): string => {
 
   if (result.status !== 0) {
     throw new Error(
-      [
-        `wp-env command failed: wp ${args.join(' ')}`,
-        result.stdout,
-        result.stderr,
-      ]
+      [`wp-env command failed: wp ${args.join(' ')}`, result.stdout, result.stderr]
         .filter(Boolean)
-        .join('\n')
+        .join('\n'),
     );
   }
 
