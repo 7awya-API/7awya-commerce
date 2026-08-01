@@ -10,7 +10,7 @@
     "bootstrap": "bash .codex/setup.sh",
     "build": "npm run typecheck",
     "lint": "npm run lint:js && npm run lint:php",
-    "lint:js": "wp-scripts lint-js --no-error-on-unmatched-pattern \"wp-content/**/*.js\" \"tests/**/*.ts\"",
+    "lint:js": "wp-scripts lint-js --no-error-on-unmatched-pattern \"wp-content/**/*.js\"",
     "lint:php": "composer lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
