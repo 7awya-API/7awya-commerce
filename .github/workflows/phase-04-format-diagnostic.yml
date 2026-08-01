@@ -1,0 +1,22 @@
+name: Phase 04 format diagnostic
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  format-diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Print formatter changes
+        run: |
+          npx wp-scripts lint-js --fix --no-error-on-unmatched-pattern "wp-content/themes/gt-marketplace-theme/assets/js/homepage*.js"
+          npx prettier --write wp-content/themes/gt-marketplace-theme/assets/css/homepage*.css
+          git diff -- wp-content/themes/gt-marketplace-theme/assets/js/homepage.js wp-content/themes/gt-marketplace-theme/assets/js/homepage-discovery.js wp-content/themes/gt-marketplace-theme/assets/css/homepage.css wp-content/themes/gt-marketplace-theme/assets/css/homepage-discovery.css
