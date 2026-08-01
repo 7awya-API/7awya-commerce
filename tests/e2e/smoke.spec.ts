@@ -18,6 +18,44 @@ const expectNoDocumentOverflow = async (page: Page): Promise<void> => {
   expect(overflow).toBeLessThanOrEqual(1);
 };
 
+const expectStateActionsInsideCards = async (page: Page): Promise<void> => {
+  const violations = await page.locator('.gt-home-state').evaluateAll((states) =>
+    states.flatMap((state, index) => {
+      const action = state.querySelector<HTMLElement>('.gt-home-state__action');
+      if (!action) {
+        return [];
+      }
+
+      const stateBox = state.getBoundingClientRect();
+      const actionBox = action.getBoundingClientRect();
+      const tolerance = 1;
+      const isInside =
+        actionBox.left >= stateBox.left - tolerance &&
+        actionBox.right <= stateBox.right + tolerance &&
+        actionBox.top >= stateBox.top - tolerance &&
+        actionBox.bottom <= stateBox.bottom + tolerance;
+
+      return isInside
+        ? []
+        : [
+            `state ${index}: action ${JSON.stringify({
+              bottom: actionBox.bottom,
+              left: actionBox.left,
+              right: actionBox.right,
+              top: actionBox.top,
+            })} outside ${JSON.stringify({
+              bottom: stateBox.bottom,
+              left: stateBox.left,
+              right: stateBox.right,
+              top: stateBox.top,
+            })}`,
+          ];
+    }),
+  );
+
+  expect(violations).toEqual([]);
+};
+
 const captureViewport = async (
   page: Page,
   testInfo: TestInfo,
@@ -28,6 +66,7 @@ const captureViewport = async (
   await page.setViewportSize({ width, height });
   await page.waitForTimeout(150);
   await expectNoDocumentOverflow(page);
+  await expectStateActionsInsideCards(page);
 
   await testInfo.attach(label, {
     body: await page.screenshot({ fullPage: true }),
