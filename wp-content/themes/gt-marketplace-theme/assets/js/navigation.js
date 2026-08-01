@@ -66,10 +66,7 @@
 			backdrop.hidden = true;
 		}
 
-		if (
-			restoreFocus &&
-			lastPanelTrigger instanceof window.HTMLElement
-		) {
+		if (restoreFocus && lastPanelTrigger instanceof window.HTMLElement) {
 			lastPanelTrigger.focus();
 		}
 
