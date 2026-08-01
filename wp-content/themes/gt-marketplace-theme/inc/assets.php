@@ -112,6 +112,14 @@ function gt_marketplace_theme_assets(): void {
         if ( is_front_page() ) {
             $woocommerce_dependencies[] = 'gt-marketplace-homepage';
             $woocommerce_dependencies[] = 'gt-marketplace-homepage-discovery';
+
+            if ( wp_script_is( 'wc-add-to-cart', 'registered' ) ) {
+                wp_enqueue_script( 'wc-add-to-cart' );
+            }
+
+            if ( wp_script_is( 'wc-cart-fragments', 'registered' ) ) {
+                wp_enqueue_script( 'wc-cart-fragments' );
+            }
         }
 
         wp_enqueue_style(
