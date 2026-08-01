@@ -1,0 +1,82 @@
+name: WordPress runtime E2E
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/runtime-e2e.yml"
+      - ".wp-env.json"
+      - "package.json"
+      - "package-lock.json"
+      - "playwright.config.ts"
+      - "tests/e2e/**"
+      - "tests/wp-env/**"
+      - "wp-content/plugins/**"
+      - "wp-content/themes/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wordpress-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start pinned WordPress runtime
+        run: npm run wp:start
+
+      - name: Configure WordPress and WooCommerce
+        run: npm run wp:setup
+
+      - name: Validate active runtime components
+        run: npm run wp:validate
+
+      - name: Run homepage browser validation
+        run: npm run test:e2e:homepage
+
+      - name: Capture wp-env logs
+        if: always()
+        continue-on-error: true
+        run: npx wp-env logs > wp-env.log 2>&1
+
+      - name: Capture WordPress debug log
+        if: always()
+        continue-on-error: true
+        run: npx wp-env run cli sh -lc 'test ! -f wp-content/debug.log || cat wp-content/debug.log' > wp-debug.log
+
+      - name: Upload runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-04-runtime-evidence
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            playwright-report/
+            test-results/
+            wp-env.log
+            wp-debug.log
+
+      - name: Stop WordPress runtime
+        if: always()
+        continue-on-error: true
+        run: npm run wp:stop
