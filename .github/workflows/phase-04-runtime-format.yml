@@ -21,7 +21,6 @@ jobs:
       - name: Format runtime files
         run: >-
           npx prettier --write
-          .github/workflows/runtime-e2e.yml
           playwright.config.ts
           tests/e2e/smoke.spec.ts
           tests/e2e/support/wp-env.ts
@@ -32,6 +31,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/runtime-e2e.yml playwright.config.ts tests/e2e/smoke.spec.ts tests/e2e/support/wp-env.ts
+          git add playwright.config.ts tests/e2e/smoke.spec.ts tests/e2e/support/wp-env.ts
           git commit -m "style(test): apply runtime formatter output"
           git push origin HEAD:${{ github.head_ref }}
