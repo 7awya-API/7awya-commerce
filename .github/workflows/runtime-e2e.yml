@@ -56,7 +56,7 @@ jobs:
       - name: Capture wp-env logs
         if: always()
         continue-on-error: true
-        run: npx wp-env logs > wp-env.log 2>&1
+        run: npx wp-env logs --no-watch > wp-env.log 2>&1
 
       - name: Capture WordPress debug log
         if: always()
