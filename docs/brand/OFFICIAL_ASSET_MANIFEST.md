@@ -4,14 +4,14 @@
 
 The owner supplied a square raster reference for the official GARHY TECH identity during the Phase 02 handoff.
 
-| Field | Recorded value |
-|---|---|
-| Intended role | Official GARHY TECH / GT Marketplace master identity reference |
-| Canvas | 1536 × 1536 pixels |
-| Embedded format | JPEG, RGB |
-| Supplied filename | `23090.png` |
-| SHA-256 | `ad404a8813baa1a97e611c3eaae32f0aa14c0682dfdf3709c66f4096f854d119` |
-| Repository status | Binary asset not committed through the current phone-only connector |
+| Field             | Recorded value                                                                |
+| ----------------- | ----------------------------------------------------------------------------- |
+| Intended role     | Official GARHY TECH / GT Marketplace master identity reference                |
+| Canvas            | 1536 × 1536 pixels                                                            |
+| Embedded format   | JPEG, RGB                                                                     |
+| Supplied filename | `23090.png`                                                                   |
+| SHA-256           | `ad404a8813baa1a97e611c3eaae32f0aa14c0682dfdf3709c66f4096f854d119`           |
+| Repository status | Binary asset not committed through the current phone-only connector           |
 
 ## Mandatory handling
 
