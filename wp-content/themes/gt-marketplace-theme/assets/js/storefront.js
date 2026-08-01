@@ -18,6 +18,6 @@
 				direction: context.direction || root.dir || 'ltr',
 				locale: context.locale || root.lang || 'en',
 			},
-		}),
+		})
 	);
 })();
