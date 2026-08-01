@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace GarhyTech\Marketplace\Integrations\Supabase;
 
 final class Configuration {
-    public const URL_CONSTANT = 'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL';
+    public const URL_CONSTANT    = 'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL';
     public const SECRET_CONSTANT = 'GT_MARKETPLACE_SUPABASE_WEBHOOK_SECRET';
 
     public function endpoint(): string {
