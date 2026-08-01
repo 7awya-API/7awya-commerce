@@ -6,6 +6,7 @@ export default {
     {
       files: '*.js',
       options: {
+        printWidth: 80,
         trailingComma: 'es5',
         useTabs: true,
       },
