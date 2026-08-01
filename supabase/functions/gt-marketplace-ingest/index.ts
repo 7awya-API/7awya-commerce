@@ -48,12 +48,7 @@ async function verifySignature(
     ['verify'],
   );
 
-  return crypto.subtle.verify(
-    'HMAC',
-    key,
-    supplied,
-    encoder.encode(`${timestamp}.${rawBody}`),
-  );
+  return crypto.subtle.verify('HMAC', key, supplied, encoder.encode(`${timestamp}.${rawBody}`));
 }
 
 Deno.serve(async (request: Request): Promise<Response> => {

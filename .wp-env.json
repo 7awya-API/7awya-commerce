@@ -1,13 +1,8 @@
 {
   "$schema": "https://schemas.wp.org/trunk/wp-env.json",
   "core": "WordPress/WordPress#master",
-  "plugins": [
-    "WordPress/woocommerce",
-    "./wp-content/plugins/gt-marketplace-core"
-  ],
-  "themes": [
-    "./wp-content/themes/gt-marketplace-theme"
-  ],
+  "plugins": ["WordPress/woocommerce", "./wp-content/plugins/gt-marketplace-core"],
+  "themes": ["./wp-content/themes/gt-marketplace-theme"],
   "config": {
     "WP_DEBUG": true,
     "SCRIPT_DEBUG": true,

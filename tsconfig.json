@@ -8,9 +8,5 @@
     "skipLibCheck": true,
     "types": ["node", "@playwright/test"]
   },
-  "include": [
-    "wp-content/**/*.ts",
-    "tests/**/*.ts",
-    "playwright.config.ts"
-  ]
+  "include": ["wp-content/**/*.ts", "tests/**/*.ts", "playwright.config.ts"]
 }

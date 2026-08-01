@@ -6,14 +6,14 @@
 
 ## Changes
 
-- 
+-
 
 ## Validation evidence
 
-| Command | Result |
-|---|---|
-| `bash .codex/validate.sh` | |
-| `npm run test:e2e` | |
+| Command                   | Result |
+| ------------------------- | ------ |
+| `bash .codex/validate.sh` |        |
+| `npm run test:e2e`        |        |
 
 ## Required review
 
@@ -31,4 +31,4 @@ List every skipped check and the exact reason.
 
 ## Remaining risks
 
-- 
+-
