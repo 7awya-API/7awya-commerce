@@ -13,15 +13,31 @@ Private, production-oriented WordPress and WooCommerce foundation for **GT Marke
 
 - `wp-content/themes/gt-marketplace-theme`: presentation, templates, patterns, design tokens, and WooCommerce visual integration.
 - `wp-content/plugins/gt-marketplace-core`: marketplace domain services, integrations, capabilities, and future APIs.
-- WooCommerce remains the commerce engine for products, variations, cart, checkout, orders, coupons, and inventory.
+- WooCommerce remains the authoritative commerce engine for products, variations, prices, inventory, cart, checkout, orders, coupons, refunds, and payment state.
+- Supabase is a backend-only secondary integration layer for signed event ingestion, idempotency, synchronization checkpoints, external-reference mappings, and operational audit data.
+
+The browser must never reconcile competing commerce records from WooCommerce and Supabase. See `docs/architecture/DATA_OWNERSHIP.md` and `docs/integrations/SUPABASE.md`.
+
+## Supabase foundation
+
+The existing `GT-Marketplace` Supabase project has been restored and professionally aligned with this repository:
+
+- pre-WordPress commerce tables were preserved under `legacy_marketplace` and removed from the default public API surface;
+- a restricted `integration` schema was created;
+- a service-role-only RPC was created;
+- an HMAC-authenticated Edge Function named `gt-marketplace-ingest` was deployed;
+- matching migrations and function source are stored under `supabase/`.
+
+Runtime delivery remains disabled until the same dedicated webhook secret is configured in Supabase and the future WordPress hosting environment. No secret or service-role key is committed.
 
 ## Start with Codex
 
-1. Switch to `codex/phase-01-foundation`.
+1. Switch to `codex/phase-01-foundation` and validate that foundation first.
 2. Read `AGENTS.md`, `CODEX_START_HERE.md`, and `CODEX_TASKS/01_FOUNDATION.md` completely.
 3. Run `bash .codex/setup.sh`.
 4. Run `bash .codex/validate.sh`.
-5. Complete Phase 01 only and stop.
+5. Validate stacked implementation branches in dependency order.
+6. Do not merge a draft pull request until its required runtime checks pass.
 
 ## Local commands
 
