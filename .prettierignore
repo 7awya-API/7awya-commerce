@@ -7,5 +7,7 @@ test-results/
 playwright-report/
 *.lock
 
-# @wordpress/scripts lint-js remains the authoritative formatter for this file.
+# @wordpress/scripts lint-js remains the authoritative formatter for storefront scripts.
 wp-content/themes/gt-marketplace-theme/assets/js/navigation.js
+wp-content/themes/gt-marketplace-theme/assets/js/homepage.js
+wp-content/themes/gt-marketplace-theme/assets/js/homepage-discovery.js
