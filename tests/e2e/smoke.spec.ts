@@ -47,7 +47,7 @@ test('empty catalog renders truthful English states without layout overflow', as
   await page.setViewportSize({ width: 1440, height: 1000 });
   await waitForHomepage(page);
 
-  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('html')).toHaveAttribute('data-gt-direction', 'ltr');
   await expect(page.locator('body')).toHaveClass(/gt-direction-ltr/);
   await expect(
     page.getByRole('heading', {
@@ -76,7 +76,7 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
   await page.setViewportSize({ width: 1440, height: 1000 });
   await waitForHomepage(page);
 
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('html')).toHaveAttribute('data-gt-direction', 'rtl');
   await expect(page.locator('body')).toHaveClass(/gt-direction-rtl/);
   await expect(
     page.getByRole('heading', {
@@ -144,7 +144,7 @@ test('populated English storefront performs AJAX add-to-cart and refreshes cart 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await waitForHomepage(page);
 
-  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('html')).toHaveAttribute('data-gt-direction', 'ltr');
   await expect(page.locator('body')).toHaveClass(/gt-direction-ltr/);
   await expect(
     page.getByRole('heading', {
