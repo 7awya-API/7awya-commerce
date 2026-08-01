@@ -3,14 +3,22 @@ html[dir='rtl'] {
 }
 
 html[dir='rtl'] body {
-  font-family: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family:
+    'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 
 html[dir='rtl'] :where(.wp-block-navigation, .gt-header-actions, .gt-inline-actions) {
   direction: rtl;
 }
 
-html[dir='rtl'] :where(input[type='email'], input[type='url'], input[type='tel'], input[inputmode='numeric'], .gt-force-ltr) {
+html[dir='rtl']
+  :where(
+    input[type='email'],
+    input[type='url'],
+    input[type='tel'],
+    input[inputmode='numeric'],
+    .gt-force-ltr
+  ) {
   direction: ltr;
   text-align: start;
 }
