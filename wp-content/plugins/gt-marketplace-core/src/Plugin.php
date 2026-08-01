@@ -11,6 +11,7 @@ namespace GarhyTech\Marketplace;
 
 use GarhyTech\Marketplace\Api\RestNamespace;
 use GarhyTech\Marketplace\Infrastructure\ServiceRegistry;
+use GarhyTech\Marketplace\Integrations\Supabase\SupabaseIntegrationService;
 use GarhyTech\Marketplace\Integrations\WooCommerce\WooCommerceIntegration;
 use GarhyTech\Marketplace\Localization\LocalizationService;
 use GarhyTech\Marketplace\Support\Requirements;
@@ -46,6 +47,7 @@ final class Plugin {
         $foundation = new ServiceRegistry();
         $foundation->add( new LocalizationService() );
         $foundation->add( new RestNamespace() );
+        $foundation->add( new SupabaseIntegrationService() );
         $foundation->registerAll();
 
         if ( ! Requirements::isWooCommerceAvailable() ) {
