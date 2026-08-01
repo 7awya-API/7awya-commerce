@@ -3,15 +3,15 @@ name: WordPress runtime E2E
 on:
   pull_request:
     paths:
-      - ".github/workflows/runtime-e2e.yml"
-      - ".wp-env.json"
-      - "package.json"
-      - "package-lock.json"
-      - "playwright.config.ts"
-      - "tests/e2e/**"
-      - "tests/wp-env/**"
-      - "wp-content/plugins/**"
-      - "wp-content/themes/**"
+      - '.github/workflows/runtime-e2e.yml'
+      - '.wp-env.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'playwright.config.ts'
+      - 'tests/e2e/**'
+      - 'tests/wp-env/**'
+      - 'wp-content/plugins/**'
+      - 'wp-content/themes/**'
 
 permissions:
   contents: read
