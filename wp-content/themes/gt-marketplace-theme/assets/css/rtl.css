@@ -3,8 +3,7 @@ html[dir='rtl'] {
 }
 
 html[dir='rtl'] body {
-  font-family:
-    'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 
 html[dir='rtl'] :where(.wp-block-navigation, .gt-header-actions, .gt-inline-actions) {
