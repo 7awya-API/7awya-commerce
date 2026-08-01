@@ -6,3 +6,6 @@ coverage/
 test-results/
 playwright-report/
 *.lock
+
+# @wordpress/scripts lint-js remains the authoritative formatter for this file.
+wp-content/themes/gt-marketplace-theme/assets/js/navigation.js
