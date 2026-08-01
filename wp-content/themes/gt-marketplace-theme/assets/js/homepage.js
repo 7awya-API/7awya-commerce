@@ -12,26 +12,28 @@
 	};
 
 	const initializeMediaLoading = () => {
-		document.querySelectorAll('[data-gt-media-loading]').forEach((media) => {
-			const image = media.querySelector('img');
+		document
+			.querySelectorAll('[data-gt-media-loading]')
+			.forEach((media) => {
+				const image = media.querySelector('img');
 
-			if (!(image instanceof window.HTMLImageElement)) {
-				markMediaReady(media);
-				return;
-			}
+				if (!(image instanceof window.HTMLImageElement)) {
+					markMediaReady(media);
+					return;
+				}
 
-			if (image.complete) {
-				markMediaReady(media);
-				return;
-			}
+				if (image.complete) {
+					markMediaReady(media);
+					return;
+				}
 
-			image.addEventListener('load', () => markMediaReady(media), {
-				once: true,
+				image.addEventListener('load', () => markMediaReady(media), {
+					once: true,
+				});
+				image.addEventListener('error', () => markMediaReady(media), {
+					once: true,
+				});
 			});
-			image.addEventListener('error', () => markMediaReady(media), {
-				once: true,
-			});
-		});
 	};
 
 	const getRailOffset = (rail) => {
@@ -53,10 +55,7 @@
 
 		if (previous instanceof window.HTMLButtonElement) {
 			previous.disabled = !hasOverflow || offset <= 4;
-			previous.setAttribute(
-				'aria-disabled',
-				String(previous.disabled)
-			);
+			previous.setAttribute('aria-disabled', String(previous.disabled));
 		}
 
 		if (next instanceof window.HTMLButtonElement) {
@@ -90,11 +89,16 @@
 					.querySelectorAll('[data-gt-rail-action]')
 					.forEach((control) => {
 						control.addEventListener('click', () => {
-							if (!(control instanceof window.HTMLButtonElement)) {
+							if (
+								!(control instanceof window.HTMLButtonElement)
+							) {
 								return;
 							}
 
-							moveRail(rail, control.dataset.gtRailAction || 'next');
+							moveRail(
+								rail,
+								control.dataset.gtRailAction || 'next'
+							);
 						});
 					});
 
