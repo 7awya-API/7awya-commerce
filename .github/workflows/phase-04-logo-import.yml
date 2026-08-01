@@ -1,21 +1,19 @@
 name: Phase 04 official logo import
 
 on:
-  push:
-    branches:
-      - chatgpt/phase-04-homepage-merchandising
+  pull_request:
 
 permissions:
   contents: write
 
 jobs:
   import-logo:
-    if: github.actor != 'github-actions[bot]'
+    if: github.head_ref == 'chatgpt/phase-04-homepage-merchandising' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: chatgpt/phase-04-homepage-merchandising
+          ref: ${{ github.head_ref }}
 
       - name: Decode and verify approved logo
         shell: bash
@@ -38,4 +36,4 @@ jobs:
           git rm ".github/workflows/phase-04-logo-import.yml"
           git add "wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp"
           git commit -m "feat(brand): add approved official GT Marketplace logo"
-          git push origin HEAD:chatgpt/phase-04-homepage-merchandising
+          git push origin HEAD:${{ github.head_ref }}
