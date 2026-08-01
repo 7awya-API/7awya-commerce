@@ -1,0 +1,14 @@
+{
+  "name": "garhy-tech/gt-marketplace-core",
+  "description": "GT Marketplace Core WordPress plugin.",
+  "type": "wordpress-plugin",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "GarhyTech\\Marketplace\\": "src/"
+    }
+  }
+}

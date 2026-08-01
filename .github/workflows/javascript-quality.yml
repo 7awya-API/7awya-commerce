@@ -1,0 +1,27 @@
+name: JavaScript and TypeScript quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Require dependency lock file
+        run: test -f package-lock.json
+      - run: npm ci
+      - run: npm run lint:js
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm audit --audit-level=high

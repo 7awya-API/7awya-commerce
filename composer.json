@@ -1,0 +1,41 @@
+{
+  "name": "garhy-tech/gt-marketplace-wordpress",
+  "description": "GT Marketplace WordPress and WooCommerce development repository.",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.2"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.1",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^11.5",
+    "squizlabs/php_codesniffer": "^3.13",
+    "wp-coding-standards/wpcs": "^3.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "GarhyTech\\Marketplace\\": "wp-content/plugins/gt-marketplace-core/src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "GarhyTech\\Marketplace\\Tests\\": "tests/unit/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "phpcs -q",
+    "lint:php": "@lint",
+    "analyse": "phpstan analyse -c phpstan.neon.dist",
+    "test": "phpunit -c phpunit.xml.dist",
+    "validate-project": "composer validate --strict",
+    "security-check": "composer audit"
+  }
+}
