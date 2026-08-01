@@ -1,35 +1,44 @@
 name: Phase 04 official logo import
 
 on:
-  pull_request:
+  push:
+    branches:
+      - chatgpt/phase-04-homepage-merchandising
+    paths:
+      - wp-content/themes/gt-marketplace-theme/assets/images/brand/.logo-staging/part-019.b64
 
 permissions:
   contents: write
 
 jobs:
   import-logo:
-    if: github.head_ref == 'chatgpt/phase-04-homepage-merchandising' && github.actor != 'github-actions[bot]'
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.ref_name }}
 
       - name: Decode and verify approved logo
         shell: bash
         run: |
           set -euo pipefail
-          source_file="wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64"
+          staging_dir="wp-content/themes/gt-marketplace-theme/assets/images/brand/.logo-staging"
+          legacy_source="wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64"
           target_file="wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp"
-          sanitized_file="${RUNNER_TEMP}/gt-marketplace-official-logo.b64"
-          echo "staged-bytes=$(stat -c '%s' "$source_file")"
-          tr -dc 'A-Za-z0-9+/=' < "$source_file" > "$sanitized_file"
-          echo "sanitized-bytes=$(stat -c '%s' "$sanitized_file")"
-          base64 --decode "$sanitized_file" > "$target_file"
-          echo "decoded-bytes=$(stat -c '%s' "$target_file")"
-          echo "8ee7bee19783180ed85dce467494e6f55c7c9d977299d321a2fa8c75007898fa  $target_file" | sha256sum --check --strict
+          combined_file="${RUNNER_TEMP}/gt-marketplace-official-logo.b64"
+
+          test "$(find "$staging_dir" -maxdepth 1 -type f -name 'part-*.b64' | wc -l)" -eq 20
+          cat "$staging_dir"/part-*.b64 > "$combined_file"
+          test "$(stat -c '%s' "$combined_file")" -eq 229972
+          base64 --decode "$combined_file" > "$target_file"
           test "$(stat -c '%s' "$target_file")" -eq 172478
+          echo "8ee7bee19783180ed85dce467494e6f55c7c9d977299d321a2fa8c75007898fa  $target_file" | sha256sum --check --strict
           file "$target_file" | grep -F "Web/P image"
+
+          if [[ -f "$legacy_source" ]]; then
+            rm "$legacy_source"
+          fi
 
       - name: Commit verified binary and remove staging files
         shell: bash
@@ -37,8 +46,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm "wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64"
+          git rm -r "wp-content/themes/gt-marketplace-theme/assets/images/brand/.logo-staging"
+          git rm -f "wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64"
           git rm ".github/workflows/phase-04-logo-import.yml"
           git add "wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp"
           git commit -m "feat(brand): add approved official GT Marketplace logo"
-          git push origin HEAD:${{ github.head_ref }}
+          git push origin HEAD:${{ github.ref_name }}
