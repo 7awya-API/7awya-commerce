@@ -1,6 +1,5 @@
 .gt-development-notice {
-  border-block-end: 1px solid
-    color-mix(in srgb, var(--wp--preset--color--gt-gold) 32%, transparent);
+  border-block-end: 1px solid color-mix(in srgb, var(--wp--preset--color--gt-gold) 32%, transparent);
   background: color-mix(
     in srgb,
     var(--wp--preset--color--gt-gold) 13%,
@@ -24,11 +23,7 @@
 
 .gt-development-notice p {
   margin: 0;
-  color: color-mix(
-    in srgb,
-    var(--wp--preset--color--gt-white) 82%,
-    transparent
-  );
+  color: color-mix(in srgb, var(--wp--preset--color--gt-white) 82%, transparent);
   font-size: 0.78rem;
   line-height: 1.6;
 }
@@ -106,11 +101,7 @@
 
 .gt-promotion-card--gold {
   background:
-    radial-gradient(
-      circle at 90% 10%,
-      rgba(255, 255, 255, 0.28),
-      transparent 15rem
-    ),
+    radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.28), transparent 15rem),
     var(--wp--preset--color--gt-gold);
   color: var(--wp--preset--color--gt-carbon);
 }
@@ -239,11 +230,7 @@ html[dir='rtl'] .gt-promotion-card a svg {
   padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid var(--wp--custom--border--dark);
   border-radius: var(--wp--custom--radius--large);
-  background: color-mix(
-    in srgb,
-    var(--wp--preset--color--gt-white) 4%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--wp--preset--color--gt-white) 4%, transparent);
 }
 
 .gt-discovery-column__heading {
@@ -260,11 +247,7 @@ html[dir='rtl'] .gt-promotion-card a svg {
   display: grid;
   place-items: center;
   border-radius: var(--wp--custom--radius--medium);
-  background: color-mix(
-    in srgb,
-    var(--wp--preset--color--gt-gold) 14%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--wp--preset--color--gt-gold) 14%, transparent);
   color: var(--wp--preset--color--gt-gold-refined);
 }
 
@@ -276,11 +259,7 @@ html[dir='rtl'] .gt-promotion-card a svg {
 
 .gt-discovery-column__heading p {
   margin: 0;
-  color: color-mix(
-    in srgb,
-    var(--wp--preset--color--gt-white) 62%,
-    transparent
-  );
+  color: color-mix(in srgb, var(--wp--preset--color--gt-white) 62%, transparent);
   font-size: 0.8rem;
   line-height: 1.7;
 }
@@ -343,11 +322,7 @@ html[dir='rtl'] .gt-promotion-card a svg {
 }
 
 .gt-discovery-card__count {
-  color: color-mix(
-    in srgb,
-    var(--wp--preset--color--gt-white) 48%,
-    transparent
-  );
+  color: color-mix(in srgb, var(--wp--preset--color--gt-white) 48%, transparent);
   font-size: 0.64rem;
 }
 
@@ -368,11 +343,7 @@ html[dir='rtl'] .gt-promotion-card a svg {
 }
 
 .gt-discovery-column .gt-home-state p {
-  color: color-mix(
-    in srgb,
-    var(--wp--preset--color--gt-white) 58%,
-    transparent
-  );
+  color: color-mix(in srgb, var(--wp--preset--color--gt-white) 58%, transparent);
   font-size: 0.8rem;
 }
 

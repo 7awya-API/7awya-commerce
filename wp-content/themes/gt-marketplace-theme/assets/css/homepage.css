@@ -24,7 +24,11 @@
   background:
     radial-gradient(circle at 20% 10%, rgba(214, 177, 94, 0.18), transparent 28rem),
     radial-gradient(circle at 90% 80%, rgba(200, 155, 60, 0.12), transparent 26rem),
-    linear-gradient(135deg, var(--wp--preset--color--gt-carbon-soft), var(--wp--preset--color--gt-carbon));
+    linear-gradient(
+      135deg,
+      var(--wp--preset--color--gt-carbon-soft),
+      var(--wp--preset--color--gt-carbon)
+    );
   color: var(--wp--preset--color--gt-white);
 }
 
@@ -366,7 +370,8 @@
 }
 
 .gt-home-section + .gt-home-section {
-  border-block-start: 1px solid color-mix(in srgb, var(--wp--preset--color--gt-border) 64%, transparent);
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--wp--preset--color--gt-border) 64%, transparent);
 }
 
 .gt-category-section {
@@ -526,7 +531,11 @@ html[dir='rtl'] .gt-product-card__button svg {
   padding: 0.55rem 0.8rem;
   border: 1px solid color-mix(in srgb, var(--wp--preset--color--gt-gold) 42%, transparent);
   border-radius: var(--wp--custom--radius--medium);
-  background: color-mix(in srgb, var(--wp--preset--color--gt-gold) 8%, var(--wp--preset--color--gt-white));
+  background: color-mix(
+    in srgb,
+    var(--wp--preset--color--gt-gold) 8%,
+    var(--wp--preset--color--gt-white)
+  );
   text-align: center;
 }
 
@@ -595,7 +604,11 @@ html[dir='rtl'] .gt-product-card__button svg {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--wp--preset--color--gt-ivory) 70%, var(--wp--preset--color--gt-white));
+  background: color-mix(
+    in srgb,
+    var(--wp--preset--color--gt-ivory) 70%,
+    var(--wp--preset--color--gt-white)
+  );
 }
 
 .gt-product-card__media img {
@@ -868,7 +881,11 @@ html[dir='rtl'] .gt-rail-control--next svg {
 
 .gt-home-state--error {
   border-color: color-mix(in srgb, var(--wp--preset--color--gt-danger) 32%, transparent);
-  background: color-mix(in srgb, var(--wp--preset--color--gt-danger) 4%, var(--wp--preset--color--gt-white));
+  background: color-mix(
+    in srgb,
+    var(--wp--preset--color--gt-danger) 4%,
+    var(--wp--preset--color--gt-white)
+  );
 }
 
 .gt-home-state--error .gt-home-state__icon {
