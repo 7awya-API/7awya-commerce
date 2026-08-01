@@ -1,9 +1,22 @@
 <!-- wp:group {"align":"full","className":"gt-site-header","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull gt-site-header">
-  <!-- wp:group {"align":"wide","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
-  <div class="wp-block-group alignwide">
-    <!-- wp:site-title {"level":0} /-->
-    <!-- wp:navigation {"overlayMenu":"mobile","layout":{"type":"flex","justifyContent":"right"}} /-->
+  <!-- wp:group {"align":"wide","className":"gt-site-header__inner","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+  <div class="wp-block-group alignwide gt-site-header__inner">
+    <!-- wp:group {"className":"gt-brand-lockup gt-no-mirror","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"}} -->
+    <div class="wp-block-group gt-brand-lockup gt-no-mirror">
+      <!-- wp:site-logo {"width":48,"shouldSyncIcon":true,"className":"gt-brand-mark gt-no-mirror"} /-->
+      <!-- wp:group {"className":"gt-brand-copy","layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
+      <div class="wp-block-group gt-brand-copy">
+        <!-- wp:paragraph {"className":"gt-brand-copy__group"} -->
+        <p class="gt-brand-copy__group">GARHY TECH</p>
+        <!-- /wp:paragraph -->
+        <!-- wp:site-title {"level":0,"className":"gt-brand-copy__product"} /-->
+      </div>
+      <!-- /wp:group -->
+    </div>
+    <!-- /wp:group -->
+
+    <!-- wp:navigation {"overlayMenu":"mobile","className":"gt-primary-navigation","layout":{"type":"flex","justifyContent":"right","flexWrap":"wrap"}} /-->
   </div>
   <!-- /wp:group -->
 </div>
