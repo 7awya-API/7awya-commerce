@@ -17,5 +17,6 @@ require_once get_template_directory() . '/inc/navigation.php';
 require_once get_template_directory() . '/inc/homepage-customizer.php';
 require_once get_template_directory() . '/inc/homepage.php';
 require_once get_template_directory() . '/inc/homepage-discovery.php';
+require_once get_template_directory() . '/inc/homepage-composition.php';
 require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/woocommerce.php';
