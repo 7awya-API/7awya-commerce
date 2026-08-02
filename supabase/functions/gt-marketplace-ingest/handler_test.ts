@@ -46,9 +46,9 @@ function dependencies(
   onRpc?: (name: string, parameters: Record<string, unknown>) => void,
 ): RuntimeDependencies {
   const client = {
-    rpc: async (name: string, parameters: Record<string, unknown>) => {
+    rpc: (name: string, parameters: Record<string, unknown>) => {
       onRpc?.(name, parameters);
-      return rpcResult;
+      return Promise.resolve(rpcResult);
     },
   };
 
