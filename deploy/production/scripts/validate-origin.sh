@@ -5,6 +5,7 @@ mode="${1:-static}"
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo_root="$(cd "${root_dir}/../.." && pwd)"
 compose_file="${root_dir}/compose.yml"
+backup_compose_file="${root_dir}/compose.backups.yml"
 env_file="${root_dir}/.env.production"
 secrets_dir="${root_dir}/secrets"
 vendor_dir="${root_dir}/vendor"
@@ -18,6 +19,7 @@ required=(
   "$repo_root/.dockerignore"
   "$root_dir/Dockerfile"
   "$root_dir/compose.yml"
+  "$root_dir/compose.backups.yml"
   "$root_dir/php.ini"
   "$root_dir/apache-security.conf"
   "$root_dir/wordpress-config-extra.php"
@@ -25,10 +27,12 @@ required=(
   "$root_dir/scripts/init-secrets.sh"
   "$root_dir/scripts/prepare-vendor.sh"
   "$root_dir/scripts/backup.sh"
+  "$root_dir/scripts/backup-uploads.sh"
   "$root_dir/scripts/wp-cron.sh"
   "$root_dir/scripts/bootstrap-wordpress.sh"
   "$root_dir/scripts/deploy.sh"
   "$root_dir/scripts/restore-database.sh"
+  "$root_dir/scripts/restore-uploads.sh"
 )
 
 for file in "${required[@]}"; do
@@ -46,22 +50,30 @@ grep -Fq 'WOOCOMMERCE_VERSION=10.9.4' "$root_dir/Dockerfile"
 grep -Fq 'mariadb:11.4.12-noble' "$compose_file"
 grep -Fq 'wordpress:cli-2.12.0-php8.2' "$compose_file"
 grep -Fq 'cloudflare/cloudflared:2026.7.3' "$compose_file"
+grep -Fq 'busybox:1.37.0-musl' "$backup_compose_file"
 grep -Fq -- '--token-file' "$compose_file"
 grep -Fq 'internal: true' "$compose_file"
+grep -Fq 'network_mode: none' "$backup_compose_file"
 grep -Fq 'no-new-privileges:true' "$compose_file"
+grep -Fq 'no-new-privileges:true' "$backup_compose_file"
 grep -Fq 'read_only: true' "$compose_file"
+grep -Fq 'read_only: true' "$backup_compose_file"
 grep -Fq 'WORDPRESS_DB_PASSWORD_FILE' "$compose_file"
 grep -Fq 'MARIADB_ROOT_PASSWORD_FILE' "$compose_file"
+grep -Fq 'gt-marketplace-wordpress-runtime-${GT_RELEASE_TAG:-local}' "$backup_compose_file"
 grep -Fq 'GT_MARKETPLACE_SUPABASE_WEBHOOK_SECRET' "$root_dir/wordpress-config-extra.php"
 grep -Fq 'I_UNDERSTAND_THIS_OVERWRITES_DATABASE=YES' "$root_dir/scripts/restore-database.sh"
 grep -Fq 'database_ready=false' "$root_dir/scripts/restore-database.sh"
+grep -Fq 'I_UNDERSTAND_THIS_OVERWRITES_UPLOADS=YES' "$root_dir/scripts/restore-uploads.sh"
+grep -Fq 'rollback_release EXIT' "$root_dir/scripts/deploy.sh"
+grep -Fq 'uploads-backup-once' "$root_dir/scripts/deploy.sh"
 
-if grep -Eq '^[[:space:]]+ports:' "$compose_file"; then
-  fail 'production compose file must not publish host ports.'
+if grep -Eq '^[[:space:]]+ports:' "$compose_file" "$backup_compose_file"; then
+  fail 'production compose files must not publish host ports.'
 fi
 
-if grep -Eq 'image:[[:space:]]+[^#[:space:]]+:latest([[:space:]]|$)' "$compose_file"; then
-  fail 'production compose file must not use latest image tags.'
+if grep -Eq 'image:[[:space:]]+[^#[:space:]]+:latest([[:space:]]|$)' "$compose_file" "$backup_compose_file"; then
+  fail 'production compose files must not use latest image tags.'
 fi
 
 if git -C "$repo_root" ls-files \
@@ -69,8 +81,10 @@ if git -C "$repo_root" ls-files \
   'deploy/production/vendor/*.zip' \
   'deploy/production/vendor/SHA256SUMS' \
   'deploy/production/.env.production' \
+  'deploy/production/.current-release' \
+  | grep -vE '/(README\.md)$' \
   | grep -q .; then
-  fail 'runtime secrets, vendor archives, checksums, or production environment files are tracked.'
+  fail 'runtime secrets, vendor archives, checksums, environment, or release-state files are tracked.'
 fi
 
 if [[ "$mode" == 'static' ]]; then
@@ -136,6 +150,10 @@ unzip -p "${vendor_dir}/woocommerce-10.9.4.zip" woocommerce/woocommerce.php \
   | grep -Eq '^[[:space:]]*\* Version:[[:space:]]*10\.9\.4[[:space:]]*$' \
   || fail 'WooCommerce vendor archive does not contain version 10.9.4.'
 
-docker compose --env-file "$env_file" -f "$compose_file" config --quiet
+docker compose \
+  --env-file "$env_file" \
+  -f "$compose_file" \
+  -f "$backup_compose_file" \
+  config --quiet
 
 printf 'Production origin runtime validation: PASS\n'
