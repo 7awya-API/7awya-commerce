@@ -15,6 +15,8 @@
 	const skip = intro.querySelector('[data-gt-intro-skip]');
 	const storageKey = intro.dataset.storageKey || 'gtMarketplaceIntro:v2';
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const connection = window.navigator.connection;
+	const saveData = Boolean(connection && connection.saveData);
 	let previousFocus = null;
 	let active = false;
 	let safetyTimer = null;
@@ -53,8 +55,13 @@
 			)
 		).filter(isFocusableElement);
 
+	const removeIntro = () => {
+		intro.remove();
+	};
+
 	const closeIntro = () => {
 		if (!active) {
+			removeIntro();
 			return;
 		}
 
@@ -77,16 +84,20 @@
 		if (isFocusableElement(previousFocus)) {
 			previousFocus.focus({ preventScroll: true });
 		}
+
+		removeIntro();
 	};
 
 	const playVideo = () => {
-		if (!video || reduceMotion.matches) {
+		if (!video) {
+			closeIntro();
 			return;
 		}
 
 		const source = video.dataset.src;
 
 		if (!source) {
+			closeIntro();
 			return;
 		}
 
@@ -97,13 +108,19 @@
 		const playback = video.play();
 
 		if (playback && typeof playback.catch === 'function') {
-			playback.catch(() => undefined);
+			playback.catch(closeIntro);
 		}
 	};
 
 	const openIntro = () => {
 		if (readCompletion()) {
-			intro.remove();
+			removeIntro();
+			return;
+		}
+
+		if (reduceMotion.matches || saveData) {
+			saveCompletion();
+			removeIntro();
 			return;
 		}
 
@@ -112,7 +129,7 @@
 		intro.hidden = false;
 		ownerDocument.body.classList.add('gt-intro-open');
 		playVideo();
-		safetyTimer = window.setTimeout(closeIntro, 15000);
+		safetyTimer = window.setTimeout(closeIntro, 12000);
 
 		if (isFocusableElement(skip)) {
 			window.requestAnimationFrame(() =>
@@ -166,7 +183,7 @@
 	}
 
 	ownerDocument.addEventListener('visibilitychange', () => {
-		if (!video || !active || reduceMotion.matches) {
+		if (!video || !active) {
 			return;
 		}
 
@@ -178,7 +195,7 @@
 		const playback = video.play();
 
 		if (playback && typeof playback.catch === 'function') {
-			playback.catch(() => undefined);
+			playback.catch(closeIntro);
 		}
 	});
 
