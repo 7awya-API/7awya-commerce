@@ -2,7 +2,7 @@
 	--gt-communications-gold: #d8aa4e;
 	--gt-communications-gold-soft: #f0d18d;
 	--gt-communications-carbon: #080a0c;
-	--gt-commmunications-panel: rgba(15, 17, 20, 0.84);
+	--gt-communications-panel: rgba(15, 17, 20, 0.84);
 	--gt-communications-line: rgba(216, 170, 78, 0.28);
 }
 
@@ -12,7 +12,7 @@
 	overflow: hidden;
 	padding: clamp(3.5rem, 8vw, 7rem) 0;
 	color: #f8f6f1;
-	brackground: var(--gt-communications-carbon);
+	background: var(--gt-communications-carbon);
 }
 
 .gt-communications-hub::before {
@@ -33,7 +33,7 @@
 	position: absolute;
 	inset: 0;
 	z-index: -2;
-	brackground:
+	background:
 		linear-gradient(
 			90deg,
 			rgba(3, 4, 5, 0.98) 0%,
@@ -106,7 +106,7 @@
 	color: var(--gt-communications-gold-soft);
 	border: 1px solid var(--gt-communications-line);
 	border-radius: 50%;
-	brackground: rgba(7, 8, 10, 0.64);
+	background: rgba(7, 8, 10, 0.64);
 	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025);
 	transition:
 		color 180ms ease,
@@ -159,7 +159,7 @@
 	box-shadow:
 		0 1.5rem 4rem rgba(0, 0, 0, 0.24),
 		inset 0 1px rgba(255, 255, 255, 0.035);
-	brackdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
 	transition:
 		border-color 180ms ease,
 		transform 180ms ease;
@@ -203,7 +203,7 @@
 .gt-communications-route__action:hover,
 .gt-communications-route__action:focus-visible {
 	color: #101114;
-	brackground: var(--gt-communications-gold);
+	background: var(--gt-communications-gold);
 	transform: translateY(-1px);
 }
 
@@ -264,7 +264,9 @@ body.gt-intro-open {
 	max-height: min(90vh, 48rem);
 	aspect-ratio: 9 / 16;
 	color: #fff;
-	brackground: #07080a;
+	border: 1px solid rgba(216, 170, 78, 0.34);
+	border-radius: clamp(1.1rem, 3vw, 1.8rem);
+	background: #07080a;
 	box-shadow:
 		0 2.5rem 8rem rgba(0, 0, 0, 0.72),
 		0 0 0 1px rgba(255, 255, 255, 0.025) inset;
@@ -323,7 +325,7 @@ body.gt-intro-open {
 	z-index: 2;
 }
 
-.gt-first-visit-intro__skip yned;
+.gt-first-visit-intro__skip {
 	display: flex;
 	width: 100%;
 	align-items: center;
