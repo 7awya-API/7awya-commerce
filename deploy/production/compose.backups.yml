@@ -1,4 +1,16 @@
 services:
+  wordpress:
+    environment:
+      GT_ENABLE_SUPABASE_EXPORT: ${GT_ENABLE_SUPABASE_EXPORT:-0}
+
+  wp-cron:
+    environment:
+      GT_ENABLE_SUPABASE_EXPORT: ${GT_ENABLE_SUPABASE_EXPORT:-0}
+
+  wordpress-cli:
+    environment:
+      GT_ENABLE_SUPABASE_EXPORT: ${GT_ENABLE_SUPABASE_EXPORT:-0}
+
   uploads-backup:
     image: busybox:1.37.0-musl
     restart: unless-stopped
