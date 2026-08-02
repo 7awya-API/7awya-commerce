@@ -37,10 +37,33 @@ jobs:
 
           test -f "$source_file"
           LC_ALL=C tr -cd 'A-Za-z0-9+/=' < "$source_file" > "$normalized_file"
-          test "$(stat -c '%s' "$normalized_file")" -eq 229972
+
+          source_size="$(stat -c '%s' "$source_file")"
+          normalized_size="$(stat -c '%s' "$normalized_file")"
+          echo "source_bytes=${source_size}"
+          echo "normalized_base64_bytes=${normalized_size}"
+
+          if [[ "$normalized_size" -ne 229972 ]]; then
+            echo "Expected 229972 normalized Base64 bytes." >&2
+            exit 1
+          fi
+
           base64 --decode "$normalized_file" > "$target_file"
-          test "$(stat -c '%s' "$target_file")" -eq 172478
-          echo "8ee7bee19783180ed85dce467494e6f55c7c9d977299d321a2fa8c75007898fa  $target_file" | sha256sum --check --strict
+          target_size="$(stat -c '%s' "$target_file")"
+          target_sha="$(sha256sum "$target_file" | cut -d ' ' -f 1)"
+          echo "decoded_bytes=${target_size}"
+          echo "decoded_sha256=${target_sha}"
+
+          if [[ "$target_size" -ne 172478 ]]; then
+            echo "Expected 172478 decoded bytes." >&2
+            exit 1
+          fi
+
+          if [[ "$target_sha" != "8ee7bee19783180ed85dce467494e6f55c7c9d977299d321a2fa8c75007898fa" ]]; then
+            echo "Decoded SHA-256 does not match the approved asset." >&2
+            exit 1
+          fi
+
           file "$target_file" | grep -F "Web/P image"
 
       - name: Commit verified binary and remove temporary transfer files
