@@ -1,0 +1,70 @@
+name: Import verified brand media
+
+on:
+  push:
+    branches:
+      - chatgpt/brand-communications-media-foundation
+    paths:
+      - wp-content/themes/gt-marketplace-theme/assets/media/.media-staging/READY
+
+permissions:
+  contents: write
+
+jobs:
+  import-media:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Decode and verify media
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          staging="wp-content/themes/gt-marketplace-theme/assets/media/.media-staging"
+          image_dir="wp-content/themes/gt-marketplace-theme/assets/images/media"
+          media_dir="wp-content/themes/gt-marketplace-theme/assets/media"
+          temp_dir="${RUNNER_TEMP}/gt-brand-media"
+          mkdir -p "$temp_dir" "$image_dir" "$media_dir"
+
+          cat "$staging"/panther-part-*.b64 > "$temp_dir/panther.b64"
+          cat "$staging"/office-part-*.b64 > "$temp_dir/office.b64"
+          cat "$staging"/intro-part-*.b64 > "$temp_dir/intro.b64"
+
+          base64 --decode "$temp_dir/panther.b64" > "$image_dir/gt-panther-monogram-reference.webp"
+          base64 --decode "$temp_dir/office.b64" > "$image_dir/garhy-office-command-center.webp"
+          base64 --decode "$temp_dir/intro.b64" > "$media_dir/garhy-tech-first-visit-intro.mp4"
+
+          test "$(stat -c '%s' "$image_dir/gt-panther-monogram-reference.webp")" -eq 7812
+          test "$(stat -c '%s' "$image_dir/garhy-office-command-center.webp")" -eq 27594
+          test "$(stat -c '%s' "$media_dir/garhy-tech-first-visit-intro.mp4")" -eq 25373
+
+          echo "350920d8eaa4c948a4b7ea5fc36e7d597e54dc6408730d651ec7ce69736fdc83  $image_dir/gt-panther-monogram-reference.webp" | sha256sum --check --strict
+          echo "93dbcb6784e4dd196281561c2247323e7f577f670b7f06bd559ed548d00a5adf  $image_dir/garhy-office-command-center.webp" | sha256sum --check --strict
+          echo "8ec7a7edb6900b95731156941d7a75eca9437d6b434eef383566de4e8862cf9a  $media_dir/garhy-tech-first-visit-intro.mp4" | sha256sum --check --strict
+
+          file "$image_dir/gt-panther-monogram-reference.webp" | grep -F "Web/P image"
+          file "$image_dir/garhy-office-command-center.webp" | grep -F "Web/P image"
+          file "$media_dir/garhy-tech-first-visit-intro.mp4" | grep -E "ISO Media|MP4"
+
+          rm -f "$image_dir/gt-panther-monogram-reference.jpg"
+
+      - name: Commit verified media and remove staging transport
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git rm -r "wp-content/themes/gt-marketplace-theme/assets/media/.media-staging"
+          git rm ".github/workflows/brand-media-import.yml"
+          git add \
+            "wp-content/themes/gt-marketplace-theme/assets/images/media/gt-panther-monogram-reference.webp" \
+            "wp-content/themes/gt-marketplace-theme/assets/images/media/garhy-office-command-center.webp" \
+            "wp-content/themes/gt-marketplace-theme/assets/media/garhy-tech-first-visit-intro.mp4"
+          git add -u "wp-content/themes/gt-marketplace-theme/assets/images/media"
+          git commit -m "feat(media): import verified optimized brand assets"
+          git push origin HEAD:${{ github.ref_name }}
