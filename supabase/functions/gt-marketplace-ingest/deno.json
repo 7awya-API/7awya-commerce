@@ -2,5 +2,8 @@
   "compilerOptions": {
     "strict": true,
     "lib": ["deno.ns", "dom", "dom.iterable"]
+  },
+  "tasks": {
+    "check": "deno fmt --check index.ts handler.ts handler_test.ts && deno lint index.ts handler.ts handler_test.ts && deno check index.ts handler.ts handler_test.ts && deno test handler_test.ts"
   }
 }
