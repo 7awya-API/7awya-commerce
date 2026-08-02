@@ -4,7 +4,15 @@ export default {
   trailingComma: 'all',
   overrides: [
     {
-      files: '**/*.js',
+      files: '*.js',
+      options: {
+        printWidth: 80,
+        trailingComma: 'es5',
+        useTabs: true,
+      },
+    },
+    {
+      files: 'wp-content/themes/gt-marketplace-theme/assets/js/communications.js',
       options: {
         printWidth: 80,
         trailingComma: 'es5',
