@@ -33,9 +33,12 @@ jobs:
           brand_dir="wp-content/themes/gt-marketplace-theme/assets/images/brand"
           source_file="${brand_dir}/gt-marketplace-official-logo.webp.b64"
           target_file="${brand_dir}/gt-marketplace-official-logo.webp"
+          normalized_file="${RUNNER_TEMP}/gt-marketplace-official-logo.normalized.b64"
 
           test -f "$source_file"
-          base64 --decode "$source_file" > "$target_file"
+          LC_ALL=C tr -cd 'A-Za-z0-9+/=' < "$source_file" > "$normalized_file"
+          test "$(stat -c '%s' "$normalized_file")" -eq 229972
+          base64 --decode "$normalized_file" > "$target_file"
           test "$(stat -c '%s' "$target_file")" -eq 172478
           echo "8ee7bee19783180ed85dce467494e6f55c7c9d977299d321a2fa8c75007898fa  $target_file" | sha256sum --check --strict
           file "$target_file" | grep -F "Web/P image"
