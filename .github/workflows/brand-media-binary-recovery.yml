@@ -1,0 +1,126 @@
+name: Verify existing owner media binaries
+
+on:
+  push:
+    branches:
+      - chatgpt/brand-communications-media-foundation
+    paths:
+      - wp-content/themes/gt-marketplace-theme/assets/media/.binary-recovery-ready
+
+permissions:
+  contents: write
+
+jobs:
+  recover:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Decode and normalize existing owner binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          theme="wp-content/themes/gt-marketplace-theme"
+          image_dir="$theme/assets/images/media"
+          media_dir="$theme/assets/media"
+          temp="${RUNNER_TEMP}/gt-binary-recovery"
+          mkdir -p "$temp" "$image_dir" "$media_dir"
+
+          panther_source="$image_dir/gt-panther-monogram-reference.jpg"
+          office_source="$image_dir/garhy-office-command-center.webp"
+          video_source="$media_dir/garhy-tech-first-visit-intro.mp4"
+
+          test -f "$panther_source"
+          test -f "$office_source"
+          test -f "$video_source"
+
+          ffmpeg -hide_banner -loglevel error -i "$panther_source" -frames:v 1 -f null -
+          ffmpeg -hide_banner -loglevel error -i "$office_source" -frames:v 1 -f null -
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$video_source" >/dev/null
+
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "$panther_source" \
+            -vf "scale=768:768:force_original_aspect_ratio=decrease,pad=768:768:(ow-iw)/2:(oh-ih)/2:black" \
+            -frames:v 1 -c:v libwebp -quality 78 -compression_level 6 \
+            "$temp/panther.webp"
+
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "$office_source" \
+            -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:black" \
+            -frames:v 1 -c:v libwebp -quality 72 -compression_level 6 \
+            "$temp/office.webp"
+
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "$video_source" -t 3.5 \
+            -vf "scale=192:342:force_original_aspect_ratio=decrease,pad=192:342:(ow-iw)/2:(oh-ih)/2:black,fps=10" \
+            -an -c:v libx264 -preset veryslow -crf 36 -pix_fmt yuv420p -movflags +faststart \
+            "$temp/intro.mp4"
+
+          ffmpeg -hide_banner -loglevel error -i "$temp/panther.webp" -frames:v 1 -f null -
+          ffmpeg -hide_banner -loglevel error -i "$temp/office.webp" -frames:v 1 -f null -
+          duration="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$temp/intro.mp4")"
+
+          mv "$temp/panther.webp" "$image_dir/gt-panther-monogram-reference.webp"
+          mv "$temp/office.webp" "$image_dir/garhy-office-command-center.webp"
+          mv "$temp/intro.mp4" "$video_source"
+
+          panther_bytes="$(stat -c '%s' "$image_dir/gt-panther-monogram-reference.webp")"
+          office_bytes="$(stat -c '%s' "$image_dir/garhy-office-command-center.webp")"
+          video_bytes="$(stat -c '%s' "$video_source")"
+          panther_sha="$(sha256sum "$image_dir/gt-panther-monogram-reference.webp" | cut -d ' ' -f 1)"
+          office_sha="$(sha256sum "$image_dir/garhy-office-command-center.webp" | cut -d ' ' -f 1)"
+          video_sha="$(sha256sum "$video_source" | cut -d ' ' -f 1)"
+
+          python - "$panther_bytes" "$panther_sha" "$office_bytes" "$office_sha" "$video_bytes" "$video_sha" "$duration" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          pb, ps, ob, os, vb, vs, duration = sys.argv[1:]
+          manifest = {
+              "panther": {
+                  "path": "assets/images/media/gt-panther-monogram-reference.webp",
+                  "bytes": int(pb),
+                  "sha256": ps,
+                  "role": "decorative owner-supplied reference; not the official logo",
+              },
+              "office": {
+                  "path": "assets/images/media/garhy-office-command-center.webp",
+                  "bytes": int(ob),
+                  "sha256": os,
+                  "role": "communications background",
+              },
+              "intro": {
+                  "path": "assets/media/garhy-tech-first-visit-intro.mp4",
+                  "bytes": int(vb),
+                  "sha256": vs,
+                  "duration_seconds": float(duration),
+                  "audio": False,
+                  "source": "owner-uploaded repository binary",
+              },
+          }
+          Path('wp-content/themes/gt-marketplace-theme/assets/media/brand-media-manifest.json').write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+          )
+          PY
+
+          rm "$panther_source"
+
+      - name: Commit normalized owner media
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf wp-content/themes/gt-marketplace-theme/assets/media/.media-staging
+          git rm -f \
+            wp-content/themes/gt-marketplace-theme/assets/media/.binary-recovery-ready \
+            .github/workflows/brand-media-binary-recovery.yml \
+            .github/workflows/brand-media-import.yml \
+            .github/workflows/brand-media-recovery.yml || true
+          git add -A
+          git commit -m "feat(media): normalize verified owner media binaries"
+          git push origin HEAD:${{ github.ref_name }}
