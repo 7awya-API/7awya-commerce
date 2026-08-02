@@ -4,7 +4,7 @@ export default {
   trailingComma: 'all',
   overrides: [
     {
-      files: '*.js',
+      files: '**/*.js',
       options: {
         printWidth: 80,
         trailingComma: 'es5',
