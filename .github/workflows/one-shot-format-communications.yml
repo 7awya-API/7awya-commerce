@@ -1,0 +1,41 @@
+name: One-shot format communications
+
+on:
+  push:
+    branches:
+      - chatgpt/brand-communications-media-foundation
+    paths:
+      - .github/.format-communications-ready
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Format the communications runtime
+        run: npx prettier --write wp-content/themes/gt-marketplace-theme/assets/js/communications.js
+
+      - name: Commit formatted source and remove one-shot transport
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/.format-communications-ready .github/workflows/one-shot-format-communications.yml
+          git add wp-content/themes/gt-marketplace-theme/assets/js/communications.js
+          git commit -m "fix(js): apply canonical Prettier formatting"
+          git push origin HEAD:${{ github.ref_name }}
