@@ -6,6 +6,7 @@ required=(
   .github/CODEOWNERS
   .github/dependabot.yml
   .github/workflows/codeql.yml
+  phpcs.xml.dist
   wp-content/mu-plugins/gt-marketplace-security.php
   deploy/cloudflare-security-baseline.md
   deploy/wordpress-production-hardening.md
@@ -21,13 +22,20 @@ done
 
 php -l wp-content/mu-plugins/gt-marketplace-security.php
 
+grep -Fq '<file>wp-content/mu-plugins</file>' phpcs.xml.dist
 grep -Fq 'Content-Security-Policy' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'X-Content-Type-Options' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'DISALLOW_FILE_EDIT' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'xmlrpc_enabled' wp-content/mu-plugins/gt-marketplace-security.php
+grep -Fq 'xmlrpc_methods' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'rest_endpoints' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'force row level security' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
 grep -Fq 'service_role' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
+
+if grep -Fq 'payment=(self)' wp-content/mu-plugins/gt-marketplace-security.php; then
+  printf 'ERROR: the application header policy must not restrict payment providers implicitly.\n' >&2
+  exit 1
+fi
 
 if git ls-files | grep -E '(^|/)(\.env|wp-config\.php|id_rsa|id_ed25519)$'; then
   printf 'ERROR: a forbidden local secret/configuration file is tracked.\n' >&2
