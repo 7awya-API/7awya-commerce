@@ -31,10 +31,16 @@ checksum_file="${backup_file}.sha256"
 )
 
 archive_list='/tmp/gt-uploads-archive-list.txt'
+archive_verbose='/tmp/gt-uploads-archive-verbose.txt'
 test_dir='/tmp/gt-uploads-restore-test'
-rm -rf "$archive_list" "$test_dir"
+rm -rf "$archive_list" "$archive_verbose" "$test_dir"
 
 tar -tzf "$backup_file" > "$archive_list"
+tar -tvzf "$backup_file" > "$archive_verbose"
+
+if grep -Eq '^[^d-]' "$archive_verbose"; then
+  fail 'uploads archive contains a link or special filesystem entry.'
+fi
 
 while IFS= read -r entry; do
   case "$entry" in
@@ -52,14 +58,14 @@ if find "$test_dir" -type l -print -quit | grep -q .; then
 fi
 
 if find "$test_dir" -type f \
-  \( -name '*.php' -o -name '*.php3' -o -name '*.php4' -o -name '*.php5' \
-     -o -name '*.php7' -o -name '*.php8' -o -name '*.phtml' -o -name '*.phar' \) \
+  \( -iname '*.php' -o -iname '*.php3' -o -iname '*.php4' -o -iname '*.php5' \
+     -o -iname '*.php7' -o -iname '*.php8' -o -iname '*.phtml' -o -iname '*.phar' \) \
   -print -quit | grep -q .; then
   fail 'uploads archive contains an executable PHP-family file.'
 fi
 
 find "$uploads_dir" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 tar -xzf "$backup_file" -C "$uploads_dir"
-rm -rf "$archive_list" "$test_dir"
+rm -rf "$archive_list" "$archive_verbose" "$test_dir"
 
 printf 'Uploads restore completed from %s.\n' "$backup_name"
