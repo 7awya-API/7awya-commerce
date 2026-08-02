@@ -9,10 +9,17 @@ permissions:
 jobs:
   packages:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Install archive tools
         run: sudo apt-get update && sudo apt-get install -y zip unzip
-      - run: bash scripts/package-release.sh
-      - run: test -f dist/gt-marketplace-theme.zip
-      - run: test -f dist/gt-marketplace-core.zip
+      - name: Build release packages
+        run: bash scripts/package-release.sh
+      - name: Verify release artifacts
+        run: |
+          test -f dist/gt-marketplace-theme.zip
+          test -f dist/gt-marketplace-core.zip
+          test -f dist/SHA256SUMS
+          cd dist
+          sha256sum --check --strict SHA256SUMS
