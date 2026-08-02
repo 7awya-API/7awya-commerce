@@ -30,6 +30,30 @@ function gt_marketplace_security_option_enabled( string $constant_name ): bool {
 }
 
 /**
+ * Determine whether PHP or the origin already supplied a response header.
+ */
+function gt_marketplace_security_header_exists( string $header_name ): bool {
+    $prefix = strtolower( $header_name ) . ':';
+
+    foreach ( headers_list() as $header ) {
+        if ( str_starts_with( strtolower( $header ), $prefix ) ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Add a response header only when the origin has not supplied a stronger one.
+ */
+function gt_marketplace_security_add_header( string $name, string $value ): void {
+    if ( ! gt_marketplace_security_header_exists( $name ) ) {
+        header( $name . ': ' . $value, true );
+    }
+}
+
+/**
  * Emit a conservative set of browser security headers.
  */
 function gt_marketplace_send_security_headers(): void {
@@ -38,15 +62,33 @@ function gt_marketplace_send_security_headers(): void {
     }
 
     header_remove( 'X-Powered-By' );
-    header( 'X-Content-Type-Options: nosniff', true );
-    header( 'X-Frame-Options: SAMEORIGIN', true );
-    header( 'Referrer-Policy: strict-origin-when-cross-origin', true );
-    header( 'X-Permitted-Cross-Domain-Policies: none', true );
-    header( 'Permissions-Policy: camera=(), microphone=(), usb=(), geolocation=(self), payment=(self)', true );
-    header( "Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'", true );
+    gt_marketplace_security_add_header( 'X-Content-Type-Options', 'nosniff' );
+    gt_marketplace_security_add_header( 'X-Frame-Options', 'SAMEORIGIN' );
+    gt_marketplace_security_add_header(
+        'Referrer-Policy',
+        'strict-origin-when-cross-origin'
+    );
+    gt_marketplace_security_add_header(
+        'X-Permitted-Cross-Domain-Policies',
+        'none'
+    );
+    gt_marketplace_security_add_header(
+        'Permissions-Policy',
+        'camera=(), microphone=(), usb=(), geolocation=(self)'
+    );
+    gt_marketplace_security_add_header(
+        'Content-Security-Policy',
+        "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    );
 
-    if ( is_ssl() && gt_marketplace_security_option_enabled( 'GT_MARKETPLACE_ENABLE_HSTS' ) ) {
-        header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains', true );
+    if (
+        is_ssl()
+        && gt_marketplace_security_option_enabled( 'GT_MARKETPLACE_ENABLE_HSTS' )
+    ) {
+        gt_marketplace_security_add_header(
+            'Strict-Transport-Security',
+            'max-age=31536000; includeSubDomains'
+        );
     }
 }
 add_action( 'send_headers', 'gt_marketplace_send_security_headers', 100 );
@@ -62,6 +104,21 @@ function gt_marketplace_filter_xmlrpc_enabled( bool $enabled ): bool {
     return false;
 }
 add_filter( 'xmlrpc_enabled', 'gt_marketplace_filter_xmlrpc_enabled' );
+
+/**
+ * Remove every XML-RPC method unless an audited integration explicitly opts in.
+ *
+ * @param array<string, callable> $methods Registered XML-RPC methods.
+ * @return array<string, callable>
+ */
+function gt_marketplace_filter_xmlrpc_methods( array $methods ): array {
+    if ( gt_marketplace_security_option_enabled( 'GT_MARKETPLACE_ENABLE_XMLRPC' ) ) {
+        return $methods;
+    }
+
+    return array();
+}
+add_filter( 'xmlrpc_methods', 'gt_marketplace_filter_xmlrpc_methods', PHP_INT_MAX );
 
 /**
  * Remove the pingback discovery header when XML-RPC is disabled.
@@ -89,7 +146,13 @@ function gt_marketplace_filter_rest_endpoints( array $endpoints ): array {
         return $endpoints;
     }
 
-    foreach ( array( '/wp/v2/users', '/wp/v2/users/(?P<id>[\d]+)', '/wp/v2/users/me' ) as $route ) {
+    $protected_routes = array(
+        '/wp/v2/users',
+        '/wp/v2/users/(?P<id>[\d]+)',
+        '/wp/v2/users/me',
+    );
+
+    foreach ( $protected_routes as $route ) {
         unset( $endpoints[ $route ] );
     }
 
@@ -101,10 +164,13 @@ add_filter( 'rest_endpoints', 'gt_marketplace_filter_rest_endpoints' );
  * Prevent numeric author-query enumeration for unauthenticated visitors.
  */
 function gt_marketplace_block_author_enumeration(): void {
+    // This public routing guard cannot use a nonce because it rejects a GET probe.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     if ( is_user_logged_in() || ! isset( $_GET['author'] ) ) {
         return;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
     $author = sanitize_text_field( wp_unslash( $_GET['author'] ) );
 
     if ( '' === $author || ! ctype_digit( $author ) ) {
@@ -126,7 +192,10 @@ add_action( 'template_redirect', 'gt_marketplace_block_author_enumeration', 0 );
  * Avoid revealing whether a username or email address exists.
  */
 function gt_marketplace_generic_login_error(): string {
-    return esc_html__( 'Authentication failed. Verify your credentials and try again.', 'gt-marketplace-theme' );
+    return esc_html__(
+        'Authentication failed. Verify your credentials and try again.',
+        'gt-marketplace-theme'
+    );
 }
 add_filter( 'login_errors', 'gt_marketplace_generic_login_error' );
 
