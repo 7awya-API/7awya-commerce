@@ -30,13 +30,36 @@ checksum_file="${backup_file}.sha256"
   sha256sum -c "$(basename "$checksum_file")" >/dev/null
 )
 
+archive_list='/tmp/gt-uploads-archive-list.txt'
 test_dir='/tmp/gt-uploads-restore-test'
-rm -rf "$test_dir"
+rm -rf "$archive_list" "$test_dir"
+
+tar -tzf "$backup_file" > "$archive_list"
+
+while IFS= read -r entry; do
+  case "$entry" in
+    /*|../*|*/../*|*/..)
+      fail 'uploads archive contains an unsafe traversal path.'
+      ;;
+  esac
+done < "$archive_list"
+
 mkdir -p "$test_dir"
 tar -xzf "$backup_file" -C "$test_dir"
-rm -rf "$test_dir"
+
+if find "$test_dir" -type l -print -quit | grep -q .; then
+  fail 'uploads archive contains a symbolic link.'
+fi
+
+if find "$test_dir" -type f \
+  \( -name '*.php' -o -name '*.php3' -o -name '*.php4' -o -name '*.php5' \
+     -o -name '*.php7' -o -name '*.php8' -o -name '*.phtml' -o -name '*.phar' \) \
+  -print -quit | grep -q .; then
+  fail 'uploads archive contains an executable PHP-family file.'
+fi
 
 find "$uploads_dir" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 tar -xzf "$backup_file" -C "$uploads_dir"
+rm -rf "$archive_list" "$test_dir"
 
 printf 'Uploads restore completed from %s.\n' "$backup_name"
