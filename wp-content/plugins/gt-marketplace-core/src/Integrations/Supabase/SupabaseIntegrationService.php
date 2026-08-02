@@ -44,11 +44,10 @@ final class SupabaseIntegrationService implements ServiceInterface {
     /**
      * Dispatch an explicitly requested integration event.
      *
-     * No WooCommerce event is exported automatically during foundation work.
-     *
      * @param array<string, mixed> $event Event envelope.
+     * @return array<string, mixed>|WP_Error
      */
-    public function dispatch( array $event, string $idempotencyKey ): void {
+    public function dispatch( array $event, string $idempotencyKey ): array|WP_Error {
         $result = $this->client->send( $event, $idempotencyKey );
 
         if ( $result instanceof WP_Error ) {
@@ -58,7 +57,8 @@ final class SupabaseIntegrationService implements ServiceInterface {
                 $event,
                 $idempotencyKey
             );
-            return;
+
+            return $result;
         }
 
         do_action(
@@ -67,5 +67,7 @@ final class SupabaseIntegrationService implements ServiceInterface {
             $event,
             $idempotencyKey
         );
+
+        return $result;
     }
 }
