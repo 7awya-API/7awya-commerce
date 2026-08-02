@@ -69,6 +69,13 @@ if ( ! defined( 'GT_MARKETPLACE_ENABLE_HSTS' ) ) {
     define( 'GT_MARKETPLACE_ENABLE_HSTS', '1' === getenv( 'GT_ENABLE_HSTS' ) );
 }
 
+if ( ! defined( 'GT_MARKETPLACE_SUPABASE_EXPORT_ENABLED' ) ) {
+    define(
+        'GT_MARKETPLACE_SUPABASE_EXPORT_ENABLED',
+        '1' === getenv( 'GT_ENABLE_SUPABASE_EXPORT' )
+    );
+}
+
 $gt_supabase_secret_file = '/run/secrets/supabase_webhook_secret';
 
 if (
