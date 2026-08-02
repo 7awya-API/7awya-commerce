@@ -1,0 +1,26 @@
+.gt-communications-hub__media {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(3, 4, 5, 0.96) 0%,
+      rgba(3, 4, 5, 0.82) 48%,
+      rgba(3, 4, 5, 0.5) 100%
+    ),
+    url('../images/media/garhy-office-command-center.webp') center / cover no-repeat;
+}
+
+.gt-communications-hub::before {
+  background-image: url('../images/media/gt-panther-monogram-reference.webp');
+}
+
+.gt-first-visit-intro__control {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-first-visit-intro__dialog {
+    background:
+      linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.4)),
+      url('../images/media/garhy-office-command-center.webp') center / cover no-repeat;
+  }
+}
