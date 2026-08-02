@@ -11,6 +11,7 @@ required=(
   CODEX_START_HERE.md
   CODEX_TASKS/00_MASTER_IMPLEMENTATION_PLAN.md
   CODEX_TASKS/01_FOUNDATION.md
+  scripts/check-communications-media.php
   wp-content/themes/gt-marketplace-theme/style.css
   wp-content/themes/gt-marketplace-theme/theme.json
   wp-content/themes/gt-marketplace-theme/templates/index.html
@@ -20,6 +21,7 @@ required=(
   wp-content/themes/gt-marketplace-theme/templates/archive.html
   wp-content/themes/gt-marketplace-theme/templates/search.html
   wp-content/themes/gt-marketplace-theme/templates/404.html
+  wp-content/themes/gt-marketplace-theme/assets/media/embedded/manifest.json
   wp-content/plugins/gt-marketplace-core/gt-marketplace-core.php
   wp-content/plugins/gt-marketplace-core/src/Plugin.php
 )
@@ -38,8 +40,13 @@ if grep -RIn --include='*.html' '<?php' wp-content/themes/gt-marketplace-theme/t
   exit 1
 fi
 
+while IFS= read -r -d '' script; do
+  bash -n "$script"
+done < <(find scripts -type f -name '*.sh' -print0)
+
 bash scripts/check-domain.sh
 bash scripts/check-secrets.sh
+php scripts/check-communications-media.php
 
 php -r '
 $files = array_merge(
@@ -53,7 +60,11 @@ foreach ($files as $file) {
 }
 '
 
-find wp-content tests -name '*.php' -print0 | xargs -0 -n1 php -l
+find wp-content tests scripts -name '*.php' -print0 | xargs -0 -n1 php -l
+
+if command -v node >/dev/null 2>&1; then
+  find wp-content -name '*.js' -print0 | xargs -0 -n1 node --check
+fi
 
 if (( structural_only )); then
   printf 'Structural validation: PASS\n'
