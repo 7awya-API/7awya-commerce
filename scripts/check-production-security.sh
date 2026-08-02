@@ -5,7 +5,7 @@ required=(
   SECURITY.md
   .github/CODEOWNERS
   .github/dependabot.yml
-  .github/workflows/codeql.yml
+  .github/workflows/production-security.yml
   phpcs.xml.dist
   wp-content/mu-plugins/gt-marketplace-security.php
   deploy/cloudflare-security-baseline.md
@@ -31,6 +31,7 @@ grep -Fq 'xmlrpc_methods' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'rest_endpoints' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'force row level security' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
 grep -Fq 'service_role' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
+grep -Fq 'package-ecosystem: github-actions' .github/dependabot.yml
 
 if grep -Fq 'payment=(self)' wp-content/mu-plugins/gt-marketplace-security.php; then
   printf 'ERROR: the application header policy must not restrict payment providers implicitly.\n' >&2
