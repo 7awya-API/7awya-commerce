@@ -22,6 +22,7 @@ Thumbs.db
 .vscode/
 
 deploy/production/.env.production
+deploy/production/.current-release
 deploy/production/secrets/*
 !deploy/production/secrets/README.md
 deploy/production/vendor/*
