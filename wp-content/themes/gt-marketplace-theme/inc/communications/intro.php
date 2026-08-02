@@ -15,7 +15,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Render the first-visit intro film from verified embedded media.
  */
 function gt_marketplace_render_first_visit_intro(): void {
-    if ( is_admin() || wp_doing_ajax() ) {
+    if (
+        is_admin()
+        || wp_doing_ajax()
+        || ! is_front_page()
+        || is_feed()
+        || is_embed()
+    ) {
         return;
     }
 
@@ -26,8 +32,8 @@ function gt_marketplace_render_first_visit_intro(): void {
     }
     ?>
     <div class="gt-first-visit-intro" data-gt-first-visit-intro data-storage-key="gtMarketplaceIntro:v2" hidden>
-        <div class="gt-first-visit-intro__backdrop"></div>
-        <section class="gt-first-visit-intro__dialog" role="dialog" aria-modal="true" aria-labelledby="gt-first-visit-intro-title">
+        <div class="gt-first-visit-intro__backdrop" aria-hidden="true"></div>
+        <section class="gt-first-visit-intro__dialog" role="dialog" aria-modal="true" aria-labelledby="gt-first-visit-intro-title" aria-describedby="gt-first-visit-intro-description">
             <video
                 class="gt-first-visit-intro__video"
                 data-gt-intro-video
@@ -36,11 +42,11 @@ function gt_marketplace_render_first_visit_intro(): void {
                 muted
                 preload="none"
             ></video>
-            <div class="gt-first-visit-intro__shade"></div>
+            <div class="gt-first-visit-intro__shade" aria-hidden="true"></div>
             <div class="gt-first-visit-intro__content">
                 <span>GARHY TECH</span>
                 <h2 id="gt-first-visit-intro-title">Technology · Trust · Trade</h2>
-                <p>مرحبًا بك في منظومة رقمية تُبنى باحتراف للأعمال والتجارة والتقنية.</p>
+                <p id="gt-first-visit-intro-description">مرحبًا بك في منظومة رقمية تُبنى باحتراف للأعمال والتجارة والتقنية.</p>
             </div>
             <div class="gt-first-visit-intro__controls">
                 <button type="button" class="gt-first-visit-intro__skip" data-gt-intro-skip>
