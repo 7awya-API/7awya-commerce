@@ -12,6 +12,8 @@ namespace GarhyTech\Marketplace\Integrations\Supabase;
 final class Configuration {
     public const URL_CONSTANT    = 'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL';
     public const SECRET_CONSTANT = 'GT_MARKETPLACE_SUPABASE_WEBHOOK_SECRET';
+    public const APPROVED_HOST   = 'mtbnoqqfhpplpgzzgnth.supabase.co';
+    public const APPROVED_PATH   = '/functions/v1/gt-marketplace-ingest';
 
     public function endpoint(): string {
         if ( ! defined( self::URL_CONSTANT ) ) {
@@ -33,7 +35,7 @@ final class Configuration {
         $endpoint = $this->endpoint();
         $secret   = $this->secret();
 
-        if ( strlen( $secret ) < 32 ) {
+        if ( strlen( $secret ) < 32 || strlen( $secret ) > 512 ) {
             return false;
         }
 
@@ -47,7 +49,12 @@ final class Configuration {
         $path   = rtrim( (string) ( $parts['path'] ?? '' ), '/' );
 
         return 'https' === $scheme
-            && str_ends_with( $host, '.supabase.co' )
-            && '/functions/v1/gt-marketplace-ingest' === $path;
+            && self::APPROVED_HOST === $host
+            && self::APPROVED_PATH === $path
+            && ! isset( $parts['user'] )
+            && ! isset( $parts['pass'] )
+            && ! isset( $parts['port'] )
+            && ! isset( $parts['query'] )
+            && ! isset( $parts['fragment'] );
     }
 }
