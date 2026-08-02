@@ -2,6 +2,11 @@ name: Phase 04 official logo import
 
 on:
   workflow_dispatch:
+  pull_request:
+    types: [synchronize]
+    paths:
+      - .github/workflows/phase-04-logo-import.yml
+      - wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64
   push:
     branches:
       - chatgpt/phase-04-homepage-merchandising
@@ -19,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Decode and verify approved logo
         shell: bash
@@ -37,6 +42,8 @@ jobs:
 
       - name: Commit verified binary and remove temporary transfer files
         shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
           brand_dir="wp-content/themes/gt-marketplace-theme/assets/images/brand"
@@ -54,4 +61,4 @@ jobs:
             "${brand_dir}/gt-marketplace-official-logo.webp"
 
           git commit -m "feat(brand): add verified official GT Marketplace logo"
-          git push origin HEAD:${{ github.ref_name }}
+          git push origin "HEAD:${TARGET_BRANCH}"
