@@ -41,8 +41,8 @@ validate_source() {
   fi
 
   if find "$source_dir" -type f \
-    \( -name '*.php' -o -name '*.php3' -o -name '*.php4' -o -name '*.php5' \
-       -o -name '*.php7' -o -name '*.php8' -o -name '*.phtml' -o -name '*.phar' \) \
+    \( -iname '*.php' -o -iname '*.php3' -o -iname '*.php4' -o -iname '*.php5' \
+       -o -iname '*.php7' -o -iname '*.php8' -o -iname '*.phtml' -o -iname '*.phar' \) \
     -print -quit | grep -q .; then
     printf 'ERROR: uploads contain an executable PHP-family file; backup aborted.\n' >&2
     return 1
