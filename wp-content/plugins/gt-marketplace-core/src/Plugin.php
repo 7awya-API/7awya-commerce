@@ -12,6 +12,7 @@ namespace GarhyTech\Marketplace;
 use GarhyTech\Marketplace\Api\RestNamespace;
 use GarhyTech\Marketplace\Infrastructure\ServiceRegistry;
 use GarhyTech\Marketplace\Integrations\Supabase\SupabaseIntegrationService;
+use GarhyTech\Marketplace\Integrations\WooCommerce\SupabaseOrderEventExporter;
 use GarhyTech\Marketplace\Integrations\WooCommerce\WooCommerceIntegration;
 use GarhyTech\Marketplace\Localization\LocalizationService;
 use GarhyTech\Marketplace\Support\Requirements;
@@ -44,10 +45,11 @@ final class Plugin {
      * Boot services when requirements are available.
      */
     public static function boot(): void {
+        $supabase  = new SupabaseIntegrationService();
         $foundation = new ServiceRegistry();
         $foundation->add( new LocalizationService() );
         $foundation->add( new RestNamespace() );
-        $foundation->add( new SupabaseIntegrationService() );
+        $foundation->add( $supabase );
         $foundation->registerAll();
 
         if ( ! Requirements::isWooCommerceAvailable() ) {
@@ -57,6 +59,7 @@ final class Plugin {
 
         $commerce = new ServiceRegistry();
         $commerce->add( new WooCommerceIntegration() );
+        $commerce->add( new SupabaseOrderEventExporter( $supabase ) );
         $commerce->registerAll();
 
         do_action( 'gt_marketplace_core_loaded' );
