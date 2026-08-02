@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+required=(
+  SECURITY.md
+  .github/CODEOWNERS
+  .github/dependabot.yml
+  .github/workflows/codeql.yml
+  wp-content/mu-plugins/gt-marketplace-security.php
+  deploy/cloudflare-security-baseline.md
+  deploy/wordpress-production-hardening.md
+  supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
+)
+
+for file in "${required[@]}"; do
+  test -s "$file" || {
+    printf 'ERROR: required security file is missing or empty: %s\n' "$file" >&2
+    exit 1
+  }
+done
+
+php -l wp-content/mu-plugins/gt-marketplace-security.php
+
+grep -Fq 'Content-Security-Policy' wp-content/mu-plugins/gt-marketplace-security.php
+grep -Fq 'X-Content-Type-Options' wp-content/mu-plugins/gt-marketplace-security.php
+grep -Fq 'DISALLOW_FILE_EDIT' wp-content/mu-plugins/gt-marketplace-security.php
+grep -Fq 'xmlrpc_enabled' wp-content/mu-plugins/gt-marketplace-security.php
+grep -Fq 'rest_endpoints' wp-content/mu-plugins/gt-marketplace-security.php
+grep -Fq 'force row level security' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
+grep -Fq 'service_role' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
+
+if git ls-files | grep -E '(^|/)(\.env|wp-config\.php|id_rsa|id_ed25519)$'; then
+  printf 'ERROR: a forbidden local secret/configuration file is tracked.\n' >&2
+  exit 1
+fi
+
+if git ls-files 'wp-content/**/*.map' | grep -q .; then
+  printf 'ERROR: production source maps must not be tracked under wp-content.\n' >&2
+  exit 1
+fi
+
+if git grep -InE 'sb_secret_[A-Za-z0-9_-]{20,}|(service_role|anon)[[:space:]]*[:=][[:space:]]*["'"'][A-Za-z0-9._-]{40,}' -- ':!scripts/check-production-security.sh'; then
+  printf 'ERROR: a Supabase elevated or legacy key appears to be tracked.\n' >&2
+  exit 1
+fi
+
+grep -Fq '"license": "UNLICENSED"' package.json
+
+printf 'Production security baseline: PASS\n'
