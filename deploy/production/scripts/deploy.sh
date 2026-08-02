@@ -98,22 +98,25 @@ wait_for_service() {
 rollback_required=false
 rollback_release() {
   local exit_code="$?"
-  trap - ERR INT TERM
+  trap - EXIT INT TERM
 
-  if [[ "$rollback_required" == true && -n "$previous_release" ]]; then
+  if (( exit_code != 0 )) && [[ "$rollback_required" == true && -n "$previous_release" ]]; then
     printf 'Deployment failed. Restoring application release %s...\n' "$previous_release" >&2
     compose stop cloudflared wp-cron uploads-backup wordpress >/dev/null 2>&1 || true
 
     if docker image inspect "gt-marketplace-wordpress:${previous_release}" >/dev/null 2>&1; then
       compose_for_release "$previous_release" up -d wordpress wp-cron backup uploads-backup cloudflared || true
     else
-      printf 'ERROR: previous image is unavailable; database and uploads backups remain intact for manual recovery.\n' >&2
+      printf 'ERROR: previous image is unavailable; verified database and uploads backups remain intact for manual recovery.\n' >&2
     fi
   fi
 
   exit "$exit_code"
 }
-trap rollback_release ERR INT TERM
+
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap rollback_release EXIT
 
 cd "$root_dir"
 
@@ -163,7 +166,7 @@ chmod 0600 "$state_tmp"
 mv "$state_tmp" "$release_state_file"
 
 rollback_required=false
-trap - ERR INT TERM
+trap - EXIT INT TERM
 
 compose ps
 printf 'GT Marketplace release %s deployed successfully.\n' "$target_release"
