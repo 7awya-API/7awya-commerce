@@ -2,6 +2,7 @@
 <ruleset name="GT Marketplace">
   <description>Hybrid WordPress security and compatibility rules for the PSR-4 GT Marketplace codebase.</description>
 
+  <file>wp-content/mu-plugins</file>
   <file>wp-content/plugins/gt-marketplace-core</file>
   <file>wp-content/themes/gt-marketplace-theme</file>
 
