@@ -1,11 +1,13 @@
 name: Phase 04 official logo import
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - chatgpt/phase-04-homepage-merchandising
     paths:
-      - wp-content/themes/gt-marketplace-theme/assets/images/brand/.logo-staging/part-019.b64
+      - .github/workflows/phase-04-logo-import.yml
+      - wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64
 
 permissions:
   contents: write
@@ -23,32 +25,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          staging_dir="wp-content/themes/gt-marketplace-theme/assets/images/brand/.logo-staging"
-          legacy_source="wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64"
-          target_file="wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp"
-          combined_file="${RUNNER_TEMP}/gt-marketplace-official-logo.b64"
+          brand_dir="wp-content/themes/gt-marketplace-theme/assets/images/brand"
+          source_file="${brand_dir}/gt-marketplace-official-logo.webp.b64"
+          target_file="${brand_dir}/gt-marketplace-official-logo.webp"
 
-          test "$(find "$staging_dir" -maxdepth 1 -type f -name 'part-*.b64' | wc -l)" -eq 20
-          cat "$staging_dir"/part-*.b64 > "$combined_file"
-          test "$(stat -c '%s' "$combined_file")" -eq 229972
-          base64 --decode "$combined_file" > "$target_file"
+          test -f "$source_file"
+          base64 --decode "$source_file" > "$target_file"
           test "$(stat -c '%s' "$target_file")" -eq 172478
           echo "8ee7bee19783180ed85dce467494e6f55c7c9d977299d321a2fa8c75007898fa  $target_file" | sha256sum --check --strict
           file "$target_file" | grep -F "Web/P image"
 
-          if [[ -f "$legacy_source" ]]; then
-            rm "$legacy_source"
-          fi
-
-      - name: Commit verified binary and remove staging files
+      - name: Commit verified binary and remove temporary transfer files
         shell: bash
         run: |
           set -euo pipefail
+          brand_dir="wp-content/themes/gt-marketplace-theme/assets/images/brand"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -r "wp-content/themes/gt-marketplace-theme/assets/images/brand/.logo-staging"
-          git rm -f "wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp.b64"
-          git rm ".github/workflows/phase-04-logo-import.yml"
-          git add "wp-content/themes/gt-marketplace-theme/assets/images/brand/gt-marketplace-official-logo.webp"
-          git commit -m "feat(brand): add approved official GT Marketplace logo"
+
+          rm -rf "${brand_dir}/.logo-staging"
+          rm -f "${brand_dir}/gt-marketplace-official-logo.webp.b64"
+          rm -f ".github/workflows/phase-04-logo-import.yml"
+
+          git add -A \
+            ".github/workflows/phase-04-logo-import.yml" \
+            "${brand_dir}/.logo-staging" \
+            "${brand_dir}/gt-marketplace-official-logo.webp.b64" \
+            "${brand_dir}/gt-marketplace-official-logo.webp"
+
+          git commit -m "feat(brand): add verified official GT Marketplace logo"
           git push origin HEAD:${{ github.ref_name }}
