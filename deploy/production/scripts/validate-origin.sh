@@ -28,6 +28,7 @@ required=(
   "$root_dir/scripts/wp-cron.sh"
   "$root_dir/scripts/bootstrap-wordpress.sh"
   "$root_dir/scripts/deploy.sh"
+  "$root_dir/scripts/restore-database.sh"
 )
 
 for file in "${required[@]}"; do
@@ -52,6 +53,8 @@ grep -Fq 'read_only: true' "$compose_file"
 grep -Fq 'WORDPRESS_DB_PASSWORD_FILE' "$compose_file"
 grep -Fq 'MARIADB_ROOT_PASSWORD_FILE' "$compose_file"
 grep -Fq 'GT_MARKETPLACE_SUPABASE_WEBHOOK_SECRET' "$root_dir/wordpress-config-extra.php"
+grep -Fq 'I_UNDERSTAND_THIS_OVERWRITES_DATABASE=YES' "$root_dir/scripts/restore-database.sh"
+grep -Fq 'database_ready=false' "$root_dir/scripts/restore-database.sh"
 
 if grep -Eq '^[[:space:]]+ports:' "$compose_file"; then
   fail 'production compose file must not publish host ports.'
