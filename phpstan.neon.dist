@@ -2,4 +2,7 @@ parameters:
   level: 6
   paths:
     - wp-content/plugins/gt-marketplace-core/src/Support/Requirements.php
+    - wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase
+  stubFiles:
+    - tests/stubs/wordpress.stub
   tmpDir: .cache/phpstan
