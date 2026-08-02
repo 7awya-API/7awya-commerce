@@ -13,8 +13,16 @@ use InvalidArgumentException;
 
 final class WebhookSigner {
     public function sign( string $timestamp, string $body, string $secret ): string {
-        if ( strlen( $secret ) < 32 ) {
-            throw new InvalidArgumentException( 'Webhook secret must contain at least 32 characters.' );
+        if ( 1 !== preg_match( '/^\d{10}$/', $timestamp ) ) {
+            throw new InvalidArgumentException( 'Webhook timestamp must be a ten-digit Unix timestamp.' );
+        }
+
+        if ( strlen( $secret ) < 32 || strlen( $secret ) > 512 ) {
+            throw new InvalidArgumentException( 'Webhook secret length is invalid.' );
+        }
+
+        if ( strlen( $body ) > 262144 ) {
+            throw new InvalidArgumentException( 'Webhook body exceeds the maximum signed size.' );
         }
 
         return 'sha256=' . hash_hmac( 'sha256', $timestamp . '.' . $body, $secret );
