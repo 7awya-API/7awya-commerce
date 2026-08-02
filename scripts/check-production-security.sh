@@ -39,7 +39,7 @@ if git ls-files 'wp-content/**/*.map' | grep -q .; then
   exit 1
 fi
 
-if git grep -InE 'sb_secret_[A-Za-z0-9_-]{20,}|(service_role|anon)[[:space:]]*[:=][[:space:]]*["'"'][A-Za-z0-9._-]{40,}' -- ':!scripts/check-production-security.sh'; then
+if git grep -InE 'sb_secret_[A-Za-z0-9_-]{20,}|(service_role|anon)[[:space:]]*[:=][[:space:]]*[A-Za-z0-9._-]{40,}' -- ':!scripts/check-production-security.sh'; then
   printf 'ERROR: a Supabase elevated or legacy key appears to be tracked.\n' >&2
   exit 1
 fi
