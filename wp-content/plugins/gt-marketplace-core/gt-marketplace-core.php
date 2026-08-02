@@ -21,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-const GT_MARKETPLACE_CORE_FILE = __FILE__;
-const GT_MARKETPLACE_CORE_PATH = __DIR__;
+const GT_MARKETPLACE_CORE_FILE    = __FILE__;
+const GT_MARKETPLACE_CORE_PATH    = __DIR__;
+const GT_MARKETPLACE_CORE_VERSION = '0.1.0';
 
 $autoload = GT_MARKETPLACE_CORE_PATH . '/vendor/autoload.php';
 if ( is_readable( $autoload ) ) {
