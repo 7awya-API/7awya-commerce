@@ -1,0 +1,380 @@
+[hidden] {
+  display: none !important;
+}
+
+.gt-communications-hub {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--wp--preset--color--gt-white);
+  background: var(--wp--preset--color--gt-carbon);
+}
+
+.gt-communications-hub__media {
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 4, 5, 0.96) 0%, rgba(3, 4, 5, 0.82) 48%, rgba(3, 4, 5, 0.5) 100%),
+    url('../images/media/garhy-office-command-center.jpg') center / cover no-repeat;
+  transform: scale(1.01);
+}
+
+.gt-communications-hub::before {
+  position: absolute;
+  z-index: -2;
+  inset-block: 0;
+  inset-inline-end: clamp(-7rem, -4vw, -2rem);
+  inline-size: min(44rem, 62vw);
+  content: '';
+  opacity: 0.16;
+  background: url('../images/media/gt-panther-monogram-reference.jpg') center / contain no-repeat;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.gt-communications-hub::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  background:
+    radial-gradient(circle at 80% 35%, rgba(214, 177, 94, 0.18), transparent 26rem),
+    linear-gradient(to bottom, transparent 45%, rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+.gt-communications-hub__inner {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+.gt-communications-hub--compact .gt-communications-hub__inner {
+  padding-block: clamp(3.2rem, 6vw, 5rem);
+}
+
+.gt-communications-hub__heading {
+  align-self: start;
+  max-inline-size: 34rem;
+}
+
+.gt-communications-hub__eyebrow {
+  display: inline-flex;
+  margin-block-end: 1rem;
+  color: var(--wp--preset--color--gt-gold-refined);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gt-communications-hub__heading h2 {
+  max-inline-size: 13ch;
+  margin-block: 0 1rem;
+  color: var(--wp--preset--color--gt-white);
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.gt-communications-hub__heading p {
+  margin: 0;
+  color: color-mix(in srgb, var(--wp--preset--color--gt-white) 72%, transparent);
+  line-height: 1.9;
+}
+
+.gt-communications-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-block-start: 1.7rem;
+}
+
+.gt-communications-social,
+.gt-communications-route__action,
+.gt-first-visit-intro__control {
+  inline-size: 3rem;
+  block-size: 3rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: var(--wp--preset--color--gt-white);
+  background: rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+}
+
+.gt-communications-social:hover,
+.gt-communications-social:focus-visible,
+.gt-communications-route__action:hover,
+.gt-communications-route__action:focus-visible,
+.gt-first-visit-intro__control:hover,
+.gt-first-visit-intro__control:focus-visible {
+  border-color: var(--wp--preset--color--gt-gold);
+  color: var(--wp--preset--color--gt-carbon);
+  background: var(--wp--preset--color--gt-gold);
+}
+
+.gt-communications-social svg,
+.gt-communications-route__action svg,
+.gt-first-visit-intro svg {
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gt-communications-social .is-filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.gt-communications-routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.gt-communications-route {
+  min-block-size: 8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--wp--custom--radius--large);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(16px);
+}
+
+.gt-communications-route h3 {
+  margin: 0 0 0.35rem;
+  color: var(--wp--preset--color--gt-white);
+  font-size: 0.95rem;
+}
+
+.gt-communications-route p {
+  margin: 0;
+  color: color-mix(in srgb, var(--wp--preset--color--gt-white) 62%, transparent);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.gt-communications-route__action {
+  flex: 0 0 auto;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
+.gt-communications-hub__system-note {
+  grid-column: 1 / -1;
+  margin: 1rem 0 0;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.12);
+  color: color-mix(in srgb, var(--wp--preset--color--gt-white) 62%, transparent);
+  font-size: 0.78rem;
+}
+
+.gt-first-visit-intro {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.gt-first-visit-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.gt-first-visit-intro__dialog {
+  position: relative;
+  inline-size: min(100%, 54rem);
+  block-size: min(92vh, 58rem);
+  overflow: hidden;
+  border: 1px solid rgba(214, 177, 94, 0.36);
+  border-radius: clamp(1rem, 3vw, 2rem);
+  background: #020202;
+  box-shadow: 0 50px 140px rgba(0, 0, 0, 0.72);
+}
+
+.gt-first-visit-intro__video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.gt-first-visit-intro__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.08), transparent 36%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent 58%);
+  pointer-events: none;
+}
+
+.gt-first-visit-intro__content {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 3rem);
+  inset-block-end: clamp(7.5rem, 14vh, 10rem);
+  max-inline-size: 37rem;
+  color: #fff;
+}
+
+.gt-first-visit-intro__content > span {
+  color: var(--wp--preset--color--gt-gold-refined);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+}
+
+.gt-first-visit-intro__content h2 {
+  margin-block: 0.6rem 0.8rem;
+  color: #fff;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.gt-first-visit-intro__content p {
+  max-inline-size: 32rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.8;
+}
+
+.gt-first-visit-intro__controls {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 3rem);
+  inset-block-end: clamp(1.25rem, 4vw, 2.4rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gt-first-visit-intro__control {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+}
+
+.gt-first-visit-intro__control-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.gt-first-visit-intro__skip {
+  min-block-size: 3.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding-inline: 1.2rem;
+  border: 0;
+  border-radius: var(--wp--custom--radius--medium);
+  color: var(--wp--preset--color--gt-carbon);
+  background: var(--wp--preset--color--gt-gold);
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.gt-first-visit-intro__skip:hover,
+.gt-first-visit-intro__skip:focus-visible {
+  background: var(--wp--preset--color--gt-gold-refined);
+}
+
+html[dir='rtl'] .gt-first-visit-intro__skip svg {
+  transform: scaleX(-1);
+}
+
+body.gt-intro-open {
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .gt-communications-hub__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .gt-communications-hub__heading h2 {
+    max-inline-size: 16ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .gt-communications-hub::before {
+    inset-inline-end: -12rem;
+    inline-size: 30rem;
+    opacity: 0.1;
+  }
+
+  .gt-communications-routes {
+    grid-template-columns: 1fr;
+  }
+
+  .gt-communications-hub--compact .gt-communications-route:nth-child(n + 4) {
+    display: none;
+  }
+
+  .gt-first-visit-intro {
+    padding: 0;
+  }
+
+  .gt-first-visit-intro__dialog {
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .gt-first-visit-intro__content h2 {
+    max-inline-size: 9ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-first-visit-intro__video {
+    display: none;
+  }
+
+  .gt-first-visit-intro__dialog {
+    background:
+      linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.4)),
+      url('../images/media/garhy-office-command-center.jpg') center / cover no-repeat;
+  }
+}
+
+@media (forced-colors: active) {
+  .gt-communications-hub,
+  .gt-first-visit-intro__dialog {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .gt-communications-route,
+  .gt-communications-social,
+  .gt-communications-route__action,
+  .gt-first-visit-intro__control,
+  .gt-first-visit-intro__skip {
+    border: 1px solid ButtonText;
+  }
+}
