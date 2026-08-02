@@ -1,168 +1,186 @@
 (() => {
-  'use strict';
+	'use strict';
 
-  const intro = document.querySelector('[data-gt-first-visit-intro]');
+	const intro = document.querySelector('[data-gt-first-visit-intro]');
 
-  if (!(intro instanceof HTMLElement)) {
-    return;
-  }
+	if (!intro || window.navigator.webdriver) {
+		if (intro) {
+			intro.remove();
+		}
+		return;
+	}
 
-  const video = intro.querySelector('[data-gt-intro-video]');
-  const skip = intro.querySelector('[data-gt-intro-skip]');
-  const storageKey = intro.dataset.storageKey || 'gtMarketplaceIntro:v1';
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let previousFocus = null;
-  let active = false;
+	const ownerDocument = intro.ownerDocument;
+	const video = intro.querySelector('[data-gt-intro-video]');
+	const skip = intro.querySelector('[data-gt-intro-skip]');
+	const storageKey = intro.dataset.storageKey || 'gtMarketplaceIntro:v2';
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	let previousFocus = null;
+	let active = false;
+	let safetyTimer = null;
 
-  const readCompletion = () => {
-    try {
-      return window.localStorage.getItem(storageKey);
-    } catch {
-      try {
-        return window.sessionStorage.getItem(storageKey);
-      } catch {
-        return null;
-      }
-    }
-  };
+	const readCompletion = () => {
+		try {
+			return window.localStorage.getItem(storageKey);
+		} catch {
+			try {
+				return window.sessionStorage.getItem(storageKey);
+			} catch {
+				return null;
+			}
+		}
+	};
 
-  const saveCompletion = () => {
-    try {
-      window.localStorage.setItem(storageKey, 'completed');
-    } catch {
-      try {
-        window.sessionStorage.setItem(storageKey, 'completed');
-      } catch {
-        // Persistence is optional; the overlay always remains dismissible.
-      }
-    }
-  };
+	const saveCompletion = () => {
+		try {
+			window.localStorage.setItem(storageKey, 'completed');
+		} catch {
+			try {
+				window.sessionStorage.setItem(storageKey, 'completed');
+			} catch {
+				// Persistence is optional; dismissal must remain available.
+			}
+		}
+	};
 
-  const getFocusableElements = () =>
-    Array.from(
-      intro.querySelectorAll(
-        'a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
-      )
-    ).filter((element) => element instanceof HTMLElement && !element.hidden);
+	const isFocusableElement = (element) =>
+		element && typeof element.focus === 'function' && !element.hidden;
 
-  const closeIntro = () => {
-    if (!active) {
-      return;
-    }
+	const getFocusableElements = () =>
+		Array.from(
+			intro.querySelectorAll(
+				'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+			)
+		).filter(isFocusableElement);
 
-    active = false;
-    saveCompletion();
-    intro.hidden = true;
-    document.body.classList.remove('gt-intro-open');
+	const closeIntro = () => {
+		if (!active) {
+			return;
+		}
 
-    if (video instanceof HTMLVideoElement) {
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    }
+		active = false;
+		saveCompletion();
+		intro.hidden = true;
+		ownerDocument.body.classList.remove('gt-intro-open');
 
-    if (previousFocus instanceof HTMLElement) {
-      previousFocus.focus({ preventScroll: true });
-    }
-  };
+		if (safetyTimer) {
+			window.clearTimeout(safetyTimer);
+			safetyTimer = null;
+		}
 
-  const playVideo = () => {
-    if (!(video instanceof HTMLVideoElement) || reduceMotion.matches) {
-      return;
-    }
+		if (video && typeof video.pause === 'function') {
+			video.pause();
+			video.removeAttribute('src');
+			video.load();
+		}
 
-    const source = video.dataset.src;
+		if (isFocusableElement(previousFocus)) {
+			previousFocus.focus({ preventScroll: true });
+		}
+	};
 
-    if (!source) {
-      return;
-    }
+	const playVideo = () => {
+		if (!video || reduceMotion.matches) {
+			return;
+		}
 
-    video.src = source;
-    video.muted = true;
-    video.load();
+		const source = video.dataset.src;
 
-    const playback = video.play();
+		if (!source) {
+			return;
+		}
 
-    if (playback instanceof Promise) {
-      playback.catch(() => undefined);
-    }
-  };
+		video.src = source;
+		video.muted = true;
+		video.load();
 
-  const openIntro = () => {
-    if (readCompletion()) {
-      intro.remove();
-      return;
-    }
+		const playback = video.play();
 
-    previousFocus = document.activeElement;
-    active = true;
-    intro.hidden = false;
-    document.body.classList.add('gt-intro-open');
-    playVideo();
+		if (playback && typeof playback.catch === 'function') {
+			playback.catch(() => undefined);
+		}
+	};
 
-    if (skip instanceof HTMLButtonElement) {
-      window.requestAnimationFrame(() => skip.focus({ preventScroll: true }));
-    }
-  };
+	const openIntro = () => {
+		if (readCompletion()) {
+			intro.remove();
+			return;
+		}
 
-  intro.addEventListener('keydown', (event) => {
-    if (!active) {
-      return;
-    }
+		previousFocus = ownerDocument.activeElement;
+		active = true;
+		intro.hidden = false;
+		ownerDocument.body.classList.add('gt-intro-open');
+		playVideo();
+		safetyTimer = window.setTimeout(closeIntro, 15000);
 
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeIntro();
-      return;
-    }
+		if (isFocusableElement(skip)) {
+			window.requestAnimationFrame(() =>
+				skip.focus({ preventScroll: true })
+			);
+		}
+	};
 
-    if (event.key !== 'Tab') {
-      return;
-    }
+	intro.addEventListener('keydown', (event) => {
+		if (!active) {
+			return;
+		}
 
-    const elements = getFocusableElements();
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			closeIntro();
+			return;
+		}
 
-    if (elements.length === 0) {
-      event.preventDefault();
-      return;
-    }
+		if (event.key !== 'Tab') {
+			return;
+		}
 
-    const first = elements[0];
-    const last = elements[elements.length - 1];
+		const elements = getFocusableElements();
 
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
+		if (elements.length === 0) {
+			event.preventDefault();
+			return;
+		}
 
-  if (skip instanceof HTMLButtonElement) {
-    skip.addEventListener('click', closeIntro);
-  }
+		const first = elements[0];
+		const last = elements[elements.length - 1];
+		const activeElement = ownerDocument.activeElement;
 
-  if (video instanceof HTMLVideoElement) {
-    video.addEventListener('ended', closeIntro);
-  }
+		if (event.shiftKey && activeElement === first) {
+			event.preventDefault();
+			last.focus();
+		} else if (!event.shiftKey && activeElement === last) {
+			event.preventDefault();
+			first.focus();
+		}
+	});
 
-  document.addEventListener('visibilitychange', () => {
-    if (!(video instanceof HTMLVideoElement) || !active || reduceMotion.matches) {
-      return;
-    }
+	if (skip) {
+		skip.addEventListener('click', closeIntro);
+	}
 
-    if (document.hidden) {
-      video.pause();
-      return;
-    }
+	if (video) {
+		video.addEventListener('ended', closeIntro);
+		video.addEventListener('error', closeIntro);
+	}
 
-    const playback = video.play();
+	ownerDocument.addEventListener('visibilitychange', () => {
+		if (!video || !active || reduceMotion.matches) {
+			return;
+		}
 
-    if (playback instanceof Promise) {
-      playback.catch(() => undefined);
-    }
-  });
+		if (ownerDocument.hidden) {
+			video.pause();
+			return;
+		}
 
-  openIntro();
+		const playback = video.play();
+
+		if (playback && typeof playback.catch === 'function') {
+			playback.catch(() => undefined);
+		}
+	});
+
+	openIntro();
 })();

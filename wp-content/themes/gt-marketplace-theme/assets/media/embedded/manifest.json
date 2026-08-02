@@ -1,0 +1,30 @@
+{
+  "encoding": "base64-sharded",
+  "purpose": "Production-safe embedded owner media; shards are assembled and strictly validated server-side.",
+  "panther": {
+    "mime": "image/webp",
+    "bytes": 8304,
+    "sha256": "0a4b38e592b63e2fd9e8f9844d3246ec916f0275b1690151b5b9ddb0044d3aee",
+    "parts": 7,
+    "role": "Decorative owner-supplied reference; never the official marketplace logo."
+  },
+  "office": {
+    "mime": "image/webp",
+    "bytes": 26370,
+    "sha256": "f2dd4feb7ecf3227aa2f9cf8fa0437df8041014d1dd480088b84254d502c8c71",
+    "parts": 20,
+    "role": "Communications background."
+  },
+  "intro": {
+    "mime": "video/mp4",
+    "bytes": 17628,
+    "sha256": "b82a07b4190b32937da00931bda00ad9de8d0761a866d5e549a551e366e487e9",
+    "parts": 14,
+    "durationSeconds": 4,
+    "width": 192,
+    "height": 342,
+    "framesPerSecond": 8,
+    "audio": false,
+    "source": "Owner-uploaded 5090.mp4"
+  }
+}
