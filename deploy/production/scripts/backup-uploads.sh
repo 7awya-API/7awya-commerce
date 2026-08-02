@@ -34,12 +34,28 @@ fi
 umask 077
 mkdir -p "$backup_dir"
 
+validate_source() {
+  if find "$source_dir" -type l -print -quit | grep -q .; then
+    printf 'ERROR: uploads contain a symbolic link; backup aborted.\n' >&2
+    return 1
+  fi
+
+  if find "$source_dir" -type f \
+    \( -name '*.php' -o -name '*.php3' -o -name '*.php4' -o -name '*.php5' \
+       -o -name '*.php7' -o -name '*.php8' -o -name '*.phtml' -o -name '*.phar' \) \
+    -print -quit | grep -q .; then
+    printf 'ERROR: uploads contain an executable PHP-family file; backup aborted.\n' >&2
+    return 1
+  fi
+}
+
 create_backup() {
   timestamp="$(date -u +'%Y%m%dT%H%M%SZ')"
   partial_file="${backup_dir}/wordpress-uploads-${timestamp}.tar.gz.partial"
   final_file="${backup_dir}/wordpress-uploads-${timestamp}.tar.gz"
   checksum_file="${final_file}.sha256"
 
+  validate_source
   tar -C "$source_dir" -czf "$partial_file" .
 
   if [ ! -s "$partial_file" ]; then
