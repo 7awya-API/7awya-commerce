@@ -1,9 +1,12 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
+import { createClient } from 'npm:@supabase/supabase-js@2.110.7';
 
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 const MAX_BODY_BYTES = 262_144;
 const MAX_CLOCK_SKEW_SECONDS = 300;
+const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/;
+const EVENT_TYPE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
 
 function jsonResponse(status: number, body: Record<string, unknown>, requestId: string): Response {
   return new Response(JSON.stringify(body), {
@@ -11,6 +14,8 @@ function jsonResponse(status: number, body: Record<string, unknown>, requestId: 
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
+      'content-security-policy': "default-src 'none'",
+      'x-content-type-options': 'nosniff',
       'x-request-id': requestId,
     },
   });
@@ -27,6 +32,46 @@ function parseHex(value: string): Uint8Array | null {
   }
 
   return bytes;
+}
+
+async function readBodyWithLimit(request: Request): Promise<string | null> {
+  if (!request.body) {
+    return '';
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        await reader.cancel('payload_too_large');
+        return null;
+      }
+
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return decoder.decode(bytes);
 }
 
 async function verifySignature(
@@ -63,6 +108,19 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return jsonResponse(415, { error: 'application_json_required' }, requestId);
   }
 
+  const contentLengthHeader = request.headers.get('content-length');
+  if (contentLengthHeader !== null) {
+    const contentLength = Number(contentLengthHeader);
+
+    if (!Number.isInteger(contentLength) || contentLength < 0) {
+      return jsonResponse(400, { error: 'invalid_content_length' }, requestId);
+    }
+
+    if (contentLength > MAX_BODY_BYTES) {
+      return jsonResponse(413, { error: 'payload_too_large' }, requestId);
+    }
+  }
+
   const webhookSecret = Deno.env.get('GT_MARKETPLACE_WEBHOOK_SECRET') ?? '';
   if (webhookSecret.length < 32) {
     return jsonResponse(503, { error: 'integration_not_configured' }, requestId);
@@ -78,12 +136,12 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return jsonResponse(401, { error: 'invalid_or_expired_timestamp' }, requestId);
   }
 
-  if (!idempotencyKey || idempotencyKey.length > 200) {
+  if (!IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) {
     return jsonResponse(400, { error: 'invalid_idempotency_key' }, requestId);
   }
 
-  const rawBody = await request.text();
-  if (encoder.encode(rawBody).byteLength > MAX_BODY_BYTES) {
+  const rawBody = await readBodyWithLimit(request);
+  if (rawBody === null) {
     return jsonResponse(413, { error: 'payload_too_large' }, requestId);
   }
 
@@ -111,12 +169,27 @@ Deno.serve(async (request: Request): Promise<Response> => {
       ? (body.payload as Record<string, unknown>)
       : {};
 
-  if (!eventType || eventType.length > 120) {
+  if (!EVENT_TYPE_PATTERN.test(eventType)) {
     return jsonResponse(400, { error: 'invalid_event_type' }, requestId);
   }
 
-  if (occurredAt && Number.isNaN(Date.parse(occurredAt))) {
-    return jsonResponse(400, { error: 'invalid_occurred_at' }, requestId);
+  if (entityType && !EVENT_TYPE_PATTERN.test(entityType)) {
+    return jsonResponse(400, { error: 'invalid_entity_type' }, requestId);
+  }
+
+  if (entityId && entityId.length > 200) {
+    return jsonResponse(400, { error: 'invalid_entity_id' }, requestId);
+  }
+
+  if (occurredAt) {
+    const occurredAtMilliseconds = Date.parse(occurredAt);
+
+    if (
+      Number.isNaN(occurredAtMilliseconds) ||
+      occurredAtMilliseconds > Date.now() + MAX_CLOCK_SKEW_SECONDS * 1000
+    ) {
+      return jsonResponse(400, { error: 'invalid_occurred_at' }, requestId);
+    }
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
@@ -126,7 +199,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { 'x-client-info': 'gt-marketplace-ingest/1.0' } },
   });
 
   const { data, error } = await supabase.rpc('gt_marketplace_ingest_webhook', {
@@ -141,11 +215,21 @@ Deno.serve(async (request: Request): Promise<Response> => {
   });
 
   if (error) {
+    const idempotencyConflict = error.message.includes(
+      'idempotency key reuse with different event data',
+    );
+
     console.error('GT Marketplace webhook ingestion failed', {
       requestId,
       code: error.code,
+      category: idempotencyConflict ? 'idempotency_conflict' : 'database_error',
     });
-    return jsonResponse(500, { error: 'ingestion_failed' }, requestId);
+
+    return jsonResponse(
+      idempotencyConflict ? 409 : 500,
+      { error: idempotencyConflict ? 'idempotency_conflict' : 'ingestion_failed' },
+      requestId,
+    );
   }
 
   return jsonResponse(202, { accepted: true, event_id: data }, requestId);
