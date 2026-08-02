@@ -6,11 +6,17 @@ required=(
   .github/CODEOWNERS
   .github/dependabot.yml
   .github/workflows/production-security.yml
+  .github/workflows/supabase-edge-quality.yml
   phpcs.xml.dist
   wp-content/mu-plugins/gt-marketplace-security.php
   deploy/cloudflare-security-baseline.md
   deploy/wordpress-production-hardening.md
   supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
+  supabase/migrations/20260802163700_enforce_webhook_idempotency_integrity.sql
+  supabase/functions/gt-marketplace-ingest/deno.json
+  supabase/functions/gt-marketplace-ingest/index.ts
+  supabase/functions/gt-marketplace-ingest/handler.ts
+  supabase/functions/gt-marketplace-ingest/handler_test.ts
 )
 
 for file in "${required[@]}"; do
@@ -31,6 +37,15 @@ grep -Fq 'xmlrpc_methods' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'rest_endpoints' wp-content/mu-plugins/gt-marketplace-security.php
 grep -Fq 'force row level security' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
 grep -Fq 'service_role' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
+grep -Fq 'idempotency key reuse with different event data' supabase/migrations/20260802163700_enforce_webhook_idempotency_integrity.sql
+grep -Fq 'on conflict (project_id, idempotency_key) do nothing' supabase/migrations/20260802163700_enforce_webhook_idempotency_integrity.sql
+grep -Fq "jsr:@supabase/functions-js@2.110.7/edge-runtime.d.ts" supabase/functions/gt-marketplace-ingest/index.ts
+grep -Fq "npm:@supabase/supabase-js@2.110.7" supabase/functions/gt-marketplace-ingest/handler.ts
+grep -Fq 'MAX_BODY_BYTES = 262_144' supabase/functions/gt-marketplace-ingest/handler.ts
+grep -Fq 'verifySignature' supabase/functions/gt-marketplace-ingest/handler.ts
+grep -Fq 'idempotency_conflict' supabase/functions/gt-marketplace-ingest/handler.ts
+grep -Fq 'deno test handler_test.ts' supabase/functions/gt-marketplace-ingest/deno.json
+grep -Fq 'deno-version: v2.9.2' .github/workflows/supabase-edge-quality.yml
 grep -Fq 'package-ecosystem: github-actions' .github/dependabot.yml
 
 if grep -Fq 'payment=(self)' wp-content/mu-plugins/gt-marketplace-security.php; then
