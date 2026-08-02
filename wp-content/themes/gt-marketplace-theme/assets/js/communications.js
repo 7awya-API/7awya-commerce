@@ -38,7 +38,7 @@
 			try {
 				window.sessionStorage.setItem(storageKey, 'completed');
 			} catch {
-				// Persistence is optional; dismissal must remain available.
+				// Persistence is optional; dismissal remains available.
 			}
 		}
 	};
@@ -115,9 +115,7 @@
 		safetyTimer = window.setTimeout(closeIntro, 15000);
 
 		if (isFocusableElement(skip)) {
-			window.requestAnimationFrame(() =>
-				skip.focus({ preventScroll: true })
-			);
+			window.requestAnimationFrame(() => skip.focus({ preventScroll: true }));
 		}
 	};
 
