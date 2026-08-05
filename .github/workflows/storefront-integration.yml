@@ -1,0 +1,75 @@
+name: Storefront integration contract
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/storefront-integration.yml'
+      - 'apps/**'
+      - 'packages/**'
+      - 'deploy/vercel-storefront.md'
+      - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
+      - 'scripts/import-tanstack-storefront.sh'
+  push:
+    branches:
+      - main
+      - integration/tanstack-storefront
+    paths:
+      - '.github/workflows/storefront-integration.yml'
+      - 'apps/**'
+      - 'packages/**'
+      - 'deploy/vercel-storefront.md'
+      - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
+      - 'scripts/import-tanstack-storefront.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storefront-integration-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Validate import tooling
+        run: bash -n scripts/import-tanstack-storefront.sh
+
+      - name: Validate architecture files
+        run: |
+          test -f docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md
+          test -f deploy/vercel-storefront.md
+          test -f apps/README.md
+          test -f packages/api-client/README.md
+          test -f packages/shared-types/README.md
+          test -f packages/design-system/README.md
+
+      - name: Validate imported storefront when present
+        run: |
+          if [[ -d apps/storefront ]]; then
+            test -f apps/storefront/package.json
+            node -e "JSON.parse(require('fs').readFileSync('apps/storefront/package.json', 'utf8'))"
+            if [[ -f apps/storefront/package-lock.json ]]; then
+              node -e "JSON.parse(require('fs').readFileSync('apps/storefront/package-lock.json', 'utf8'))"
+            fi
+          else
+            printf 'TanStack source is not imported yet; integration documentation and tooling only.\n'
+          fi
+
+      - name: Reject committed storefront secrets
+        run: |
+          if [[ -d apps/storefront ]]; then
+            if find apps/storefront -type f \
+              \( -name '.env' -o -name '.env.local' -o -name '.env.production' \
+                 -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \) \
+              -print -quit | grep -q .; then
+              printf 'ERROR: a forbidden storefront secret file is committed.\n' >&2
+              exit 1
+            fi
+          fi
