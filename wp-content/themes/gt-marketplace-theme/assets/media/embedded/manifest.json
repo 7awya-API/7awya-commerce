@@ -17,8 +17,8 @@
   },
   "intro": {
     "mime": "video/mp4",
-    "bytes": 17628,
-    "sha256": "b82a07b4190b32937da00931bda00ad9de8d0761a866d5e549a551e366e487e9",
+    "bytes": 17645,
+    "sha256": "f6bec8c25119db49dbb6e28cb94bb6af161887eb8d28ba9bcf29d57ca58559ad",
     "parts": 14,
     "durationSeconds": 4,
     "width": 192,
