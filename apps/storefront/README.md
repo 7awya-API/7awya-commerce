@@ -19,17 +19,17 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 
 ## Tech stack
 
-| Concern | Choice |
-| --- | --- |
-| Framework | TanStack Start + TanStack Router |
-| UI runtime | React 19 SSR |
-| Server bundle | Nitro / Node server |
-| Commerce | WordPress + WooCommerce Store API |
-| Auth/support services | Supabase where explicitly required |
-| Styling | Tailwind CSS v4 + Lightning CSS |
-| i18n | i18next / react-i18next, Arabic + English |
-| Runtime | Node.js 24.x on Vercel |
-| Package manager | pnpm |
+| Concern               | Choice                                    |
+| --------------------- | ----------------------------------------- |
+| Framework             | TanStack Start + TanStack Router          |
+| UI runtime            | React 19 SSR                              |
+| Server bundle         | Nitro / Node server                       |
+| Commerce              | WordPress + WooCommerce Store API         |
+| Auth/support services | Supabase where explicitly required        |
+| Styling               | Tailwind CSS v4 + Lightning CSS           |
+| i18n                  | i18next / react-i18next, Arabic + English |
+| Runtime               | Node.js 24.x on Vercel                    |
+| Package manager       | pnpm                                      |
 
 ## Local development
 
