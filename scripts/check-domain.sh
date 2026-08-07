@@ -45,8 +45,11 @@ if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- ':!scripts/check-doma
   exit 1
 fi
 
+# Require the first local-part character to be alphanumeric/underscore so
+# surrounding YAML/Markdown list markers (for example "-founder@...") are
+# not accidentally treated as part of the email address.
 mapfile -t discovered_emails < <(
-  git grep -IhoE '[[:alnum:]._%+-]+@garhy\.ai' -- . \
+  git grep -IhoE '[[:alnum:]_][[:alnum:]._%+-]*@garhy\.ai' -- . \
     | tr '[:upper:]' '[:lower:]' \
     | sort -u \
     || true
