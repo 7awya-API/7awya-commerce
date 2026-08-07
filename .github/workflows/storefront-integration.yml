@@ -10,6 +10,7 @@ on:
       - 'deploy/vercel-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
       - 'scripts/import-tanstack-storefront.sh'
+      - 'wp-content/plugins/gt-marketplace-core/**'
   push:
     branches:
       - main
@@ -22,6 +23,7 @@ on:
       - 'deploy/vercel-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
       - 'scripts/import-tanstack-storefront.sh'
+      - 'wp-content/plugins/gt-marketplace-core/**'
   workflow_dispatch:
 
 permissions:
@@ -32,8 +34,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  EXPECTED_STOREFRONT_SHA: 515c75dc26aaedaba370531ad15a75e65b6240e9
+  EXPECTED_STOREFRONT_SHA: 942a9d4bb38e1ef83e8621596954319cd9ecd68a
   EXPECTED_STOREFRONT_URL: https://github.com/Garhy-tech/GT-MARKETPLACE.git
+  EXPECTED_STOREFRONT_BRANCH: integration/wordpress-headless
 
 jobs:
   contract:
@@ -71,8 +74,14 @@ jobs:
           actual_url="$(git config -f .gitmodules --get submodule.apps/storefront.url)"
           test "$actual_url" = "$EXPECTED_STOREFRONT_URL"
 
+          actual_branch="$(git config -f .gitmodules --get submodule.apps/storefront.branch)"
+          test "$actual_branch" = "$EXPECTED_STOREFRONT_BRANCH"
+
           node -e "JSON.parse(require('fs').readFileSync('apps/storefront/package.json', 'utf8'))"
           test -f apps/storefront/pnpm-lock.yaml
+          test -f apps/storefront/src/lib/api/catalog.functions.ts
+          test -f apps/storefront/src/lib/api/cart.functions.ts
+          test -f apps/storefront/src/lib/api/checkout.functions.ts
 
       - name: Reject committed storefront secrets
         run: |
@@ -83,6 +92,13 @@ jobs:
             printf 'ERROR: a forbidden storefront secret file is committed.\n' >&2
             exit 1
           fi
+
+      - name: Validate WooCommerce integration contract
+        run: |
+          grep -q 'GT_WOOCOMMERCE_STORE_API_BASE' apps/storefront/src/lib/api/catalog.functions.ts
+          grep -q 'Cart-Token' apps/storefront/src/lib/api/cart.functions.ts
+          grep -q 'Cart-Token' apps/storefront/src/lib/api/checkout.functions.ts
+          test -f wp-content/plugins/gt-marketplace-core/src/Api/PaymentMethodsController.php
 
       - name: Record storefront dependency contract
         run: |
