@@ -4,7 +4,7 @@ set -euo pipefail
 readonly SOURCE_REMOTE="tanstack-origin"
 readonly SOURCE_REPOSITORY="${GT_TANSTACK_REPOSITORY:-https://github.com/Garhy-tech/GT-MARKETPLACE.git}"
 readonly SOURCE_BRANCH="${GT_TANSTACK_BRANCH:-integration/wordpress-headless}"
-readonly SOURCE_COMMIT="${GT_TANSTACK_COMMIT:-942a9d4bb38e1ef83e8621596954319cd9ecd68a}"
+readonly SOURCE_COMMIT="${GT_TANSTACK_COMMIT:-bc822b82ba774a5667c0cc795ce84d4d17530a14}"
 readonly TARGET_PREFIX="apps/storefront"
 readonly SUBMODULE_NAME="apps/storefront"
 
@@ -73,7 +73,7 @@ if [[ "$resolved_branch_sha" != "$SOURCE_COMMIT" ]]; then
     "$SOURCE_REMOTE" "$SOURCE_BRANCH" "$resolved_branch_sha" "$SOURCE_COMMIT"
 fi
 
-printf 'Importing TanStack history into %s...\n' "$TARGET_PREFIX"
+printf 'Importing reviewed TanStack history into %s...\n' "$TARGET_PREFIX"
 git subtree add \
   --prefix="$TARGET_PREFIX" \
   "$SOURCE_COMMIT"
@@ -88,12 +88,17 @@ fi
 test -f "$TARGET_PREFIX/src/lib/api/catalog.functions.ts" || fail "WooCommerce catalog adapter missing after import."
 test -f "$TARGET_PREFIX/src/lib/api/cart.functions.ts" || fail "WooCommerce cart adapter missing after import."
 test -f "$TARGET_PREFIX/src/lib/api/checkout.functions.ts" || fail "WooCommerce checkout adapter missing after import."
+test -f "$TARGET_PREFIX/src/lib/api/payment-methods.functions.ts" || fail "Payment-method discovery adapter missing after import."
+test -f "$TARGET_PREFIX/src/lib/cart-session.ts" || fail "WooCommerce cart-session adapter missing after import."
+
+grep -q 'updateStoreCustomer' "$TARGET_PREFIX/src/routes/checkout.tsx" || fail "Real WooCommerce shipping flow missing after import."
+grep -q 'processStoreCheckout' "$TARGET_PREFIX/src/routes/checkout.tsx" || fail "Real WooCommerce checkout flow missing after import."
 
 printf '\nStorefront subtree import complete.\n'
 printf 'Pinned source commit: %s\n' "$SOURCE_COMMIT"
 printf 'Required next steps:\n'
 printf '1. Run storefront typecheck, lint, build, and end-to-end tests.\n'
-printf '2. Complete checkout gateway discovery and payment UI wiring.\n'
-printf '3. Replace legacy hard-coded currency conversion with the production Woo multi-currency contract.\n'
-printf '4. Configure Vercel Root Directory as apps/storefront with automatic TanStack/Nitro output.\n'
-printf '5. Keep the PR in Draft until CI, checkout, payments, webhooks, security, and rollback tests pass.\n'
+printf '2. Configure approved third-party payment adapters before enabling those gateways headlessly.\n'
+printf '3. Configure Vercel Root Directory as apps/storefront with automatic TanStack/Nitro output.\n'
+printf '4. Validate WordPress origin, shipping zones, payment callbacks, webhooks, cache invalidation, and rollback.\n'
+printf '5. Keep the PR in Draft until CI and production-like checkout/payment tests pass.\n'
