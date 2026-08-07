@@ -20,7 +20,11 @@ function BrandsAuthorityPage() {
       <FadeIn>
         <EmptyState
           icon={<Tags className="h-6 w-6" />}
-          title={lang === "ar" ? "تتم إدارة العلامات التجارية من WooCommerce" : "Brands are managed in WooCommerce"}
+          title={
+            lang === "ar"
+              ? "تتم إدارة العلامات التجارية من WooCommerce"
+              : "Brands are managed in WooCommerce"
+          }
           description={
             lang === "ar"
               ? "بيانات العلامات التجارية المعروضة في المتجر مصدرها WooCommerce فقط. تم إيقاف إدارة العلامات التجارية التجارية عبر Supabase."
