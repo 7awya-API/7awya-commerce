@@ -20,7 +20,11 @@ function CategoriesAuthorityPage() {
       <FadeIn>
         <EmptyState
           icon={<FolderTree className="h-6 w-6" />}
-          title={lang === "ar" ? "تتم إدارة الفئات من WooCommerce" : "Categories are managed in WooCommerce"}
+          title={
+            lang === "ar"
+              ? "تتم إدارة الفئات من WooCommerce"
+              : "Categories are managed in WooCommerce"
+          }
           description={
             lang === "ar"
               ? "تصنيفات المتجر تأتي مباشرة من WooCommerce Store API. لا توجد نسخة تجارة موازية داخل Supabase."
