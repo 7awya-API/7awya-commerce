@@ -15,6 +15,10 @@ Final target configuration:
 
 `apps/storefront` is now physically tracked in the canonical repository as normal Git files. There is no storefront submodule and no build-time dependency on `Garhy-tech/GT-MARKETPLACE`.
 
+Physical consolidation commit:
+
+`224856aa069fc7763f5f349addc3522837594007`
+
 Do not configure Vercel to build the repository root. The root contains WordPress, PHP, Docker, Supabase backend integration, tests and deployment tooling that do not belong in the Vercel application bundle.
 
 ## Framework and build configuration
