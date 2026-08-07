@@ -28,6 +28,10 @@ gt-marketplace-wordpress/
 
 `apps/storefront` is now a normal Git directory in the canonical repository. There is no `.gitmodules` dependency and no secondary application repository is required for checkout, build or deployment.
 
+Physical consolidation commit:
+
+`224856aa069fc7763f5f349addc3522837594007`
+
 ## Runtime boundaries
 
 ### WordPress/WooCommerce
