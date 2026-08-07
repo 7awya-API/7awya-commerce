@@ -20,7 +20,11 @@ function ProductsAuthorityPage() {
       <FadeIn>
         <EmptyState
           icon={<Package className="h-6 w-6" />}
-          title={lang === "ar" ? "تتم إدارة المنتجات من WooCommerce" : "Products are managed in WooCommerce"}
+          title={
+            lang === "ar"
+              ? "تتم إدارة المنتجات من WooCommerce"
+              : "Products are managed in WooCommerce"
+          }
           description={
             lang === "ar"
               ? "WooCommerce هو المصدر الوحيد المعتمد للمنتجات والأسعار والمخزون. تم تعطيل أي إدارة موازية لهذه البيانات داخل Supabase."
