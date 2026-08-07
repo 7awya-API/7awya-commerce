@@ -3,7 +3,7 @@ import { useLanguage } from "@/hooks/use-language";
 
 const CONTACTS = [
   {
-    email: "owner@garhy.ai",
+    email: "hello@garhy.ai",
     title: { ar: "الاستفسارات العامة", en: "General inquiries" },
     desc: {
       ar: "لجميع الأسئلة المتعلقة بالمنتجات والخدمات",
@@ -12,7 +12,7 @@ const CONTACTS = [
     icon: Mail,
   },
   {
-    email: "owner@garhy.ai",
+    email: "partnerships@garhy.ai",
     title: { ar: "الأسواق", en: "Markets" },
     desc: {
       ar: "لشراكات الأعمال والفرص التجارية في الأسواق الدولية",
@@ -21,7 +21,7 @@ const CONTACTS = [
     icon: LineChart,
   },
   {
-    email: "owner@garhy.ai",
+    email: "support@garhy.ai",
     title: { ar: "الدعم التقني", en: "Technical support" },
     desc: {
       ar: "مساعدة تقنية متاحة على مدار الساعة لضمان تجربة سلسة",
@@ -39,10 +39,10 @@ const CONTACTS = [
     icon: Settings,
   },
   {
-    email: "owner@garhy.ai",
+    email: "security@garhy.ai",
     title: { ar: "الأمان والامتثال", en: "Security & compliance" },
     desc: {
-      ar: "لإبلاغك عن أي مخاوف تتعلق بالأمان والخصوصية",
+      ar: "لإبلاغنا عن أي مخاوف تتعلق بالأمان والخصوصية",
       en: "To report security and privacy issues",
     },
     icon: ShieldCheck,
@@ -102,11 +102,11 @@ export function ContactCenter() {
                 : "A specialized team for corporate accounts and large enterprise needs."}
             </p>
             <a
-              href="mailto:founder@garhy.ai"
+              href="mailto:business@garhy.ai"
               className="mt-4 inline-block rounded-md text-sm font-semibold text-brand transition-colors hover:text-cyan-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               dir="ltr"
             >
-              founder@garhy.ai
+              business@garhy.ai
             </a>
           </div>
         </div>
