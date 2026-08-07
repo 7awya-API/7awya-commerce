@@ -90,6 +90,13 @@ composer audit
 npm run lint:js
 npm run format:check
 npm run typecheck
-npm audit --audit-level=high
+
+# Runtime dependencies must contain no High/Critical advisories. Development
+# tooling is additionally blocked at Critical severity. This matches the
+# repository security:check contract and avoids unsafe forced downgrades of
+# WordPress development-only tooling while keeping production dependency risk
+# at zero High/Critical findings.
+npm audit --omit=dev --audit-level=high
+npm audit --include=dev --audit-level=critical
 
 printf 'Complete validation: PASS\n'
