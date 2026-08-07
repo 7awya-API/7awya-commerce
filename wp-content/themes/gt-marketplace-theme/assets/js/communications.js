@@ -132,7 +132,9 @@
 		safetyTimer = window.setTimeout(closeIntro, 12000);
 
 		if (isFocusableElement(skip)) {
-			window.requestAnimationFrame(() => skip.focus({ preventScroll: true }));
+			window.requestAnimationFrame(() =>
+				skip.focus({ preventScroll: true })
+			);
 		}
 	};
 
