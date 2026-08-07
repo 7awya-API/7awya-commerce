@@ -167,8 +167,9 @@ final class SupabaseOrderEventExporter implements ServiceInterface {
         string $eventType,
         array $additionalPayload
     ): array {
-        $date = $order->get_date_modified() ?: $order->get_date_created();
-        $time = null !== $date ? $date->getTimestamp() : time();
+        $modifiedDate = $order->get_date_modified();
+        $date         = null !== $modifiedDate ? $modifiedDate : $order->get_date_created();
+        $time         = null !== $date ? $date->getTimestamp() : time();
 
         return array(
             'event_type'  => $eventType,
@@ -206,10 +207,14 @@ final class SupabaseOrderEventExporter implements ServiceInterface {
             return;
         }
 
-        $entityId      = (string) ( $event['entity_id'] ?? 'unknown' );
-        $idempotencyKey = sprintf(
+        $entityId          = (string) ( $event['entity_id'] ?? 'unknown' );
+        $normalizedEntityId = preg_replace( '/[^A-Za-z0-9._:-]/', '-', $entityId );
+        $safeEntityId       = is_string( $normalizedEntityId ) && '' !== $normalizedEntityId
+            ? $normalizedEntityId
+            : 'unknown';
+        $idempotencyKey     = sprintf(
             'woo-order-%s-%s',
-            preg_replace( '/[^A-Za-z0-9._:-]/', '-', $entityId ) ?: 'unknown',
+            $safeEntityId,
             substr( hash( 'sha256', $encoded ), 0, 40 )
         );
 
