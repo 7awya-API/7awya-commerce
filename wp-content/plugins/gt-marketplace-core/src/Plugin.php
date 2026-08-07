@@ -11,6 +11,11 @@ namespace GarhyTech\Marketplace;
 
 use GarhyTech\Marketplace\Infrastructure\ServiceRegistry;
 use GarhyTech\Marketplace\Localization\LocalizationService;
+use GarhyTech\Marketplace\Notifications\EmailApiClient;
+use GarhyTech\Marketplace\Notifications\EmailVerificationService;
+use GarhyTech\Marketplace\Notifications\OtpService;
+use GarhyTech\Marketplace\Notifications\PasswordNotificationService;
+use GarhyTech\Marketplace\Notifications\WooCommerceNotificationService;
 use GarhyTech\Marketplace\Support\Requirements;
 
 final class Plugin {
@@ -34,8 +39,18 @@ final class Plugin {
      * Boot services when requirements are available.
      */
     public static function boot(): void {
-        $registry = new ServiceRegistry();
+        $registry    = new ServiceRegistry();
+        $emailClient = new EmailApiClient();
+
         $registry->add( new LocalizationService() );
+        $registry->add( new EmailVerificationService( $emailClient ) );
+        $registry->add( new OtpService( $emailClient ) );
+        $registry->add( new PasswordNotificationService( $emailClient ) );
+
+        if ( Requirements::isWooCommerceAvailable() ) {
+            $registry->add( new WooCommerceNotificationService( $emailClient ) );
+        }
+
         $registry->registerAll();
 
         if ( ! Requirements::isWooCommerceAvailable() ) {
