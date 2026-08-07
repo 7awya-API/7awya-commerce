@@ -36,7 +36,7 @@ Do not create a second Vercel project. Reconnect the existing project to:
 - Build Command: automatic
 - Output Directory: automatic / empty
 
-The historical `dist` Output Directory override must remain removed.
+The historical `dist` Output Directory override must be removed.
 
 ## Backend / commerce authority
 
