@@ -7,23 +7,27 @@ This directory contains deployable applications that belong to GT Marketplace bu
 `apps/storefront` is currently a **Git submodule bridge** to the restored TanStack Start repository:
 
 - source repository: `https://github.com/Garhy-tech/GT-MARKETPLACE.git`
-- source branch: `enterprise-foundation`
-- pinned historical commit: `515c75dc26aaedaba370531ad15a75e65b6240e9`
-- historical commit message: `Initial enterprise foundation`
+- historical baseline branch: `enterprise-foundation`
+- historical baseline commit: `515c75dc26aaedaba370531ad15a75e65b6240e9` (`Initial enterprise foundation`)
+- reviewed integration branch: `integration/wordpress-headless`
+- pinned integration commit: `bc822b82ba774a5667c0cc795ce84d4d17530a14`
+- source review: `Garhy-tech/GT-MARKETPLACE#1`
 
-The bridge is intentional. It preserves the original TanStack Git history exactly while the WordPress repository remains the primary project and while GitHub Actions runner allocation is unavailable. The source repository is public over HTTPS, which keeps the submodule deployable by Vercel.
+The integration branch keeps the restored source history intact while migrating commerce authority to WordPress/WooCommerce. Catalog reads, cart state, shipping calculations, checkout/order creation, payment-method discovery, and store-currency formatting are no longer allowed to operate as parallel Supabase/local commerce sources.
 
-Do not move the submodule pointer to another commit without reviewing the source diff, dependency lockfiles, secrets, and storefront behavior.
+The bridge is intentional while GitHub Actions runner allocation is unavailable. The source repository is public over HTTPS, so the bridge remains compatible with Vercel Git submodule checkout.
+
+Do not advance the submodule pointer without reviewing the source diff, dependency lockfiles, secrets, checkout behavior, and the corresponding source PR.
 
 ## Final monorepo state
 
-When a working Git runner or trusted local checkout is available, convert the bridge into a real subtree by running:
+When a working Git runner or trusted local checkout is available, convert the reviewed bridge into a real subtree by running:
 
 ```bash
 bash scripts/import-tanstack-storefront.sh
 ```
 
-The script verifies the pinned source commit, removes the submodule bridge safely, and imports the source history under the same `apps/storefront` prefix using `git subtree`.
+The script verifies the source URL, branch, pinned reviewed commit, and WooCommerce integration files; removes the submodule bridge safely; then imports the source history under the same `apps/storefront` prefix using `git subtree`.
 
 ## Deployment boundary
 
