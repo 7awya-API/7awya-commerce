@@ -4,7 +4,7 @@ This directory contains deployable applications that belong to GT Marketplace bu
 
 ## `storefront`
 
-`apps/storefront` is the canonical TanStack Start storefront and is now physically tracked inside this repository as normal Git files.
+`apps/storefront` is the canonical TanStack Start storefront and is physically tracked inside this repository as normal Git files.
 
 Final repository invariant:
 
@@ -14,6 +14,10 @@ Final repository invariant:
 - no `.gitmodules`
 - no runtime/build dependency on another GitHub repository
 - WooCommerce/WordPress is the authoritative commerce backend
+
+Physical consolidation commit:
+
+`224856aa069fc7763f5f349addc3522837594007`
 
 The consolidated storefront was materialized from the reviewed and sanitized TanStack source. The source snapshot passed dependency installation, TypeScript typecheck, ESLint/Prettier validation, and a production `vite build` before consolidation.
 
