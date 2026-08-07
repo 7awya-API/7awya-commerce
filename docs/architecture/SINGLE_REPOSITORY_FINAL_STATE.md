@@ -1,64 +1,73 @@
 # GT Marketplace — Final Single-Repository Architecture
 
-## Non-negotiable final state
+## Production invariant
 
-GT Marketplace must end with exactly **one active GitHub repository** and exactly **one Vercel project** for the customer-facing storefront.
+GT Marketplace is being finalized around exactly **one canonical GitHub repository** and exactly **one Vercel project** for the customer-facing storefront.
 
 ### Canonical GitHub repository
 
 `Garhy-tech/gt-marketplace-wordpress`
 
-This repository must physically contain all project source code. The TanStack Start storefront must exist as normal tracked files under:
+The repository physically contains the TanStack Start storefront under:
 
 `apps/storefront/`
 
-The final repository must **not** contain a Git submodule at `apps/storefront`, and the final project must not depend on another GitHub repository at build or runtime.
+Current verified state:
+
+- `apps/storefront` is a normal Git directory, not mode `160000`;
+- `.gitmodules` is absent;
+- `apps/storefront/package.json`, `src`, `public`, tests and lockfile are physically tracked in this repository;
+- a fresh checkout does not need another GT Marketplace repository to obtain storefront application code;
+- the sanitized storefront passed dependency installation, TypeScript typecheck, lint/format validation, and production build before consolidation.
 
 ### Canonical Vercel project
 
 Existing Vercel project: `gt-marketplace`
 
-It must connect only to the canonical GitHub repository above and deploy only:
+Do not create a second Vercel project. Reconnect the existing project to:
 
-`apps/storefront`
+- Repository: `Garhy-tech/gt-marketplace-wordpress`
+- Root Directory: `apps/storefront`
+- Preview branch: `integration/tanstack-storefront`
+- Production branch: `main` after approval
+- Framework: TanStack Start
+- Build Command: automatic
+- Output Directory: automatic / empty
 
-No second Vercel project should be created for GT Marketplace.
+The historical `dist` Output Directory override must remain removed.
 
 ## Backend / commerce authority
 
-WordPress + WooCommerce remain the authoritative commerce backend and source of truth for products, categories, prices, inventory, carts, shipping, checkout, payment eligibility, customers and orders.
+WordPress + WooCommerce are the authoritative commerce backend and source of truth for products, categories, prices, inventory, carts, shipping, checkout, payment eligibility, customers and orders.
 
-TanStack Start is the customer-facing headless storefront and must consume the canonical WooCommerce/WordPress APIs from the same repository contract.
+TanStack Start is the customer-facing headless storefront. Supabase may only be used for explicitly approved secondary services and must not compete with WooCommerce as a commerce source of truth.
 
-Supabase may only be used for explicitly defined secondary services. It must not compete with WooCommerce as the source of truth for commerce state.
+## Consolidation status
 
-## Temporary recovery bridge
+Completed:
 
-`Garhy-tech/GT-MARKETPLACE` and the current `apps/storefront` submodule are temporary recovery mechanisms only.
+1. Restored and reviewed the historical TanStack source.
+2. Migrated catalog reads to WooCommerce.
+3. Migrated cart state to WooCommerce Cart-Token.
+4. Migrated customer/shipping updates and shipping-rate selection to WooCommerce.
+5. Replaced simulated checkout success with real WooCommerce checkout/order creation.
+6. Restricted headless payment methods to explicitly supported gateways.
+7. Removed fixed client-side currency conversion and now use WooCommerce store currency.
+8. Sanitized the storefront source and removed non-deployable recovery artifacts.
+9. Passed install, typecheck, lint and production build validation on the sanitized source.
+10. Physically consolidated the storefront into `apps/storefront` in the canonical repository.
+11. Removed the storefront submodule and `.gitmodules`.
 
-They exist solely to preserve and review the restored TanStack history while the source is being consolidated.
+Remaining promotion gates:
 
-They are **not** acceptable as the final architecture.
+1. Reconnect the existing Vercel `gt-marketplace` project to the canonical repository.
+2. Create a successful Vercel preview from `integration/tanstack-storefront`.
+3. Configure the protected WordPress origin/environment contract.
+4. Validate catalog, cart, shipping, checkout, payment callbacks/webhooks, authentication, accessibility, caching and rollback in a production-like environment.
+5. Resolve private-repository GitHub Actions runner/billing availability for the canonical repository.
+6. Merge the integration stack into `main` only after required validation succeeds.
+7. Retire the temporary recovery repository only after successful preview/rollback verification and explicit owner approval.
 
-## Consolidation gate
+## Recovery repository policy
 
-Before PR #14 can be considered production-ready:
-
-1. Convert `apps/storefront` from Git submodule to normal files using the prepared history-preserving subtree import.
-2. Verify `.gitmodules` is removed from the canonical repository.
-3. Verify `git ls-files --stage apps/storefront` does not report mode `160000`.
-4. Verify the full TanStack source, lockfile and integration adapters are physically tracked in the canonical repository.
-5. Run install, typecheck, lint and production build from `apps/storefront`.
-6. Run WordPress/PHP/security/runtime validation.
-7. Reconnect the existing Vercel `gt-marketplace` project to the canonical repository; do not create a new Vercel project.
-8. Configure Vercel Root Directory as `apps/storefront` and remove the historical `dist` Output Directory override.
-9. Validate preview catalog, product, cart, shipping, checkout, payments, callbacks/webhooks, security and rollback.
-10. Only after successful validation, retire the temporary `Garhy-tech/GT-MARKETPLACE` repository so one active GitHub repository remains.
-
-## Retirement policy for the temporary repository
-
-Do not delete the restored source repository before the subtree import and validation are complete. After the canonical repository contains and validates the complete storefront source, the temporary repository should first be frozen/read-only for rollback verification and then removed only with explicit owner approval.
-
-## Production invariant
-
-The production deployment must be reproducible from a fresh checkout of **one repository** without cloning, fetching or resolving GT Marketplace application code from another repository.
+`Garhy-tech/GT-MARKETPLACE` is no longer required for a normal checkout or build of the canonical project. It is retained temporarily only as a recovery/audit source until Vercel preview and rollback validation are complete. It must not be reintroduced as an application dependency.
