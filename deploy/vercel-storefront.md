@@ -13,7 +13,7 @@ Final target configuration:
 - Production branch: `main` only after integration approval
 - Root Directory: `apps/storefront`
 
-`apps/storefront` is now physically tracked in the canonical repository as normal Git files. There is no storefront submodule and no build-time dependency on `Garhy-tech/GT-MARKETPLACE`.
+`apps/storefront` is physically tracked in the canonical repository as normal Git files. There is no storefront submodule and no build-time dependency on `Garhy-tech/GT-MARKETPLACE`.
 
 Physical consolidation commit:
 
