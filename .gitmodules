@@ -1,4 +1,4 @@
 [submodule "apps/storefront"]
 	path = apps/storefront
 	url = https://github.com/Garhy-tech/GT-MARKETPLACE.git
-	branch = enterprise-foundation
+	branch = integration/wordpress-headless
