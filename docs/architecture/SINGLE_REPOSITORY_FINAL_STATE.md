@@ -18,7 +18,8 @@ Current verified state:
 - `.gitmodules` is absent;
 - `apps/storefront/package.json`, `src`, `public`, tests and lockfile are physically tracked in this repository;
 - a fresh checkout does not need another GT Marketplace repository to obtain storefront application code;
-- the sanitized storefront passed dependency installation, TypeScript typecheck, lint/format validation, and production build before consolidation.
+- the sanitized storefront passed dependency installation, TypeScript typecheck, lint/format validation, and production build before consolidation;
+- temporary import scripts and consolidation workflows have been removed from the canonical repository after successful transfer.
 
 ### Canonical Vercel project
 
@@ -57,6 +58,7 @@ Completed:
 9. Passed install, typecheck, lint and production build validation on the sanitized source.
 10. Physically consolidated the storefront into `apps/storefront` in the canonical repository.
 11. Removed the storefront submodule and `.gitmodules`.
+12. Removed migration-only import tooling from the canonical repository.
 
 Remaining promotion gates:
 
