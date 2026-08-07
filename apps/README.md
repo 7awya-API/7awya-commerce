@@ -4,7 +4,7 @@ This directory contains deployable applications that belong to GT Marketplace bu
 
 ## `storefront`
 
-`apps/storefront` is currently a **Git submodule bridge** to the restored TanStack Start repository:
+`apps/storefront` is currently a **temporary Git submodule recovery bridge** to the restored TanStack Start repository:
 
 - source repository: `https://github.com/Garhy-tech/GT-MARKETPLACE.git`
 - historical baseline branch: `enterprise-foundation`
@@ -13,22 +13,44 @@ This directory contains deployable applications that belong to GT Marketplace bu
 - pinned integration commit: `bc822b82ba774a5667c0cc795ce84d4d17530a14`
 - source review: `Garhy-tech/GT-MARKETPLACE#1`
 
-The integration branch keeps the restored source history intact while migrating commerce authority to WordPress/WooCommerce. Catalog reads, cart state, shipping calculations, checkout/order creation, payment-method discovery, and store-currency formatting are no longer allowed to operate as parallel Supabase/local commerce sources.
+This bridge is **not an acceptable final architecture**. It exists only to preserve the recovered source while the storefront is consolidated into the canonical repository.
 
-The bridge is intentional while GitHub Actions runner allocation is unavailable. The source repository is public over HTTPS, so the bridge remains compatible with Vercel Git submodule checkout.
+The reviewed TanStack branch migrates commerce authority to WordPress/WooCommerce: catalog reads, cart state, shipping calculations, checkout/order creation, payment-method discovery, and store-currency formatting must not operate as parallel Supabase/local commerce sources.
 
-Do not advance the submodule pointer without reviewing the source diff, dependency lockfiles, secrets, checkout behavior, and the corresponding source PR.
+## Required final single-repository state
 
-## Final monorepo state
+The canonical repository is:
 
-When a working Git runner or trusted local checkout is available, convert the reviewed bridge into a real subtree by running:
+`Garhy-tech/gt-marketplace-wordpress`
+
+The final `apps/storefront` path must contain normal Git-tracked TanStack files inside this repository. It must not be mode `160000`, must not require `.gitmodules`, and must not fetch GT Marketplace application code from another repository during a fresh checkout or Vercel build.
+
+Convert the reviewed recovery bridge into normal repository files using:
 
 ```bash
 bash scripts/import-tanstack-storefront.sh
 ```
 
-The script verifies the source URL, branch, pinned reviewed commit, and WooCommerce integration files; removes the submodule bridge safely; then imports the source history under the same `apps/storefront` prefix using `git subtree`.
+The script verifies the source URL, branch, reviewed commit and WooCommerce integration files; removes the submodule bridge safely; then imports the source history under the same `apps/storefront` prefix using `git subtree`.
 
-## Deployment boundary
+After conversion, verify:
 
-Vercel must use `apps/storefront` as the project Root Directory. WordPress, WooCommerce, PHP, Docker, production backup tooling, and the private WordPress origin remain outside this directory and must not be deployed by Vercel.
+```bash
+test ! -f .gitmodules
+! git ls-files --stage apps/storefront | grep -q '^160000 '
+test -f apps/storefront/package.json
+```
+
+See `docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md` for the production invariant.
+
+## Vercel boundary
+
+Do **not** create a second Vercel project from the Import Repository screen.
+
+The existing Vercel project `gt-marketplace` is the only project that should survive. Reconnect it to the canonical GitHub repository only after the storefront has been converted from the temporary submodule into normal tracked files.
+
+Final Vercel Root Directory:
+
+`apps/storefront`
+
+WordPress, WooCommerce, PHP, Docker, production backup tooling, and the private WordPress origin remain outside the Vercel build root.
