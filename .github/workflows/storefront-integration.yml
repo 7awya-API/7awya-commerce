@@ -3,6 +3,7 @@ name: Storefront integration contract
 on:
   pull_request:
     paths:
+      - '.gitmodules'
       - '.github/workflows/storefront-integration.yml'
       - 'apps/**'
       - 'packages/**'
@@ -14,6 +15,7 @@ on:
       - main
       - integration/tanstack-storefront
     paths:
+      - '.gitmodules'
       - '.github/workflows/storefront-integration.yml'
       - 'apps/**'
       - 'packages/**'
@@ -29,14 +31,21 @@ concurrency:
   group: storefront-integration-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  EXPECTED_STOREFRONT_SHA: 515c75dc26aaedaba370531ad15a75e65b6240e9
+  EXPECTED_STOREFRONT_URL: https://github.com/Garhy-tech/GT-MARKETPLACE.git
+
 jobs:
   contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
 
     steps:
-      - name: Check out repository
+      - name: Check out repository and storefront
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          submodules: recursive
 
       - name: Validate import tooling
         run: bash -n scripts/import-tanstack-storefront.sh
@@ -50,26 +59,81 @@ jobs:
           test -f packages/shared-types/README.md
           test -f packages/design-system/README.md
 
-      - name: Validate imported storefront when present
+      - name: Validate storefront source identity
         run: |
-          if [[ -d apps/storefront ]]; then
-            test -f apps/storefront/package.json
-            node -e "JSON.parse(require('fs').readFileSync('apps/storefront/package.json', 'utf8'))"
-            if [[ -f apps/storefront/package-lock.json ]]; then
-              node -e "JSON.parse(require('fs').readFileSync('apps/storefront/package-lock.json', 'utf8'))"
-            fi
-          else
-            printf 'TanStack source is not imported yet; integration documentation and tooling only.\n'
-          fi
+          test -f .gitmodules
+          test -d apps/storefront
+          test -f apps/storefront/package.json
+
+          actual_sha="$(git -C apps/storefront rev-parse HEAD)"
+          test "$actual_sha" = "$EXPECTED_STOREFRONT_SHA"
+
+          actual_url="$(git config -f .gitmodules --get submodule.apps/storefront.url)"
+          test "$actual_url" = "$EXPECTED_STOREFRONT_URL"
+
+          node -e "JSON.parse(require('fs').readFileSync('apps/storefront/package.json', 'utf8'))"
+          test -f apps/storefront/pnpm-lock.yaml
 
       - name: Reject committed storefront secrets
         run: |
-          if [[ -d apps/storefront ]]; then
-            if find apps/storefront -type f \
-              \( -name '.env' -o -name '.env.local' -o -name '.env.production' \
-                 -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \) \
-              -print -quit | grep -q .; then
-              printf 'ERROR: a forbidden storefront secret file is committed.\n' >&2
-              exit 1
-            fi
+          if find apps/storefront -type f \
+            \( -name '.env' -o -name '.env.local' -o -name '.env.production' \
+               -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.pfx' \) \
+            -print -quit | grep -q .; then
+            printf 'ERROR: a forbidden storefront secret file is committed.\n' >&2
+            exit 1
           fi
+
+      - name: Record storefront dependency contract
+        run: |
+          node <<'NODE'
+          const pkg = JSON.parse(require('fs').readFileSync('apps/storefront/package.json', 'utf8'));
+          const required = [
+            '@tanstack/react-start',
+            '@tanstack/react-router',
+            'react',
+            'react-dom',
+            'nitro'
+          ];
+          for (const name of required) {
+            if (!(name in (pkg.dependencies || {})) && !(name in (pkg.devDependencies || {}))) {
+              throw new Error(`Missing required storefront dependency: ${name}`);
+            }
+          }
+          NODE
+
+  storefront-build:
+    needs: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository and storefront
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@1e60f620b9541d8a411a7b3b9b3c3b78f20c3b75 # v4.0.4
+        with:
+          node-version: '24'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install storefront dependencies
+        working-directory: apps/storefront
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck storefront
+        working-directory: apps/storefront
+        run: pnpm run typecheck
+
+      - name: Lint storefront
+        working-directory: apps/storefront
+        run: pnpm run lint
+
+      - name: Build storefront
+        working-directory: apps/storefront
+        run: pnpm run build

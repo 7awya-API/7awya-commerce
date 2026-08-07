@@ -4,7 +4,9 @@ set -euo pipefail
 readonly SOURCE_REMOTE="tanstack-origin"
 readonly SOURCE_REPOSITORY="${GT_TANSTACK_REPOSITORY:-https://github.com/Garhy-tech/GT-MARKETPLACE.git}"
 readonly SOURCE_BRANCH="${GT_TANSTACK_BRANCH:-enterprise-foundation}"
+readonly SOURCE_COMMIT="${GT_TANSTACK_COMMIT:-515c75dc26aaedaba370531ad15a75e65b6240e9}"
 readonly TARGET_PREFIX="apps/storefront"
+readonly SUBMODULE_NAME="apps/storefront"
 
 fail() {
   printf 'ERROR: %s\n' "$1" >&2
@@ -13,13 +15,41 @@ fail() {
 
 command -v git >/dev/null 2>&1 || fail "git is required."
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Run this script from the repository checkout."
+git subtree --help >/dev/null 2>&1 || fail "git subtree support is required."
 
 if [[ -n "$(git status --porcelain)" ]]; then
-  fail "The working tree must be clean before importing the TanStack source."
+  fail "The working tree must be clean before converting/importing the TanStack source."
 fi
 
-if [[ -e "$TARGET_PREFIX" ]]; then
-  fail "$TARGET_PREFIX already exists. Review it manually before importing."
+current_mode="$(git ls-files --stage "$TARGET_PREFIX" 2>/dev/null | awk 'NR==1 {print $1}')"
+current_sha="$(git ls-files --stage "$TARGET_PREFIX" 2>/dev/null | awk 'NR==1 {print $2}')"
+
+if [[ "$current_mode" == "160000" ]]; then
+  if [[ "$current_sha" != "$SOURCE_COMMIT" ]]; then
+    fail "The storefront submodule is pinned to $current_sha, expected $SOURCE_COMMIT. Review the source diff before conversion."
+  fi
+
+  configured_url="$(git config -f .gitmodules --get "submodule.${SUBMODULE_NAME}.url" 2>/dev/null || true)"
+  if [[ "$configured_url" != "$SOURCE_REPOSITORY" ]]; then
+    fail "Unexpected storefront submodule URL: ${configured_url:-<missing>}"
+  fi
+
+  printf 'Removing verified storefront submodule bridge at %s...\n' "$SOURCE_COMMIT"
+  git submodule deinit -f -- "$TARGET_PREFIX" >/dev/null 2>&1 || true
+  git rm -f "$TARGET_PREFIX"
+
+  if [[ -f .gitmodules ]]; then
+    git config -f .gitmodules --remove-section "submodule.${SUBMODULE_NAME}" 2>/dev/null || true
+    if grep -q '^\[submodule ' .gitmodules 2>/dev/null; then
+      git add .gitmodules
+    else
+      git rm -f .gitmodules
+    fi
+  fi
+
+  git commit -m "chore: remove storefront submodule bridge"
+elif [[ -e "$TARGET_PREFIX" ]]; then
+  fail "$TARGET_PREFIX exists but is not the expected Git submodule. Review it manually before importing."
 fi
 
 if git remote get-url "$SOURCE_REMOTE" >/dev/null 2>&1; then
@@ -28,20 +58,34 @@ else
   git remote add "$SOURCE_REMOTE" "$SOURCE_REPOSITORY"
 fi
 
-printf 'Fetching %s from %s...\n' "$SOURCE_BRANCH" "$SOURCE_REPOSITORY"
+printf 'Fetching pinned storefront commit %s from %s...\n' "$SOURCE_COMMIT" "$SOURCE_REPOSITORY"
 git fetch --no-tags "$SOURCE_REMOTE" "$SOURCE_BRANCH"
 
-git cat-file -e "FETCH_HEAD^{commit}" 2>/dev/null || fail "The requested source branch did not resolve to a commit."
+git cat-file -e "${SOURCE_COMMIT}^{commit}" 2>/dev/null || fail "Pinned storefront commit $SOURCE_COMMIT is not available after fetch."
+resolved_branch_sha="$(git rev-parse "${SOURCE_REMOTE}/${SOURCE_BRANCH}")"
 
-printf 'Importing source history into %s...\n' "$TARGET_PREFIX"
+if [[ "$resolved_branch_sha" != "$SOURCE_COMMIT" ]]; then
+  printf 'NOTICE: %s/%s now points to %s; importing pinned historical commit %s instead.\n' \
+    "$SOURCE_REMOTE" "$SOURCE_BRANCH" "$resolved_branch_sha" "$SOURCE_COMMIT"
+fi
+
+printf 'Importing TanStack history into %s...\n' "$TARGET_PREFIX"
 git subtree add \
   --prefix="$TARGET_PREFIX" \
-  "$SOURCE_REMOTE" \
-  "$SOURCE_BRANCH"
+  "$SOURCE_COMMIT"
 
-printf '\nImport complete. Required next steps:\n'
-printf '1. Audit imported files for secrets and generated build output.\n'
-printf '2. Verify apps/storefront/package.json and TanStack Start build commands.\n'
-printf '3. Remove duplicate product, price, stock, order, and promotion data sources.\n'
-printf '4. Configure WordPress/WooCommerce API access.\n'
-printf '5. Run storefront and WordPress validation before pushing.\n'
+[[ -f "$TARGET_PREFIX/package.json" ]] || fail "Subtree import completed without a storefront package.json."
+
+actual_name="$(node -e "const p=require('./${TARGET_PREFIX}/package.json'); process.stdout.write(p.name || '')" 2>/dev/null || true)"
+if [[ "$actual_name" != "garhy-tech-marketplace" ]]; then
+  fail "Unexpected storefront package identity after import: ${actual_name:-<missing>}"
+fi
+
+printf '\nStorefront subtree import complete.\n'
+printf 'Pinned source commit: %s\n' "$SOURCE_COMMIT"
+printf 'Required next steps:\n'
+printf '1. Audit direct Supabase commerce reads/writes and move commerce authority to WooCommerce.\n'
+printf '2. Verify WordPress/WooCommerce API authentication and server-only credentials.\n'
+printf '3. Run storefront typecheck, lint, build, and end-to-end tests.\n'
+printf '4. Configure Vercel Root Directory as apps/storefront with automatic TanStack/Nitro output.\n'
+printf '5. Keep the PR in Draft until CI, checkout, payments, webhooks, security, and rollback tests pass.\n'
