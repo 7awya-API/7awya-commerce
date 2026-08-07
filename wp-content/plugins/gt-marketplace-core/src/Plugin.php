@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace GarhyTech\Marketplace;
 
+use GarhyTech\Marketplace\Api\PaymentMethodsController;
 use GarhyTech\Marketplace\Api\RestNamespace;
 use GarhyTech\Marketplace\Infrastructure\ServiceRegistry;
 use GarhyTech\Marketplace\Integrations\Supabase\SupabaseIntegrationService;
@@ -45,7 +46,7 @@ final class Plugin {
      * Boot services when requirements are available.
      */
     public static function boot(): void {
-        $supabase  = new SupabaseIntegrationService();
+        $supabase   = new SupabaseIntegrationService();
         $foundation = new ServiceRegistry();
         $foundation->add( new LocalizationService() );
         $foundation->add( new RestNamespace() );
@@ -59,6 +60,7 @@ final class Plugin {
 
         $commerce = new ServiceRegistry();
         $commerce->add( new WooCommerceIntegration() );
+        $commerce->add( new PaymentMethodsController() );
         $commerce->add( new SupabaseOrderEventExporter( $supabase ) );
         $commerce->registerAll();
 
