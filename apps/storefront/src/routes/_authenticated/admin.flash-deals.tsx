@@ -20,7 +20,11 @@ function PromotionsAuthorityPage() {
       <FadeIn>
         <EmptyState
           icon={<BadgePercent className="h-6 w-6" />}
-          title={lang === "ar" ? "العروض التجارية تُدار من WooCommerce" : "Commerce promotions are managed in WooCommerce"}
+          title={
+            lang === "ar"
+              ? "العروض التجارية تُدار من WooCommerce"
+              : "Commerce promotions are managed in WooCommerce"
+          }
           description={
             lang === "ar"
               ? "أي سعر مخفّض أو عرض يؤثر في التجارة يجب أن يأتي من WooCommerce. لا يستخدم المتجر جدول عروض مستقلًا في Supabase."
