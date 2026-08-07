@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://garhy.ai/sitemap.xml
