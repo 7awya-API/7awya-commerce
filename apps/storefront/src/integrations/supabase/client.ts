@@ -2,8 +2,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "./types";
 
 /**
- * Minimal WebSocket shim for Node.js 20 SSR.
- * @supabase/realtime-js throws when globalThis.WebSocket is absent.
+ * Minimal WebSocket shim for SSR runtimes where globalThis.WebSocket is absent.
  * Auth REST operations (getSession, signIn) are unaffected.
  */
 function getWsTransport(): typeof WebSocket | undefined {
@@ -28,10 +27,31 @@ function getWsTransport(): typeof WebSocket | undefined {
   } as unknown as typeof WebSocket;
 }
 
+function serverEnv(name: "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY"): string {
+  if (typeof process === "undefined" || !process.env) return "";
+  return process.env[name] || "";
+}
+
+function getSupabasePublicConfig() {
+  return {
+    url: import.meta.env.VITE_SUPABASE_URL || serverEnv("SUPABASE_URL"),
+    key:
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || serverEnv("SUPABASE_PUBLISHABLE_KEY"),
+  };
+}
+
+/**
+ * Supabase supports authentication/account features, but it is not required to
+ * render the public WooCommerce storefront. Public commerce server functions
+ * must therefore be able to run when Supabase is intentionally unconfigured.
+ */
+export function isSupabaseConfigured(): boolean {
+  const { url, key } = getSupabasePublicConfig();
+  return Boolean(url && key);
+}
+
 function createSupabaseClient() {
-  const url = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
-  const key =
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || "";
+  const { url, key } = getSupabasePublicConfig();
 
   if (!url || !key) {
     const missing = [
