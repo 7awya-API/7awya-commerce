@@ -19,7 +19,8 @@ Current verified state:
 - `apps/storefront/package.json`, `src`, `public`, tests and lockfile are physically tracked in this repository;
 - a fresh checkout does not need another GT Marketplace repository to obtain storefront application code;
 - the sanitized storefront passed dependency installation, TypeScript typecheck, lint/format validation, and production build before consolidation;
-- temporary import scripts and consolidation workflows have been removed from the canonical repository after successful transfer.
+- temporary import scripts and consolidation workflows have been removed from the canonical repository after successful transfer;
+- physical storefront consolidation was committed as `224856aa069fc7763f5f349addc3522837594007` on `integration/tanstack-storefront`.
 
 ### Canonical Vercel project
 
