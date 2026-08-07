@@ -23,6 +23,25 @@ class WP_Error {
 function __( string $text, string $domain = 'default' ): string {
 }
 
+function add_action(
+    string $hook_name,
+    callable $callback,
+    int $priority = 10,
+    int $accepted_args = 1
+): true {
+}
+
+function add_filter(
+    string $hook_name,
+    callable $callback,
+    int $priority = 10,
+    int $accepted_args = 1
+): true {
+}
+
+function do_action( string $hook_name, mixed ...$arg ): void {
+}
+
 /**
  * @return array<string, int|string>|false
  */
