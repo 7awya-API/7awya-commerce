@@ -42,7 +42,9 @@ final class PaymentMethodsController implements ServiceInterface {
      * Return only non-sensitive presentation data for enabled gateways.
      *
      * Secrets, credentials, settings arrays and gateway internals are never
-     * serialized into this response.
+     * serialized into this response. `requires_fields` is safe capability
+     * metadata used by the headless storefront to avoid pretending a gateway
+     * is usable before its field/tokenization adapter exists.
      */
     public function getPaymentMethods( WP_REST_Request $request ): WP_REST_Response {
         unset( $request );
@@ -71,9 +73,10 @@ final class PaymentMethodsController implements ServiceInterface {
                 : '';
 
             $methods[] = array(
-                'id'          => $id,
-                'title'       => $title,
-                'description' => $description,
+                'id'              => $id,
+                'title'           => $title,
+                'description'     => $description,
+                'requires_fields' => ! empty( $gateway->has_fields ),
             );
         }
 
