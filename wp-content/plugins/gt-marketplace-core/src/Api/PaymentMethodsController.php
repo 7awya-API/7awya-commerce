@@ -24,11 +24,11 @@ final class PaymentMethodsController implements ServiceInterface {
     /**
      * Register public, read-only payment method discovery.
      *
-     * @param string $namespace REST namespace announced by RestNamespace.
+     * @param string $restNamespace REST namespace announced by RestNamespace.
      */
-    public function registerRoutes( string $namespace ): void {
+    public function registerRoutes( string $restNamespace ): void {
         register_rest_route(
-            $namespace,
+            $restNamespace,
             '/payment-methods',
             array(
                 'methods'             => 'GET',
@@ -72,9 +72,9 @@ final class PaymentMethodsController implements ServiceInterface {
                 ? wp_strip_all_tags( (string) $gateway->get_description() )
                 : '';
 
-            $requires_fields = ! empty( $gateway->has_fields );
+            $requires_fields       = ! empty( $gateway->has_fields );
             $core_no_field_gateway = in_array( $id, array( 'cod', 'bacs', 'cheque' ), true );
-            $default_supported = $core_no_field_gateway && ! $requires_fields;
+            $default_supported     = $core_no_field_gateway && ! $requires_fields;
 
             /**
              * Declare a payment gateway safe for the headless checkout adapter.
