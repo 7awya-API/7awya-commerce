@@ -4,53 +4,37 @@ This directory contains deployable applications that belong to GT Marketplace bu
 
 ## `storefront`
 
-`apps/storefront` is currently a **temporary Git submodule recovery bridge** to the restored TanStack Start repository:
+`apps/storefront` is the canonical TanStack Start storefront and is now physically tracked inside this repository as normal Git files.
 
-- source repository: `https://github.com/Garhy-tech/GT-MARKETPLACE.git`
-- historical baseline branch: `enterprise-foundation`
-- historical baseline commit: `515c75dc26aaedaba370531ad15a75e65b6240e9` (`Initial enterprise foundation`)
-- reviewed integration branch: `integration/wordpress-headless`
-- pinned integration commit: `bc822b82ba774a5667c0cc795ce84d4d17530a14`
-- source review: `Garhy-tech/GT-MARKETPLACE#1`
+Final repository invariant:
 
-This bridge is **not an acceptable final architecture**. It exists only to preserve the recovered source while the storefront is consolidated into the canonical repository.
+- canonical repository: `Garhy-tech/gt-marketplace-wordpress`
+- storefront path: `apps/storefront`
+- no Git submodule at `apps/storefront`
+- no `.gitmodules`
+- no runtime/build dependency on another GitHub repository
+- WooCommerce/WordPress is the authoritative commerce backend
 
-The reviewed TanStack branch migrates commerce authority to WordPress/WooCommerce: catalog reads, cart state, shipping calculations, checkout/order creation, payment-method discovery, and store-currency formatting must not operate as parallel Supabase/local commerce sources.
+The consolidated storefront was materialized from the reviewed and sanitized TanStack source. The source snapshot passed dependency installation, TypeScript typecheck, ESLint/Prettier validation, and a production `vite build` before consolidation.
 
-## Required final single-repository state
-
-The canonical repository is:
-
-`Garhy-tech/gt-marketplace-wordpress`
-
-The final `apps/storefront` path must contain normal Git-tracked TanStack files inside this repository. It must not be mode `160000`, must not require `.gitmodules`, and must not fetch GT Marketplace application code from another repository during a fresh checkout or Vercel build.
-
-Convert the reviewed recovery bridge into normal repository files using:
-
-```bash
-bash scripts/import-tanstack-storefront.sh
-```
-
-The script verifies the source URL, branch, reviewed commit and WooCommerce integration files; removes the submodule bridge safely; then imports the source history under the same `apps/storefront` prefix using `git subtree`.
-
-After conversion, verify:
-
-```bash
-test ! -f .gitmodules
-! git ls-files --stage apps/storefront | grep -q '^160000 '
-test -f apps/storefront/package.json
-```
-
-See `docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md` for the production invariant.
+The storefront integration uses WooCommerce for catalog data, cart state, customer/shipping updates, checkout/order creation, payment-method eligibility, and store-currency formatting. Supabase may remain only for explicitly approved secondary responsibilities and must not become a parallel commerce source of truth.
 
 ## Vercel boundary
 
-Do **not** create a second Vercel project from the Import Repository screen.
+Do **not** create another Vercel project from the Import Repository screen.
 
-The existing Vercel project `gt-marketplace` is the only project that should survive. Reconnect it to the canonical GitHub repository only after the storefront has been converted from the temporary submodule into normal tracked files.
+The existing Vercel project `gt-marketplace` is the only customer-facing storefront project that should survive.
 
-Final Vercel Root Directory:
+Final Vercel Git configuration:
 
-`apps/storefront`
+- Repository: `Garhy-tech/gt-marketplace-wordpress`
+- Preview branch: `integration/tanstack-storefront`
+- Production branch: `main` after integration approval
+- Root Directory: `apps/storefront`
+- Framework: TanStack Start
+- Build Command: automatic
+- Output Directory: automatic / empty
 
-WordPress, WooCommerce, PHP, Docker, production backup tooling, and the private WordPress origin remain outside the Vercel build root.
+WordPress, WooCommerce, PHP, Docker, backup tooling, and the protected WordPress origin remain outside the Vercel build root.
+
+See `docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md` for the production invariant and remaining promotion gates.
