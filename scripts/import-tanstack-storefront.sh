@@ -3,8 +3,8 @@ set -euo pipefail
 
 readonly SOURCE_REMOTE="tanstack-origin"
 readonly SOURCE_REPOSITORY="${GT_TANSTACK_REPOSITORY:-https://github.com/Garhy-tech/GT-MARKETPLACE.git}"
-readonly SOURCE_BRANCH="${GT_TANSTACK_BRANCH:-enterprise-foundation}"
-readonly SOURCE_COMMIT="${GT_TANSTACK_COMMIT:-515c75dc26aaedaba370531ad15a75e65b6240e9}"
+readonly SOURCE_BRANCH="${GT_TANSTACK_BRANCH:-integration/wordpress-headless}"
+readonly SOURCE_COMMIT="${GT_TANSTACK_COMMIT:-942a9d4bb38e1ef83e8621596954319cd9ecd68a}"
 readonly TARGET_PREFIX="apps/storefront"
 readonly SUBMODULE_NAME="apps/storefront"
 
@@ -30,8 +30,12 @@ if [[ "$current_mode" == "160000" ]]; then
   fi
 
   configured_url="$(git config -f .gitmodules --get "submodule.${SUBMODULE_NAME}.url" 2>/dev/null || true)"
+  configured_branch="$(git config -f .gitmodules --get "submodule.${SUBMODULE_NAME}.branch" 2>/dev/null || true)"
   if [[ "$configured_url" != "$SOURCE_REPOSITORY" ]]; then
     fail "Unexpected storefront submodule URL: ${configured_url:-<missing>}"
+  fi
+  if [[ "$configured_branch" != "$SOURCE_BRANCH" ]]; then
+    fail "Unexpected storefront submodule branch: ${configured_branch:-<missing>}"
   fi
 
   printf 'Removing verified storefront submodule bridge at %s...\n' "$SOURCE_COMMIT"
@@ -58,14 +62,14 @@ else
   git remote add "$SOURCE_REMOTE" "$SOURCE_REPOSITORY"
 fi
 
-printf 'Fetching pinned storefront commit %s from %s...\n' "$SOURCE_COMMIT" "$SOURCE_REPOSITORY"
+printf 'Fetching storefront integration branch %s from %s...\n' "$SOURCE_BRANCH" "$SOURCE_REPOSITORY"
 git fetch --no-tags "$SOURCE_REMOTE" "$SOURCE_BRANCH"
 
 git cat-file -e "${SOURCE_COMMIT}^{commit}" 2>/dev/null || fail "Pinned storefront commit $SOURCE_COMMIT is not available after fetch."
 resolved_branch_sha="$(git rev-parse "${SOURCE_REMOTE}/${SOURCE_BRANCH}")"
 
 if [[ "$resolved_branch_sha" != "$SOURCE_COMMIT" ]]; then
-  printf 'NOTICE: %s/%s now points to %s; importing pinned historical commit %s instead.\n' \
+  printf 'NOTICE: %s/%s now points to %s; importing reviewed commit %s instead.\n' \
     "$SOURCE_REMOTE" "$SOURCE_BRANCH" "$resolved_branch_sha" "$SOURCE_COMMIT"
 fi
 
@@ -81,11 +85,15 @@ if [[ "$actual_name" != "garhy-tech-marketplace" ]]; then
   fail "Unexpected storefront package identity after import: ${actual_name:-<missing>}"
 fi
 
+test -f "$TARGET_PREFIX/src/lib/api/catalog.functions.ts" || fail "WooCommerce catalog adapter missing after import."
+test -f "$TARGET_PREFIX/src/lib/api/cart.functions.ts" || fail "WooCommerce cart adapter missing after import."
+test -f "$TARGET_PREFIX/src/lib/api/checkout.functions.ts" || fail "WooCommerce checkout adapter missing after import."
+
 printf '\nStorefront subtree import complete.\n'
 printf 'Pinned source commit: %s\n' "$SOURCE_COMMIT"
 printf 'Required next steps:\n'
-printf '1. Audit direct Supabase commerce reads/writes and move commerce authority to WooCommerce.\n'
-printf '2. Verify WordPress/WooCommerce API authentication and server-only credentials.\n'
-printf '3. Run storefront typecheck, lint, build, and end-to-end tests.\n'
+printf '1. Run storefront typecheck, lint, build, and end-to-end tests.\n'
+printf '2. Complete checkout gateway discovery and payment UI wiring.\n'
+printf '3. Replace legacy hard-coded currency conversion with the production Woo multi-currency contract.\n'
 printf '4. Configure Vercel Root Directory as apps/storefront with automatic TanStack/Nitro output.\n'
 printf '5. Keep the PR in Draft until CI, checkout, payments, webhooks, security, and rollback tests pass.\n'
