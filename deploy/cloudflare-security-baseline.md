@@ -40,14 +40,14 @@ Recommended custom rules:
 
 Tune these limits with production traffic before using long block periods.
 
-| Surface | Counting rule | Initial mitigation |
-|---|---:|---|
-| Login POST | 4 requests per minute per IP | Managed Challenge |
-| Login escalation | 10 requests per 10 minutes per IP | Temporary block |
-| Password reset and registration | 5 requests per 10 minutes per IP | Managed Challenge |
-| REST API | 120 requests per minute per IP | Managed Challenge; exclude signed service calls |
-| Admin AJAX | 90 requests per minute per IP | Managed Challenge; monitor WooCommerce actions |
-| Checkout POST | 20 requests per minute per IP | Managed Challenge; never cache |
+| Surface                         |                     Counting rule | Initial mitigation                              |
+| ------------------------------- | --------------------------------: | ----------------------------------------------- |
+| Login POST                      |      4 requests per minute per IP | Managed Challenge                               |
+| Login escalation                | 10 requests per 10 minutes per IP | Temporary block                                 |
+| Password reset and registration |  5 requests per 10 minutes per IP | Managed Challenge                               |
+| REST API                        |    120 requests per minute per IP | Managed Challenge; exclude signed service calls |
+| Admin AJAX                      |     90 requests per minute per IP | Managed Challenge; monitor WooCommerce actions  |
+| Checkout POST                   |     20 requests per minute per IP | Managed Challenge; never cache                  |
 
 Rate limiting is a protection layer, not an authorization mechanism. Payment, webhook, and administrative operations must still validate nonces, authentication, signatures, ownership, and server-side permissions.
 

@@ -57,7 +57,7 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
       interval: 10s
       timeout: 5s
       retries: 12
@@ -70,7 +70,7 @@ services:
       context: ../..
       dockerfile: deploy/production/Dockerfile
       args:
-        WOOCOMMERCE_VERSION: "10.9.4"
+        WOOCOMMERCE_VERSION: '10.9.4'
         VCS_REF: ${GT_VCS_REF:-unknown}
         BUILD_DATE: ${GT_BUILD_DATE:-unknown}
     restart: unless-stopped
@@ -111,7 +111,7 @@ services:
     depends_on:
       wordpress:
         condition: service_healthy
-    entrypoint: ["/bin/sh", "/opt/gt-marketplace/wp-cron.sh"]
+    entrypoint: ['/bin/sh', '/opt/gt-marketplace/wp-cron.sh']
     environment: *wordpress-environment
     secrets: *wordpress-secrets
     volumes:
@@ -136,7 +136,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    entrypoint: ["/bin/bash", "/opt/gt-marketplace/backup.sh", "loop"]
+    entrypoint: ['/bin/bash', '/opt/gt-marketplace/backup.sh', 'loop']
     environment:
       GT_BACKUP_DATABASE: gt_marketplace
       GT_BACKUP_RETENTION_DAYS: ${GT_BACKUP_RETENTION_DAYS:-14}
@@ -158,12 +158,12 @@ services:
 
   backup-once:
     image: mariadb:11.4.12-noble
-    profiles: ["operations"]
+    profiles: ['operations']
     init: true
     depends_on:
       db:
         condition: service_healthy
-    entrypoint: ["/bin/bash", "/opt/gt-marketplace/backup.sh", "once"]
+    entrypoint: ['/bin/bash', '/opt/gt-marketplace/backup.sh', 'once']
     environment:
       GT_BACKUP_DATABASE: gt_marketplace
       GT_BACKUP_RETENTION_DAYS: ${GT_BACKUP_RETENTION_DAYS:-14}
@@ -183,12 +183,12 @@ services:
 
   wordpress-cli:
     image: wordpress:cli-2.12.0-php8.2
-    profiles: ["operations"]
+    profiles: ['operations']
     init: true
     depends_on:
       wordpress:
         condition: service_healthy
-    command: ["--info"]
+    command: ['--info']
     environment:
       <<: *wordpress-environment
       GT_SITE_TITLE: ${GT_SITE_TITLE:-GT Marketplace}

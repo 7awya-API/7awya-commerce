@@ -15,7 +15,7 @@ services:
     image: busybox:1.37.0-musl
     restart: unless-stopped
     init: true
-    entrypoint: ["/bin/sh", "/opt/gt-marketplace/backup-uploads.sh", "loop"]
+    entrypoint: ['/bin/sh', '/opt/gt-marketplace/backup-uploads.sh', 'loop']
     environment:
       GT_BACKUP_RETENTION_DAYS: ${GT_BACKUP_RETENTION_DAYS:-14}
       GT_BACKUP_INTERVAL_SECONDS: ${GT_BACKUP_INTERVAL_SECONDS:-86400}
@@ -35,9 +35,9 @@ services:
 
   uploads-backup-once:
     image: busybox:1.37.0-musl
-    profiles: ["operations"]
+    profiles: ['operations']
     init: true
-    entrypoint: ["/bin/sh", "/opt/gt-marketplace/backup-uploads.sh", "once"]
+    entrypoint: ['/bin/sh', '/opt/gt-marketplace/backup-uploads.sh', 'once']
     environment:
       GT_BACKUP_RETENTION_DAYS: ${GT_BACKUP_RETENTION_DAYS:-14}
       GT_BACKUP_INTERVAL_SECONDS: ${GT_BACKUP_INTERVAL_SECONDS:-86400}
@@ -57,9 +57,9 @@ services:
 
   uploads-restore:
     image: busybox:1.37.0-musl
-    profiles: ["operations"]
+    profiles: ['operations']
     init: true
-    entrypoint: ["/bin/sh", "/opt/gt-marketplace/restore-uploads.sh"]
+    entrypoint: ['/bin/sh', '/opt/gt-marketplace/restore-uploads.sh']
     environment:
       GT_UPLOADS_BACKUP_FILE: ${GT_UPLOADS_BACKUP_FILE:-}
       I_UNDERSTAND_THIS_OVERWRITES_UPLOADS: ${I_UNDERSTAND_THIS_OVERWRITES_UPLOADS:-}

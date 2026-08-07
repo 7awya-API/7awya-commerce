@@ -1,8 +1,4 @@
-import {
-  createWebhookHandler,
-  MAX_BODY_BYTES,
-  type RuntimeDependencies,
-} from './handler.ts';
+import { createWebhookHandler, MAX_BODY_BYTES, type RuntimeDependencies } from './handler.ts';
 
 const FIXED_NOW_MS = 1_785_687_200_000;
 const FIXED_TIMESTAMP = '1785687200';
@@ -28,11 +24,7 @@ async function signBody(body: string): Promise<string> {
     ['sign'],
   );
   const signature = new Uint8Array(
-    await crypto.subtle.sign(
-      'HMAC',
-      key,
-      new TextEncoder().encode(`${FIXED_TIMESTAMP}.${body}`),
-    ),
+    await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${FIXED_TIMESTAMP}.${body}`)),
   );
 
   return Array.from(signature, (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -108,11 +100,7 @@ Deno.test('requires the exact application/json media type', async () => {
   );
 
   assertEquals(response.status, 415, 'status');
-  assertEquals(
-    (await responseBody(response)).error,
-    'application_json_required',
-    'error',
-  );
+  assertEquals((await responseBody(response)).error, 'application_json_required', 'error');
 });
 
 Deno.test('rejects a streamed payload above the hard byte limit', async () => {

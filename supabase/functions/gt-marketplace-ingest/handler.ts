@@ -17,11 +17,7 @@ export interface RuntimeDependencies {
   createClient: typeof createClient;
 }
 
-function jsonResponse(
-  status: number,
-  body: Record<string, unknown>,
-  requestId: string,
-): Response {
+function jsonResponse(status: number, body: Record<string, unknown>, requestId: string): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -109,12 +105,7 @@ async function verifySignature(
     ['verify'],
   );
 
-  return crypto.subtle.verify(
-    'HMAC',
-    key,
-    supplied,
-    encoder.encode(`${timestamp}.${rawBody}`),
-  );
+  return crypto.subtle.verify('HMAC', key, supplied, encoder.encode(`${timestamp}.${rawBody}`));
 }
 
 function parseOptionalString(
@@ -203,14 +194,7 @@ export function createWebhookHandler(
       return jsonResponse(413, { error: 'payload_too_large' }, requestId);
     }
 
-    if (
-      !(await verifySignature(
-        webhookSecret,
-        timestampHeader,
-        rawBody,
-        signatureHeader,
-      ))
-    ) {
+    if (!(await verifySignature(webhookSecret, timestampHeader, rawBody, signatureHeader))) {
       return jsonResponse(401, { error: 'invalid_signature' }, requestId);
     }
 
@@ -260,8 +244,7 @@ export function createWebhookHandler(
 
       if (
         Number.isNaN(occurredAtMilliseconds) ||
-        occurredAtMilliseconds >
-          dependencies.now() + MAX_CLOCK_SKEW_SECONDS * 1000
+        occurredAtMilliseconds > dependencies.now() + MAX_CLOCK_SKEW_SECONDS * 1000
       ) {
         return jsonResponse(400, { error: 'invalid_occurred_at' }, requestId);
       }
@@ -271,11 +254,7 @@ export function createWebhookHandler(
     let payload: Record<string, unknown> = {};
 
     if (payloadValue !== undefined) {
-      if (
-        !payloadValue ||
-        Array.isArray(payloadValue) ||
-        typeof payloadValue !== 'object'
-      ) {
+      if (!payloadValue || Array.isArray(payloadValue) || typeof payloadValue !== 'object') {
         return jsonResponse(400, { error: 'invalid_payload' }, requestId);
       }
 
@@ -321,17 +300,13 @@ export function createWebhookHandler(
       console.error('GT Marketplace webhook ingestion failed', {
         requestId,
         code: error.code,
-        category: idempotencyConflict
-          ? 'idempotency_conflict'
-          : 'database_error',
+        category: idempotencyConflict ? 'idempotency_conflict' : 'database_error',
       });
 
       return jsonResponse(
         idempotencyConflict ? 409 : 500,
         {
-          error: idempotencyConflict
-            ? 'idempotency_conflict'
-            : 'ingestion_failed',
+          error: idempotencyConflict ? 'idempotency_conflict' : 'ingestion_failed',
         },
         requestId,
       );
