@@ -7,9 +7,9 @@ import type { CatalogCategory } from "@/lib/api/catalog.functions";
 export function Categories({ categories }: { categories: CatalogCategory[] }) {
   const { lang } = useLanguage();
 
-  // Categories originate in Supabase. When the catalog has not been populated,
-  // intentionally omit this merchandising band instead of presenting fictional
-  // inventory or broken image placeholders.
+  // Categories originate from WooCommerce. When the catalog is empty,
+  // omit this merchandising band instead of presenting fictional inventory
+  // or broken image placeholders.
   if (!categories.length) return null;
 
   return (
