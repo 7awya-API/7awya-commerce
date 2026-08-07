@@ -1,106 +1,98 @@
-﻿# GARHY«GT»TECH
+# GARHY«GT»TECH Storefront
 
-A full-stack e-commerce storefront and admin dashboard built on **TanStack Start**
-(React 19 SSR). Bilingual (Arabic / English, with RTL support), backed by Supabase
-for auth and data.
+TanStack Start storefront for GT Marketplace. The application is bilingual (Arabic/English), supports RTL/LTR, and runs as an SSR application.
+
+## Commerce authority
+
+**WordPress + WooCommerce is the only commerce source of truth.**
+
+The storefront uses WooCommerce for:
+
+- products, categories, brands, prices, and inventory;
+- cart state and WooCommerce Cart Tokens;
+- billing and shipping addresses;
+- shipping packages, rates, and selected methods;
+- checkout and real WooCommerce order creation;
+- payment-method discovery and headless gateway eligibility.
+
+Supabase is not a parallel commerce database. It may be used for authentication, authorization, account-support features, and backend integration/audit functions that do not become authoritative for commerce data.
 
 ## Tech stack
 
-| Concern       | Choice                                                      |
-| ------------- | ----------------------------------------------------------- |
-| Framework     | TanStack Start + TanStack Router (file-based routing)       |
-| UI runtime    | React 19 (server-side rendering)                            |
-| Server bundle | Nitro (`node-server` preset â†’ `.output/server/index.mjs`) |
-| Data / auth   | Supabase (`@supabase/ssr`, PostgREST)                       |
-| Data fetching | TanStack Query + TanStack Start server functions            |
-| Styling       | Tailwind CSS v4 (`@tailwindcss/vite`) + Lightning CSS       |
-| i18n          | i18next / react-i18next (AR + EN, RTL aware)                |
-| Animation     | Framer Motion                                               |
-| Icons         | lucide-react                                                |
-| Toasts        | sonner                                                      |
-| Language / PM | TypeScript, Node.js â‰¥ 20, npm â‰¥ 10                      |
+| Concern | Choice |
+| --- | --- |
+| Framework | TanStack Start + TanStack Router |
+| UI runtime | React 19 SSR |
+| Server bundle | Nitro / Node server |
+| Commerce | WordPress + WooCommerce Store API |
+| Auth/support services | Supabase where explicitly required |
+| Styling | Tailwind CSS v4 + Lightning CSS |
+| i18n | i18next / react-i18next, Arabic + English |
+| Runtime | Node.js 24.x on Vercel |
+| Package manager | pnpm |
 
-## Getting started
+## Local development
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure environment
-cp .env.example .env
-#   then fill in your Supabase values (see docs/ENVIRONMENT.md)
-
-# 3. Start the dev server (http://0.0.0.0:5000)
-npm run dev
+corepack enable
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
-## Scripts
+Before exercising commerce routes, configure the server-side WordPress/WooCommerce endpoint variables described below. Do not commit real secrets or `.env` files.
 
-| Script            | Description                                             |
-| ----------------- | ------------------------------------------------------- |
-| `npm run dev`     | Start the Vite dev server on `0.0.0.0:5000`             |
-| `npm run build`   | Production build (emits `.output/server/index.mjs`)     |
-| `npm run start`   | Run the built production server (`node .output/...`)    |
-| `npm run preview` | Preview the production build locally                    |
-| `npm run lint`    | ESLint over `src`, `vite.config.ts`, `eslint.config.js` |
-| `npm run format`  | Prettier write over the same paths                      |
+## Environment variables
 
-Type-check with `npx tsc --noEmit`.
+### WordPress / WooCommerce — server-side
 
-## Project structure
+Use one of these endpoint configurations:
 
-```
-src/
-â”œâ”€â”€ routes/                 # File-based routes (see src/routes/README.md)
-â”‚   â”œâ”€â”€ __root.tsx          # App shell: providers, <head>, i18n, <Outlet />
-â”‚   â”œâ”€â”€ index.tsx           # Home
-â”‚   â”œâ”€â”€ catalog.*.tsx       # Catalog / category / product browsing
-â”‚   â”œâ”€â”€ cart.tsx, checkout.tsx, wishlist.tsx, search.tsx, auth.tsx ...
-â”‚   â””â”€â”€ _authenticated/     # Pathless auth-guarded layout
-â”‚       â”œâ”€â”€ route.tsx       # Supabase getUser() guard â†’ redirect to /auth
-â”‚       â”œâ”€â”€ account.*.tsx   # Customer account area
-â”‚       â””â”€â”€ admin.*.tsx     # Admin dashboard
-â”œâ”€â”€ components/
-â”‚   â”œâ”€â”€ ui/                 # Minimal shadcn-style primitives actually in use
-â”‚   â”œâ”€â”€ commerce/ home/ layout/ common/ admin/ motion/
-â”œâ”€â”€ contexts/               # React context providers
-â”œâ”€â”€ hooks/                  # use-language, etc.
-â”œâ”€â”€ integrations/supabase/  # Browser + server clients, auth middleware
-â”œâ”€â”€ lib/
-â”‚   â”œâ”€â”€ api/                # Server functions (createServerFn) + PostgREST helpers
-â”‚   â”œâ”€â”€ locales/            # AR / EN translation resources
-â”‚   â”œâ”€â”€ i18n.ts             # i18next init
-â”‚   â””â”€â”€ config.server.ts    # Server-only config accessor
-â”œâ”€â”€ router.tsx              # Router + QueryClient wiring
-â”œâ”€â”€ server.ts               # SSR server entry (error boundary)
-â””â”€â”€ start.ts                # Function + request middleware registration
-```
+- `GT_WOOCOMMERCE_STORE_API_BASE` — explicit WooCommerce Store API base, for example the site-specific `/wp-json/wc/store/v1` base.
+- `GT_WORDPRESS_ORIGIN` — WordPress origin; the storefront derives `/wp-json/wc/store/v1` from it when an explicit Store API base is not supplied.
+- `GT_WORDPRESS_API_BASE` — optional explicit WordPress REST base used by custom GT Marketplace REST endpoints such as payment-method discovery.
 
-`src/routeTree.gen.ts` is generated by TanStack Router â€” **do not edit by hand**,
-and do not rename or move files under `src/routes/` (it breaks file-based routing).
+Production WordPress/WooCommerce endpoints must use HTTPS. These values identify the backend endpoint; WooCommerce consumer secrets are not required by the public Store API flows implemented here.
 
-## Documentation
+### Supabase — only where required by non-commerce features
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) â€” how the pieces fit together.
-- [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) â€” environment variables, secrets, deployment.
-- [src/routes/README.md](src/routes/README.md) â€” file-based routing conventions.
+Server-side:
 
-## Database & empty states
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` — privileged and server-only; never expose it to browser code.
 
-The app reads catalog data from Supabase via PostgREST. If the database schema
-has not been migrated or tables are empty, the data layer **fails gracefully** â€”
-PostgREST 404/406 responses are caught and surfaced as empty arrays, so the UI
-renders localized empty states and loading skeletons rather than crashing.
-Applying migrations and seeding data is handled separately (outside this app).
+Browser-safe authentication configuration:
 
-## Deployment
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-Build, then run the standalone Node server:
+The `SUPABASE_SERVICE_ROLE_KEY` must be stored only in deployment secrets/environment configuration. It must never use a `VITE_` prefix.
+
+## Validation
 
 ```bash
-npm run build
-npm run start   # node .output/server/index.mjs
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm run lint
+pnpm run test
+pnpm run build
 ```
 
-Provide the four Supabase environment variables in the production environment.
-See [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
+The canonical repository also runs WordPress/PHP validation from the repository root.
+
+## Runtime commerce contract
+
+The commerce server functions are under `src/lib/api/`:
+
+- `catalog.functions.ts` — WooCommerce products, categories, brands, and store currency;
+- `cart.functions.ts` — Cart Token, cart mutations, customer addresses, real shipping rates;
+- `checkout.functions.ts` — WooCommerce checkout and real order creation;
+- `payment-methods.functions.ts` — GT Marketplace WordPress endpoint for gateway discovery and explicit headless eligibility.
+
+Third-party payment gateways are not treated as headless-compatible unless the WordPress integration explicitly opts them in through the project’s gateway-support filter/adapter contract.
+
+## Repository model
+
+This storefront is physically tracked inside the canonical repository at `apps/storefront/`. It is not a Git submodule and has no build-time dependency on the recovery repository.
+
+`src/routeTree.gen.ts` is generated by TanStack Router and should not be edited manually.
