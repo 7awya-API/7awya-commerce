@@ -95,8 +95,17 @@ jobs:
           grep -q 'gt_marketplace_headless_payment_gateway_supported' wp-content/plugins/gt-marketplace-core/src/Api/PaymentMethodsController.php
 
           if git grep -n -I -E 'Garhy-tech/GT-MARKETPLACE|github\.com/Garhy-tech/GT-MARKETPLACE' -- \
-            apps/storefront/package.json apps/storefront/pnpm-lock.yaml apps/storefront/src .github/workflows/storefront-integration.yml; then
+            apps/storefront/package.json apps/storefront/pnpm-lock.yaml apps/storefront/src; then
             echo 'ERROR: runtime/build dependency on the recovery repository is forbidden.' >&2
+            exit 1
+          fi
+
+      - name: Reject parallel Supabase commerce CRUD
+        run: |
+          set -euo pipefail
+          test ! -e apps/storefront/src/lib/api/admin.functions.ts
+          if git grep -n -I -E 'admin(Select|Insert|Update|Delete).*"(products|categories|brands|orders|order_items|inventory)"' -- apps/storefront/src; then
+            echo 'ERROR: Supabase must not be used as a parallel commerce source of truth.' >&2
             exit 1
           fi
 
