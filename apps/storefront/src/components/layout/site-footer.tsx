@@ -38,11 +38,11 @@ export function SiteFooter() {
           </p>
           <div className="mt-5 space-y-2 text-sm">
             <a
-              href="mailto:owner@garhy.ai"
+              href="mailto:hello@garhy.ai"
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
               dir="ltr"
             >
-              <Mail className="h-4 w-4 text-brand" /> owner@garhy.ai
+              <Mail className="h-4 w-4 text-brand" /> hello@garhy.ai
             </a>
             <a
               href="tel:+201222339088"
@@ -100,7 +100,7 @@ export function SiteFooter() {
       <div className="border-t border-hairline">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
           <span suppressHydrationWarning>
-            آ© {year} GARHY«GT»TECH. {t("footer.rights")}.
+            © {year} GARHY TECH. {t("footer.rights")}.
           </span>
           <span>Powered by GIS OrbitX</span>
         </div>
