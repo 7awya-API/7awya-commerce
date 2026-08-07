@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in â€” GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Sign in — GARHY«GT»TECH" }] }),
   component: AuthPage,
 });
 
@@ -32,7 +32,7 @@ function AuthPage() {
           <div className="mt-4 h-px w-12 bg-gold" />
         </div>
         <p className="text-xs text-muted-foreground" suppressHydrationWarning>
-          آ© {new Date().getFullYear()} GARHY«GT»TECH
+          © {new Date().getFullYear()} GARHY«GT»TECH
         </p>
       </div>
 
@@ -220,7 +220,7 @@ function Register() {
     });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Account created â€” check your email");
+    toast.success("Account created — check your email");
   };
 
   return (

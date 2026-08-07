@@ -294,7 +294,7 @@ function Section({
 }
 
 function Chips({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
-  if (items.length === 0) return <p className="text-xs text-muted-foreground">â€”</p>;
+  if (items.length === 0) return <p className="text-xs text-muted-foreground">—</p>;
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((s) => (

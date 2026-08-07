@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/orders")({
-  head: () => ({ meta: [{ title: "Orders â€” GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Orders — GARHY«GT»TECH" }] }),
   component: OrdersPage,
 });
 
@@ -21,7 +21,7 @@ function OrdersPage() {
         description={t("common.noDataYet")}
         action={
           <Button asChild>
-            <Link to="/catalog">{lang === "ar" ? "ط§ط¨ط¯ط£ ط§ظ„طھط³ظˆظ‚" : "Start shopping"}</Link>
+            <Link to="/catalog">{lang === "ar" ? "ابدأ التسوق" : "Start shopping"}</Link>
           </Button>
         }
       />

@@ -80,7 +80,7 @@ export function SiteHeader() {
         >
           <Logo className="h-10 w-10 sm:h-9 sm:w-9" />
 
-          {/* Search (desktop) â€” opens overlay */}
+          {/* Search (desktop) — opens overlay */}
           <form onSubmit={onSearch} className="hidden flex-1 md:flex">
             <button
               type="button"
@@ -171,7 +171,7 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Secondary nav (desktop) â€” host for mega menu */}
+        {/* Secondary nav (desktop) — host for mega menu */}
         <div className="relative hidden border-t border-hairline md:block">
           <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 sm:px-6 lg:px-8">
             <Link
@@ -216,7 +216,7 @@ export function SiteHeader() {
                 <Globe2 className="h-3.5 w-3.5" aria-hidden />
                 {lang === "ar" ? "الشحن إلى 15 دولة" : "Shipping to 15 countries"}
               </span>
-              آ· {t("header.deliverTo")}
+              · {t("header.deliverTo")}
             </span>
           </div>
 

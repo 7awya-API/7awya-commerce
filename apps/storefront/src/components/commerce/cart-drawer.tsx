@@ -315,8 +315,8 @@ export function CartDrawer() {
                 <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
                   <ShieldCheck className="h-3 w-3" />
                   {lang === "ar"
-                    ? `ط¯ظپط¹ ط¢ظ…ظ† â€¢ ط´ط­ظ† ط¥ظ„ظ‰ ${country.nameAr}`
-                    : `Secure checkout â€¢ Shipping to ${country.name}`}
+                    ? `دفع آمن • شحن إلى ${country.nameAr}`
+                    : `Secure checkout • Shipping to ${country.name}`}
                 </p>
               </div>
             )}

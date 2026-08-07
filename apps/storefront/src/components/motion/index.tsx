@@ -90,7 +90,7 @@ export function HoverLift({ children, className }: { children: ReactNode; classN
 }
 
 /* ============================================================
-   AnimatedCounter â€” spring-eased numeric counter that animates
+   AnimatedCounter — spring-eased numeric counter that animates
    from 0 to `value` once it enters the viewport.
 ============================================================ */
 export function AnimatedCounter({
@@ -138,7 +138,7 @@ export function AnimatedCounter({
 }
 
 /* ============================================================
-   ProgressiveImage â€” blur-up image with smooth opacity fade.
+   ProgressiveImage — blur-up image with smooth opacity fade.
 ============================================================ */
 export function ProgressiveImage({
   src,

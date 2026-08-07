@@ -10,7 +10,7 @@ import process from "node:process";
  *
  * We talk to PostgREST over plain fetch (no @supabase/supabase-js client) to
  * avoid the realtime/WebSocket initialisation that throws under Node.js 20 SSR
- * â€” the same approach used by the read-only catalog layer.
+ * — the same approach used by the read-only catalog layer.
  */
 
 function getServiceConfig() {

@@ -5,7 +5,7 @@ import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/orders/$id")({
-  head: ({ params }) => ({ meta: [{ title: `Order ${params.id} â€” GARHY«GT»TECH` }] }),
+  head: ({ params }) => ({ meta: [{ title: `Order ${params.id} — GARHY«GT»TECH` }] }),
   component: OrderTracking,
 });
 
@@ -38,7 +38,7 @@ function OrderTracking() {
                   </div>
                   <div className={isLast ? "" : "pb-6"}>
                     <p className="font-medium">{step}</p>
-                    <p className="text-xs text-muted-foreground">â€”</p>
+                    <p className="text-xs text-muted-foreground">—</p>
                   </div>
                 </li>
               );

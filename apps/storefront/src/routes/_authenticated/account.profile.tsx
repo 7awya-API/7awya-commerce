@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/profile")({
-  head: () => ({ meta: [{ title: "Profile â€” GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Profile — GARHY«GT»TECH" }] }),
   component: ProfilePage,
 });
 

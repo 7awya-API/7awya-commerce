@@ -5,7 +5,7 @@ import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/catalog/$category/$subcategory")({
   head: ({ params }) => ({
-    meta: [{ title: `${params.subcategory} â€” GARHY«GT»TECH` }],
+    meta: [{ title: `${params.subcategory} — GARHY«GT»TECH` }],
   }),
   component: SubcategoryPage,
 });

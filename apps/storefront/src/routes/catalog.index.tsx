@@ -8,7 +8,7 @@ import { useLanguage } from "@/hooks/use-language";
 export const Route = createFileRoute("/catalog/")({
   head: () => ({
     meta: [
-      { title: "Shop â€” GARHY«GT»TECH" },
+      { title: "Shop — GARHY«GT»TECH" },
       { name: "description", content: "Browse our curated luxury catalog." },
     ],
   }),
