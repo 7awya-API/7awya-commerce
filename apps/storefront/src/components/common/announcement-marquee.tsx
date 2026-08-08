@@ -22,9 +22,7 @@ export function AnnouncementMarquee() {
         <span className="hidden items-center gap-2 text-white/80 sm:inline-flex">
           <ShoppingBag className="h-3.5 w-3.5 text-amber-300" aria-hidden />
           <span>
-            {ar
-              ? "أضف منتجاتك وصورها من WooCommerce"
-              : "Add products and imagery from WooCommerce"}
+            {ar ? "أضف منتجاتك وصورها من WooCommerce" : "Add products and imagery from WooCommerce"}
           </span>
         </span>
       </div>
