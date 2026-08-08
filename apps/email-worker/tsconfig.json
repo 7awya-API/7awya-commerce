@@ -10,6 +10,7 @@
     "types": [],
     "noEmit": true,
     "allowJs": false,
+    "allowImportingTsExtensions": true,
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src/**/*.ts"]

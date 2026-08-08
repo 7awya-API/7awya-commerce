@@ -1,7 +1,7 @@
-import { emailLayout } from './design-system';
-import { buildTemplate } from './templates';
-import { safeHttpsUrl } from '../security';
-import type { Env, RenderedEmail, TemplateName } from '../types';
+import { emailLayout } from './design-system.ts';
+import { buildTemplate } from './templates.ts';
+import { safeHttpsUrl } from '../security.ts';
+import type { Env, RenderedEmail, TemplateName } from '../types.ts';
 
 export function officialLogoUrl(env: Pick<Env, 'BRAND_LOGO_URL'>): string {
   return safeHttpsUrl(env.BRAND_LOGO_URL, '');

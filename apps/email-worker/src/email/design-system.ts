@@ -1,5 +1,5 @@
-import { escapeHtml } from '../security';
-import type { TemplateCopy } from '../types';
+import { escapeHtml } from '../security.ts';
+import type { TemplateCopy } from '../types.ts';
 
 const C = {
   black: '#070809',

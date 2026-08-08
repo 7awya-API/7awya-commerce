@@ -1,5 +1,5 @@
-import { cleanSingleLine, safeHttpsUrl } from '../security';
-import type { TemplateCopy, TemplateName } from '../types';
+import { cleanSingleLine, safeHttpsUrl } from '../security.ts';
+import type { TemplateCopy, TemplateName } from '../types.ts';
 
 const s = (d: Record<string, unknown>, k: string, fallback = '') => cleanSingleLine(d[k], fallback);
 const u = (d: Record<string, unknown>, k: string, fallback = 'https://garhy.ai') =>

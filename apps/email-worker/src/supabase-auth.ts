@@ -1,5 +1,5 @@
-import { isEmail, trustedHttpsRedirect } from './security';
-import type { Env, SupabaseAuthHookPayload, TemplateName } from './types';
+import { isEmail, trustedHttpsRedirect } from './security.ts';
+import type { Env, SupabaseAuthHookPayload, TemplateName } from './types.ts';
 
 export interface MappedAuthEmail {
   to: string;

@@ -1,8 +1,8 @@
-import { TEMPLATE_NAMES } from './email/templates';
-import { officialLogoUrl, renderEmail } from './email/renderer';
-import { isAuthorized, isEmail, verifyStandardWebhook } from './security';
-import { mapSupabaseAuthEmail } from './supabase-auth';
-import type { Env, SendRequest, SupabaseAuthHookPayload, TemplateName } from './types';
+import { TEMPLATE_NAMES } from './email/templates.ts';
+import { officialLogoUrl, renderEmail } from './email/renderer.ts';
+import { isAuthorized, isEmail, verifyStandardWebhook } from './security.ts';
+import { mapSupabaseAuthEmail } from './supabase-auth.ts';
+import type { Env, SendRequest, SupabaseAuthHookPayload, TemplateName } from './types.ts';
 
 const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
