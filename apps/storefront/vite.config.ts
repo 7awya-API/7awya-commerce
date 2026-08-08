@@ -54,8 +54,8 @@ export default defineConfig(({ command, mode }) => {
         // Route the bundled server entry through src/server.ts (SSR error wrapper).
         server: { entry: "server" },
       }),
-      // Nitro emits the standalone Node server (.output/server/index.mjs) on build.
-      ...(command === "build" ? [nitro({ preset: "node-server" })] : []),
+      // Let Nitro auto-detect the deployment platform (including Vercel).
+      ...(command === "build" ? [nitro()] : []),
       viteReact(),
     ],
     server: {
