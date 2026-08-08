@@ -81,14 +81,26 @@ final class OtpService implements ServiceInterface {
 
     public function requestCode( WP_REST_Request $request ): WP_REST_Response {
         if ( ! $this->client->isConfigured() ) {
-            return new WP_REST_Response( array( 'ok' => false, 'error' => 'email_service_unavailable' ), 503 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'error' => 'email_service_unavailable',
+                ),
+                503
+            );
         }
 
         $email   = strtolower( trim( (string) $request->get_param( 'email' ) ) );
         $purpose = sanitize_key( (string) $request->get_param( 'purpose' ) );
 
         if ( false === is_email( $email ) || ! in_array( $purpose, self::PURPOSES, true ) ) {
-            return new WP_REST_Response( array( 'ok' => false, 'error' => 'invalid_request' ), 400 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'error' => 'invalid_request',
+                ),
+                400
+            );
         }
 
         $ip = $this->requestIp();
@@ -117,13 +129,25 @@ final class OtpService implements ServiceInterface {
          */
         $allowed = apply_filters( 'gt_marketplace_otp_request_allowed', true, $request, $purpose );
         if ( true !== $allowed ) {
-            return new WP_REST_Response( array( 'ok' => false, 'error' => 'request_blocked' ), 403 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'error' => 'request_blocked',
+                ),
+                403
+            );
         }
 
         if ( in_array( $purpose, array( 'security', 'checkout', 'payment' ), true ) ) {
             $currentUser = wp_get_current_user();
             if ( ! $currentUser instanceof WP_User || 0 === $currentUser->ID || strtolower( $currentUser->user_email ) !== $email ) {
-                return new WP_REST_Response( array( 'ok' => false, 'error' => 'authentication_required' ), 401 );
+                return new WP_REST_Response(
+                    array(
+						'ok' => false,
+						'error' => 'authentication_required',
+                    ),
+                    401
+                );
             }
         }
 
@@ -135,7 +159,13 @@ final class OtpService implements ServiceInterface {
         try {
             $code = (string) random_int( 100000, 999999 );
         } catch ( \Throwable $error ) {
-            return new WP_REST_Response( array( 'ok' => false, 'error' => 'code_generation_failed' ), 500 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'error' => 'code_generation_failed',
+                ),
+                500
+            );
         }
         $key = $this->otpTransientKey( $email, $purpose );
 
@@ -161,7 +191,13 @@ final class OtpService implements ServiceInterface {
 
         if ( ! $sent ) {
             delete_transient( $key );
-            return new WP_REST_Response( array( 'ok' => false, 'error' => 'delivery_failed' ), 503 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'error' => 'delivery_failed',
+                ),
+                503
+            );
         }
 
         return $this->acceptedResponse();
@@ -178,31 +214,66 @@ final class OtpService implements ServiceInterface {
             ! is_string( $code ) ||
             6 !== strlen( $code )
         ) {
-            return new WP_REST_Response( array( 'ok' => false, 'verified' => false, 'error' => 'invalid_code' ), 400 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'verified' => false,
+					'error' => 'invalid_code',
+                ),
+                400
+            );
         }
 
         if ( $this->rateLimited( 'otp_verify', $email . '|' . $this->requestIp(), self::VERIFY_LIMIT ) ) {
-            return new WP_REST_Response( array( 'ok' => false, 'verified' => false, 'error' => 'rate_limited' ), 429 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'verified' => false,
+					'error' => 'rate_limited',
+                ),
+                429
+            );
         }
 
         $key    = $this->otpTransientKey( $email, $purpose );
         $record = get_transient( $key );
 
         if ( ! is_array( $record ) || ! isset( $record['hash'], $record['attempts'] ) ) {
-            return new WP_REST_Response( array( 'ok' => false, 'verified' => false, 'error' => 'invalid_code' ), 400 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'verified' => false,
+					'error' => 'invalid_code',
+                ),
+                400
+            );
         }
 
         $attempts = (int) $record['attempts'] + 1;
         if ( $attempts > self::MAX_CODE_ATTEMPTS ) {
             delete_transient( $key );
-            return new WP_REST_Response( array( 'ok' => false, 'verified' => false, 'error' => 'invalid_code' ), 400 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'verified' => false,
+					'error' => 'invalid_code',
+                ),
+                400
+            );
         }
 
         $record['attempts'] = $attempts;
         set_transient( $key, $record, self::OTP_TTL );
 
         if ( ! wp_check_password( $code, (string) $record['hash'] ) ) {
-            return new WP_REST_Response( array( 'ok' => false, 'verified' => false, 'error' => 'invalid_code' ), 400 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'verified' => false,
+					'error' => 'invalid_code',
+                ),
+                400
+            );
         }
 
         delete_transient( $key );
@@ -210,7 +281,14 @@ final class OtpService implements ServiceInterface {
         try {
             $proof = bin2hex( random_bytes( 32 ) );
         } catch ( \Throwable $error ) {
-            return new WP_REST_Response( array( 'ok' => false, 'verified' => false, 'error' => 'proof_generation_failed' ), 500 );
+            return new WP_REST_Response(
+                array(
+					'ok' => false,
+					'verified' => false,
+					'error' => 'proof_generation_failed',
+                ),
+                500
+            );
         }
 
         set_transient(
@@ -267,7 +345,7 @@ final class OtpService implements ServiceInterface {
         }
 
         $emailHash = hash_hmac( 'sha256', $email, wp_salt( 'auth' ) );
-        $valid     = hash_equals( (string) ( $record['email_hash'] ?? '' ), $emailHash ) && $purpose === ( $record['purpose'] ?? '' );
+        $valid     = hash_equals( (string) ( $record['email_hash'] ?? '' ), $emailHash ) && ( $record['purpose'] ?? '' ) === $purpose;
 
         if ( $valid ) {
             delete_transient( $key );
