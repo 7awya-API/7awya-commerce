@@ -17,6 +17,7 @@ test-results/
 playwright-report/
 .phpunit.result.cache
 .cache/phpunit/
+.cache/phpstan/
 .DS_Store
 Thumbs.db
 .idea/
