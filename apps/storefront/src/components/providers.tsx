@@ -8,19 +8,24 @@ import { CommerceProvider } from "@/contexts/commerce-context";
 import { CartDrawer } from "@/components/commerce/cart-drawer";
 import { FlyToCart } from "@/components/commerce/fly-to-cart";
 
+function normalizeDetectedLanguage(value?: string | null): "ar" | "en" {
+  return value?.toLowerCase().startsWith("ar") ? "ar" : "en";
+}
+
 function LangSync({ children }: { children: ReactNode }) {
   const { lang, dir } = useLanguage();
 
-  // SSR + the first client render are both "en" (see i18n.ts) so hydration
-  // matches. Once mounted, apply the user's detected/stored language.
+  // SSR + the first client render stay English to keep hydration deterministic.
+  // After mount, prefer the user's explicit stored choice, then the browser
+  // locale. i18n's initial forced language is never allowed to overwrite
+  // rw_lang (see i18n.ts).
   useEffect(() => {
-    const detector = i18n.services?.languageDetector as
-      { detect?: () => string | string[] | undefined } | undefined;
-    const detected = detector?.detect?.();
-    const raw = Array.isArray(detected) ? detected[0] : detected;
-    // Normalize regional locales (e.g. "ar-OM", "en-US") to the base language.
-    const target = raw?.split("-")[0];
-    if (target && (target === "ar" || target === "en") && target !== i18n.language) {
+    const stored = window.localStorage.getItem("rw_lang");
+    const browser = window.navigator.languages?.[0] ?? window.navigator.language;
+    const target = normalizeDetectedLanguage(stored || browser);
+    const current = normalizeDetectedLanguage(i18n.resolvedLanguage || i18n.language);
+
+    if (target !== current) {
       void i18n.changeLanguage(target);
     }
   }, []);
@@ -29,6 +34,7 @@ function LangSync({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
   }, [lang, dir]);
+
   return <>{children}</>;
 }
 

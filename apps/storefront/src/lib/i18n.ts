@@ -13,10 +13,11 @@ if (!i18n.isInitialized) {
         ar: { translation: ar },
         en: { translation: en },
       },
-      // Force the initial language to "en" on BOTH server and client so the
-      // first (hydrating) render is identical and React doesn't throw a
-      // hydration mismatch. The user's preferred language (localStorage /
-      // navigator) is applied AFTER hydration in LangSync via the detector.
+      // SSR and the first client render intentionally start in English so
+      // hydration is deterministic. LangSync applies the stored/browser
+      // preference after mount. Detector caching is disabled here so the
+      // forced hydration language can never overwrite rw_lang before LangSync
+      // reads it.
       fallbackLng: "en",
       lng: "en",
       supportedLngs: ["ar", "en"],
@@ -25,7 +26,7 @@ if (!i18n.isInitialized) {
       detection: {
         order: ["localStorage", "navigator"],
         lookupLocalStorage: "rw_lang",
-        caches: ["localStorage"],
+        caches: [],
       },
     });
 }
