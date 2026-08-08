@@ -1,75 +1,82 @@
-# GARHY TECH Cloudflare Email Integration
+# GARHY TECH Transactional Email Integration
 
-This integration connects GT Marketplace to the GARHY TECH transactional email Worker. The Worker remains the only component that owns the sender identity and rendered HTML templates.
+## Current ownership
+
+GT Marketplace uses one transactional-email architecture with explicit event ownership:
+
+- **Supabase Auth** owns storefront customer identity, signup, email confirmation, password recovery, reauthentication and account-security auth events.
+- **WooCommerce** owns commerce state and is the source of order/payment/shipping/refund events.
+- **GARHY Email Worker** is the single rendering and delivery platform for branded transactional messages.
+- **WordPress/WooCommerce** calls the Worker server-to-server for commerce notifications; browser code must never receive an email API secret.
+
+Do not activate a second WordPress registration/email-verification/password-reset authority for storefront users while Supabase Auth remains the customer identity provider.
 
 ## Runtime configuration
 
-Add these values outside Git, normally in `wp-config.php` or host-level environment variables:
+WordPress runtime only:
 
-```php
-define( 'GT_MARKETPLACE_EMAIL_API_URL', 'https://YOUR-WORKER-ENDPOINT/v1/email/send' );
-define( 'GT_MARKETPLACE_EMAIL_API_SECRET', 'YOUR-RUNTIME-SECRET' );
+```text
+GT_MARKETPLACE_EMAIL_API_URL
+GT_MARKETPLACE_EMAIL_API_SECRET
 ```
 
-Do not commit either value.
+The URL must use HTTPS. The secret must remain in host/runtime secret storage and must never be committed to Git, emitted to logs, or exposed to browser code.
 
-Optional verification enforcement:
+The GARHY Email Worker uses separate Cloudflare runtime secrets:
 
-```php
-define( 'GT_MARKETPLACE_REQUIRE_EMAIL_VERIFICATION', true );
+```text
+API_SECRET
+SUPABASE_HOOK_SECRETS
 ```
 
-Enforcement only applies when the branded registration verification email was accepted successfully. If the Worker is unavailable, the normal WordPress registration email remains available and the account is not locked behind the external service.
+`API_SECRET` authenticates trusted WordPress/WooCommerce server calls. `SUPABASE_HOOK_SECRETS` is reserved for Supabase Auth HTTP hooks and must not be reused as the WordPress Bearer secret.
 
-## Integrated events
+## Supabase Auth email path
 
-- New account: `email_verification`.
-- Successful email verification: `welcome`.
-- OTP request: `otp`.
-- Password reset request: `password_reset`.
-- Completed password reset: `password_changed`.
-- WooCommerce order enters `processing`: `order_confirmation`.
-- WooCommerce payment completes: `payment_confirmation`.
+The production target is the Supabase **Send Email Auth Hook** calling the same GARHY Email Worker. Supabase HTTP hooks use Standard Webhooks signatures (`webhook-id`, `webhook-timestamp`, `webhook-signature`); the Worker must verify the signature against the raw request body before rendering or sending.
 
-## OTP API
+Do not enable the production Send Email Hook until every auth-email action used by GT Marketplace has an explicitly reviewed template and end-to-end validation. Unsupported actions must fail closed rather than silently falling back to arbitrary HTML.
 
-Request:
+## WooCommerce path
 
-```http
-POST /wp-json/gt-marketplace/v1/auth/otp/request
-Content-Type: application/json
+WooCommerce notifications use `WooCommerceNotificationService` and `EmailApiClient` from the core plugin. Current integration intentionally registers the commerce notification service but does not register the legacy WordPress account-verification/OTP/password services because Supabase Auth owns storefront accounts.
 
-{"email":"customer@example.com","purpose":"account"}
-```
+The WooCommerce service must maintain idempotency per order event and only invoke the native WooCommerce customer email when branded delivery clearly failed. It must never send branded and native copies after a confirmed Worker success.
 
-Verify:
+## Security contract
 
-```http
-POST /wp-json/gt-marketplace/v1/auth/otp/verify
-Content-Type: application/json
+The Worker must not become an open relay. Production requirements:
 
-{"email":"customer@example.com","purpose":"account","code":"123456"}
-```
+- fixed sender allowlist; primary sender is `GARHY TECH <hello@garhy.ai>`;
+- template allowlist;
+- recipient validation;
+- HTTPS-only sensitive URLs;
+- context-appropriate HTML escaping for every dynamic value;
+- no arbitrary caller-supplied `From` header or raw HTML body;
+- request/body size limits;
+- no secrets, OTPs, reset credentials, full message bodies or unnecessary PII in logs;
+- retry behavior that does not knowingly create duplicate email;
+- transactional and marketing email kept separate.
 
-A valid code returns a random `verificationProof` valid for five minutes. Server-side flows can consume it exactly once with:
+## Fallback semantics
 
-```php
-OtpService::consumeProof( $proof, $email, $purpose );
-```
+A native WordPress/WooCommerce fallback is allowed only when the Worker request produced a definite failure. A successful Worker response suppresses the corresponding native customer notification. Network-ambiguity/idempotency handling must be validated before production because a provider success followed by a lost response can otherwise produce duplicates.
 
-Supported purposes: `account`, `login`, `security`, `checkout`, and `payment`.
+## Cloudflare status
 
-## Security behavior
+Cloudflare deployment, Email Sending domain onboarding, DNS authentication, sender authorization and live delivery are **not** implied by this repository code. They require Cloudflare account access and live verification.
 
-- Worker URL must use HTTPS.
-- Bearer secret is never stored in the repository.
-- OTP values are stored only as password hashes and expire after 10 minutes.
-- OTP request and verification endpoints are rate-limited by HMAC-derived transient keys.
-- Verification proofs are random, short-lived, and deleted after successful consumption.
-- Recipient addresses and email payloads are not included in integration delivery events.
-- Password-reset plaintext values are deliberately ignored.
-- Native WordPress/WooCommerce email remains the fallback if the branded Worker does not accept a message.
+Before production launch verify the actual `garhy.ai` DNS state and live message headers for SPF, DKIM and DMARC alignment. Do not create a second SPF record if one already exists, and do not move immediately to a strict DMARC policy until all legitimate senders are aligned.
 
-## Production hardening before public launch
+## Production gates
 
-Add Cloudflare Turnstile or an equivalent anti-abuse signal to public OTP requests, validate the final account/checkout UX, and run full wp-env/WooCommerce integration tests before enabling `GT_MARKETPLACE_REQUIRE_EMAIL_VERIFICATION` in production.
+1. Worker source reviewed and versioned in this canonical repository.
+2. Worker TypeScript/tests/security audit pass from a clean install.
+3. Supabase Auth Hook action coverage is complete for enabled flows.
+4. Turnstile or equivalent server-side abuse controls protect public signup/recovery/OTP-sensitive entry points where applicable.
+5. WooCommerce order/payment duplicate-prevention and fallback tests pass.
+6. Cloudflare sender/domain/DNS authentication is verified live.
+7. Real Gmail/Outlook mailbox tests verify rendering, From, Subject, preheader, RTL/LTR and authentication headers.
+8. Production WordPress/WooCommerce origin exists and real commerce E2E email flows pass.
+
+Until these gates are satisfied, keep PR #16 Draft and do not describe the email platform as Production Ready.
