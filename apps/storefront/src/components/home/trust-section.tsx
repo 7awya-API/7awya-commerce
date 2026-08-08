@@ -45,7 +45,9 @@ export function TrustSection() {
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gold/10 text-gold">
               <Icon className="h-5 w-5" aria-hidden />
             </span>
-            <span className="text-sm font-extrabold text-foreground">{lang === "ar" ? ar : en}</span>
+            <span className="text-sm font-extrabold text-foreground">
+              {lang === "ar" ? ar : en}
+            </span>
           </div>
         ))}
       </div>

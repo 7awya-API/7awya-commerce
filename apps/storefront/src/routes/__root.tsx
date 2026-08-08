@@ -82,8 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         property: "og:description",
-        content:
-          "A modern bilingual marketplace storefront powered by WordPress and WooCommerce.",
+        content: "A modern bilingual marketplace storefront powered by WordPress and WooCommerce.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "GT Marketplace by GARHY TECH" },

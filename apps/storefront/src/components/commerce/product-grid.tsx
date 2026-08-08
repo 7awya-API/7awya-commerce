@@ -4,7 +4,10 @@ import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
 
 export function EmptyProductSlot() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-sm" aria-hidden>
+    <div
+      className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-sm"
+      aria-hidden
+    >
       <div className="aspect-square border-b border-hairline bg-surface" />
       <div className="space-y-3 p-4">
         <div className="h-2.5 w-2/5 rounded-full bg-muted" />

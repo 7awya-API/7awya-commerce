@@ -83,7 +83,12 @@ export function SiteHeader() {
             </div>
 
             <Link to="/wishlist" className="hidden lg:inline-flex">
-              <Button variant="ghost" size="icon" aria-label={t("nav.wishlist")} className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("nav.wishlist")}
+                className="relative"
+              >
                 <Heart className="h-4 w-4" />
                 {wish.count > 0 && (
                   <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[9px] font-extrabold text-neutral-950">
@@ -160,7 +165,9 @@ export function SiteHeader() {
             >
               <LayoutGrid className="h-4 w-4" />
               {t("nav.categories")}
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${megaOpen ? "rotate-180" : ""}`} />
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${megaOpen ? "rotate-180" : ""}`}
+              />
             </button>
 
             <Link
@@ -180,7 +187,9 @@ export function SiteHeader() {
             </Link>
 
             <span className="ms-auto hidden text-xs text-muted-foreground lg:inline-flex">
-              {lang === "ar" ? "واجهة واحدة · WordPress + WooCommerce" : "One storefront · WordPress + WooCommerce"}
+              {lang === "ar"
+                ? "واجهة واحدة · WordPress + WooCommerce"
+                : "One storefront · WordPress + WooCommerce"}
             </span>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />

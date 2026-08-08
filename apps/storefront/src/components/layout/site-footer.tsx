@@ -11,7 +11,11 @@ export function SiteFooter() {
     <footer className="mt-16 bg-neutral-950 text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
-          <Link to="/" className="inline-flex items-center gap-3" aria-label="GARHY TECH GT Marketplace">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-3"
+            aria-label="GARHY TECH GT Marketplace"
+          >
             <img
               src="/assets/logo.png"
               alt="GARHY TECH"
@@ -75,7 +79,9 @@ export function SiteFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-[11px] font-medium text-white/45 sm:flex-row sm:px-6 lg:px-8">
-          <span suppressHydrationWarning>© {year} GARHY TECH. {t("footer.rights")}.</span>
+          <span suppressHydrationWarning>
+            © {year} GARHY TECH. {t("footer.rights")}.
+          </span>
           <span>GT Marketplace · WordPress + WooCommerce</span>
         </div>
       </div>
