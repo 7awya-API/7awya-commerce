@@ -110,9 +110,14 @@ export async function verifyStandardWebhook(
 
   const signed = encoder.encode(`${id}.${timestampRaw}.${rawBody}`);
   for (const secret of secrets) {
+    // Make an explicitly ArrayBuffer-backed copy for WebCrypto. This preserves
+    // the exact key bytes while satisfying stricter BufferSource typing in
+    // current TypeScript/WebWorker libraries.
+    const keyMaterial = new Uint8Array(secret.byteLength);
+    keyMaterial.set(secret);
     const key = await crypto.subtle.importKey(
       "raw",
-      secret,
+      keyMaterial.buffer,
       { name: "HMAC", hash: "SHA-256" },
       false,
       ["sign"],
