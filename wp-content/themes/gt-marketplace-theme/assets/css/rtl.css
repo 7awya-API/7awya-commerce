@@ -1,0 +1,35 @@
+html[dir='rtl'] {
+  text-align: start;
+}
+
+html[dir='rtl'] body {
+  font-family: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+html[dir='rtl'] :where(.wp-block-navigation, .gt-header-actions, .gt-inline-actions) {
+  direction: rtl;
+}
+
+html[dir='rtl']
+  :where(
+    input[type='email'],
+    input[type='url'],
+    input[type='tel'],
+    input[inputmode='numeric'],
+    .gt-force-ltr
+  ) {
+  direction: ltr;
+  text-align: start;
+}
+
+html[dir='rtl'] :where(.gt-brand-mark, .custom-logo, .wp-block-site-logo img) {
+  transform: none;
+}
+
+html[dir='rtl'] .gt-directional-icon {
+  transform: scaleX(-1);
+}
+
+html[dir='rtl'] .gt-no-mirror {
+  transform: none !important;
+}

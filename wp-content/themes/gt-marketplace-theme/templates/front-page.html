@@ -1,8 +1,9 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
-<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
-<main class="wp-block-group">
-  <!-- wp:pattern {"slug":"gt-marketplace-theme/coming-soon"} /-->
-  <!-- wp:post-content {"layout":{"type":"constrained"}} /-->
+<!-- wp:group {"tagName":"main","className":"gt-home-main","layout":{"type":"default"}} -->
+<main id="gt-main-content" class="wp-block-group gt-home-main">
+  <!-- wp:shortcode -->
+  [gt_marketplace_homepage_foundation]
+  <!-- /wp:shortcode -->
 </main>
 <!-- /wp:group -->
 <!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

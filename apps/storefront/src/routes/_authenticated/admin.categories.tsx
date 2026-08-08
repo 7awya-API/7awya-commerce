@@ -1,0 +1,37 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { FolderTree } from "lucide-react";
+
+import { EmptyState } from "@/components/common/empty-state";
+import { PageHeader } from "@/components/common/page-header";
+import { FadeIn } from "@/components/motion";
+import { useLanguage } from "@/hooks/use-language";
+
+export const Route = createFileRoute("/_authenticated/admin/categories")({
+  head: () => ({ meta: [{ title: "Admin — Categories — GARHY«GT»TECH" }] }),
+  component: CategoriesAuthorityPage,
+});
+
+function CategoriesAuthorityPage() {
+  const { t, lang } = useLanguage();
+
+  return (
+    <div>
+      <PageHeader eyebrow={t("admin.title")} title={t("admin.categories")} />
+      <FadeIn>
+        <EmptyState
+          icon={<FolderTree className="h-6 w-6" />}
+          title={
+            lang === "ar"
+              ? "تتم إدارة الفئات من WooCommerce"
+              : "Categories are managed in WooCommerce"
+          }
+          description={
+            lang === "ar"
+              ? "تصنيفات المتجر تأتي مباشرة من WooCommerce Store API. لا توجد نسخة تجارة موازية داخل Supabase."
+              : "Store categories come directly from the WooCommerce Store API. No parallel commerce copy is maintained in Supabase."
+          }
+        />
+      </FadeIn>
+    </div>
+  );
+}

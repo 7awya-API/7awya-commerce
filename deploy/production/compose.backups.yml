@@ -1,0 +1,82 @@
+services:
+  wordpress:
+    environment:
+      GT_ENABLE_SUPABASE_EXPORT: ${GT_ENABLE_SUPABASE_EXPORT:-0}
+
+  wp-cron:
+    environment:
+      GT_ENABLE_SUPABASE_EXPORT: ${GT_ENABLE_SUPABASE_EXPORT:-0}
+
+  wordpress-cli:
+    environment:
+      GT_ENABLE_SUPABASE_EXPORT: ${GT_ENABLE_SUPABASE_EXPORT:-0}
+
+  uploads-backup:
+    image: busybox:1.37.0-musl
+    restart: unless-stopped
+    init: true
+    entrypoint: ['/bin/sh', '/opt/gt-marketplace/backup-uploads.sh', 'loop']
+    environment:
+      GT_BACKUP_RETENTION_DAYS: ${GT_BACKUP_RETENTION_DAYS:-14}
+      GT_BACKUP_INTERVAL_SECONDS: ${GT_BACKUP_INTERVAL_SECONDS:-86400}
+    volumes:
+      - wordpress_uploads:/uploads:ro
+      - backup_data:/backups
+      - ./scripts/backup-uploads.sh:/opt/gt-marketplace/backup-uploads.sh:ro
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 32
+
+  uploads-backup-once:
+    image: busybox:1.37.0-musl
+    profiles: ['operations']
+    init: true
+    entrypoint: ['/bin/sh', '/opt/gt-marketplace/backup-uploads.sh', 'once']
+    environment:
+      GT_BACKUP_RETENTION_DAYS: ${GT_BACKUP_RETENTION_DAYS:-14}
+      GT_BACKUP_INTERVAL_SECONDS: ${GT_BACKUP_INTERVAL_SECONDS:-86400}
+    volumes:
+      - wordpress_uploads:/uploads:ro
+      - backup_data:/backups
+      - ./scripts/backup-uploads.sh:/opt/gt-marketplace/backup-uploads.sh:ro
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 32
+
+  uploads-restore:
+    image: busybox:1.37.0-musl
+    profiles: ['operations']
+    init: true
+    entrypoint: ['/bin/sh', '/opt/gt-marketplace/restore-uploads.sh']
+    environment:
+      GT_UPLOADS_BACKUP_FILE: ${GT_UPLOADS_BACKUP_FILE:-}
+      I_UNDERSTAND_THIS_OVERWRITES_UPLOADS: ${I_UNDERSTAND_THIS_OVERWRITES_UPLOADS:-}
+    volumes:
+      - wordpress_uploads:/uploads
+      - backup_data:/backups:ro
+      - ./scripts/restore-uploads.sh:/opt/gt-marketplace/restore-uploads.sh:ro
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 32
+
+volumes:
+  wordpress_runtime:
+    name: gt-marketplace-wordpress-runtime-${GT_RELEASE_TAG:-local}

@@ -1,0 +1,4 @@
+project_id = "gt-marketplace"
+
+[functions.gt-marketplace-ingest]
+verify_jwt = false

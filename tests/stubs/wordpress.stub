@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+class WP_Error {
+    public function __construct(
+        string|int $code = '',
+        string $message = '',
+        mixed $data = null
+    ) {
+    }
+
+    public function get_error_code(): string|int {
+    }
+
+    public function get_error_message(): string {
+    }
+
+    public function get_error_data(): mixed {
+    }
+}
+
+function __( string $text, string $domain = 'default' ): string {
+}
+
+function add_action(
+    string $hook_name,
+    callable $callback,
+    int $priority = 10,
+    int $accepted_args = 1
+): true {
+}
+
+function add_filter(
+    string $hook_name,
+    callable $callback,
+    int $priority = 10,
+    int $accepted_args = 1
+): true {
+}
+
+function do_action( string $hook_name, mixed ...$arg ): void {
+}
+
+/**
+ * @return array<string, int|string>|false
+ */
+function wp_parse_url( string $url ): array|false {
+}
+
+function wp_json_encode( mixed $value, int $flags = 0 ): string|false {
+}
+
+/**
+ * @param array<string, mixed> $arguments
+ * @return array<string, mixed>|WP_Error
+ */
+function wp_safe_remote_post( string $url, array $arguments ): array|WP_Error {
+}
+
+/**
+ * @phpstan-assert-if-true WP_Error $thing
+ */
+function is_wp_error( mixed $thing ): bool {
+}
+
+/**
+ * @param array<string, mixed> $response
+ */
+function wp_remote_retrieve_response_code( array $response ): int {
+}
+
+/**
+ * @param array<string, mixed> $response
+ */
+function wp_remote_retrieve_header( array $response, string $header ): string {
+}
+
+/**
+ * @param array<string, mixed> $response
+ */
+function wp_remote_retrieve_body( array $response ): string {
+}

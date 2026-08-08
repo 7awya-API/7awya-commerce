@@ -9,12 +9,14 @@ declare(strict_types=1);
 
 namespace GarhyTech\Marketplace;
 
+use GarhyTech\Marketplace\Api\PaymentMethodsController;
+use GarhyTech\Marketplace\Api\RestNamespace;
 use GarhyTech\Marketplace\Infrastructure\ServiceRegistry;
+use GarhyTech\Marketplace\Integrations\Supabase\SupabaseIntegrationService;
+use GarhyTech\Marketplace\Integrations\WooCommerce\SupabaseOrderEventExporter;
+use GarhyTech\Marketplace\Integrations\WooCommerce\WooCommerceIntegration;
 use GarhyTech\Marketplace\Localization\LocalizationService;
 use GarhyTech\Marketplace\Notifications\EmailApiClient;
-use GarhyTech\Marketplace\Notifications\EmailVerificationService;
-use GarhyTech\Marketplace\Notifications\OtpService;
-use GarhyTech\Marketplace\Notifications\PasswordNotificationService;
 use GarhyTech\Marketplace\Notifications\WooCommerceNotificationService;
 use GarhyTech\Marketplace\Support\Requirements;
 
@@ -36,31 +38,36 @@ final class Plugin {
     }
 
     /**
+     * Deactivation is intentionally side-effect free during bootstrap.
+     */
+    public static function deactivate(): void {
+        do_action( 'gt_marketplace_core_deactivated' );
+    }
+
+    /**
      * Boot services when requirements are available.
      */
     public static function boot(): void {
-        $registry    = new ServiceRegistry();
+        $supabase    = new SupabaseIntegrationService();
         $emailClient = new EmailApiClient();
-
-        $registry->add( new LocalizationService() );
-        $registry->add( new EmailVerificationService( $emailClient ) );
-        $registry->add( new OtpService( $emailClient ) );
-        $registry->add( new PasswordNotificationService( $emailClient ) );
-
-        if ( Requirements::isWooCommerceAvailable() ) {
-            $registry->add( new WooCommerceNotificationService( $emailClient ) );
-        }
-
-        $registry->registerAll();
+        $foundation  = new ServiceRegistry();
+        $foundation->add( new LocalizationService() );
+        $foundation->add( new RestNamespace() );
+        $foundation->add( $supabase );
+        $foundation->registerAll();
 
         if ( ! Requirements::isWooCommerceAvailable() ) {
             add_action( 'admin_notices', array( self::class, 'woocommerceNotice' ) );
             return;
         }
 
-        /**
-         * Fires after GT Marketplace Core has passed its initial requirements.
-         */
+        $commerce = new ServiceRegistry();
+        $commerce->add( new WooCommerceIntegration() );
+        $commerce->add( new PaymentMethodsController() );
+        $commerce->add( new SupabaseOrderEventExporter( $supabase ) );
+        $commerce->add( new WooCommerceNotificationService( $emailClient ) );
+        $commerce->registerAll();
+
         do_action( 'gt_marketplace_core_loaded' );
     }
 

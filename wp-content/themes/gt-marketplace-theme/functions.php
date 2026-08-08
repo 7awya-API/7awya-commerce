@@ -12,4 +12,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once get_template_directory() . '/inc/setup.php';
+require_once get_template_directory() . '/inc/localization.php';
+require_once get_template_directory() . '/inc/navigation.php';
+require_once get_template_directory() . '/inc/homepage-customizer.php';
+require_once get_template_directory() . '/inc/homepage.php';
+require_once get_template_directory() . '/inc/homepage-discovery.php';
+require_once get_template_directory() . '/inc/homepage-composition.php';
+require_once get_template_directory() . '/inc/communications/emails.php';
+require_once get_template_directory() . '/inc/communications/channels.php';
+require_once get_template_directory() . '/inc/communications/icons.php';
+require_once get_template_directory() . '/inc/communications/media.php';
+require_once get_template_directory() . '/inc/communications/socials.php';
+require_once get_template_directory() . '/inc/communications/hub.php';
+require_once get_template_directory() . '/inc/communications/intro.php';
 require_once get_template_directory() . '/inc/assets.php';
+require_once get_template_directory() . '/inc/woocommerce.php';

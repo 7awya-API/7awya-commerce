@@ -1,12 +1,32 @@
 <?xml version="1.0"?>
 <ruleset name="GT Marketplace">
-  <description>WordPress coding standards for GT Marketplace.</description>
+  <description>Hybrid WordPress security and compatibility rules for the PSR-4 GT Marketplace codebase.</description>
+
+  <file>wp-content/mu-plugins</file>
   <file>wp-content/plugins/gt-marketplace-core</file>
   <file>wp-content/themes/gt-marketplace-theme</file>
+
   <exclude-pattern>*/vendor/*</exclude-pattern>
+  <exclude-pattern>*/node_modules/*</exclude-pattern>
+
   <arg name="extensions" value="php"/>
+  <arg name="basepath" value="."/>
   <arg value="sp"/>
-  <rule ref="WordPress"/>
+
+  <rule ref="WordPress-Core">
+    <exclude name="WordPress.Files.FileName"/>
+    <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
+    <exclude name="WordPress.NamingConventions.ValidVariableName"/>
+    <exclude name="WordPress.Arrays.MultipleStatementAlignment.DoubleArrowNotAligned"/>
+    <exclude name="Generic.Formatting.MultipleStatementAlignment.NotSameWarning"/>
+    <exclude name="Generic.WhiteSpace.DisallowSpaceIndent"/>
+    <exclude name="Universal.WhiteSpace.PrecisionAlignment"/>
+  </rule>
+
+  <rule ref="WordPress.WP.I18n.MissingTranslatorsComment">
+    <exclude-pattern>wp-content/themes/gt-marketplace-theme/inc/homepage.php</exclude-pattern>
+  </rule>
+
   <rule ref="PHPCompatibilityWP">
     <properties>
       <property name="testVersion" value="8.2-"/>

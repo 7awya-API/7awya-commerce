@@ -1,0 +1,84 @@
+name: WordPress runtime E2E
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/runtime-e2e.yml'
+      - '.wp-env.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'playwright.config.ts'
+      - 'tests/e2e/**'
+      - 'tests/wp-env/**'
+      - 'wp-content/mu-plugins/**'
+      - 'wp-content/plugins/**'
+      - 'wp-content/themes/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-e2e-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  wordpress-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start pinned WordPress runtime
+        run: npm run wp:start
+
+      - name: Configure WordPress and WooCommerce
+        run: npm run wp:setup
+
+      - name: Validate active runtime components
+        run: npm run wp:validate
+
+      - name: Run homepage browser validation
+        run: npm run test:e2e:homepage
+
+      - name: Capture wp-env logs
+        if: always()
+        continue-on-error: true
+        run: npx wp-env logs --no-watch > wp-env.log 2>&1
+
+      - name: Capture WordPress debug log
+        if: always()
+        continue-on-error: true
+        run: npx wp-env run cli sh -lc 'test ! -f wp-content/debug.log || cat wp-content/debug.log' > wp-debug.log
+
+      - name: Upload runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: wordpress-runtime-evidence-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            playwright-report/
+            test-results/
+            wp-env.log
+            wp-debug.log
+
+      - name: Stop WordPress runtime
+        if: always()
+        continue-on-error: true
+        run: npm run wp:stop
