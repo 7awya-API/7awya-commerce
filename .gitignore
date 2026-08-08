@@ -16,7 +16,7 @@ coverage/
 test-results/
 playwright-report/
 .phpunit.result.cache
-.phpunit.cache/
+.cache/phpunit/
 .DS_Store
 Thumbs.db
 .idea/
