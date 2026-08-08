@@ -23,6 +23,19 @@ The consolidated storefront was materialized from the reviewed and sanitized Tan
 
 The storefront integration uses WooCommerce for catalog data, cart state, customer/shipping updates, checkout/order creation, payment-method eligibility, and store-currency formatting. Supabase may remain only for explicitly approved secondary responsibilities and must not become a parallel commerce source of truth.
 
+## `email-worker`
+
+`apps/email-worker` is reserved for the canonical GARHY TECH transactional email Worker imported from the owner-provided existing Cloudflare Worker implementation. It must remain part of this repository rather than becoming a second repository or a parallel email system.
+
+Ownership boundary:
+
+- Supabase Auth owns storefront account/authentication email events.
+- WooCommerce owns commerce email events.
+- GARHY Email Worker owns branded transactional templates/rendering/delivery.
+- browser code must never receive Worker API secrets.
+
+The Worker source is integrated only after its exact official brand asset can be preserved and clean-install/security gates pass. Do not substitute, redraw, vectorize, or AI-recreate the GARHY TECH logo.
+
 ## Vercel boundary
 
 Do **not** create another Vercel project from the Import Repository screen.
@@ -39,6 +52,6 @@ Final Vercel Git configuration:
 - Build Command: automatic
 - Output Directory: automatic / empty
 
-WordPress, WooCommerce, PHP, Docker, backup tooling, and the protected WordPress origin remain outside the Vercel build root.
+WordPress, WooCommerce, PHP, Docker, backup tooling, the protected WordPress origin, and the email Worker remain outside the Vercel storefront build root.
 
 See `docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md` for the production invariant and remaining promotion gates.
