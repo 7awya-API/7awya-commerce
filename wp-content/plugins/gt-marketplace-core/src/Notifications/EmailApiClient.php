@@ -61,7 +61,7 @@ final class EmailApiClient {
             return false;
         }
 
-        $response = wp_remote_post(
+        $response = wp_safe_remote_post(
             EmailConfig::apiUrl(),
             array(
                 'body'               => $payload,
