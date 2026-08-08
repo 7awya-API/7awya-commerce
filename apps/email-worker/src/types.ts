@@ -1,0 +1,71 @@
+export type TemplateName =
+  | "welcome"
+  | "email_verification"
+  | "otp"
+  | "password_reset"
+  | "password_changed"
+  | "login_alert"
+  | "order_confirmation"
+  | "payment_confirmation"
+  | "invoice"
+  | "shipping_update"
+  | "security_alert"
+  | "general_notification";
+
+export interface Env {
+  EMAIL: SendEmail;
+  API_SECRET: string;
+  SUPABASE_HOOK_SECRETS?: string;
+  SUPABASE_URL?: string;
+  AUTH_REDIRECT_ORIGINS?: string;
+  FROM_EMAIL: string;
+  FROM_NAME: string;
+  REPLY_TO_EMAIL: string;
+  BRAND_DOMAIN: string;
+  BRAND_LOGO_URL?: string;
+  ENVIRONMENT: "development" | "production" | string;
+}
+
+export interface SendRequest {
+  to: string;
+  template: TemplateName;
+  data?: Record<string, unknown>;
+}
+
+export interface RenderedEmail {
+  subject: string;
+  preheader: string;
+  html: string;
+  text: string;
+}
+
+export interface TemplateCopy {
+  eyebrowAr: string;
+  eyebrowEn: string;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string;
+  bodyEn: string;
+  ctaAr?: string;
+  ctaEn?: string;
+  ctaUrl?: string;
+  noticeAr?: string;
+  noticeEn?: string;
+  details?: Array<{ labelAr: string; labelEn: string; value: string }>;
+}
+
+export interface SupabaseAuthHookPayload {
+  user?: {
+    email?: string;
+    new_email?: string;
+    user_metadata?: Record<string, unknown>;
+  };
+  email_data?: {
+    token?: string;
+    token_hash?: string;
+    token_new?: string;
+    token_hash_new?: string;
+    redirect_to?: string;
+    email_action_type?: string;
+  };
+}

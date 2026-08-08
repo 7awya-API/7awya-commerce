@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garhy-tech-email",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-07",
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": [
+        "hello@garhy.ai"
+      ]
+    }
+  ],
+  "vars": {
+    "FROM_EMAIL": "hello@garhy.ai",
+    "FROM_NAME": "GARHY TECH",
+    "REPLY_TO_EMAIL": "hello@garhy.ai",
+    "BRAND_DOMAIN": "garhy.ai",
+    "ENVIRONMENT": "production",
+    "SUPABASE_URL": "https://mtbnoqqfhpplpgzzgnth.supabase.co",
+    "AUTH_REDIRECT_ORIGINS": "https://garhy.ai,https://www.garhy.ai"
+  }
+}
