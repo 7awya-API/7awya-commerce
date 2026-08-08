@@ -2,24 +2,29 @@ import { Link } from "@tanstack/react-router";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link to="/" className={`flex items-center gap-2.5 ${className}`} aria-label="GARHY | HYPER">
+    <Link
+      to="/"
+      className={`inline-flex min-w-0 shrink-0 items-center gap-2.5 ${className}`}
+      aria-label="GARHY TECH — GT Marketplace"
+    >
       <img
         src="/assets/logo.png"
-        alt="GARHY | HYPER"
-        className="object-contain rounded-2xl shadow-soft h-10 w-10 sm:h-9 sm:w-9"
-        loading="lazy"
+        alt="GARHY TECH"
+        className="h-10 w-10 shrink-0 rounded-xl object-contain sm:h-11 sm:w-11"
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
       />
-      <div className="flex flex-col leading-none">
-        <span className="font-display text-[15px] font-extrabold tracking-tight">
-          <span className="text-gradient-brand">GARHY</span>
-          <span className="mx-1 text-muted-foreground/60 font-medium">«GT»</span>
-          <span className="text-gradient-brand">TECH</span>
+
+      <span className="hidden min-w-0 leading-none min-[390px]:block">
+        <span className="block whitespace-nowrap font-display text-[15px] font-extrabold tracking-[-0.03em] sm:text-base">
+          <span className="text-foreground">GARHY</span>
+          <span className="ms-1.5 text-gold">TECH</span>
         </span>
-        <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:block">
-          AI-First Marketplace
+        <span className="mt-1 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          GT Marketplace
         </span>
-      </div>
+      </span>
     </Link>
   );
 }

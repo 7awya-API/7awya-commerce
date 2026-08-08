@@ -1,43 +1,21 @@
-import { Sparkles, Truck, Tag, ShieldCheck, Globe2, Flame } from "lucide-react";
+import { ShieldCheck, Truck } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
-const ICONS = [Sparkles, Truck, Tag, ShieldCheck, Globe2, Flame];
-
 export function AnnouncementMarquee() {
-  const { t, dir } = useLanguage();
-  const messages = [
-    t("marquee.m1"),
-    t("marquee.m2"),
-    t("marquee.m3"),
-    t("marquee.m4"),
-    t("marquee.m5"),
-    t("marquee.m6"),
-  ];
-  // Duplicate for seamless infinite loop
-  const loop = [...messages, ...messages];
+  const { t, lang } = useLanguage();
 
   return (
-    <div
-      className="group relative overflow-hidden bg-gradient-to-r from-brand via-brand to-cyan-accent text-white"
-      role="region"
-      aria-label="Announcements"
-    >
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-brand to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-cyan-accent to-transparent" />
-      <div
-        className="marquee-track flex w-max items-center gap-10 whitespace-nowrap py-2 text-[11px] font-medium sm:text-xs"
-        style={{ animationDirection: dir === "rtl" ? "reverse" : "normal" }}
-      >
-        {loop.map((msg, i) => {
-          const Icon = ICONS[i % ICONS.length];
-          return (
-            <span key={i} className="inline-flex shrink-0 items-center gap-2">
-              <Icon className="h-3.5 w-3.5 opacity-90" aria-hidden />
-              <span>{msg}</span>
-              <span className="mx-2 h-1 w-1 rounded-full bg-white/50" aria-hidden />
-            </span>
-          );
-        })}
+    <div className="border-b border-white/10 bg-neutral-950 text-white" role="region" aria-label="Announcements">
+      <div className="mx-auto flex min-h-8 max-w-7xl items-center justify-center gap-3 px-4 py-1.5 text-[11px] font-semibold sm:justify-between sm:px-6 lg:px-8">
+        <span className="inline-flex min-w-0 items-center gap-2">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden />
+          <span className="whitespace-normal text-center leading-4 sm:text-start">{t("marquee.m1")}</span>
+        </span>
+
+        <span className="hidden items-center gap-2 text-white/80 sm:inline-flex">
+          <Truck className="h-3.5 w-3.5 text-amber-300" aria-hidden />
+          <span>{lang === "ar" ? "تجربة تسوق موحدة وسريعة" : "One fast, unified shopping experience"}</span>
+        </span>
       </div>
     </div>
   );
