@@ -33,7 +33,11 @@ export function SiteFooter() {
             </span>
           </Link>
 
-          <p className="mt-5 max-w-md text-sm leading-7 text-white/60">{t("footer.brandPitch")}</p>
+          <p className="mt-5 max-w-md text-sm leading-7 text-white/60">
+            {ar
+              ? "واجهة متجر ثنائية اللغة من GARHY TECH، متصلة بـ WordPress وWooCommerce لإدارة المنتجات والتجارة من مصدر واحد."
+              : "A bilingual GARHY TECH storefront designed to connect WordPress and WooCommerce as the single commerce source."}
+          </p>
 
           <div className="mt-6 grid gap-2.5 text-sm sm:max-w-md sm:grid-cols-2">
             <a

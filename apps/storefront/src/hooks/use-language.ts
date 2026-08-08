@@ -2,9 +2,15 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { isRTL } from "@/lib/i18n";
 
+export type StorefrontLanguage = "ar" | "en";
+
+function normalizeLanguage(value?: string | null): StorefrontLanguage {
+  return value?.toLowerCase().startsWith("ar") ? "ar" : "en";
+}
+
 export function useLanguage() {
   const { i18n, t } = useTranslation();
-  const lang = i18n.language || "ar";
+  const lang = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
   const dir = isRTL(lang) ? "rtl" : "ltr";
 
   useEffect(() => {
@@ -13,10 +19,11 @@ export function useLanguage() {
     document.documentElement.dir = dir;
   }, [lang, dir]);
 
-  const toggle = () => {
-    const next = lang === "ar" ? "en" : "ar";
-    i18n.changeLanguage(next);
+  const setLang = async (value: string) => {
+    await i18n.changeLanguage(normalizeLanguage(value));
   };
 
-  return { lang, dir, t, toggle, setLang: i18n.changeLanguage.bind(i18n) };
+  const toggle = () => setLang(lang === "ar" ? "en" : "ar");
+
+  return { lang, dir, t, toggle, setLang };
 }
