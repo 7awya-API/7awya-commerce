@@ -35,7 +35,7 @@ function confirmationUrl(
   if (!origin || !tokenHash) return null;
   const redirect = trustedHttpsRedirect(
     redirectTo,
-    env.AUTH_REDIRECT_ORIGINS ?? 'https://garhy.ai,https://www.garhy.ai',
+    env.AUTH_REDIRECT_ORIGINS ?? 'https://garhy.ai',
     'https://garhy.ai',
   );
   const target = new URL('/auth/v1/verify', origin);

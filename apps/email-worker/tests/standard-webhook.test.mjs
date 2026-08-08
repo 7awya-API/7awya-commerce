@@ -17,7 +17,7 @@ async function signedRequest({
   );
   const signed = new TextEncoder().encode(`${id}.${timestamp}.${body}`);
   const signature = Buffer.from(await crypto.subtle.sign('HMAC', key, signed)).toString('base64');
-  return new Request('https://email.garhy.ai/v1/supabase/auth-email', {
+  return new Request('https://worker.example/v1/supabase/auth-email', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
@@ -42,7 +42,7 @@ test('accepts a valid Standard Webhooks signature', async () => {
 });
 
 test('rejects a forged signature', async () => {
-  const request = new Request('https://email.garhy.ai/v1/supabase/auth-email', {
+  const request = new Request('https://worker.example/v1/supabase/auth-email', {
     method: 'POST',
     headers: {
       'webhook-id': 'msg_test_123',
