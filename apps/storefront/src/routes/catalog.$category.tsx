@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { PageHeader } from "@/components/common/page-header";
 import { useLanguage } from "@/hooks/use-language";
-import { getCatalogProducts } from "@/lib/api/catalog.functions";
+import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/catalog/$category")({
   head: ({ params }) => ({
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/catalog/$category")({
 
 function CategoryPage() {
   const { category } = Route.useParams();
-  const { products } = Route.useLoaderData();
+  const data = Route.useLoaderData() as { products: CatalogProduct[]; total: number } | undefined;
+  const products = data?.products ?? [];
   const { t, lang } = useLanguage();
   const ar = lang === "ar";
 
