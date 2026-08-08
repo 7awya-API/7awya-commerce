@@ -6,11 +6,9 @@
   "send_email": [
     {
       "name": "EMAIL",
-      "allowed_sender_addresses": [
-        "hello@garhy.ai"
-      ],
-      "remote": true
-    }
+      "allowed_sender_addresses": ["hello@garhy.ai"],
+      "remote": true,
+    },
   ],
   "vars": {
     "FROM_EMAIL": "hello@garhy.ai",
@@ -19,6 +17,6 @@
     "BRAND_DOMAIN": "garhy.ai",
     "ENVIRONMENT": "development",
     "SUPABASE_URL": "https://mtbnoqqfhpplpgzzgnth.supabase.co",
-    "AUTH_REDIRECT_ORIGINS": "https://garhy.ai,https://www.garhy.ai"
-  }
+    "AUTH_REDIRECT_ORIGINS": "https://garhy.ai,https://www.garhy.ai",
+  },
 }

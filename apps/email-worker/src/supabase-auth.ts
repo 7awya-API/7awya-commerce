@@ -1,5 +1,5 @@
-import { isEmail, trustedHttpsRedirect } from "./security";
-import type { Env, SupabaseAuthHookPayload, TemplateName } from "./types";
+import { isEmail, trustedHttpsRedirect } from './security';
+import type { Env, SupabaseAuthHookPayload, TemplateName } from './types';
 
 export interface MappedAuthEmail {
   to: string;
@@ -11,53 +11,83 @@ function supabaseOrigin(env: Env): string | null {
   if (!env.SUPABASE_URL) return null;
   try {
     const parsed = new URL(env.SUPABASE_URL);
-    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".supabase.co")) return null;
-    if (parsed.username || parsed.password || parsed.port || (parsed.pathname !== "/" && parsed.pathname !== "")) return null;
+    if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.supabase.co')) return null;
+    if (
+      parsed.username ||
+      parsed.password ||
+      parsed.port ||
+      (parsed.pathname !== '/' && parsed.pathname !== '')
+    )
+      return null;
     return parsed.origin;
   } catch {
     return null;
   }
 }
 
-function confirmationUrl(env: Env, tokenHash: string, action: string, redirectTo: unknown): string | null {
+function confirmationUrl(
+  env: Env,
+  tokenHash: string,
+  action: string,
+  redirectTo: unknown,
+): string | null {
   const origin = supabaseOrigin(env);
   if (!origin || !tokenHash) return null;
   const redirect = trustedHttpsRedirect(
     redirectTo,
-    env.AUTH_REDIRECT_ORIGINS ?? "https://garhy.ai,https://www.garhy.ai",
-    "https://garhy.ai",
+    env.AUTH_REDIRECT_ORIGINS ?? 'https://garhy.ai,https://www.garhy.ai',
+    'https://garhy.ai',
   );
-  const target = new URL("/auth/v1/verify", origin);
-  target.searchParams.set("token", tokenHash);
-  target.searchParams.set("type", action);
-  target.searchParams.set("redirect_to", redirect);
+  const target = new URL('/auth/v1/verify', origin);
+  target.searchParams.set('token', tokenHash);
+  target.searchParams.set('type', action);
+  target.searchParams.set('redirect_to', redirect);
   return target.toString();
 }
 
-export function mapSupabaseAuthEmail(env: Env, payload: SupabaseAuthHookPayload): MappedAuthEmail | null {
+export function mapSupabaseAuthEmail(
+  env: Env,
+  payload: SupabaseAuthHookPayload,
+): MappedAuthEmail | null {
   const user = payload.user;
   const emailData = payload.email_data;
   const to = user?.email;
   const action = emailData?.email_action_type;
-  if (!isEmail(to) || typeof action !== "string") return null;
+  if (!isEmail(to) || typeof action !== 'string') return null;
 
   const metadata = user?.user_metadata ?? {};
-  const name = typeof metadata.full_name === "string" ? metadata.full_name : "";
+  const name = typeof metadata.full_name === 'string' ? metadata.full_name : '';
 
-  if (action === "signup") {
-    const verificationUrl = confirmationUrl(env, emailData?.token_hash ?? "", action, emailData?.redirect_to);
-    return verificationUrl ? { to, template: "email_verification", data: { name, verificationUrl } } : null;
+  if (action === 'signup') {
+    const verificationUrl = confirmationUrl(
+      env,
+      emailData?.token_hash ?? '',
+      action,
+      emailData?.redirect_to,
+    );
+    return verificationUrl
+      ? { to, template: 'email_verification', data: { name, verificationUrl } }
+      : null;
   }
-  if (action === "recovery") {
-    const resetUrl = confirmationUrl(env, emailData?.token_hash ?? "", action, emailData?.redirect_to);
-    return resetUrl ? { to, template: "password_reset", data: { name, resetUrl } } : null;
+  if (action === 'recovery') {
+    const resetUrl = confirmationUrl(
+      env,
+      emailData?.token_hash ?? '',
+      action,
+      emailData?.redirect_to,
+    );
+    return resetUrl ? { to, template: 'password_reset', data: { name, resetUrl } } : null;
   }
-  if (action === "reauthentication") {
-    const code = emailData?.token ?? "";
-    return /^\d{6}$/.test(code) ? { to, template: "otp", data: { name, code } } : null;
+  if (action === 'reauthentication') {
+    const code = emailData?.token ?? '';
+    return /^\d{6}$/.test(code) ? { to, template: 'otp', data: { name, code } } : null;
   }
-  if (action === "password_changed_notification") {
-    return { to, template: "password_changed", data: { name, securityUrl: "https://garhy.ai/account" } };
+  if (action === 'password_changed_notification') {
+    return {
+      to,
+      template: 'password_changed',
+      data: { name, securityUrl: 'https://garhy.ai/account' },
+    };
   }
   return null;
 }

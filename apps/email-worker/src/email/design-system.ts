@@ -1,16 +1,16 @@
-import { escapeHtml } from "../security";
-import type { TemplateCopy } from "../types";
+import { escapeHtml } from '../security';
+import type { TemplateCopy } from '../types';
 
 const C = {
-  black: "#070809",
-  surface: "#101114",
-  surface2: "#17191d",
-  border: "#4a3a16",
-  gold: "#d3a63a",
-  goldLight: "#f0cc72",
-  text: "#f5f3ee",
-  muted: "#a9a9a5",
-  silver: "#d9d9d6",
+  black: '#070809',
+  surface: '#101114',
+  surface2: '#17191d',
+  border: '#4a3a16',
+  gold: '#d3a63a',
+  goldLight: '#f0cc72',
+  text: '#f5f3ee',
+  muted: '#a9a9a5',
+  silver: '#d9d9d6',
 };
 
 export interface LayoutOptions {
@@ -22,12 +22,14 @@ export interface LayoutOptions {
 }
 
 function detailRows(copy: TemplateCopy): string {
-  if (!copy.details?.length) return "";
+  if (!copy.details?.length) return '';
   return `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 4px;background:${C.surface2};border:1px solid ${C.border};border-radius:16px;overflow:hidden;">
-    ${copy.details.map((row, i) => `
+    ${copy.details
+      .map(
+        (row, i) => `
       <tr>
-        <td style="padding:15px 18px;${i ? `border-top:1px solid #292317;` : ""}">
+        <td style="padding:15px 18px;${i ? `border-top:1px solid #292317;` : ''}">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
             <tr>
               <td width="46%" dir="rtl" lang="ar" align="right" style="font-size:13px;line-height:20px;color:${C.muted};font-family:'Segoe UI',Tahoma,Arial,sans-serif;">${escapeHtml(row.labelAr)}</td>
@@ -39,12 +41,14 @@ function detailRows(copy: TemplateCopy): string {
             </tr>
           </table>
         </td>
-      </tr>`).join("")}
+      </tr>`,
+      )
+      .join('')}
   </table>`;
 }
 
 function cta(copy: TemplateCopy): string {
-  if (!copy.ctaAr || !copy.ctaEn || !copy.ctaUrl) return "";
+  if (!copy.ctaAr || !copy.ctaEn || !copy.ctaUrl) return '';
   return `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 10px;">
     <tr><td align="center">
@@ -56,14 +60,14 @@ function cta(copy: TemplateCopy): string {
 }
 
 function notice(copy: TemplateCopy): string {
-  if (!copy.noticeAr && !copy.noticeEn) return "";
+  if (!copy.noticeAr && !copy.noticeEn) return '';
   return `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;background:#0c0d0f;border:1px solid #5a4618;border-radius:12px;">
     <tr>
       <td width="54" align="center" valign="top" style="padding:18px 4px 18px 14px;color:${C.goldLight};font-size:22px;">◆</td>
       <td style="padding:16px 18px 16px 8px;">
-        <div dir="rtl" lang="ar" style="font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.silver};font-size:13px;line-height:21px;text-align:right;">${escapeHtml(copy.noticeAr ?? "")}</div>
-        <div dir="ltr" lang="en" style="margin-top:5px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.muted};font-size:12px;line-height:19px;text-align:left;">${escapeHtml(copy.noticeEn ?? "")}</div>
+        <div dir="rtl" lang="ar" style="font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.silver};font-size:13px;line-height:21px;text-align:right;">${escapeHtml(copy.noticeAr ?? '')}</div>
+        <div dir="ltr" lang="en" style="margin-top:5px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.muted};font-size:12px;line-height:19px;text-align:left;">${escapeHtml(copy.noticeEn ?? '')}</div>
       </td>
     </tr>
   </table>`;
@@ -102,8 +106,8 @@ export function emailLayout(opts: LayoutOptions): string {
 <table role="presentation" class="gt-container" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;background:${C.surface};border:1px solid #3e3218;border-radius:20px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.35);">
   <tr><td style="height:4px;background:${C.gold};background-image:linear-gradient(90deg,#7e5a10,${C.goldLight},#9f7317);"></td></tr>
   <tr><td align="center" class="gt-pad" style="padding:30px 36px 24px;background:#0c0d0f;">
-    ${opts.logoSrc ? `<img class="gt-logo" src="${escapeHtml(opts.logoSrc)}" width="136" height="136" alt="GARHY TECH" style="width:136px;height:136px;border-radius:22px;border:1px solid #5a4517;box-shadow:0 8px 30px rgba(0,0,0,.35);">` : ""}
-    <div style="${opts.logoSrc ? "margin-top:18px;" : ""}font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-weight:800;font-size:25px;line-height:32px;letter-spacing:1.2px;color:${C.goldLight};">GARHY TECH</div>
+    ${opts.logoSrc ? `<img class="gt-logo" src="${escapeHtml(opts.logoSrc)}" width="136" height="136" alt="GARHY TECH" style="width:136px;height:136px;border-radius:22px;border:1px solid #5a4517;box-shadow:0 8px 30px rgba(0,0,0,.35);">` : ''}
+    <div style="${opts.logoSrc ? 'margin-top:18px;' : ''}font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-weight:800;font-size:25px;line-height:32px;letter-spacing:1.2px;color:${C.goldLight};">GARHY TECH</div>
     <div style="margin-top:4px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:10px;line-height:16px;letter-spacing:2px;color:${C.silver};">SECURE DIGITAL ECOSYSTEM</div>
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;"><tr>
       <td style="font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:10px;letter-spacing:1px;color:${C.muted};padding:0 9px;">SECURITY</td><td style="color:${C.gold};font-size:8px;">◆</td>

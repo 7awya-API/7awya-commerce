@@ -7,7 +7,7 @@ interface EmailAttachment {
   content: string | ArrayBuffer | ArrayBufferView;
   filename: string;
   type: string;
-  disposition: "attachment" | "inline";
+  disposition: 'attachment' | 'inline';
   contentId?: string;
 }
 

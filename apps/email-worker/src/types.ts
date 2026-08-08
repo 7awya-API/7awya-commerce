@@ -1,16 +1,16 @@
 export type TemplateName =
-  | "welcome"
-  | "email_verification"
-  | "otp"
-  | "password_reset"
-  | "password_changed"
-  | "login_alert"
-  | "order_confirmation"
-  | "payment_confirmation"
-  | "invoice"
-  | "shipping_update"
-  | "security_alert"
-  | "general_notification";
+  | 'welcome'
+  | 'email_verification'
+  | 'otp'
+  | 'password_reset'
+  | 'password_changed'
+  | 'login_alert'
+  | 'order_confirmation'
+  | 'payment_confirmation'
+  | 'invoice'
+  | 'shipping_update'
+  | 'security_alert'
+  | 'general_notification';
 
 export interface Env {
   EMAIL: SendEmail;
@@ -23,7 +23,7 @@ export interface Env {
   REPLY_TO_EMAIL: string;
   BRAND_DOMAIN: string;
   BRAND_LOGO_URL?: string;
-  ENVIRONMENT: "development" | "production" | string;
+  ENVIRONMENT: 'development' | 'production' | string;
 }
 
 export interface SendRequest {
