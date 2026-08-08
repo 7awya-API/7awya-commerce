@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Home, LayoutGrid, Tag, User, ShoppingBag } from "lucide-react";
+import { Home, LayoutGrid, ShoppingBag, Tag, User } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
 export function MobileBottomNav() {
@@ -15,25 +15,25 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Primary mobile"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline glass-header pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-22px_rgba(0,0,0,.45)] backdrop-blur-xl md:hidden"
     >
-      <ul className="mx-auto grid max-w-7xl grid-cols-5">
+      <ul className="mx-auto grid max-w-7xl grid-cols-5 px-1">
         {items.map(({ to, label, icon: Icon, exact, highlight }) => (
-          <li key={label}>
+          <li key={`${to}-${label}`}>
             <Link
               to={to}
               activeOptions={{ exact }}
-              className="flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-              activeProps={{ className: "text-brand" }}
+              className="flex min-w-0 flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-bold text-muted-foreground transition-colors hover:text-foreground"
+              activeProps={{ className: "text-gold" }}
             >
               <span
                 className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${
-                  highlight ? "bg-conversion/10 text-conversion" : ""
+                  highlight ? "bg-gold/10 text-gold" : ""
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" />
+                <Icon className="h-[18px] w-[18px]" aria-hidden />
               </span>
-              <span>{label}</span>
+              <span className="max-w-full truncate px-1">{label}</span>
             </Link>
           </li>
         ))}

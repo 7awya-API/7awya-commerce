@@ -1,78 +1,51 @@
-import { CheckCircle2, CreditCard, Truck, RotateCw, Headset, Cpu } from "lucide-react";
+import { Languages, MonitorSmartphone, ShoppingBag, Wrench } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
 const trustItems = [
   {
-    key: "authentic",
-    icon: CheckCircle2,
-    label: {
-      en: "Authentic Products",
-      ar: "منتجات أصلية",
-    },
+    key: "wordpress",
+    icon: Wrench,
+    en: "WordPress managed",
+    ar: "إدارة عبر WordPress",
   },
   {
-    key: "secure",
-    icon: CreditCard,
-    label: {
-      en: "Secure Payment",
-      ar: "دفع آمن",
-    },
+    key: "woocommerce",
+    icon: ShoppingBag,
+    en: "WooCommerce commerce",
+    ar: "تجارة عبر WooCommerce",
   },
   {
-    key: "shipping",
-    icon: Truck,
-    label: {
-      en: "Fast Shipping",
-      ar: "شحن سريع",
-    },
+    key: "mobile",
+    icon: MonitorSmartphone,
+    en: "Mobile-first experience",
+    ar: "تجربة مهيأة للجوال",
   },
   {
-    key: "returns",
-    icon: RotateCw,
-    label: {
-      en: "Easy Returns",
-      ar: "إرجاع سهل",
-    },
+    key: "languages",
+    icon: Languages,
+    en: "Arabic & English",
+    ar: "العربية والإنجليزية",
   },
-  {
-    key: "support",
-    icon: Headset,
-    label: {
-      en: "24/7 Support",
-      ar: "دعم 24/7",
-    },
-  },
-  {
-    key: "ai",
-    icon: Cpu,
-    label: {
-      en: "AI Recommendations",
-      ar: "توصيات الذكاء الاصطناعي",
-    },
-  },
-];
+] as const;
 
 export function TrustSection() {
   const { lang } = useLanguage();
 
   return (
     <section
-      aria-label={lang === "ar" ? "قسم الثقة" : "Trust Section"}
-      className="mx-auto max-w-7xl px-6 py-20"
+      aria-label={lang === "ar" ? "مزايا المنصة" : "Platform foundations"}
+      className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 sm:pb-20 lg:px-8"
     >
-      <div className="mx-auto grid max-w-4xl grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-6">
-        {trustItems.map(({ key, icon: Icon, label }) => (
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {trustItems.map(({ key, icon: Icon, en, ar }) => (
           <div
             key={key}
-            className="flex flex-col items-center gap-3 rounded-3xl bg-card px-6 py-8 text-center shadow-soft transition-transform hover:-translate-y-1 hover:shadow-elevated"
-            tabIndex={0}
-            role="group"
-            aria-label={label[lang as "en" | "ar"]}
+            className="flex items-center gap-4 rounded-2xl border border-hairline bg-card px-5 py-5 shadow-sm"
           >
-            <Icon className="h-10 w-10 text-brand" aria-hidden />
-            <span className="mt-2 text-lg font-semibold text-foreground">
-              {label[lang as "en" | "ar"]}
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gold/10 text-gold">
+              <Icon className="h-5 w-5" aria-hidden />
             </span>
+            <span className="text-sm font-extrabold text-foreground">{lang === "ar" ? ar : en}</span>
           </div>
         ))}
       </div>

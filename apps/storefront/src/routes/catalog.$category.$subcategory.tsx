@@ -1,22 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ProductGrid } from "@/components/commerce/product-grid";
 import { PageHeader } from "@/components/common/page-header";
-import { EmptyState } from "@/components/common/empty-state";
 import { useLanguage } from "@/hooks/use-language";
+import { getCatalogProducts } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/catalog/$category/$subcategory")({
   head: ({ params }) => ({
-    meta: [{ title: `${params.subcategory} — GARHY«GT»TECH` }],
+    meta: [{ title: `${params.subcategory} — GT Marketplace by GARHY TECH` }],
   }),
+  loader: ({ params }) =>
+    getCatalogProducts({ data: { category: params.subcategory, limit: 24, offset: 0 } }),
   component: SubcategoryPage,
 });
 
 function SubcategoryPage() {
   const { category, subcategory } = Route.useParams();
-  const { t } = useLanguage();
+  const { products } = Route.useLoaderData();
+  const { lang } = useLanguage();
+  const ar = lang === "ar";
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <PageHeader eyebrow={category} title={subcategory} />
-      <EmptyState title={t("catalog.noProducts")} description={t("common.noDataYet")} />
+      <PageHeader eyebrow={category.replace(/-/g, " ")} title={subcategory.replace(/-/g, " ")} />
+      <p className="mb-8 max-w-2xl text-sm leading-6 text-muted-foreground">
+        {ar
+          ? "تُعرض منتجات هذه الفئة الفرعية من WooCommerce مباشرة، مع قالب بطاقات فارغ عند عدم وجود محتوى بعد."
+          : "Products in this subcategory are loaded directly from WooCommerce, with a finished empty-card template when inventory is not available yet."}
+      </p>
+      <ProductGrid products={products} emptySlots={8} />
     </div>
   );
 }
