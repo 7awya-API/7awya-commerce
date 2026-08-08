@@ -11,7 +11,7 @@ for secret_file in "$admin_user_file" "$admin_password_file"; do
   fi
 done
 
-site_url="${GT_SITE_URL:-https://garhy.ai}"
+site_url="${GT_SITE_URL:-}"
 site_title="${GT_SITE_TITLE:-GT Marketplace}"
 admin_email="${GT_ADMIN_EMAIL:-founder@garhy.ai}"
 timezone="${GT_TIMEZONE:-UTC}"
@@ -19,6 +19,34 @@ currency="${GT_WOOCOMMERCE_CURRENCY:-OMR}"
 blog_public="${GT_BLOG_PUBLIC:-0}"
 admin_user="$(cat "$admin_user_file")"
 admin_password="$(cat "$admin_password_file")"
+
+if [ -z "$site_url" ]; then
+  printf 'ERROR: GT_SITE_URL must be set to the protected WordPress origin HTTPS URL.\n' >&2
+  exit 1
+fi
+
+case "$site_url" in
+  https://*) ;;
+  *)
+    printf 'ERROR: GT_SITE_URL must use HTTPS.\n' >&2
+    exit 1
+    ;;
+esac
+
+site_authority="${site_url#https://}"
+case "$site_authority" in
+  ''|*'/'*|*'?'*|*'#'*|*'@'*|*':'*)
+    printf 'ERROR: GT_SITE_URL must be a bare HTTPS origin hostname with no path, credentials, query, fragment, or explicit port.\n' >&2
+    exit 1
+    ;;
+esac
+
+case "$site_authority" in
+  garhy.ai|www.garhy.ai)
+    printf 'ERROR: GT_SITE_URL must not use the customer-facing storefront hostname.\n' >&2
+    exit 1
+    ;;
+esac
 
 case "$blog_public" in
   0|1) ;;

@@ -32,13 +32,18 @@ The Compose file contains no `ports` section. MariaDB is reachable only on the i
 
 ## First deployment
 
-On the production Linux host:
+On the production Linux host, deploy an explicitly reviewed immutable commit from the canonical repository rather than a moving branch:
 
 ```bash
-git checkout chatgpt/production-security-hardening
+git fetch --all --tags --prune
+APPROVED_RELEASE_SHA='REPLACE_WITH_REVIEWED_COMMIT_SHA'
+git checkout --detach "$APPROVED_RELEASE_SHA"
+test "$(git rev-parse HEAD)" = "$APPROVED_RELEASE_SHA"
 cp deploy/production/.env.production.example deploy/production/.env.production
 bash deploy/production/scripts/init-secrets.sh
 ```
+
+Before runtime validation, edit the local untracked `.env.production` and set `GT_SITE_URL` to the exact protected WordPress HTTPS origin hostname. It must be a bare HTTPS origin with no path or explicit port and must not be either customer-facing storefront hostname. The deployment fails closed when this value is missing or points at the storefront. Do not commit the chosen origin hostname or environment file.
 
 Place the remotely managed Cloudflare Tunnel token in:
 
@@ -81,11 +86,13 @@ The deployment script:
 
 ## Cloudflare route
 
-Create a remotely managed tunnel and configure the public hostname for `garhy.ai` to use this service:
+Create a remotely managed tunnel and assign an operator-selected **protected WordPress origin hostname** to this service:
 
 ```text
 http://wordpress:80
 ```
+
+The customer-facing `garhy.ai` and `www.garhy.ai` hosts remain reserved for the TanStack storefront on Vercel; do not route either host to WordPress. Set the local `GT_SITE_URL` to the protected origin URL used by the tunnel.
 
 The connector and WordPress service share the Compose `edge` network. No host IP address or inbound firewall port is required. Keep `GT_ENABLE_HSTS=0` and `GT_BLOG_PUBLIC=0` until HTTPS, checkout, callbacks, email, and rollback have been verified through the tunnel.
 

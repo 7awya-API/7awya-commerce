@@ -82,14 +82,15 @@ Completed before physical consolidation:
 - lint/Prettier validation;
 - production TanStack/Vite build.
 
+Vercel platform validation is complete on the canonical integration branch: the existing `gt-marketplace` project is linked to this repository, builds from `apps/storefront`, uses automatic TanStack/Nitro Vercel output, and passes protected Preview HTTP plus browser smoke tests.
+
 Remaining before production promotion:
 
-1. Reconnect existing Vercel project `gt-marketplace` to this repository.
-2. Configure Root Directory `apps/storefront`, automatic TanStack Start build and automatic Output Directory.
-3. Configure the protected WordPress origin environment variables.
-4. Validate catalog, cart, shipping, authentication, checkout, payment callbacks/webhooks, accessibility, caching and rollback on a Vercel preview.
-5. Resolve canonical private-repository GitHub Actions runner availability.
-6. Promote to `main` only after required validation passes.
+1. Provision the protected WordPress/WooCommerce HTTPS origin on an approved Linux host behind Cloudflare/origin controls.
+2. Configure the verified WordPress/WooCommerce origin environment variables in Vercel without committing secrets.
+3. Validate real catalog, cart, shipping, authentication, checkout, order creation, payment callbacks/webhooks, email, accessibility, caching, backups and rollback against that origin.
+4. Resolve canonical private-repository GitHub Actions runner availability or establish an approved long-term equivalent CI path.
+5. Attach the customer-facing domain and promote to `main` only after every remaining gate passes.
 
 ## Production routing
 

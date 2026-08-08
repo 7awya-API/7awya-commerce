@@ -103,6 +103,27 @@ done
 docker compose version >/dev/null 2>&1 || fail 'Docker Compose v2 is required.'
 [[ -s "$env_file" ]] || fail 'deploy/production/.env.production is missing.'
 
+configured_site_url="$(
+  awk -F= '
+    $1 == "GT_SITE_URL" {
+      value = substr($0, index($0, "=") + 1)
+    }
+    END { print value }
+  ' "$env_file"
+)"
+
+[[ -n "$configured_site_url" ]] \
+  || fail 'GT_SITE_URL must be set to the protected WordPress origin HTTPS URL.'
+[[ "$configured_site_url" =~ ^https://[^/:?#]+$ ]] \
+  || fail 'GT_SITE_URL must be a bare HTTPS origin hostname with no path, credentials, query, fragment, or explicit port.'
+
+configured_site_host="${configured_site_url#https://}"
+case "$configured_site_host" in
+  garhy.ai|www.garhy.ai)
+    fail 'GT_SITE_URL must not use the customer-facing storefront hostname.'
+    ;;
+esac
+
 if grep -Eq '(PASSWORD|SECRET|TOKEN|AUTH_KEY|AUTH_SALT)=' "$env_file"; then
   fail 'production environment file must not contain secret values.'
 fi

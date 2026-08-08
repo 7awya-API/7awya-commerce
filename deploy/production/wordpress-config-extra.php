@@ -7,7 +7,33 @@
 
 declare(strict_types=1);
 
-$gt_site_url = rtrim( (string) ( getenv( 'GT_SITE_URL' ) ?: 'https://garhy.ai' ), '/' );
+$gt_site_url = trim( (string) getenv( 'GT_SITE_URL' ) );
+$gt_site_parts = parse_url( $gt_site_url );
+
+if (
+    '' === $gt_site_url
+    || false === $gt_site_parts
+    || 'https' !== strtolower( (string) ( $gt_site_parts['scheme'] ?? '' ) )
+    || empty( $gt_site_parts['host'] )
+    || isset( $gt_site_parts['path'] )
+    || isset( $gt_site_parts['query'] )
+    || isset( $gt_site_parts['fragment'] )
+    || isset( $gt_site_parts['user'] )
+    || isset( $gt_site_parts['pass'] )
+    || isset( $gt_site_parts['port'] )
+) {
+    throw new RuntimeException(
+        'GT_SITE_URL must be a bare HTTPS WordPress origin hostname with no path, credentials, query, fragment, or explicit port.'
+    );
+}
+
+$gt_site_host = strtolower( (string) $gt_site_parts['host'] );
+
+if ( in_array( $gt_site_host, array( 'garhy.ai', 'www.garhy.ai' ), true ) ) {
+    throw new RuntimeException(
+        'GT_SITE_URL must not use the customer-facing storefront hostname.'
+    );
+}
 
 if ( ! defined( 'WP_HOME' ) ) {
     define( 'WP_HOME', $gt_site_url );
@@ -95,4 +121,4 @@ if (
     unset( $gt_supabase_secret );
 }
 
-unset( $gt_site_url, $gt_supabase_secret_file );
+unset( $gt_site_url, $gt_site_parts, $gt_site_host, $gt_supabase_secret_file );

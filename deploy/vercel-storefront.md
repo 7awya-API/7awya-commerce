@@ -6,7 +6,7 @@ Use the existing Vercel project `gt-marketplace` only for the TanStack Start sto
 
 ## Git configuration
 
-Final target configuration:
+Verified configuration:
 
 - Repository: `Garhy-tech/gt-marketplace-wordpress`
 - Preview branch: `integration/tanstack-storefront`
@@ -44,7 +44,7 @@ The historical deployment compiled successfully and then failed because the old 
 Output Directory = dist
 ```
 
-That override must be removed before the first preview from the canonical repository.
+That override has been removed. The canonical Preview now builds with Nitro's Vercel preset and emits the Vercel Build Output API structure automatically.
 
 ## Environment contract
 
@@ -87,11 +87,13 @@ Before physical consolidation, the sanitized storefront passed:
 
 ## Remaining blockers
 
-1. The existing Vercel project still needs its Git connection changed to `Garhy-tech/gt-marketplace-wordpress`.
-2. Root Directory must be set to `apps/storefront`.
-3. The stale `dist` Output Directory override must be removed.
-4. Private-repository GitHub Actions runner availability remains unresolved for the canonical repository; this does not affect the already completed source consolidation.
-5. The custom domain remains intentionally untouched until a successful preview and production-like checkout/payment validation exist.
+The Vercel project, Git link, build root, Node version, automatic output handling, protected Preview runtime, browser auth guard and security-header checks are complete.
+
+1. Provision and verify the protected WordPress/WooCommerce HTTPS origin.
+2. Add the verified origin environment variables to Vercel; do not use placeholder or customer-facing storefront hosts.
+3. Run production-like WooCommerce catalog, cart, shipping, checkout, order, payment callback/webhook and rollback tests.
+4. Resolve private-repository GitHub Actions runner availability or replace the temporary helper runner with an approved long-term CI path.
+5. Keep the custom customer-facing domain untouched until all backend commerce gates pass.
 
 ## Promotion gate
 
