@@ -15,7 +15,7 @@ x-wordpress-environment: &wordpress-environment
   WORDPRESS_LOGGED_IN_SALT_FILE: /run/secrets/wordpress_logged_in_salt
   WORDPRESS_NONCE_SALT_FILE: /run/secrets/wordpress_nonce_salt
   WORDPRESS_CONFIG_EXTRA: "require '/opt/gt-marketplace/wordpress-config-extra.php';"
-  GT_SITE_URL: "${GT_SITE_URL:?GT_SITE_URL must be set to the protected WordPress origin HTTPS URL}"
+  GT_SITE_URL: '${GT_SITE_URL:?GT_SITE_URL must be set to the protected WordPress origin HTTPS URL}'
   GT_ENABLE_HSTS: ${GT_ENABLE_HSTS:-0}
 
 x-wordpress-secrets: &wordpress-secrets
