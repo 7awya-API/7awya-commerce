@@ -1,35 +1,38 @@
-# Phase 15 — Transactional Email Integration
+# Phase 15 — Transactional Email Platform
 
 ## Objective
 
-Integrate the GARHY TECH Cloudflare transactional email Worker with WordPress and WooCommerce without storing secrets in Git or removing safe platform fallbacks.
+Integrate the existing GARHY TECH transactional email system into GT Marketplace without introducing a second account authority, duplicated templates, or duplicate notification triggers.
 
-## Allowed scope
+## Binding ownership
 
-- Runtime configuration for the Worker URL and bearer secret.
-- Branded registration email verification and welcome messages.
-- Rate-limited OTP request/verification endpoints with short-lived, one-time proofs.
-- Branded password-reset and password-changed notifications.
-- Branded WooCommerce order and payment confirmations.
-- Fallback to native WordPress/WooCommerce email when the Worker is unavailable.
-- Privacy-safe integration events and documentation.
+- Supabase Auth owns storefront customer signup, authentication, email confirmation, recovery and auth-security events.
+- WooCommerce owns order/payment/shipping/refund state.
+- GARHY Email Worker owns branded transactional rendering and Cloudflare-based delivery.
+- WordPress core-plugin email services may remain as compatibility/reference code, but storefront account verification/OTP/password services must not be registered while Supabase Auth remains the account authority.
 
-## Prohibited scope
+## Required system behavior
 
-- No production credentials or API tokens in Git.
-- No payment credentials, card data, or customer email addresses in logs.
-- No deployment or DNS changes.
-- No changes to checkout payment processing or order totals.
-- No forced email-verification login block unless explicitly enabled at runtime.
+- Arabic RTL + English LTR email content.
+- Fixed GARHY TECH sender identity; no caller-controlled From address.
+- Shared layout/design components and template allowlist.
+- Subject, preheader, HTML and plain-text form for every active template.
+- Context-appropriate escaping and HTTPS-only sensitive links.
+- No email API secret in storefront/browser code.
+- WooCommerce notification idempotency and native fallback only after definite branded-delivery failure.
+- Supabase Send Email HTTP Hook requests verified with Standard Webhooks signatures against the raw body.
+- Unsupported auth-email actions fail closed until explicitly reviewed.
+- No Resend dependency unless a separately approved requirement later demonstrates a need for it.
 
-## Acceptance criteria
+## Production gates
 
-- All new PHP files pass syntax validation.
-- WordPress core registration/password mail is suppressed only after branded delivery succeeds.
-- WooCommerce processing-order email remains a fallback when branded delivery fails.
-- OTP codes are hashed at rest, expire, are rate-limited, and use one-time verification proofs.
-- Email service configuration requires HTTPS and secrets remain runtime-only.
+1. Worker source is versioned under the canonical repository and passes clean-install checks.
+2. Email-specific tests cover authentication rejection, invalid recipients/templates, escaping/URL validation and signed Supabase hook verification.
+3. Supabase auth-email action coverage is complete for every enabled account flow.
+4. Public signup/recovery/OTP-sensitive entry points have server-side abuse controls where required.
+5. WooCommerce duplicate/fallback tests pass.
+6. Cloudflare Email Sending, sender/domain authentication and live DNS are verified.
+7. Real mailbox tests are performed and SPF/DKIM/DMARC results are checked from received headers.
+8. Real WordPress/WooCommerce production-like origin E2E flows pass.
 
-## Stop condition
-
-Stop after the WordPress/WooCommerce integration is implemented and reviewed. Cloudflare deployment remains a separate operational step.
+Do not mark this phase Production Ready and do not merge to the final production branch while any required gate is missing.
