@@ -78,6 +78,9 @@ export function SiteFooter() {
           <FooterLink to="/account/orders">{t("account.orders")}</FooterLink>
           <FooterLink to="/wishlist">{t("nav.wishlist")}</FooterLink>
           <FooterLink to="/contact">{t("footer.contact")}</FooterLink>
+          <FooterLink to="/rebranding/ma-store-to-garhy-tech">
+            {ar ? "إعلان إعادة التسمية الرسمي" : "Official rebranding announcement"}
+          </FooterLink>
         </FooterColumn>
       </div>
 
