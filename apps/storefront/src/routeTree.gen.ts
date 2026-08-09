@@ -19,6 +19,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogIndexRouteImport } from './routes/catalog.index'
+import { Route as RebrandingMaStoreToGarhyTechRouteImport } from './routes/rebranding.ma-store-to-garhy-tech'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as CatalogCategoryRouteImport } from './routes/catalog.$category'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -97,6 +98,12 @@ const CatalogIndexRoute = CatalogIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CatalogRoute,
 } as any)
+const RebrandingMaStoreToGarhyTechRoute =
+  RebrandingMaStoreToGarhyTechRouteImport.update({
+    id: '/rebranding/ma-store-to-garhy-tech',
+    path: '/rebranding/ma-store-to-garhy-tech',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProductSlugRoute = ProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
@@ -274,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/catalog/$category': typeof CatalogCategoryRouteWithChildren
   '/product/$slug': typeof ProductSlugRoute
+  '/rebranding/ma-store-to-garhy-tech': typeof RebrandingMaStoreToGarhyTechRoute
   '/catalog/': typeof CatalogIndexRoute
   '/account/addresses': typeof AuthenticatedAccountAddressesRoute
   '/account/coupons': typeof AuthenticatedAccountCouponsRoute
@@ -310,6 +318,7 @@ export interface FileRoutesByTo {
   '/wishlist': typeof WishlistRoute
   '/catalog/$category': typeof CatalogCategoryRouteWithChildren
   '/product/$slug': typeof ProductSlugRoute
+  '/rebranding/ma-store-to-garhy-tech': typeof RebrandingMaStoreToGarhyTechRoute
   '/catalog': typeof CatalogIndexRoute
   '/account/addresses': typeof AuthenticatedAccountAddressesRoute
   '/account/coupons': typeof AuthenticatedAccountCouponsRoute
@@ -351,6 +360,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/catalog/$category': typeof CatalogCategoryRouteWithChildren
   '/product/$slug': typeof ProductSlugRoute
+  '/rebranding/ma-store-to-garhy-tech': typeof RebrandingMaStoreToGarhyTechRoute
   '/catalog/': typeof CatalogIndexRoute
   '/_authenticated/account/addresses': typeof AuthenticatedAccountAddressesRoute
   '/_authenticated/account/coupons': typeof AuthenticatedAccountCouponsRoute
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/catalog/$category'
     | '/product/$slug'
+    | '/rebranding/ma-store-to-garhy-tech'
     | '/catalog/'
     | '/account/addresses'
     | '/account/coupons'
@@ -428,6 +439,7 @@ export interface FileRouteTypes {
     | '/wishlist'
     | '/catalog/$category'
     | '/product/$slug'
+    | '/rebranding/ma-store-to-garhy-tech'
     | '/catalog'
     | '/account/addresses'
     | '/account/coupons'
@@ -468,6 +480,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/catalog/$category'
     | '/product/$slug'
+    | '/rebranding/ma-store-to-garhy-tech'
     | '/catalog/'
     | '/_authenticated/account/addresses'
     | '/_authenticated/account/coupons'
@@ -506,6 +519,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   WishlistRoute: typeof WishlistRoute
   ProductSlugRoute: typeof ProductSlugRoute
+  RebrandingMaStoreToGarhyTechRoute: typeof RebrandingMaStoreToGarhyTechRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -579,6 +593,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/catalog/'
       preLoaderRoute: typeof CatalogIndexRouteImport
       parentRoute: typeof CatalogRoute
+    }
+    '/rebranding/ma-store-to-garhy-tech': {
+      id: '/rebranding/ma-store-to-garhy-tech'
+      path: '/rebranding/ma-store-to-garhy-tech'
+      fullPath: '/rebranding/ma-store-to-garhy-tech'
+      preLoaderRoute: typeof RebrandingMaStoreToGarhyTechRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/product/$slug': {
       id: '/product/$slug'
@@ -906,6 +927,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   WishlistRoute: WishlistRoute,
   ProductSlugRoute: ProductSlugRoute,
+  RebrandingMaStoreToGarhyTechRoute: RebrandingMaStoreToGarhyTechRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

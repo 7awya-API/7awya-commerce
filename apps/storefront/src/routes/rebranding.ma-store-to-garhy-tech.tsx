@@ -104,7 +104,8 @@ function RebrandingAnnouncementPage() {
                 <span className="text-amber-300">GARHY TECH</span>
               </div>
               <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/70 sm:text-base">
-                This page serves as the official public record of the brand transition from M&amp;A Store to GARHY TECH.
+                This page serves as the official public record of the brand transition from M&amp;A
+                Store to GARHY TECH.
               </p>
             </div>
           </div>
@@ -133,13 +134,16 @@ function RebrandingAnnouncementPage() {
 
             <div className="mt-7 space-y-5 text-[15px] leading-8 text-muted-foreground sm:text-base">
               <p>
-                Effective August 2026, M&amp;A Store is transitioning to the GARHY TECH brand as part of an official rebranding and brand identity consolidation.
+                Effective August 2026, M&amp;A Store is transitioning to the GARHY TECH brand as
+                part of an official rebranding and brand identity consolidation.
               </p>
               <p>
-                The previous name “M&amp;A Store” and the new name “GARHY TECH” refer to the same digital business presence during this transition.
+                The previous name “M&amp;A Store” and the new name “GARHY TECH” refer to the same
+                digital business presence during this transition.
               </p>
               <p>
-                This change reflects the adoption of the GARHY TECH identity across our official digital channels and website.
+                This change reflects the adoption of the GARHY TECH identity across our official
+                digital channels and website.
               </p>
               <p>
                 Our official web presence is:{" "}
@@ -161,11 +165,15 @@ function RebrandingAnnouncementPage() {
             </dl>
 
             <div className="mt-7 rounded-2xl border border-hairline bg-muted/40 p-5 text-sm leading-7 text-muted-foreground">
-              This announcement documents a public-facing brand identity transition. It does not state or imply a change to a registered legal-entity name.
+              This announcement documents a public-facing brand identity transition. It does not
+              state or imply a change to a registered legal-entity name.
             </div>
           </article>
 
-          <aside className="self-start rounded-3xl border border-amber-500/25 bg-neutral-950 p-6 text-white shadow-sm sm:p-8" aria-labelledby="verification-card-title">
+          <aside
+            className="self-start rounded-3xl border border-amber-500/25 bg-neutral-950 p-6 text-white shadow-sm sm:p-8"
+            aria-labelledby="verification-card-title"
+          >
             <div className="flex items-center gap-3">
               <BadgeCheck className="h-6 w-6 text-amber-300" aria-hidden />
               <h2 id="verification-card-title" className="font-display text-xl font-black">
@@ -176,9 +184,21 @@ function RebrandingAnnouncementPage() {
             <dl className="mt-7 space-y-5 text-sm">
               <VerificationRow label="Previous Brand" value="M&A Store" />
               <VerificationRow label="New Brand" value="GARHY TECH" />
-              <VerificationRow label="Official Website" value="garhy.ai" icon={<Globe2 className="h-4 w-4" aria-hidden />} />
-              <VerificationRow label="Status" value="Official Rebranding" icon={<BadgeCheck className="h-4 w-4" aria-hidden />} />
-              <VerificationRow label="Effective" value="August 2026" icon={<CalendarDays className="h-4 w-4" aria-hidden />} />
+              <VerificationRow
+                label="Official Website"
+                value="garhy.ai"
+                icon={<Globe2 className="h-4 w-4" aria-hidden />}
+              />
+              <VerificationRow
+                label="Status"
+                value="Official Rebranding"
+                icon={<BadgeCheck className="h-4 w-4" aria-hidden />}
+              />
+              <VerificationRow
+                label="Effective"
+                value="August 2026"
+                icon={<CalendarDays className="h-4 w-4" aria-hidden />}
+              />
             </dl>
           </aside>
         </section>
@@ -194,23 +214,29 @@ function RebrandingAnnouncementPage() {
               <p className="text-xs font-extrabold tracking-[0.08em] text-amber-700 dark:text-amber-300">
                 GARHY TECH
               </p>
-              <h2 id="arabic-announcement" className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
+              <h2
+                id="arabic-announcement"
+                className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl"
+              >
                 إعلان رسمي عن إعادة تسمية العلامة التجارية
               </h2>
 
               <div className="mt-7 space-y-5 text-[15px] leading-8 text-muted-foreground sm:text-base">
                 <p>
-                  اعتبارًا من أغسطس 2026، يتم الانتقال من اسم M&amp;A Store إلى العلامة التجارية GARHY TECH ضمن عملية رسمية لإعادة تسمية وتوحيد الهوية التجارية.
+                  اعتبارًا من أغسطس 2026، يتم الانتقال من اسم M&amp;A Store إلى العلامة التجارية
+                  GARHY TECH ضمن عملية رسمية لإعادة تسمية وتوحيد الهوية التجارية.
                 </p>
-                <p>
-                  يمثل الاسمان M&amp;A Store وGARHY TECH نفس الحضور الرقمي خلال مرحلة الانتقال.
-                </p>
+                <p>يمثل الاسمان M&amp;A Store وGARHY TECH نفس الحضور الرقمي خلال مرحلة الانتقال.</p>
               </div>
 
               <dl className="mt-8 divide-y divide-hairline rounded-2xl border border-hairline bg-background px-5">
                 <DataRow label="الاسم السابق" value="M&A Store" rtl />
                 <DataRow label="الاسم الجديد" value="GARHY TECH" rtl />
-                <DataRow label="نوع التغيير" value="إعادة تسمية العلامة التجارية / Brand Rebranding" rtl />
+                <DataRow
+                  label="نوع التغيير"
+                  value="إعادة تسمية العلامة التجارية / Brand Rebranding"
+                  rtl
+                />
                 <DataRow label="الموقع الرسمي" value="https://www.garhy.ai" rtl />
                 <DataRow label="تاريخ الإعلان" value="9 أغسطس 2026" rtl />
               </dl>
@@ -226,8 +252,13 @@ function RebrandingAnnouncementPage() {
 
 function DataRow({ label, value, rtl = false }: { label: string; value: string; rtl?: boolean }) {
   return (
-    <div className="grid gap-1 py-4 sm:grid-cols-[minmax(0,160px)_1fr] sm:gap-5" dir={rtl ? "rtl" : "ltr"}>
-      <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">{label}</dt>
+    <div
+      className="grid gap-1 py-4 sm:grid-cols-[minmax(0,160px)_1fr] sm:gap-5"
+      dir={rtl ? "rtl" : "ltr"}
+    >
+      <dt className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+        {label}
+      </dt>
       <dd className="font-bold text-foreground">{value}</dd>
     </div>
   );
