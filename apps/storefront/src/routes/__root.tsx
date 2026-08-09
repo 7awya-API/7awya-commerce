@@ -14,6 +14,9 @@ import { WhatsAppFloat } from "@/components/common/whatsapp-float";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
+const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
+const rebrandingCanonical = "https://www.garhy.ai/rebranding/ma-store-to-garhy-tech";
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -65,49 +68,54 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GT Marketplace by GARHY TECH | WordPress + WooCommerce Store" },
-      {
-        name: "description",
-        content:
-          "GT Marketplace by GARHY TECH is a bilingual storefront powered by WordPress and WooCommerce, designed for a fast and professional shopping experience.",
-      },
-      { name: "robots", content: "index, follow" },
-      {
-        property: "og:title",
-        content: "GT Marketplace by GARHY TECH",
-      },
-      {
-        property: "og:description",
-        content: "A modern bilingual marketplace storefront powered by WordPress and WooCommerce.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "GT Marketplace by GARHY TECH" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "GT Marketplace by GARHY TECH" },
-      {
-        name: "twitter:description",
-        content: "A modern bilingual marketplace powered by WordPress and WooCommerce.",
-      },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "stylesheet", href: "/assets/gt-brand.css" },
-      { rel: "canonical", href: "https://garhy.ai" },
-      { rel: "alternate", href: "https://garhy.ai", hrefLang: "x-default" },
-      { rel: "alternate", href: "https://garhy.ai", hrefLang: "en" },
-      { rel: "alternate", href: "https://garhy.ai", hrefLang: "ar" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;900&display=swap",
-      },
-    ],
-  }),
+  head: ({ matches }) => {
+    const pathname = matches[matches.length - 1]?.pathname;
+    const canonicalHref = pathname === rebrandingPath ? rebrandingCanonical : "https://garhy.ai";
+
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "GT Marketplace by GARHY TECH | WordPress + WooCommerce Store" },
+        {
+          name: "description",
+          content:
+            "GT Marketplace by GARHY TECH is a bilingual storefront powered by WordPress and WooCommerce, designed for a fast and professional shopping experience.",
+        },
+        { name: "robots", content: "index, follow" },
+        {
+          property: "og:title",
+          content: "GT Marketplace by GARHY TECH",
+        },
+        {
+          property: "og:description",
+          content: "A modern bilingual marketplace storefront powered by WordPress and WooCommerce.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:site_name", content: "GT Marketplace by GARHY TECH" },
+        { name: "twitter:card", content: "summary" },
+        { name: "twitter:title", content: "GT Marketplace by GARHY TECH" },
+        {
+          name: "twitter:description",
+          content: "A modern bilingual marketplace powered by WordPress and WooCommerce.",
+        },
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "stylesheet", href: "/assets/gt-brand.css" },
+        { rel: "canonical", href: canonicalHref },
+        { rel: "alternate", href: canonicalHref, hrefLang: "x-default" },
+        { rel: "alternate", href: canonicalHref, hrefLang: "en" },
+        { rel: "alternate", href: canonicalHref, hrefLang: "ar" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;900&display=swap",
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
