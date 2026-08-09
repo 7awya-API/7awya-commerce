@@ -70,7 +70,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: ({ matches }) => {
     const pathname = matches[matches.length - 1]?.pathname;
-    const canonicalHref = pathname === rebrandingPath ? rebrandingCanonical : "https://garhy.ai";
+    const canonicalHref =
+      pathname === rebrandingPath ? rebrandingCanonical : "https://garhy.ai";
 
     return {
       meta: [
