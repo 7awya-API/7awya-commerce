@@ -62,12 +62,6 @@ export const Route = createFileRoute("/rebranding/ma-store-to-garhy-tech")({
         content: "Official brand transition announcement from M&A Store to GARHY TECH.",
       },
     ],
-    links: [
-      { rel: "canonical", href: canonicalUrl },
-      { rel: "alternate", href: canonicalUrl, hrefLang: "x-default" },
-      { rel: "alternate", href: canonicalUrl, hrefLang: "en" },
-      { rel: "alternate", href: canonicalUrl, hrefLang: "ar" },
-    ],
   }),
   component: RebrandingAnnouncementPage,
 });
