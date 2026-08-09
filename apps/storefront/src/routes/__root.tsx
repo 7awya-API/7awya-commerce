@@ -70,8 +70,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: ({ matches }) => {
     const pathname = matches[matches.length - 1]?.pathname;
-    const canonicalHref =
-      pathname === rebrandingPath ? rebrandingCanonical : "https://garhy.ai";
+    const canonicalHref = pathname === rebrandingPath ? rebrandingCanonical : "https://garhy.ai";
 
     return {
       meta: [
@@ -90,7 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
         {
           property: "og:description",
-          content: "A modern bilingual marketplace storefront powered by WordPress and WooCommerce.",
+          content:
+            "A modern bilingual marketplace storefront powered by WordPress and WooCommerce.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "GT Marketplace by GARHY TECH" },
