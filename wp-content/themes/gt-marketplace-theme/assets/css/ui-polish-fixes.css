@@ -1,0 +1,192 @@
+/* Final visual-QA corrections: neutralize wpautop wrappers, compact header/search, and keep mobile navigation in one row. */
+
+/* WordPress can inject paragraph and br nodes around shortcode markup. Keep them from becoming grid/flex items. */
+.gt-global-header__main > p:empty,
+.gt-category-bar__inner > p:empty,
+.gt-motion-rails > p:empty,
+.gt-global-footer__grid > p:empty,
+.gt-global-footer__legal > p:empty,
+.gt-mobile-bottom-navigation > br {
+  display: none !important;
+}
+
+.gt-global-header__main > p:has(> .gt-delivery-context),
+.gt-category-bar__inner > p:has(> .gt-category-bar__shop) {
+  display: contents !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Defensive fallback for engines where :has() is unavailable. Empty wrappers stay harmless. */
+.gt-global-header__main > p,
+.gt-category-bar__inner > p {
+  margin: 0;
+}
+
+/* Search should read as one precise control, never a large white panel. */
+.gt-global-search {
+  block-size: 3.35rem;
+  min-block-size: 3.35rem;
+  max-block-size: 3.35rem;
+  align-self: center;
+  overflow: hidden;
+}
+
+.gt-global-search input[type='search'],
+.gt-global-search button[type='submit'] {
+  block-size: 3.25rem;
+  min-block-size: 3.25rem;
+  max-block-size: 3.25rem;
+  margin: 0;
+}
+
+.gt-global-header__main {
+  min-block-size: 6rem;
+  padding-block: 0.7rem;
+}
+
+/* Both rails start with visible content; different speeds preserve visual variety. */
+.gt-motion-rail--categories .gt-motion-rail__track {
+  animation-name: gt-rail-forward;
+  animation-duration: 37s;
+  animation-direction: normal;
+}
+
+.gt-motion-rail__viewport {
+  min-block-size: 2.5rem;
+  display: flex;
+  align-items: center;
+}
+
+/* Normalize direct children in the mobile nav so exactly five controls occupy one row. */
+.gt-mobile-bottom-navigation {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-rows: 1fr !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.gt-mobile-bottom-navigation > a,
+.gt-mobile-bottom-navigation > button {
+  grid-row: 1 !important;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0 !important;
+}
+
+@media (max-width: 48rem) {
+  .gt-global-header__main {
+    min-block-size: 0;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+    grid-template-areas:
+      'menu brand actions'
+      'search search search';
+    row-gap: 0.65rem;
+    column-gap: 0.6rem;
+    padding-block: 0.65rem 0.75rem;
+  }
+
+  .gt-global-header__main > p:empty,
+  .gt-global-header__main > br {
+    display: none !important;
+  }
+
+  .gt-global-brand {
+    justify-self: center;
+    min-block-size: 2.75rem;
+  }
+
+  .gt-global-brand__mark {
+    display: none;
+  }
+
+  .gt-global-brand__product {
+    font-size: 0.94rem;
+    font-weight: 650;
+  }
+
+  .gt-mobile-menu-trigger,
+  .gt-cart-entry {
+    inline-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    block-size: 2.75rem;
+    min-block-size: 2.75rem;
+    align-self: center;
+  }
+
+  .gt-global-search {
+    block-size: 3.1rem;
+    min-block-size: 3.1rem;
+    max-block-size: 3.1rem;
+    margin: 0;
+  }
+
+  .gt-global-search input[type='search'],
+  .gt-global-search button[type='submit'] {
+    block-size: 3rem;
+    min-block-size: 3rem;
+    max-block-size: 3rem;
+  }
+
+  .gt-global-search input[type='search'] {
+    font-size: 0.9rem;
+  }
+
+  .gt-motion-rail__viewport {
+    min-block-size: 2.25rem;
+    padding-block: 0.3rem;
+  }
+
+  .gt-motion-rail__track {
+    animation-duration: 26s;
+  }
+
+  .gt-motion-rail--categories .gt-motion-rail__track {
+    animation-duration: 31s;
+  }
+
+  .gt-motion-rail__item {
+    min-block-size: 1.45rem;
+    padding-inline: 0.95rem;
+    font-size: 0.72rem;
+  }
+
+  .gt-mobile-bottom-navigation {
+    block-size: calc(4rem + env(safe-area-inset-bottom));
+    min-block-size: calc(4rem + env(safe-area-inset-bottom));
+    max-block-size: calc(4rem + env(safe-area-inset-bottom));
+    padding-block: 0.2rem calc(0.2rem + env(safe-area-inset-bottom));
+  }
+
+  .gt-mobile-bottom-navigation > a,
+  .gt-mobile-bottom-navigation > button {
+    min-block-size: 3.45rem;
+    max-block-size: 3.45rem;
+    gap: 0.08rem;
+    padding: 0.15rem 0.05rem;
+    font-size: 0.61rem;
+    line-height: 1.2;
+  }
+
+  .gt-mobile-bottom-navigation svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  body {
+    padding-block-end: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+
+  #gt-static-status-toast {
+    inset-block-end: calc(4.55rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-motion-rail--categories .gt-motion-rail__track {
+    animation: none !important;
+  }
+}
