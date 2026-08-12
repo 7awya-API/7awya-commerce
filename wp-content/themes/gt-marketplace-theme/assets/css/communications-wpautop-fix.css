@@ -1,0 +1,31 @@
+/* Neutralize WordPress paragraph/BR wrappers inside the communications shortcode. */
+.gt-communications-hub__inner > p:empty,
+.gt-communications-hub__inner > p:has(> br:only-child),
+.gt-communications-hub__inner > br,
+.gt-communications-routes > p:empty,
+.gt-communications-routes > p:has(> br:only-child),
+.gt-communications-routes > br,
+.gt-communications-route__copy > p:empty,
+.gt-communications-route__copy > p:has(> br:only-child),
+.gt-communications-route > p:empty,
+.gt-communications-route > p:has(> br:only-child),
+.gt-communications-route > br {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* wpautop can wrap the mail action in a paragraph. Preserve the anchor as the
+   flex item and remove the artificial paragraph geometry. */
+.gt-communications-route > p:has(> .gt-communications-route__action) {
+  display: contents !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 48rem) {
+  .gt-communications-hub,
+  .gt-communications-hub--compact {
+    padding-block-end: 0.75rem;
+  }
+}
