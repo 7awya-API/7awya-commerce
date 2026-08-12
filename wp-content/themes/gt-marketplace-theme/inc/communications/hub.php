@@ -27,6 +27,12 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
     $compact    = 'true' === strtolower( (string) $attributes['compact'] );
     $routes     = gt_marketplace_communications_email_routes();
     $heading_id = wp_unique_id( 'gt-communications-title-' );
+    $route_icons = array(
+        'hello@garhy.ai'    => 'mail',
+        'business@garhy.ai' => 'business',
+        'support@garhy.ai'  => 'support',
+        'security@garhy.ai' => 'security',
+    );
 
     if ( $compact ) {
         $compact_routes = array( 'hello@garhy.ai', 'business@garhy.ai', 'support@garhy.ai', 'security@garhy.ai' );
@@ -54,9 +60,21 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
 
             <div class="gt-communications-routes" role="list">
                 <?php foreach ( $routes as $route ) : ?>
+                    <?php
+                    $label_parts = array_map( 'trim', explode( '·', (string) $route['label'], 2 ) );
+                    $label_ar    = $label_parts[0] ?? (string) $route['label'];
+                    $label_en    = $label_parts[1] ?? '';
+                    $icon_name   = $route_icons[ $route['email'] ] ?? 'mail';
+                    ?>
                     <article class="gt-communications-route" role="listitem">
                         <div class="gt-communications-route__copy">
-                            <h3><?php echo esc_html( $route['label'] ); ?></h3>
+                            <h3 class="gt-communications-route__title">
+                                <span class="gt-communications-route__title-ar" dir="rtl"><?php echo esc_html( $label_ar ); ?></span>
+                                <?php if ( '' !== $label_en ) : ?>
+                                    <span class="gt-communications-route__title-separator" aria-hidden="true">·</span>
+                                    <span class="gt-communications-route__title-en" dir="ltr"><?php echo esc_html( $label_en ); ?></span>
+                                <?php endif; ?>
+                            </h3>
                             <p><?php echo esc_html( $route['description'] ); ?></p>
                         </div>
                         <a
@@ -65,7 +83,7 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
                             aria-label="<?php echo esc_attr( 'إرسال بريد إلى ' . $route['label'] . ' عبر ' . $route['email'] ); ?>"
                             title="<?php echo esc_attr( $route['email'] ); ?>"
                         >
-                            <?php echo gt_marketplace_communications_icon( 'mail' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                            <?php echo gt_marketplace_communications_icon( $icon_name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                         </a>
                     </article>
                 <?php endforeach; ?>
