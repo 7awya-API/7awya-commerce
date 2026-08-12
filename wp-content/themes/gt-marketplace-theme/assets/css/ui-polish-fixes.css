@@ -6,6 +6,7 @@
 .gt-motion-rails > p:empty,
 .gt-global-footer__grid > p:empty,
 .gt-global-footer__legal > p:empty,
+.gt-global-search > br,
 .gt-mobile-bottom-navigation > br {
   display: none !important;
 }
@@ -38,6 +39,14 @@
   min-block-size: 3.25rem;
   max-block-size: 3.25rem;
   margin: 0;
+}
+
+.gt-global-search button[type='submit'] {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .gt-global-header__main {
