@@ -124,18 +124,18 @@ function gt_marketplace_live_platform_section(): string {
 /**
  * Insert the platform section into the composed homepage shortcode output.
  *
- * @param string                    $output Shortcode output.
- * @param string                    $tag Shortcode tag.
+ * @param string                      $output Shortcode output.
+ * @param string                      $tag Shortcode tag.
  * @param array<string,mixed>|string $attr Shortcode attributes.
- * @param array<int|string,mixed>   $match Regex match data.
+ * @param array<int|string,mixed>     $regex_match Regex match data.
  */
 function gt_marketplace_live_inject_platform_section(
     string $output,
     string $tag,
     $attr,
-    array $match
+    array $regex_match
 ): string {
-    unset( $attr, $match );
+    unset( $attr, $regex_match );
 
     if ( 'gt_marketplace_homepage_foundation' !== $tag ) {
         return $output;
@@ -215,12 +215,12 @@ function gt_marketplace_live_rebranding_head(): void {
         return;
     }
 
-    $canonical       = 'https://www.garhy.ai/rebranding/ma-store-to-garhy-tech';
-    $title           = 'M&A Store → GARHY TECH | Official Rebranding';
-    $meta_title      = 'M&A Store to GARHY TECH | Official Rebranding Announcement';
-    $description     = 'Official announcement confirming the brand transition and rebranding of M&A Store to GARHY TECH. Official website: garhy.ai.';
-    $og_description  = 'Official brand transition announcement from M&A Store to GARHY TECH.';
-    $schema          = array(
+    $canonical      = 'https://www.garhy.ai/rebranding/ma-store-to-garhy-tech';
+    $title          = 'M&A Store → GARHY TECH | Official Rebranding';
+    $meta_title     = 'M&A Store to GARHY TECH | Official Rebranding Announcement';
+    $description    = 'Official announcement confirming the brand transition and rebranding of M&A Store to GARHY TECH. Official website: garhy.ai.';
+    $og_description = 'Official brand transition announcement from M&A Store to GARHY TECH.';
+    $schema         = array(
         '@context' => 'https://schema.org',
         '@graph'   => array(
             array(
