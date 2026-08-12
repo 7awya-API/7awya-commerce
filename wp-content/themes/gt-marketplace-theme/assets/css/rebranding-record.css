@@ -1,0 +1,11 @@
+/* Permanent corporate record should read as a document, not a shopping surface. */
+
+@media (max-width: 760px) {
+  .gt-rebranding-record-page .gt-mobile-bottom-navigation {
+    display: none;
+  }
+
+  .gt-rebranding-record-page {
+    padding-block-end: 0;
+  }
+}
