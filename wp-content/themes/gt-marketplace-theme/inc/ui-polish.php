@@ -199,6 +199,13 @@ function gt_marketplace_ui_polish_assets(): void {
         $version
     );
 
+    wp_enqueue_style(
+        'gt-marketplace-communications-wpautop-fix',
+        get_theme_file_uri( 'assets/css/communications-wpautop-fix.css' ),
+        array( 'gt-marketplace-ui-polish-fixes' ),
+        $version
+    );
+
     wp_enqueue_script(
         'gt-marketplace-ui-polish',
         get_theme_file_uri( 'assets/js/ui-polish.js' ),
