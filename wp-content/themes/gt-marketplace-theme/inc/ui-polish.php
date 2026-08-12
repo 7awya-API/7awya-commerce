@@ -192,6 +192,13 @@ function gt_marketplace_ui_polish_assets(): void {
         $version
     );
 
+    wp_enqueue_style(
+        'gt-marketplace-ui-polish-fixes',
+        get_theme_file_uri( 'assets/css/ui-polish-fixes.css' ),
+        array( 'gt-marketplace-ui-polish' ),
+        $version
+    );
+
     wp_enqueue_script(
         'gt-marketplace-ui-polish',
         get_theme_file_uri( 'assets/js/ui-polish.js' ),
