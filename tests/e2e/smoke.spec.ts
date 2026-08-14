@@ -154,7 +154,7 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
     'href',
     /gt-e2e-performance-laptop/,
   );
-  await expect(speakerCard.getByText('غير متوفر حاليًا')).toBeVisible();
+  await expect(speakerCard.locator('.gt-product-card__stock')).toHaveText('غير متوفر حاليًا');
 
   const headsetMedia = headsetCard.locator('[data-gt-media-loading]');
   await headsetMedia.scrollIntoViewIfNeeded();
