@@ -77,8 +77,10 @@ grep -Fq 'force row level security' supabase/migrations/20260802145500_harden_ma
 grep -Fq 'service_role' supabase/migrations/20260802145500_harden_marketplace_access_and_indexes.sql
 grep -Fq 'idempotency key reuse with different event data' supabase/migrations/20260802163700_enforce_webhook_idempotency_integrity.sql
 grep -Fq 'on conflict (project_id, idempotency_key) do nothing' supabase/migrations/20260802163700_enforce_webhook_idempotency_integrity.sql
-grep -Fq "jsr:@supabase/functions-js@2.110.7/edge-runtime.d.ts" supabase/functions/gt-marketplace-ingest/index.ts
-grep -Fq "npm:@supabase/supabase-js@2.110.7" supabase/functions/gt-marketplace-ingest/handler.ts
+grep -Fq '"@supabase/functions-js/edge-runtime.d.ts": "jsr:@supabase/functions-js@2.110.7/edge-runtime.d.ts"' supabase/functions/gt-marketplace-ingest/deno.json
+grep -Fq '"@supabase/supabase-js": "npm:@supabase/supabase-js@2.110.7"' supabase/functions/gt-marketplace-ingest/deno.json
+grep -Fq "import '@supabase/functions-js/edge-runtime.d.ts';" supabase/functions/gt-marketplace-ingest/index.ts
+grep -Fq "from '@supabase/supabase-js'" supabase/functions/gt-marketplace-ingest/handler.ts
 grep -Fq 'MAX_BODY_BYTES = 262_144' supabase/functions/gt-marketplace-ingest/handler.ts
 grep -Fq 'verifySignature' supabase/functions/gt-marketplace-ingest/handler.ts
 grep -Fq 'idempotency_conflict' supabase/functions/gt-marketplace-ingest/handler.ts
