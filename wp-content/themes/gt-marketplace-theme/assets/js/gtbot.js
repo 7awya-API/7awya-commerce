@@ -3,7 +3,7 @@
 
   const root = document.querySelector('[data-gt-bot]');
   const config = window.GT_BOT_CONFIG || {};
-  if (!root || !config.endpoint) return;
+  if (!root) return;
 
   const launcher = root.querySelector('[data-gt-bot-launcher]');
   const panel = root.querySelector('[data-gt-bot-panel]');
@@ -15,6 +15,8 @@
   const input = root.querySelector('[data-gt-bot-input]');
   const submit = root.querySelector('[data-gt-bot-submit]');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const assistantEndpoint = config.adapters?.assistant || config.endpoint || '';
+  const productsEndpoint = config.adapters?.products || '';
   let pending = false;
 
   function setViewportHeight() {
@@ -23,6 +25,7 @@
   }
 
   function openPanel() {
+    if (!(panel instanceof HTMLElement) || !(launcher instanceof HTMLElement)) return;
     panel.hidden = false;
     launcher.setAttribute('aria-expanded', 'true');
     panel.classList.add('is-opening');
@@ -32,12 +35,14 @@
   }
 
   function closePanel() {
+    if (!(panel instanceof HTMLElement) || !(launcher instanceof HTMLElement)) return;
     panel.hidden = true;
     launcher.setAttribute('aria-expanded', 'false');
     launcher.focus({ preventScroll: true });
   }
 
   function appendMessage(text, role = 'assistant', loading = false) {
+    if (!(conversation instanceof HTMLElement) || !text) return null;
     const item = document.createElement('div');
     item.className = `gt-bot__message gt-bot__message--${role}${loading ? ' gt-bot__message--loading' : ''}`;
     const paragraph = document.createElement('p');
@@ -48,7 +53,38 @@
     return item;
   }
 
+  function formatStorePrice(product) {
+    const prices = product?.prices;
+    if (!prices?.price) return '';
+    const minor = Number(prices.currency_minor_unit ?? 2);
+    const raw = Number(prices.price);
+    if (!Number.isFinite(raw)) return '';
+    const amount = raw / (10 ** minor);
+    try {
+      return new Intl.NumberFormat(config.locale || document.documentElement.lang || undefined, {
+        style: 'currency',
+        currency: prices.currency_code || 'USD',
+        maximumFractionDigits: minor,
+      }).format(amount);
+    } catch (_) {
+      return `${amount.toFixed(minor)} ${prices.currency_code || ''}`.trim();
+    }
+  }
+
+  function normalizeStoreProduct(product) {
+    if (!product?.id || !product?.name || !product?.permalink) return null;
+    return {
+      id: Number(product.id),
+      name: String(product.name),
+      url: String(product.permalink),
+      image: product.images?.[0]?.thumbnail || product.images?.[0]?.src || '',
+      price: formatStorePrice(product),
+      available: product.is_in_stock !== false,
+    };
+  }
+
   function renderProducts(items) {
+    if (!(products instanceof HTMLElement)) return;
     products.replaceChildren();
     if (!Array.isArray(items) || items.length === 0) {
       products.hidden = true;
@@ -92,16 +128,17 @@
   function focusStoreSearch() {
     closePanel();
     const search = document.querySelector('.gt-global-search input[type="search"], [data-gt-search-form] input[type="search"]');
-    if (search) {
+    if (search instanceof HTMLInputElement) {
       search.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
       window.setTimeout(() => search.focus({ preventScroll: true }), reducedMotion ? 0 : 260);
       return;
     }
-    window.location.assign('/?s=&post_type=product');
+    const route = Array.isArray(config.routes) ? config.routes.find((item) => item?.type === 'focus-search' && item?.url) : null;
+    if (route?.url) window.location.assign(route.url);
   }
 
   function renderActions(items) {
-    if (!Array.isArray(items) || items.length === 0) return;
+    if (!(actions instanceof HTMLElement) || !Array.isArray(items) || items.length === 0) return;
     actions.replaceChildren();
 
     items.forEach((item) => {
@@ -126,42 +163,96 @@
     });
   }
 
+  async function searchStoreProducts(query, signal) {
+    if (!productsEndpoint || !query.trim()) return [];
+    const url = new URL(productsEndpoint, window.location.origin);
+    url.searchParams.set('search', query.trim());
+    url.searchParams.set('per_page', '6');
+    try {
+      const response = await fetch(url.toString(), {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+        signal,
+      });
+      if (!response.ok) return [];
+      const data = await response.json();
+      if (!Array.isArray(data)) return [];
+      return data.map(normalizeStoreProduct).filter(Boolean);
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
+      return [];
+    }
+  }
+
+  async function sendToAssistant(message, signal) {
+    if (!assistantEndpoint) return null;
+    const response = await fetch(assistantEndpoint, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': config.nonce || '',
+      },
+      body: JSON.stringify({ message }),
+      signal,
+    });
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (_) {
+      data = {};
+    }
+    if (!response.ok) {
+      const error = new Error(data?.message || 'assistant-request-failed');
+      error.responseMessage = data?.message || '';
+      throw error;
+    }
+    return data;
+  }
+
   async function send(message) {
-    if (pending || !message.trim()) return;
+    const value = message.trim();
+    if (pending || !value || !(input instanceof HTMLInputElement) || !(submit instanceof HTMLButtonElement)) return;
     pending = true;
     input.disabled = true;
     submit.disabled = true;
-    appendMessage(message.trim(), 'user');
-    const loading = appendMessage('جاري مراجعة بيانات المتجر…', 'assistant', true);
+    appendMessage(value, 'user');
+    const loading = appendMessage(assistantEndpoint ? 'جاري مراجعة بيانات المتجر…' : (config.labels?.searching || 'جاري البحث في كتالوج المتجر…'), 'assistant', true);
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch(config.endpoint, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-WP-Nonce': config.nonce || '',
-        },
-        body: JSON.stringify({ message: message.trim() }),
-        signal: controller.signal,
-      });
-
-      const data = await response.json();
-      loading.remove();
-      if (!response.ok) {
-        appendMessage(data?.message || 'تعذر إكمال الطلب الآن. استخدم أزرار التواصل أو حاول مرة أخرى.');
+      if (assistantEndpoint) {
+        const data = await sendToAssistant(value, controller.signal);
+        loading?.remove();
+        appendMessage(data?.message || 'تمت مراجعة بيانات المتجر.');
+        renderProducts(Array.isArray(data?.products) ? data.products : []);
+        if (Array.isArray(data?.actions) && data.actions.length) renderActions(data.actions);
         return;
       }
 
-      appendMessage(data?.message || 'تمت مراجعة بيانات المتجر.');
-      renderProducts(data?.products || []);
-      renderActions(data?.actions || []);
+      const localProducts = await searchStoreProducts(value, controller.signal);
+      loading?.remove();
+      if (localProducts.length) {
+        appendMessage(`وجدت ${localProducts.length} نتيجة مطابقة في كتالوج GT Marketplace.`);
+        renderProducts(localProducts);
+      } else {
+        appendMessage(productsEndpoint ? (config.labels?.noProducts || 'لم أجد منتجات مطابقة في الكتالوج الحالي.') : (config.labels?.offline || 'خدمة المحادثة الذكية غير موصولة بعد.'));
+      }
     } catch (error) {
-      loading.remove();
-      appendMessage(error?.name === 'AbortError' ? 'استغرق الرد وقتًا أطول من المتوقع. جرّب مرة أخرى.' : 'تعذر الاتصال بالمساعد الآن. يمكنك استخدام أزرار التواصل مباشرة.');
+      loading?.remove();
+      if (assistantEndpoint && productsEndpoint && error?.name !== 'AbortError') {
+        const fallbackProducts = await searchStoreProducts(value, controller.signal).catch(() => []);
+        if (fallbackProducts.length) {
+          appendMessage('تعذر الوصول إلى محرك المساعد، لكن وجدت نتائج مباشرة من كتالوج المتجر.');
+          renderProducts(fallbackProducts);
+        } else {
+          appendMessage(error?.responseMessage || 'تعذر الاتصال بالمساعد الآن. استخدم مسارات الخدمة المتاحة أو حاول مرة أخرى.');
+        }
+      } else {
+        appendMessage(error?.name === 'AbortError' ? 'استغرق الرد وقتًا أطول من المتوقع. جرّب مرة أخرى.' : (config.labels?.offline || 'تعذر الاتصال بالمساعد الآن.'));
+      }
     } finally {
       window.clearTimeout(timeout);
       pending = false;
@@ -171,19 +262,20 @@
     }
   }
 
-  launcher?.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
+  launcher?.addEventListener('click', () => panel?.hidden ? openPanel() : closePanel());
   closeButton?.addEventListener('click', closePanel);
   root.querySelector('[data-gt-bot-static-action="search"]')?.addEventListener('click', focusStoreSearch);
 
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (!(input instanceof HTMLInputElement)) return;
     const message = input.value;
     input.value = '';
     send(message);
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) closePanel();
+    if (event.key === 'Escape' && panel instanceof HTMLElement && !panel.hidden) closePanel();
   });
 
   window.visualViewport?.addEventListener('resize', setViewportHeight, { passive: true });
