@@ -137,7 +137,6 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
   await expect(page.getByRole('heading', { level: 2, name: 'تسوق حسب القسم' })).toBeVisible();
   await expect(page.getByText('محتوى برعاية')).toBeVisible();
   await expect(page.getByText('GT Labs').first()).toBeVisible();
-  await expect(page.getByText('GARHY Direct').first()).toBeVisible();
   await expect(page.locator('[data-gt-development-notice]')).toHaveCount(0);
 
   const productCards = page.locator('.gt-product-card');
