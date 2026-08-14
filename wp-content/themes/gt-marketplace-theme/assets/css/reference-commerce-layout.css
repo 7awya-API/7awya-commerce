@@ -1,0 +1,12 @@
+/* WooCommerce full-width template canvas for GT Marketplace. */
+.gt-commerce-main{inline-size:100%;margin:0;padding-block:clamp(1rem,2.5vw,2rem);background:var(--gt-ref-white,#fafaf7)}
+.gt-commerce-main>.woocommerce{inline-size:min(calc(100% - (2 * clamp(1rem,3vw,2rem))),90rem);margin-inline:auto}
+.gt-commerce-main .woocommerce-breadcrumb{margin-block:0 1rem;color:var(--gt-ref-muted,#6c716f);font-size:.78rem}
+.gt-commerce-main .woocommerce-products-header{margin-block-end:1rem}
+.gt-commerce-main .woocommerce-products-header__title{margin-block:.25rem;font-size:clamp(1.6rem,3vw,2.5rem)}
+.gt-wishlist-archive-note{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:0 1rem;padding:.75rem 1rem;border:1px solid rgb(214 180 85 / 38%);border-radius:.75rem;background:rgb(214 180 85 / 12%)}
+.gt-wishlist-archive-note strong{color:var(--gt-ref-red,#c8272c)}
+.gt-wishlist-archive-note span{color:var(--gt-ref-muted,#6c716f);font-size:.82rem}
+.gt-wishlist-archive-note a{margin-inline-start:auto;font-weight:800}
+.single-product .gt-commerce-main>.woocommerce{max-inline-size:90rem}
+@media (max-width:47.99rem){.gt-commerce-main{padding-block:.75rem}.gt-commerce-main>.woocommerce{inline-size:min(calc(100% - 1.25rem),90rem)}.gt-wishlist-archive-note a{margin-inline-start:0}}
