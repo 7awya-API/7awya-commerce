@@ -44,7 +44,20 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Start pinned WordPress runtime
-        run: npm run wp:start
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if npm run wp:start; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "wp-env failed after 3 attempts." >&2
+              exit 1
+            fi
+            echo "wp-env source download failed on attempt ${attempt}; retrying in 8 seconds..." >&2
+            sleep 8
+          done
 
       - name: Configure WordPress and WooCommerce
         run: npm run wp:setup
