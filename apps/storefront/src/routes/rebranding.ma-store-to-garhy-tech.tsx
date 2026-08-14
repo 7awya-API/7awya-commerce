@@ -3,17 +3,17 @@ import { ArrowRight, BadgeCheck, CalendarDays, Globe2, RefreshCcw } from "lucide
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 
-const canonicalUrl = "https://www.garhy.ai/rebranding/ma-store-to-garhy-tech";
+const canonicalUrl = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
 
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://www.garhy.ai/#organization",
+      "@id": "https://garhy.ai/#organization",
       name: "GARHY TECH",
       alternateName: "M&A Store",
-      url: "https://www.garhy.ai",
+      url: "https://garhy.ai",
     },
     {
       "@type": "WebPage",
@@ -24,8 +24,8 @@ const structuredData = {
         "Official announcement confirming the brand transition and rebranding of M&A Store to GARHY TECH. Official website: garhy.ai.",
       datePublished: "2026-08-09",
       dateModified: "2026-08-09",
-      about: { "@id": "https://www.garhy.ai/#organization" },
-      isPartOf: { "@id": "https://www.garhy.ai/#organization" },
+      about: { "@id": "https://garhy.ai/#organization" },
+      isPartOf: { "@id": "https://garhy.ai/#organization" },
       inLanguage: ["en", "ar"],
     },
   ],
@@ -142,10 +142,10 @@ function RebrandingAnnouncementPage() {
               <p>
                 Our official web presence is:{" "}
                 <a
-                  href="https://www.garhy.ai"
+                  href="https://garhy.ai"
                   className="font-bold text-foreground underline decoration-amber-500/60 underline-offset-4"
                 >
-                  https://www.garhy.ai
+                  https://garhy.ai
                 </a>
               </p>
             </div>
@@ -231,7 +231,7 @@ function RebrandingAnnouncementPage() {
                   value="إعادة تسمية العلامة التجارية / Brand Rebranding"
                   rtl
                 />
-                <DataRow label="الموقع الرسمي" value="https://www.garhy.ai" rtl />
+                <DataRow label="الموقع الرسمي" value="https://garhy.ai" rtl />
                 <DataRow label="تاريخ الإعلان" value="9 أغسطس 2026" rtl />
               </dl>
             </div>
