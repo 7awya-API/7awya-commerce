@@ -90,8 +90,12 @@ function gt_marketplace_render_reference_experience_layers(): void {
         <div class="gt-entry-intro gt-entry-intro--reference" data-gt-entry-intro hidden aria-hidden="true">
             <div class="gt-entry-intro__backdrop" aria-hidden="true">
                 <video class="gt-entry-intro__ambient" data-gt-entry-ambient muted playsinline preload="none" tabindex="-1">
-                    <?php if ( '' !== $web ) : ?><source src="<?php echo esc_url( $web ); ?>" type="video/mp4"><?php endif; ?>
-                    <?php if ( '' === $web && '' !== $legacy ) : ?><source src="<?php echo esc_url( $legacy ); ?>" type="video/mp4"><?php endif; ?>
+                    <?php if ( '' !== $web ) : ?>
+                        <source src="<?php echo esc_url( $web ); ?>" type="video/mp4">
+                    <?php endif; ?>
+                    <?php if ( '' === $web && '' !== $legacy ) : ?>
+                        <source src="<?php echo esc_url( $legacy ); ?>" type="video/mp4">
+                    <?php endif; ?>
                 </video>
             </div>
             <div class="gt-entry-intro__stage">
@@ -104,9 +108,15 @@ function gt_marketplace_render_reference_experience_layers(): void {
                     <?php if ( '' !== $poster ) : ?>poster="<?php echo esc_url( $poster ); ?>"<?php endif; ?>
                     aria-label="<?php echo esc_attr__( 'GT Marketplace opening animation', 'gt-marketplace-theme' ); ?>"
                 >
-                    <?php if ( '' !== $mobile ) : ?><source media="(max-width: 767px)" src="<?php echo esc_url( $mobile ); ?>" type="video/mp4"><?php endif; ?>
-                    <?php if ( '' !== $web ) : ?><source src="<?php echo esc_url( $web ); ?>" type="video/mp4"><?php endif; ?>
-                    <?php if ( '' === $web && '' !== $legacy ) : ?><source src="<?php echo esc_url( $legacy ); ?>" type="video/mp4"><?php endif; ?>
+                    <?php if ( '' !== $mobile ) : ?>
+                        <source media="(max-width: 767px)" src="<?php echo esc_url( $mobile ); ?>" type="video/mp4">
+                    <?php endif; ?>
+                    <?php if ( '' !== $web ) : ?>
+                        <source src="<?php echo esc_url( $web ); ?>" type="video/mp4">
+                    <?php endif; ?>
+                    <?php if ( '' === $web && '' !== $legacy ) : ?>
+                        <source src="<?php echo esc_url( $legacy ); ?>" type="video/mp4">
+                    <?php endif; ?>
                 </video>
 
                 <?php if ( '' !== $identity ) : ?>
