@@ -157,10 +157,10 @@ function gt_marketplace_reference_render_catalog_filters_v3(): void {
         return;
     }
 
-    $brands           = function_exists( 'gt_marketplace_reference_brand_terms' ) ? gt_marketplace_reference_brand_terms( 10 ) : array();
-    $attributes       = gt_marketplace_reference_filter_attributes();
-    $selected_brand   = isset( $_GET['gt_brand'] ) ? sanitize_title( wp_unslash( $_GET['gt_brand'] ) ) : '';
-    $brand_label      = '';
+    $brands            = function_exists( 'gt_marketplace_reference_brand_terms' ) ? gt_marketplace_reference_brand_terms( 10 ) : array();
+    $attributes        = gt_marketplace_reference_filter_attributes();
+    $selected_brand    = isset( $_GET['gt_brand'] ) ? sanitize_title( wp_unslash( $_GET['gt_brand'] ) ) : '';
+    $brand_label       = '';
     $active_attributes = array();
 
     foreach ( $brands as $brand ) {
@@ -200,11 +200,23 @@ function gt_marketplace_reference_render_catalog_filters_v3(): void {
             <button class="gt-plp-filter-trigger" type="button" data-gt-filter-open aria-controls="gt-plp-filter-panel" aria-expanded="false"><?php esc_html_e( 'الفلاتر', 'gt-marketplace-theme' ); ?></button>
             <a class="gt-filter-chip<?php echo $sale ? ' is-active' : ''; ?>" href="<?php echo esc_url( $sale ? remove_query_arg( 'gt_sale' ) : add_query_arg( 'gt_sale', '1' ) ); ?>"><?php esc_html_e( 'العروض', 'gt-marketplace-theme' ); ?></a>
             <a class="gt-filter-chip<?php echo $featured ? ' is-active' : ''; ?>" href="<?php echo esc_url( $featured ? remove_query_arg( 'gt_featured' ) : add_query_arg( 'gt_featured', '1' ) ); ?>"><?php esc_html_e( 'مميز', 'gt-marketplace-theme' ); ?></a>
-            <?php if ( 0 < $rating ) : ?><span class="gt-filter-chip is-active"><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $rating ) ); ?></span><?php endif; ?>
-            <?php if ( '' !== $brand_label ) : ?><span class="gt-filter-chip is-active"><?php echo esc_html( $brand_label ); ?></span><?php endif; ?>
-            <?php if ( $has_price ) : ?><span class="gt-filter-chip is-active"><?php echo esc_html( sprintf( __( 'السعر %1$s – %2$s', 'gt-marketplace-theme' ), '' === $min_price ? '0' : (string) $min_price, '' === $max_price ? '∞' : (string) $max_price ) ); ?></span><?php endif; ?>
-            <?php foreach ( $active_attributes as $active_attribute ) : ?><span class="gt-filter-chip is-active"><?php echo esc_html( $active_attribute ); ?></span><?php endforeach; ?>
-            <?php if ( $has_active ) : ?><a class="gt-filter-clear" href="<?php echo esc_url( gt_marketplace_reference_filters_v3_clear_url() ); ?>"><?php esc_html_e( 'مسح الكل', 'gt-marketplace-theme' ); ?></a><?php endif; ?>
+            <?php if ( 0 < $rating ) : ?>
+                <?php /* translators: %d: minimum product star rating. */ ?>
+                <span class="gt-filter-chip is-active"><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $rating ) ); ?></span>
+            <?php endif; ?>
+            <?php if ( '' !== $brand_label ) : ?>
+                <span class="gt-filter-chip is-active"><?php echo esc_html( $brand_label ); ?></span>
+            <?php endif; ?>
+            <?php if ( $has_price ) : ?>
+                <?php /* translators: 1: minimum product price, 2: maximum product price. */ ?>
+                <span class="gt-filter-chip is-active"><?php echo esc_html( sprintf( __( 'السعر %1$s – %2$s', 'gt-marketplace-theme' ), '' === $min_price ? '0' : (string) $min_price, '' === $max_price ? '∞' : (string) $max_price ) ); ?></span>
+            <?php endif; ?>
+            <?php foreach ( $active_attributes as $active_attribute ) : ?>
+                <span class="gt-filter-chip is-active"><?php echo esc_html( $active_attribute ); ?></span>
+            <?php endforeach; ?>
+            <?php if ( $has_active ) : ?>
+                <a class="gt-filter-clear" href="<?php echo esc_url( gt_marketplace_reference_filters_v3_clear_url() ); ?>"><?php esc_html_e( 'مسح الكل', 'gt-marketplace-theme' ); ?></a>
+            <?php endif; ?>
         </div>
 
         <aside id="gt-plp-filter-panel" class="gt-plp-filter-panel" data-gt-filter-panel aria-label="<?php esc_attr_e( 'فلاتر المنتجات', 'gt-marketplace-theme' ); ?>">
@@ -213,39 +225,73 @@ function gt_marketplace_reference_render_catalog_filters_v3(): void {
                 <button type="button" data-gt-filter-close aria-label="<?php esc_attr_e( 'إغلاق الفلاتر', 'gt-marketplace-theme' ); ?>">×</button>
             </div>
             <form method="get" class="gt-plp-filter-form">
-                <?php if ( is_search() ) : ?><input type="hidden" name="s" value="<?php echo esc_attr( get_search_query() ); ?>"><input type="hidden" name="post_type" value="product"><?php endif; ?>
-                <?php if ( isset( $_GET['orderby'] ) ) : ?><input type="hidden" name="orderby" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) ); ?>"><?php endif; ?>
-                <?php if ( isset( $_GET['gt_wishlist'] ) ) : ?><input type="hidden" name="gt_wishlist" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_GET['gt_wishlist'] ) ) ); ?>"><?php endif; ?>
+                <?php if ( is_search() ) : ?>
+                    <input type="hidden" name="s" value="<?php echo esc_attr( get_search_query() ); ?>">
+                    <input type="hidden" name="post_type" value="product">
+                <?php endif; ?>
+                <?php if ( isset( $_GET['orderby'] ) ) : ?>
+                    <input type="hidden" name="orderby" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) ); ?>">
+                <?php endif; ?>
+                <?php if ( isset( $_GET['gt_wishlist'] ) ) : ?>
+                    <input type="hidden" name="gt_wishlist" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_GET['gt_wishlist'] ) ) ); ?>">
+                <?php endif; ?>
 
                 <?php if ( array() !== $brands ) : ?>
-                    <fieldset><legend><?php esc_html_e( 'العلامة التجارية', 'gt-marketplace-theme' ); ?></legend>
+                    <fieldset>
+                        <legend><?php esc_html_e( 'العلامة التجارية', 'gt-marketplace-theme' ); ?></legend>
                         <label><input type="radio" name="gt_brand" value="" <?php checked( '', $selected_brand ); ?>><?php esc_html_e( 'الكل', 'gt-marketplace-theme' ); ?></label>
-                        <?php foreach ( $brands as $brand ) : ?><label><input type="radio" name="gt_brand" value="<?php echo esc_attr( $brand['slug'] ); ?>" <?php checked( $brand['slug'], $selected_brand ); ?>><span><?php echo esc_html( $brand['name'] ); ?></span></label><?php endforeach; ?>
+                        <?php foreach ( $brands as $brand ) : ?>
+                            <label>
+                                <input type="radio" name="gt_brand" value="<?php echo esc_attr( $brand['slug'] ); ?>" <?php checked( $brand['slug'], $selected_brand ); ?>>
+                                <span><?php echo esc_html( $brand['name'] ); ?></span>
+                            </label>
+                        <?php endforeach; ?>
                     </fieldset>
                 <?php endif; ?>
 
-                <fieldset><legend><?php esc_html_e( 'السعر', 'gt-marketplace-theme' ); ?></legend><div class="gt-price-fields">
-                    <label><span><?php esc_html_e( 'من', 'gt-marketplace-theme' ); ?></span><input type="number" min="0" step="0.01" name="min_price" value="<?php echo esc_attr( '' === $min_price ? '' : (string) $min_price ); ?>"></label>
-                    <label><span><?php esc_html_e( 'إلى', 'gt-marketplace-theme' ); ?></span><input type="number" min="0" step="0.01" name="max_price" value="<?php echo esc_attr( '' === $max_price ? '' : (string) $max_price ); ?>"></label>
-                </div></fieldset>
+                <fieldset>
+                    <legend><?php esc_html_e( 'السعر', 'gt-marketplace-theme' ); ?></legend>
+                    <div class="gt-price-fields">
+                        <label><span><?php esc_html_e( 'من', 'gt-marketplace-theme' ); ?></span><input type="number" min="0" step="0.01" name="min_price" value="<?php echo esc_attr( '' === $min_price ? '' : (string) $min_price ); ?>"></label>
+                        <label><span><?php esc_html_e( 'إلى', 'gt-marketplace-theme' ); ?></span><input type="number" min="0" step="0.01" name="max_price" value="<?php echo esc_attr( '' === $max_price ? '' : (string) $max_price ); ?>"></label>
+                    </div>
+                </fieldset>
 
-                <fieldset><legend><?php esc_html_e( 'التقييم', 'gt-marketplace-theme' ); ?></legend><select name="rating_filter">
-                    <option value="0"><?php esc_html_e( 'كل التقييمات', 'gt-marketplace-theme' ); ?></option>
-                    <?php foreach ( array( 4, 3, 2 ) as $stars ) : ?><option value="<?php echo esc_attr( (string) $stars ); ?>" <?php selected( $rating, $stars ); ?>><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $stars ) ); ?></option><?php endforeach; ?>
-                </select></fieldset>
+                <fieldset>
+                    <legend><?php esc_html_e( 'التقييم', 'gt-marketplace-theme' ); ?></legend>
+                    <select name="rating_filter">
+                        <option value="0"><?php esc_html_e( 'كل التقييمات', 'gt-marketplace-theme' ); ?></option>
+                        <?php foreach ( array( 4, 3, 2 ) as $stars ) : ?>
+                            <?php /* translators: %d: minimum product star rating. */ ?>
+                            <option value="<?php echo esc_attr( (string) $stars ); ?>" <?php selected( $rating, $stars ); ?>><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $stars ) ); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </fieldset>
 
-                <?php foreach ( $attributes as $attribute ) : $selected = gt_marketplace_reference_selected_attribute_values( $attribute['param'] ); ?>
-                    <fieldset class="gt-plp-attribute-filter"><legend><?php echo esc_html( $attribute['label'] ); ?></legend>
-                        <?php foreach ( $attribute['terms'] as $term ) : ?><label><input type="checkbox" name="<?php echo esc_attr( $attribute['param'] ); ?>[]" value="<?php echo esc_attr( $term['slug'] ); ?>" <?php checked( in_array( $term['slug'], $selected, true ) ); ?>><span><?php echo esc_html( $term['name'] ); ?></span><small><?php echo esc_html( (string) $term['count'] ); ?></small></label><?php endforeach; ?>
+                <?php foreach ( $attributes as $attribute ) : ?>
+                    <?php $selected = gt_marketplace_reference_selected_attribute_values( $attribute['param'] ); ?>
+                    <fieldset class="gt-plp-attribute-filter">
+                        <legend><?php echo esc_html( $attribute['label'] ); ?></legend>
+                        <?php foreach ( $attribute['terms'] as $term ) : ?>
+                            <label>
+                                <input type="checkbox" name="<?php echo esc_attr( $attribute['param'] ); ?>[]" value="<?php echo esc_attr( $term['slug'] ); ?>" <?php checked( in_array( $term['slug'], $selected, true ) ); ?>>
+                                <span><?php echo esc_html( $term['name'] ); ?></span>
+                                <small><?php echo esc_html( (string) $term['count'] ); ?></small>
+                            </label>
+                        <?php endforeach; ?>
                     </fieldset>
                 <?php endforeach; ?>
 
-                <fieldset><legend><?php esc_html_e( 'الحالة', 'gt-marketplace-theme' ); ?></legend>
+                <fieldset>
+                    <legend><?php esc_html_e( 'الحالة', 'gt-marketplace-theme' ); ?></legend>
                     <label><input type="checkbox" name="gt_sale" value="1" <?php checked( $sale ); ?>><?php esc_html_e( 'عروض فقط', 'gt-marketplace-theme' ); ?></label>
                     <label><input type="checkbox" name="gt_featured" value="1" <?php checked( $featured ); ?>><?php esc_html_e( 'منتجات مميزة', 'gt-marketplace-theme' ); ?></label>
                 </fieldset>
 
-                <div class="gt-plp-filter-actions"><button type="submit"><?php esc_html_e( 'تطبيق', 'gt-marketplace-theme' ); ?></button><a href="<?php echo esc_url( gt_marketplace_reference_filters_v3_clear_url() ); ?>"><?php esc_html_e( 'مسح', 'gt-marketplace-theme' ); ?></a></div>
+                <div class="gt-plp-filter-actions">
+                    <button type="submit"><?php esc_html_e( 'تطبيق', 'gt-marketplace-theme' ); ?></button>
+                    <a href="<?php echo esc_url( gt_marketplace_reference_filters_v3_clear_url() ); ?>"><?php esc_html_e( 'مسح', 'gt-marketplace-theme' ); ?></a>
+                </div>
             </form>
         </aside>
     </div>
