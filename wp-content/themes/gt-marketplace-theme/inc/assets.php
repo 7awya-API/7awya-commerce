@@ -39,11 +39,18 @@ function gt_marketplace_theme_assets(): void {
         $version
     );
 
+    wp_enqueue_style(
+        'gt-marketplace-search-refresh',
+        get_theme_file_uri( 'assets/css/search-refresh.css' ),
+        array( 'gt-marketplace-navigation', 'gt-marketplace-experience' ),
+        $version
+    );
+
     if ( is_front_page() ) {
         wp_enqueue_style(
             'gt-marketplace-homepage',
             get_theme_file_uri( 'assets/css/homepage.css' ),
-            array( 'gt-marketplace-theme', 'gt-marketplace-navigation' ),
+            array( 'gt-marketplace-theme', 'gt-marketplace-navigation', 'gt-marketplace-search-refresh' ),
             $version
         );
 
@@ -56,7 +63,7 @@ function gt_marketplace_theme_assets(): void {
     }
 
     if ( is_rtl() ) {
-        $rtl_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation', 'gt-marketplace-experience' );
+        $rtl_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation', 'gt-marketplace-experience', 'gt-marketplace-search-refresh' );
 
         if ( is_front_page() ) {
             $rtl_dependencies[] = 'gt-marketplace-homepage';
@@ -103,11 +110,19 @@ function gt_marketplace_theme_assets(): void {
         true
     );
 
+    wp_enqueue_script(
+        'gt-marketplace-search-refresh',
+        get_theme_file_uri( 'assets/js/search-refresh.js' ),
+        array( 'gt-marketplace-navigation' ),
+        $version,
+        true
+    );
+
     if ( is_front_page() ) {
         wp_enqueue_script(
             'gt-marketplace-homepage',
             get_theme_file_uri( 'assets/js/homepage.js' ),
-            array( 'gt-marketplace-storefront', 'gt-marketplace-navigation' ),
+            array( 'gt-marketplace-storefront', 'gt-marketplace-navigation', 'gt-marketplace-search-refresh' ),
             $version,
             true
         );
@@ -122,7 +137,7 @@ function gt_marketplace_theme_assets(): void {
     }
 
     if ( class_exists( 'WooCommerce' ) ) {
-        $woocommerce_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation', 'gt-marketplace-experience' );
+        $woocommerce_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation', 'gt-marketplace-experience', 'gt-marketplace-search-refresh' );
 
         if ( is_front_page() ) {
             $woocommerce_dependencies[] = 'gt-marketplace-homepage';
