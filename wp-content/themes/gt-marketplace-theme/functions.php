@@ -26,6 +26,7 @@ require_once get_template_directory() . '/inc/communications/socials.php';
 require_once get_template_directory() . '/inc/communications/hub.php';
 require_once get_template_directory() . '/inc/communications/intro.php';
 require_once get_template_directory() . '/inc/experience.php';
+require_once get_template_directory() . '/inc/experience-runtime.php';
 require_once get_template_directory() . '/inc/gtbot.php';
 require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/live-cutover.php';
