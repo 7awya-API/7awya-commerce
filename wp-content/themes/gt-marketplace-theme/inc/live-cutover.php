@@ -215,7 +215,7 @@ function gt_marketplace_live_rebranding_head(): void {
         return;
     }
 
-    $canonical      = 'https://www.garhy.ai/rebranding/ma-store-to-garhy-tech';
+    $canonical      = 'https://garhy.ai/rebranding/ma-store-to-garhy-tech';
     $title          = 'M&A Store → GARHY TECH | Official Rebranding';
     $meta_title     = 'M&A Store to GARHY TECH | Official Rebranding Announcement';
     $description    = 'Official announcement confirming the brand transition and rebranding of M&A Store to GARHY TECH. Official website: garhy.ai.';
@@ -225,10 +225,10 @@ function gt_marketplace_live_rebranding_head(): void {
         '@graph'   => array(
             array(
                 '@type'         => 'Organization',
-                '@id'           => 'https://www.garhy.ai/#organization',
+                '@id'           => 'https://garhy.ai/#organization',
                 'name'          => 'GARHY TECH',
                 'alternateName' => 'M&A Store',
-                'url'           => 'https://www.garhy.ai',
+                'url'           => 'https://garhy.ai',
             ),
             array(
                 '@type'       => 'WebPage',
@@ -237,7 +237,7 @@ function gt_marketplace_live_rebranding_head(): void {
                 'name'        => $meta_title,
                 'description' => $description,
                 'publisher'   => array(
-                    '@id' => 'https://www.garhy.ai/#organization',
+                    '@id' => 'https://garhy.ai/#organization',
                 ),
             ),
         ),
@@ -274,7 +274,7 @@ function gt_marketplace_live_render_rebranding_record(): void {
     remove_action( 'wp_head', 'rel_canonical' );
     remove_action( 'wp_head', 'wp_robots' );
 
-    $site_url = 'https://www.garhy.ai';
+    $site_url = 'https://garhy.ai';
     ?>
     <!doctype html>
     <html <?php language_attributes(); ?>>
