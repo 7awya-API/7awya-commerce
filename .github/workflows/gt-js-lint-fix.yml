@@ -1,0 +1,65 @@
+name: GT Bot one-shot lint fix
+
+on:
+  push:
+    branches:
+      - chatgpt/gt-reference-full-2026-08
+    paths:
+      - .github/workflows/gt-js-lint-fix.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: chatgpt/gt-reference-full-2026-08
+          fetch-depth: 0
+
+      - name: Apply narrow GT Bot timeout fix
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('wp-content/themes/gt-marketplace-theme/assets/js/gtbot.js')
+          text = path.read_text()
+          old = "\t\tconst controller = new AbortController();\n\t\tconst timeout = window.setTimeout(() => controller.abort(), 15000);\n"
+          new = "\t\tconst controller = new AbortController();\n\t\twindow.setTimeout(() => controller.abort(), 15000);\n"
+          if text.count(old) != 1:
+              raise SystemExit(f'Expected one timeout declaration, found {text.count(old)}')
+          text = text.replace(old, new, 1)
+          clear = "\t\t\twindow.clearTimeout(timeout);\n"
+          if text.count(clear) != 1:
+              raise SystemExit(f'Expected one timeout cleanup, found {text.count(clear)}')
+          path.write_text(text.replace(clear, '', 1))
+          PY
+
+      - name: Setup Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Verify JavaScript lint
+        run: npm run lint:js
+
+      - name: Commit GT Bot lint fix
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "gt-marketplace-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- wp-content/themes/gt-marketplace-theme/assets/js/gtbot.js
+          git commit -m "fix(gtbot): keep request timeout lint-safe"
+          git fetch origin chatgpt/gt-reference-full-2026-08
+          git rebase origin/chatgpt/gt-reference-full-2026-08
+          git push origin HEAD:chatgpt/gt-reference-full-2026-08
