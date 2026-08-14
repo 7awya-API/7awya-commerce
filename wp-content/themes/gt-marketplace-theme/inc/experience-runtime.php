@@ -105,7 +105,9 @@ function gt_marketplace_render_reference_experience_layers(): void {
                     muted
                     playsinline
                     preload="metadata"
-                    <?php if ( '' !== $poster ) : ?>poster="<?php echo esc_url( $poster ); ?>"<?php endif; ?>
+                    <?php if ( '' !== $poster ) : ?>
+                        poster="<?php echo esc_url( $poster ); ?>"
+                    <?php endif; ?>
                     aria-label="<?php echo esc_attr__( 'GT Marketplace opening animation', 'gt-marketplace-theme' ); ?>"
                 >
                     <?php if ( '' !== $mobile ) : ?>
