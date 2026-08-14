@@ -109,14 +109,9 @@
     disabled.removeAttribute('title');
     disabled.addEventListener('click', () => {
       const ids = readWishlist();
-      if (!ids.length) {
-        const target = document.querySelector('.woocommerce ul.products, .gt-product-section');
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-      const url = new URL(config.storeApiProducts || '/wp-json/wc/store/v1/products', window.location.origin);
-      url.searchParams.set('include', ids.join(','));
-      window.open(url.toString(), '_blank', 'noopener');
+      const url = new URL(config.shopUrl || '/', window.location.origin);
+      if (ids.length) url.searchParams.set('gt_wishlist', ids.join(','));
+      window.location.assign(url.toString());
     });
   }
 
