@@ -314,7 +314,7 @@
 		);
 
 		const controller = new AbortController();
-		const timeout = window.setTimeout(() => controller.abort(), 15000);
+		window.setTimeout(() => controller.abort(), 15000);
 
 		try {
 			if (assistantEndpoint) {
@@ -380,7 +380,6 @@
 				);
 			}
 		} finally {
-			window.clearTimeout(timeout);
 			pending = false;
 			input.disabled = false;
 			submit.disabled = false;
