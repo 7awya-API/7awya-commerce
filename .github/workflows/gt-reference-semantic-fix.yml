@@ -1,4 +1,4 @@
-name: GT Reference one-shot semantic cleanup
+name: GT Reference canonical domain cleanup
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   cleanup:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - name: Checkout working branch
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -21,43 +21,21 @@ jobs:
           ref: chatgpt/gt-reference-full-2026-08
           fetch-depth: 0
 
-      - name: Apply deterministic semantic fixes
-        run: python3 scripts/gt-reference-semantic-fix.py
+      - name: Normalize canonical domain
+        run: python3 scripts/gt-reference-domain-fix.py
 
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+      - name: Validate domain policy
+        run: bash scripts/check-domain.sh
 
-      - name: Install JavaScript dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Apply safe JavaScript formatting
-        run: npm run lint:js -- --fix || true
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
-        with:
-          php-version: '8.2'
-          coverage: none
-          tools: composer:v2
-
-      - name: Install PHP dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Apply safe PHP formatting
-        run: vendor/bin/phpcbf || true
-
-      - name: Commit semantic cleanup
+      - name: Commit canonical cleanup
         shell: bash
         run: |
           git config user.name "gt-marketplace-ci"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- wp-content/themes/gt-marketplace-theme/inc/reference-commerce.php wp-content/themes/gt-marketplace-theme/assets/js/reference-commerce-interactions.js wp-content/themes/gt-marketplace-theme/assets/js/reference-ui.js wp-content/themes/gt-marketplace-theme/assets/js/gtbot.js wp-content/themes/gt-marketplace-theme/assets/js/ui-polish.js
+          git add -- apps/storefront/src/routes/__root.tsx apps/storefront/src/routes/rebranding.ma-store-to-garhy-tech.tsx wp-content/themes/gt-marketplace-theme/inc/live-cutover.php
           if git diff --cached --quiet; then
-            echo "No semantic cleanup changes to commit."
+            echo "No canonical cleanup changes to commit."
             exit 0
           fi
-          git commit -m "fix(reference): resolve lint semantics and truthful search ownership"
+          git commit -m "fix(domain): normalize canonical GARHY TECH URLs"
           git push origin HEAD:chatgpt/gt-reference-full-2026-08
