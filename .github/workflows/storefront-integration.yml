@@ -140,7 +140,7 @@ jobs:
           submodules: false
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@1e60f620b9541d8a411a7b3b9b3c3b78f20c3b75 # v4.0.4
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
           node-version: '24'
 
