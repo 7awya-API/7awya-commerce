@@ -38,6 +38,7 @@ require_once get_template_directory() . '/inc/marketplace-ux.php';
 require_once get_template_directory() . '/inc/reference-ui.php';
 require_once get_template_directory() . '/inc/assets.php';
 require_once get_template_directory() . '/inc/live-cutover.php';
+require_once get_template_directory() . '/inc/live-localization.php';
 require_once get_template_directory() . '/inc/ui-polish.php';
 require_once get_template_directory() . '/inc/rebranding-ui.php';
 require_once get_template_directory() . '/inc/woocommerce.php';
