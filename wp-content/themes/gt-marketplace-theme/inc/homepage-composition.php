@@ -22,10 +22,20 @@ function gt_marketplace_render_homepage_foundation(): string {
         }
     }
 
+    $hero = function_exists( 'gt_marketplace_reference_render_hero_v2' )
+        ? gt_marketplace_reference_render_hero_v2()
+        : gt_marketplace_reference_render_hero();
+    $campaigns = function_exists( 'gt_marketplace_reference_render_campaigns' )
+        ? gt_marketplace_reference_render_campaigns()
+        : '';
+
     ob_start();
     ?>
     <div class="gt-homepage gt-reference-home" data-gt-homepage>
-        <?php echo gt_marketplace_reference_render_hero(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php echo $hero; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php if ( '' !== $campaigns ) : ?>
+            <?php echo $campaigns; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php endif; ?>
         <?php echo gt_marketplace_homepage_render_categories(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
         <?php if ( isset( $sections['deals'] ) ) : ?>
