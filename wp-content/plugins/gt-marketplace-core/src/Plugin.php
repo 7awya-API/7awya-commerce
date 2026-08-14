@@ -11,6 +11,7 @@ namespace GarhyTech\Marketplace;
 
 use GarhyTech\Marketplace\Api\PaymentMethodsController;
 use GarhyTech\Marketplace\Api\RestNamespace;
+use GarhyTech\Marketplace\Api\StoreAssistantController;
 use GarhyTech\Marketplace\Infrastructure\ServiceRegistry;
 use GarhyTech\Marketplace\Integrations\Supabase\SupabaseIntegrationService;
 use GarhyTech\Marketplace\Integrations\WooCommerce\SupabaseOrderEventExporter;
@@ -64,6 +65,7 @@ final class Plugin {
         $commerce = new ServiceRegistry();
         $commerce->add( new WooCommerceIntegration() );
         $commerce->add( new PaymentMethodsController() );
+        $commerce->add( new StoreAssistantController() );
         $commerce->add( new SupabaseOrderEventExporter( $supabase ) );
         $commerce->add( new WooCommerceNotificationService( $emailClient ) );
         $commerce->registerAll();
