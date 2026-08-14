@@ -1,6 +1,6 @@
 <?php
 /**
- * Homepage section composition.
+ * Reference-driven homepage module composition.
  *
  * @package GT_Marketplace_Theme
  */
@@ -12,63 +12,45 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Insert HTML before the first controlled marker in homepage markup.
- *
- * @param string $html Existing homepage markup.
- * @param string $marker Controlled theme marker.
- * @param string $addition Markup to insert.
- */
-function gt_marketplace_homepage_insert_before(
-    string $html,
-    string $marker,
-    string $addition
-): string {
-    if ( '' === $addition ) {
-        return $html;
-    }
-
-    $position = strpos( $html, $marker );
-    if ( false === $position ) {
-        $closing_position = strrpos( $html, '</div>' );
-        if ( false === $closing_position ) {
-            return $html . $addition;
-        }
-
-        return substr( $html, 0, $closing_position )
-            . $addition
-            . substr( $html, $closing_position );
-    }
-
-    return substr( $html, 0, $position )
-        . $addition
-        . substr( $html, $position );
-}
-
-/**
- * Render the complete Phase 04 homepage composition.
+ * Render the modular GT Marketplace homepage from real WooCommerce/CMS data.
  */
 function gt_marketplace_render_homepage_foundation(): string {
-    $homepage = gt_marketplace_render_homepage();
-    $homepage = gt_marketplace_homepage_insert_before(
-        $homepage,
-        '<section class="gt-home-section gt-product-section" id="gt-home-deals"',
-        gt_marketplace_homepage_render_promotions()
-            . gt_marketplace_homepage_render_editorial_content()
-    );
-    $homepage = gt_marketplace_homepage_insert_before(
-        $homepage,
-        '<section class="gt-home-section gt-product-section" id="gt-home-best-sellers"',
-        gt_marketplace_homepage_render_featured_section()
-    );
-    $homepage = gt_marketplace_homepage_insert_before(
-        $homepage,
-        '<section class="gt-home-cta"',
-        gt_marketplace_homepage_render_discovery()
-    );
+    $sections = array();
+    foreach ( gt_marketplace_homepage_product_sections() as $section ) {
+        if ( isset( $section['id'] ) ) {
+            $sections[ (string) $section['id'] ] = $section;
+        }
+    }
 
-    return gt_marketplace_homepage_render_development_notice() . $homepage;
+    ob_start();
+    ?>
+    <div class="gt-homepage gt-reference-home" data-gt-homepage>
+        <?php echo gt_marketplace_reference_render_hero(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php echo gt_marketplace_homepage_render_categories(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
+        <?php if ( isset( $sections['deals'] ) ) : ?>
+            <?php echo gt_marketplace_homepage_render_product_section( $sections['deals'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php endif; ?>
+
+        <?php echo gt_marketplace_homepage_render_promotions(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php echo gt_marketplace_reference_render_brand_rail(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
+        <?php if ( isset( $sections['best-sellers'] ) ) : ?>
+            <?php echo gt_marketplace_homepage_render_product_section( $sections['best-sellers'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php endif; ?>
+
+        <?php echo gt_marketplace_homepage_render_featured_section(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+
+        <?php if ( isset( $sections['new-arrivals'] ) ) : ?>
+            <?php echo gt_marketplace_homepage_render_product_section( $sections['new-arrivals'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php endif; ?>
+
+        <?php echo gt_marketplace_reference_render_optional_product_modules(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php echo gt_marketplace_reference_render_recently_viewed(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+        <?php echo gt_marketplace_homepage_render_editorial_content(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+    </div>
+    <?php
+
+    return (string) ob_get_clean();
 }
-add_shortcode(
-    'gt_marketplace_homepage_foundation',
-    'gt_marketplace_render_homepage_foundation'
-);
+add_shortcode( 'gt_marketplace_homepage_foundation', 'gt_marketplace_render_homepage_foundation' );
