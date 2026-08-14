@@ -40,15 +40,25 @@ function gt_marketplace_reference_render_hero_v2(): string {
     <section class="gt-reference-hero" aria-labelledby="gt-reference-hero-title">
         <div class="gt-container gt-reference-hero__inner">
             <div class="gt-reference-hero__copy">
-                <?php if ( '' !== $eyebrow ) : ?><span class="gt-reference-hero__eyebrow"><?php echo esc_html( $eyebrow ); ?></span><?php endif; ?>
+                <?php if ( '' !== $eyebrow ) : ?>
+                    <span class="gt-reference-hero__eyebrow"><?php echo esc_html( $eyebrow ); ?></span>
+                <?php endif; ?>
                 <h1 id="gt-reference-hero-title"><?php echo esc_html( $title ); ?></h1>
-                <?php if ( '' !== $description ) : ?><p><?php echo esc_html( $description ); ?></p><?php endif; ?>
+                <?php if ( '' !== $description ) : ?>
+                    <p><?php echo esc_html( $description ); ?></p>
+                <?php endif; ?>
                 <div class="gt-reference-hero__actions">
-                    <?php if ( '' !== $primary_url && '' !== $primary_label ) : ?><a class="gt-reference-button gt-reference-button--deal" href="<?php echo esc_url( $primary_url ); ?>"><?php echo esc_html( $primary_label ); ?></a><?php endif; ?>
-                    <?php if ( '' !== $secondary_url && '' !== $secondary_label ) : ?><a class="gt-reference-button gt-reference-button--ghost" href="<?php echo esc_url( $secondary_url ); ?>"><?php echo esc_html( $secondary_label ); ?></a><?php endif; ?>
+                    <?php if ( '' !== $primary_url && '' !== $primary_label ) : ?>
+                        <a class="gt-reference-button gt-reference-button--deal" href="<?php echo esc_url( $primary_url ); ?>"><?php echo esc_html( $primary_label ); ?></a>
+                    <?php endif; ?>
+                    <?php if ( '' !== $secondary_url && '' !== $secondary_label ) : ?>
+                        <a class="gt-reference-button gt-reference-button--ghost" href="<?php echo esc_url( $secondary_url ); ?>"><?php echo esc_html( $secondary_label ); ?></a>
+                    <?php endif; ?>
                 </div>
             </div>
-            <?php if ( '' !== $visual ) : ?><div class="gt-reference-hero__visual" aria-hidden="true"><?php echo $visual; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div><?php endif; ?>
+            <?php if ( '' !== $visual ) : ?>
+                <div class="gt-reference-hero__visual" aria-hidden="true"><?php echo $visual; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+            <?php endif; ?>
         </div>
     </section>
     <?php
@@ -111,9 +121,17 @@ function gt_marketplace_reference_render_campaigns(): string {
             <div class="gt-campaign-rail" data-gt-native-rail>
                 <?php foreach ( $campaigns as $campaign ) : ?>
                     <a class="gt-campaign-card gt-campaign-card--<?php echo esc_attr( $campaign['tone'] ); ?>" href="<?php echo esc_url( $campaign['url'] ); ?>">
-                        <?php if ( '' !== $campaign['image'] ) : ?><img src="<?php echo esc_url( $campaign['image'] ); ?>" alt="" loading="lazy" decoding="async"><?php endif; ?>
+                        <?php if ( '' !== $campaign['image'] ) : ?>
+                            <img src="<?php echo esc_url( $campaign['image'] ); ?>" alt="" loading="lazy" decoding="async">
+                        <?php endif; ?>
                         <span class="gt-campaign-card__shade" aria-hidden="true"></span>
-                        <span class="gt-campaign-card__copy"><strong><?php echo esc_html( $campaign['title'] ); ?></strong><?php if ( '' !== $campaign['description'] ) : ?><small><?php echo esc_html( $campaign['description'] ); ?></small><?php endif; ?><em><?php echo esc_html( $campaign['label'] ); ?></em></span>
+                        <span class="gt-campaign-card__copy">
+                            <strong><?php echo esc_html( $campaign['title'] ); ?></strong>
+                            <?php if ( '' !== $campaign['description'] ) : ?>
+                                <small><?php echo esc_html( $campaign['description'] ); ?></small>
+                            <?php endif; ?>
+                            <em><?php echo esc_html( $campaign['label'] ); ?></em>
+                        </span>
                     </a>
                 <?php endforeach; ?>
             </div>
