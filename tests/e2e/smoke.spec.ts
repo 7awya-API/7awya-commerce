@@ -105,7 +105,7 @@ test('empty catalog renders truthful English states without layout overflow', as
     }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Shop by category' })).toBeVisible();
-  await expect(page.getByText('No categories are published yet')).toBeVisible();
+  await expect(page.getByText('No categories are published yet', { exact: true })).toBeVisible();
   await expect(
     page.getByText('No products are available in this section yet').first(),
   ).toBeVisible();
