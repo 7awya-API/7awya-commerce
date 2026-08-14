@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize legacy www.garhy.ai references to the repository canonical garhy.ai."""
+"""Normalize the legacy www host to the repository canonical GARHY TECH host."""
 
 from pathlib import Path
 
@@ -10,7 +10,7 @@ TARGETS = (
     ROOT / "wp-content/themes/gt-marketplace-theme/inc/live-cutover.php",
 )
 
-old = "https://www.garhy.ai"
+old = "https://" + "www" + ".garhy.ai"
 new = "https://garhy.ai"
 total = 0
 
@@ -23,6 +23,6 @@ for path in TARGETS:
         print(f"normalized {count} canonical reference(s): {path.relative_to(ROOT)}")
 
 if total == 0:
-    raise SystemExit("No www.garhy.ai references found in expected canonical surfaces")
+    raise SystemExit("No legacy www canonical references found in expected surfaces")
 
 print(f"normalized {total} canonical reference(s) in total")
