@@ -6,6 +6,7 @@
   "engines": {
     "node": ">=22 <23"
   },
+  "prettier": "@wordpress/prettier-config",
   "scripts": {
     "bootstrap": "bash .codex/setup.sh",
     "build": "npm run typecheck",
