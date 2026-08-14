@@ -71,7 +71,11 @@ export function ProductRail({
         >
           {products.slice(0, 8).map((catalogProduct, index) => (
             <div key={catalogProduct.id} className="snap-start">
-              <ProductCard product={toProduct(catalogProduct, lang)} priority={index < 2} />
+              <ProductCard
+                product={toProduct(catalogProduct, lang)}
+                gallery={catalogProduct.gallery_urls}
+                priority={index < 2}
+              />
             </div>
           ))}
         </div>
