@@ -17,13 +17,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string,mixed>
  */
 function gt_marketplace_gtbot_config(): array {
+    $default_endpoint = class_exists( 'GarhyTech\\Marketplace\\Api\\StoreAssistantController' )
+        ? rest_url( 'gt-marketplace/v1/assistant' )
+        : '';
+
     /**
-     * Supply a real assistant endpoint only when an integration has registered one.
-     * The theme deliberately ships with no fabricated AI/backend route.
+     * Allow an integration to replace the first-party assistant endpoint when required.
      *
      * @param string $endpoint HTTPS/first-party endpoint URL.
      */
-    $assistant_endpoint = (string) apply_filters( 'gt_marketplace_gtbot_endpoint', '' );
+    $assistant_endpoint = (string) apply_filters( 'gt_marketplace_gtbot_endpoint', $default_endpoint );
     $assistant_endpoint = '' !== $assistant_endpoint ? esc_url_raw( $assistant_endpoint ) : '';
 
     $cart_url = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
