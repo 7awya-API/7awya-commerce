@@ -1,5 +1,5 @@
-import 'jsr:@supabase/functions-js@2.110.7/edge-runtime.d.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2.110.7';
+import '@supabase/functions-js/edge-runtime.d.ts';
+import { createClient } from '@supabase/supabase-js';
 import { createWebhookHandler } from './handler.ts';
 
 Deno.serve(
