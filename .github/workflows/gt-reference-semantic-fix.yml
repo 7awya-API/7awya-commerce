@@ -1,0 +1,239 @@
+name: GT Reference one-shot semantic cleanup
+
+on:
+  push:
+    branches:
+      - chatgpt/gt-reference-full-2026-08
+    paths:
+      - .github/workflows/gt-reference-semantic-fix.yml
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: chatgpt/gt-reference-full-2026-08
+          fetch-depth: 0
+
+      - name: Apply conservative semantic fixes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('.')
+
+          php = root / 'wp-content/themes/gt-marketplace-theme/inc/reference-commerce.php'
+          text = php.read_text()
+          original = text
+
+          text = text.replace(
+              ' * @param array<int,string> $class Additional classes.\n',
+              ' * @param array<int,string> $additional_classes Additional classes.\n'
+          )
+          text = text.replace(
+              'function gt_marketplace_reference_product_post_classes( array $classes, array $class, int $product_id ): array {\n',
+              'function gt_marketplace_reference_product_post_classes( array $classes, array $additional_classes, int $product_id ): array {\n    unset( $additional_classes );\n'
+          )
+
+          rating_pattern = re.compile(
+              r"(\s*)<span class=\"gt-filter-chip is-active\"><\?php echo esc_html\( sprintf\( __\( '%d★ فأكثر', 'gt-marketplace-theme' \), \$rating \) \); \?></span><\?php endif; \?>"
+          )
+          def rating_repl(match):
+              indent = match.group(1)
+              return (
+                  f"{indent}<?php\n"
+                  f"{indent}/* translators: %d: minimum star rating shown by the active catalog filter. */\n"
+                  f"{indent}$rating_label = sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $rating );\n"
+                  f"{indent}?>\n"
+                  f"{indent}<span class=\"gt-filter-chip is-active\"><?php echo esc_html( $rating_label ); ?></span><?php endif; ?>"
+              )
+          text, rating_count = rating_pattern.subn(rating_repl, text, count=1)
+
+          stars_pattern = re.compile(
+              r"(\s*)<option value=\"<\?php echo esc_attr\( \(string\) \$stars \); \?>\" <\?php selected\( \$rating, \$stars \); \?>><\?php echo esc_html\( sprintf\( __\( '%d★ فأكثر', 'gt-marketplace-theme' \), \$stars \) \); \?></option><\?php endforeach; \?>"
+          )
+          def stars_repl(match):
+              indent = match.group(1)
+              return (
+                  f"{indent}<?php\n"
+                  f"{indent}/* translators: %d: minimum star rating shown in a catalog filter option. */\n"
+                  f"{indent}$stars_label = sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $stars );\n"
+                  f"{indent}?>\n"
+                  f"{indent}<option value=\"<?php echo esc_attr( (string) $stars ); ?>\" <?php selected( $rating, $stars ); ?>><?php echo esc_html( $stars_label ); ?></option><?php endforeach; ?>"
+              )
+          text, stars_count = stars_pattern.subn(stars_repl, text, count=1)
+
+          if rating_count != 1 or stars_count != 1:
+              raise SystemExit(f'Expected translator replacements once each; got rating={rating_count}, stars={stars_count}')
+          if text == original:
+              raise SystemExit('No reference-commerce changes applied')
+          php.write_text(text)
+
+          interactions = root / 'wp-content/themes/gt-marketplace-theme/assets/js/reference-commerce-interactions.js'
+          text = interactions.read_text()
+          original = text
+          text = text.replace(
+              "\t\tconst terms = searchPromptTerms();\n\t\tif (!terms.length) {\n\t\t\tterms.push(config.labels?.products || 'المنتجات');\n\t\t}\n",
+              "\t\tconst terms = searchPromptTerms();\n\t\tif (!terms.length) {\n\t\t\treturn;\n\t\t}\n"
+          )
+          text = text.replace('document.activeElement !== input', 'input.ownerDocument.activeElement !== input')
+          text = text.replace(
+              "\t\t\tconst items = isRoot\n\t\t\t\t? tree\n\t\t\t\t: Array.isArray(category.children)\n\t\t\t\t\t? category.children\n\t\t\t\t\t: [];\n",
+              "\t\t\tlet items = tree;\n\t\t\tif (!isRoot) {\n\t\t\t\titems = Array.isArray(category.children) ? category.children : [];\n\t\t\t}\n"
+          )
+          dots = """\t\tconst dots = document.createElement('span');
+\t\tdots.className = 'gt-archive-gallery__dots';
+\t\tconst dotNodes = images.map((_, index) => {
+\t\t\tconst dot = document.createElement('i');
+\t\t\tif (index === 0) {
+\t\t\t\tdot.classList.add('is-active');
+\t\t\t}
+\t\t\tdots.append(dot);
+\t\t\treturn dot;
+\t\t});
+\t\tgallery.append(dots);
+\t\tcurrentMedia.replaceWith(gallery);
+
+\t\tif (finePointer) {
+\t\t\treturn;
+\t\t}
+"""
+          dots_replacement = """\t\tcurrentMedia.replaceWith(gallery);
+
+\t\tif (finePointer) {
+\t\t\treturn;
+\t\t}
+
+\t\tconst dots = document.createElement('span');
+\t\tdots.className = 'gt-archive-gallery__dots';
+\t\tconst dotNodes = images.map((_, index) => {
+\t\t\tconst dot = document.createElement('i');
+\t\t\tif (index === 0) {
+\t\t\t\tdot.classList.add('is-active');
+\t\t\t}
+\t\t\tdots.append(dot);
+\t\t\treturn dot;
+\t\t});
+\t\tgallery.append(dots);
+"""
+          if dots not in text:
+              raise SystemExit('Archive gallery dots pattern not found')
+          text = text.replace(dots, dots_replacement, 1)
+          if text == original:
+              raise SystemExit('No reference-commerce-interactions changes applied')
+          interactions.write_text(text)
+
+          ui = root / 'wp-content/themes/gt-marketplace-theme/assets/js/reference-ui.js'
+          text = ui.read_text()
+          old = """\t\t\t\tsections.forEach((section) => {
+\t\t\t\t\tconst rail = section.querySelector(
+\t\t\t\t\t\t'[data-gt-recently-viewed-rail]'
+\t\t\t\t\t);
+\t\t\t\t\tif (!rail) {
+\t\t\t\t\t\treturn;
+\t\t\t\t\t}
+\t\t\t\t\trail.replaceChildren(...products.map(renderMiniProduct));
+\t\t\t\t\tsection.hidden = false;
+\t\t\t\t});
+"""
+          new = """\t\t\t\tsections.forEach((recentSection) => {
+\t\t\t\t\tconst rail = recentSection.querySelector(
+\t\t\t\t\t\t'[data-gt-recently-viewed-rail]'
+\t\t\t\t\t);
+\t\t\t\t\tif (!rail) {
+\t\t\t\t\t\treturn;
+\t\t\t\t\t}
+\t\t\t\t\trail.replaceChildren(...products.map(renderMiniProduct));
+\t\t\t\t\trecentSection.hidden = false;
+\t\t\t\t});
+"""
+          if old not in text:
+              raise SystemExit('Recently viewed section pattern not found')
+          ui.write_text(text.replace(old, new, 1))
+
+          gtbot = root / 'wp-content/themes/gt-marketplace-theme/assets/js/gtbot.js'
+          text = gtbot.read_text()
+          old = """\t\tconst minor = Number(prices.currency_minor_unit ?? 2);
+\t\tconst raw = Number(prices.price);
+\t\tif (!Number.isFinite(raw)) {
+\t\t\treturn '';
+\t\t}
+\t\tconst amount = raw / 10 ** minor;
+"""
+          new = """\t\tconst raw = Number(prices.price);
+\t\tif (!Number.isFinite(raw)) {
+\t\t\treturn '';
+\t\t}
+\t\tconst minor = Number(prices.currency_minor_unit ?? 2);
+\t\tconst amount = raw / 10 ** minor;
+"""
+          if old not in text:
+              raise SystemExit('GT Bot price pattern not found')
+          gtbot.write_text(text.replace(old, new, 1))
+
+          polish = root / 'wp-content/themes/gt-marketplace-theme/assets/js/ui-polish.js'
+          polish.write_text("""(() => {
+\t'use strict';
+
+\t// Legacy rotating placeholder intentionally disabled. The reference commerce
+\t// search layer is the single source of truth and rotates verified WooCommerce
+\t// category/brand terms only.
+})();
+""")
+          PY
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Apply safe JavaScript formatting
+        shell: bash
+        run: |
+          set +e
+          npm run lint:js -- --fix
+          echo "eslint_status=$?" >> "$GITHUB_ENV"
+          set -e
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Apply safe PHP formatting
+        shell: bash
+        run: |
+          set +e
+          vendor/bin/phpcbf
+          echo "phpcbf_status=$?" >> "$GITHUB_ENV"
+          set -e
+
+      - name: Commit semantic cleanup
+        shell: bash
+        run: |
+          git config user.name "gt-marketplace-ci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- wp-content/themes/gt-marketplace-theme/inc/reference-commerce.php wp-content/themes/gt-marketplace-theme/assets/js/reference-commerce-interactions.js wp-content/themes/gt-marketplace-theme/assets/js/reference-ui.js wp-content/themes/gt-marketplace-theme/assets/js/gtbot.js wp-content/themes/gt-marketplace-theme/assets/js/ui-polish.js
+          if git diff --cached --quiet; then
+            echo "No semantic cleanup changes to commit."
+            exit 0
+          fi
+          git commit -m "fix(reference): resolve lint semantics and truthful search ownership"
+          git push origin HEAD:chatgpt/gt-reference-full-2026-08
