@@ -29,6 +29,13 @@ function gt_marketplace_reference_ui_assets(): void {
         $version
     );
 
+    wp_enqueue_style(
+        'gt-marketplace-reference-commerce-layout',
+        get_theme_file_uri( 'assets/css/reference-commerce-layout.css' ),
+        array( 'gt-marketplace-reference-ui' ),
+        $version
+    );
+
     wp_enqueue_script(
         'gt-marketplace-reference-ui',
         get_theme_file_uri( 'assets/js/reference-ui.js' ),
