@@ -70,10 +70,10 @@ final class StoreAssistantController implements ServiceInterface {
             );
         }
 
-        $message = trim( (string) $request->get_param( 'message' ) );
-        $private = $this->hasPrivateContextPermission( $request );
-        $context = $this->buildContext( $message, $private );
-        $reply   = $this->aiReply( $message, $context );
+        $message             = trim( (string) $request->get_param( 'message' ) );
+        $has_private_context = $this->hasPrivateContextPermission( $request );
+        $context             = $this->buildContext( $message, $has_private_context );
+        $reply               = $this->aiReply( $message, $context );
 
         if ( '' === $reply ) {
             $reply = $this->fallbackReply( $message, $context );
@@ -85,8 +85,8 @@ final class StoreAssistantController implements ServiceInterface {
                 'products' => $context['products'],
                 'cart'     => $context['cart'],
                 'orders'   => $context['orders'],
-                'actions'  => $this->baseActions( $private ),
-                'private'  => $private,
+                'actions'  => $this->baseActions( $has_private_context ),
+                'private'  => $has_private_context,
             )
         );
     }
@@ -131,11 +131,11 @@ final class StoreAssistantController implements ServiceInterface {
      *
      * @return array<string,mixed>
      */
-    private function buildContext( string $message, bool $private ): array {
+    private function buildContext( string $message, bool $has_private_context ): array {
         return array(
             'products' => $this->searchProducts( $message ),
-            'cart'     => $private ? $this->cartSummary() : null,
-            'orders'   => $private ? $this->orderSummary() : array(),
+            'cart'     => $has_private_context ? $this->cartSummary() : null,
+            'orders'   => $has_private_context ? $this->orderSummary() : array(),
             'urls'     => array(
                 'shop'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
                 'cart'     => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ),
@@ -184,13 +184,14 @@ final class StoreAssistantController implements ServiceInterface {
                 continue;
             }
 
+            $image = wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' );
             $products[] = array(
                 'id'        => $product->get_id(),
                 'name'      => $product->get_name(),
                 'price'     => wp_strip_all_tags( $product->get_price_html() ),
                 'available' => $product->is_in_stock(),
                 'url'       => get_permalink( $product->get_id() ),
-                'image'     => wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' ) ?: '',
+                'image'     => is_string( $image ) ? $image : '',
             );
         }
 
@@ -281,10 +282,10 @@ final class StoreAssistantController implements ServiceInterface {
         );
 
         $payload = array(
-            'model'        => $model,
-            'store'        => false,
-            'instructions' => $instructions,
-            'input'        => "Customer message:\n" . $message . "\n\nVerified store context (JSON):\n" . wp_json_encode( $context ),
+            'model'             => $model,
+            'store'             => false,
+            'instructions'      => $instructions,
+            'input'             => "Customer message:\n" . $message . "\n\nVerified store context (JSON):\n" . wp_json_encode( $context ),
             'max_output_tokens' => 320,
         );
 
@@ -358,20 +359,65 @@ final class StoreAssistantController implements ServiceInterface {
      *
      * @return array<int,array<string,string>>
      */
-    private function baseActions( bool $private = false ): array {
+    private function baseActions( bool $has_private_context = false ): array {
         $actions = array(
-            array( 'id' => 'search', 'label' => 'البحث عن منتج', 'type' => 'focus-search', 'url' => '' ),
-            array( 'id' => 'cart', 'label' => 'السلة', 'type' => 'link', 'url' => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ),
-            array( 'id' => 'account', 'label' => $private ? 'حسابي' : 'تسجيل الدخول', 'type' => 'link', 'url' => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url() ),
-            array( 'id' => 'whatsapp', 'label' => 'واتساب', 'type' => 'external', 'url' => add_query_arg( 'gt_gtbot_contact', 'whatsapp', home_url( '/' ) ) ),
-            array( 'id' => 'phone', 'label' => 'اتصال هاتفي', 'type' => 'external', 'url' => add_query_arg( 'gt_gtbot_contact', 'phone', home_url( '/' ) ) ),
-            array( 'id' => 'support', 'label' => 'الدعم', 'type' => 'external', 'url' => 'mailto:support@garhy.ai' ),
-            array( 'id' => 'business', 'label' => 'الأعمال', 'type' => 'external', 'url' => 'mailto:business@garhy.ai' ),
-            array( 'id' => 'security', 'label' => 'الأمن', 'type' => 'external', 'url' => 'mailto:security@garhy.ai' ),
+            array(
+                'id'    => 'search',
+                'label' => 'البحث عن منتج',
+                'type'  => 'focus-search',
+                'url'   => '',
+            ),
+            array(
+                'id'    => 'cart',
+                'label' => 'السلة',
+                'type'  => 'link',
+                'url'   => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ),
+            ),
+            array(
+                'id'    => 'account',
+                'label' => $has_private_context ? 'حسابي' : 'تسجيل الدخول',
+                'type'  => 'link',
+                'url'   => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url(),
+            ),
+            array(
+                'id'    => 'whatsapp',
+                'label' => 'واتساب',
+                'type'  => 'external',
+                'url'   => add_query_arg( 'gt_gtbot_contact', 'whatsapp', home_url( '/' ) ),
+            ),
+            array(
+                'id'    => 'phone',
+                'label' => 'اتصال هاتفي',
+                'type'  => 'external',
+                'url'   => add_query_arg( 'gt_gtbot_contact', 'phone', home_url( '/' ) ),
+            ),
+            array(
+                'id'    => 'support',
+                'label' => 'الدعم',
+                'type'  => 'external',
+                'url'   => 'mailto:support@garhy.ai',
+            ),
+            array(
+                'id'    => 'business',
+                'label' => 'الأعمال',
+                'type'  => 'external',
+                'url'   => 'mailto:business@garhy.ai',
+            ),
+            array(
+                'id'    => 'security',
+                'label' => 'الأمن',
+                'type'  => 'external',
+                'url'   => 'mailto:security@garhy.ai',
+            ),
         );
 
-        if ( $private ) {
-            $actions[] = array( 'id' => 'orders', 'label' => 'طلباتي', 'type' => 'link', 'url' => wc_get_account_endpoint_url( 'orders' ) );
+        if ( $has_private_context ) {
+            $actions[] = array(
+                'id'    => 'orders',
+                'label' => 'طلباتي',
+                'type'  => 'link',
+                'url'   => wc_get_account_endpoint_url( 'orders' ),
+            );
         }
 
         return $actions;
