@@ -37,12 +37,46 @@ function gt_marketplace_reference_ui_assets(): void {
         true
     );
 
+    wp_enqueue_script(
+        'gt-marketplace-reference-ui-fixes',
+        get_theme_file_uri( 'assets/js/reference-ui-fixes.js' ),
+        array( 'gt-marketplace-reference-ui' ),
+        $version,
+        true
+    );
+
     $config = function_exists( 'gt_marketplace_reference_client_config' )
         ? gt_marketplace_reference_client_config()
         : array();
 
+    $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );
+    $config['shopUrl'] = is_string( $shop_url ) && '' !== $shop_url ? $shop_url : home_url( '/' );
+
+    if ( function_exists( 'gt_marketplace_reference_asset_url' ) ) {
+        $config['botImage'] = gt_marketplace_reference_asset_url( 'bot' );
+        $config['botFloat'] = gt_marketplace_reference_asset_url( 'bot_float' );
+    }
+
     if ( function_exists( 'is_product' ) && is_product() ) {
         $config['currentProductId'] = get_the_ID();
+    }
+
+    /**
+     * Allow integrations to supply verified popular-search strings without fabricating trends.
+     *
+     * @param array<int,string> $popular_searches Popular searches from an authoritative source.
+     */
+    $popular_searches = apply_filters( 'gt_marketplace_popular_searches', array() );
+    if ( is_array( $popular_searches ) ) {
+        $config['popularSearches'] = array_slice(
+            array_values(
+                array_filter(
+                    array_map( 'sanitize_text_field', $popular_searches )
+                )
+            ),
+            0,
+            8
+        );
     }
 
     wp_add_inline_script(
