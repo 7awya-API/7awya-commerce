@@ -4,7 +4,6 @@
   const INTRO_KEY = 'gtMarketplaceIntro:2026-08';
   const TRANSITION_KEY = 'gtMarketplaceTransition:pending';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
 
   const intro = document.querySelector('[data-gt-entry-intro]');
   const video = intro?.querySelector('[data-gt-entry-video]');
@@ -32,9 +31,7 @@
       intro.hidden = true;
       intro.setAttribute('aria-hidden', 'true');
       document.documentElement.classList.remove('gt-intro-active');
-      if (video) {
-        video.pause();
-      }
+      if (video) video.pause();
     }, prefersReducedMotion ? 40 : 560);
   }
 
@@ -51,12 +48,17 @@
     const play = video.play();
     if (play && typeof play.catch === 'function') {
       play.catch(() => {
-        // Autoplay policies can still fail on unusual browsers; the intro remains skippable.
+        // The intro remains visible and skippable if an unusual browser blocks autoplay.
       });
     }
 
     const safety = window.setTimeout(hideIntro, 10500);
     video.addEventListener('ended', () => {
+      window.clearTimeout(safety);
+      hideIntro();
+    }, { once: true });
+
+    video.addEventListener('error', () => {
       window.clearTimeout(safety);
       hideIntro();
     }, { once: true });
@@ -68,7 +70,7 @@
   }
 
   function showTransition({ arriving = false } = {}) {
-    if (!transition) return;
+    if (!transition || document.documentElement.classList.contains('gt-intro-active')) return;
     transition.hidden = false;
     transition.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => transition.classList.add('is-visible'));
@@ -85,6 +87,15 @@
     }
   }
 
+  function internalUrl(value) {
+    try {
+      const url = new URL(value, window.location.href);
+      return url.origin === window.location.origin ? url : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function shouldTransition(anchor, event) {
     if (!anchor || event.defaultPrevented || event.button !== 0) return false;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
@@ -94,12 +105,19 @@
     const raw = anchor.getAttribute('href') || '';
     if (!raw || raw.startsWith('#') || /^(mailto:|tel:|sms:|javascript:)/i.test(raw)) return false;
 
-    let url;
-    try { url = new URL(anchor.href, window.location.href); } catch (_) { return false; }
-    if (url.origin !== window.location.origin) return false;
+    const url = internalUrl(anchor.href);
+    if (!url) return false;
     if (url.pathname.startsWith('/wp-admin') || url.pathname.startsWith('/wp-login.php')) return false;
     if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return false;
 
+    return true;
+  }
+
+  function shouldTransitionForm(form) {
+    if (!(form instanceof HTMLFormElement) || form.dataset.noTransition !== undefined) return false;
+    if (form.target && form.target !== '_self') return false;
+    const url = internalUrl(form.action || window.location.href);
+    if (!url || url.pathname.startsWith('/wp-admin') || url.pathname.startsWith('/wp-login.php')) return false;
     return true;
   }
 
@@ -114,16 +132,29 @@
     window.setTimeout(() => { window.location.assign(destination); }, prefersReducedMotion ? 0 : 65);
   }, true);
 
+  document.addEventListener('submit', (event) => {
+    if (!shouldTransitionForm(event.target)) return;
+    storage.set(TRANSITION_KEY, '1');
+    showTransition();
+  }, true);
+
+  window.addEventListener('pagehide', () => {
+    if (document.documentElement.classList.contains('gt-intro-active')) return;
+    storage.set(TRANSITION_KEY, '1');
+    showTransition();
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted || !transition) return;
+    transition.classList.remove('is-visible', 'is-leaving');
+    transition.hidden = true;
+    transition.setAttribute('aria-hidden', 'true');
+  });
+
   if (storage.get(TRANSITION_KEY) === '1') {
     storage.remove(TRANSITION_KEY);
     showTransition({ arriving: true });
   }
 
-  // The owner wants the opening video when entering the public homepage. Save-data users still
-  // get the poster-backed intro but are never forced to download more media than the browser needs.
-  if (intro && (!saveData || video?.readyState >= 1)) {
-    showIntro();
-  } else if (intro) {
-    showIntro();
-  }
+  showIntro();
 })();
