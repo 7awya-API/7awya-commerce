@@ -36,6 +36,13 @@ function gt_marketplace_reference_ui_assets(): void {
         $version
     );
 
+    wp_enqueue_style(
+        'gt-marketplace-reference-commerce-interactions',
+        get_theme_file_uri( 'assets/css/reference-commerce-interactions.css' ),
+        array( 'gt-marketplace-reference-commerce-layout' ),
+        $version
+    );
+
     wp_enqueue_script(
         'gt-marketplace-reference-ui',
         get_theme_file_uri( 'assets/js/reference-ui.js' ),
@@ -52,6 +59,22 @@ function gt_marketplace_reference_ui_assets(): void {
         true
     );
 
+    wp_enqueue_script(
+        'gt-marketplace-reference-search-popular',
+        get_theme_file_uri( 'assets/js/reference-search-popular.js' ),
+        array( 'gt-marketplace-reference-ui' ),
+        $version,
+        true
+    );
+
+    wp_enqueue_script(
+        'gt-marketplace-reference-commerce-interactions',
+        get_theme_file_uri( 'assets/js/reference-commerce-interactions.js' ),
+        array( 'gt-marketplace-reference-ui-fixes', 'gt-marketplace-reference-search-popular' ),
+        $version,
+        true
+    );
+
     $config = function_exists( 'gt_marketplace_reference_client_config' )
         ? gt_marketplace_reference_client_config()
         : array();
@@ -62,6 +85,10 @@ function gt_marketplace_reference_ui_assets(): void {
     if ( function_exists( 'gt_marketplace_reference_asset_url' ) ) {
         $config['botImage'] = gt_marketplace_reference_asset_url( 'bot' );
         $config['botFloat'] = gt_marketplace_reference_asset_url( 'bot_float' );
+    }
+
+    if ( function_exists( 'gt_marketplace_navigation_categories' ) ) {
+        $config['navigationTree'] = gt_marketplace_navigation_categories();
     }
 
     if ( function_exists( 'is_product' ) && is_product() ) {
@@ -85,6 +112,17 @@ function gt_marketplace_reference_ui_assets(): void {
             8
         );
     }
+
+    $config['labels'] = array_merge(
+        isset( $config['labels'] ) && is_array( $config['labels'] ) ? $config['labels'] : array(),
+        array(
+            'back'         => __( 'رجوع', 'gt-marketplace-theme' ),
+            'viewAll'      => __( 'عرض الكل', 'gt-marketplace-theme' ),
+            'openCategory' => __( 'فتح القسم', 'gt-marketplace-theme' ),
+            'previous'     => __( 'السابق', 'gt-marketplace-theme' ),
+            'next'         => __( 'التالي', 'gt-marketplace-theme' ),
+        )
+    );
 
     wp_add_inline_script(
         'gt-marketplace-reference-ui',
