@@ -53,7 +53,7 @@
 
 		const terms = searchPromptTerms();
 		if (!terms.length) {
-			terms.push(config.labels?.products || 'المنتجات');
+			return;
 		}
 
 		const prompt = document.createElement('span');
@@ -77,7 +77,8 @@
 		let swapTimer = 0;
 
 		const canShow = () =>
-			document.activeElement !== input && input.value.trim() === '';
+			input.ownerDocument.activeElement !== input &&
+			input.value.trim() === '';
 		const sync = () => {
 			const show = canShow();
 			prompt.classList.toggle('is-hidden', !show);
@@ -278,11 +279,12 @@
 
 			const list = document.createElement('div');
 			list.className = 'gt-mobile-drilldown__list';
-			const items = isRoot
-				? tree
-				: Array.isArray(category.children)
+			let items = tree;
+			if (!isRoot) {
+				items = Array.isArray(category.children)
 					? category.children
 					: [];
+			}
 
 			items.forEach((item, index) => {
 				if (!item?.name || !item?.url) {
@@ -423,6 +425,12 @@
 			track.append(slide);
 		});
 
+		currentMedia.replaceWith(gallery);
+
+		if (finePointer) {
+			return;
+		}
+
 		const dots = document.createElement('span');
 		dots.className = 'gt-archive-gallery__dots';
 		const dotNodes = images.map((_, index) => {
@@ -434,11 +442,6 @@
 			return dot;
 		});
 		gallery.append(dots);
-		currentMedia.replaceWith(gallery);
-
-		if (finePointer) {
-			return;
-		}
 
 		let moved = false;
 		let startX = 0;

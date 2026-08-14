@@ -81,11 +81,11 @@
 		if (!prices?.price) {
 			return '';
 		}
-		const minor = Number(prices.currency_minor_unit ?? 2);
 		const raw = Number(prices.price);
 		if (!Number.isFinite(raw)) {
 			return '';
 		}
+		const minor = Number(prices.currency_minor_unit ?? 2);
 		const amount = raw / 10 ** minor;
 		try {
 			return new Intl.NumberFormat(

@@ -375,7 +375,15 @@ function gt_marketplace_reference_render_catalog_filters(): void {
             <?php
             if ( 0 < $rating ) :
 				?>
-                <span class="gt-filter-chip is-active"><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $rating ) ); ?></span><?php endif; ?>
+                <?php
+
+                /* translators: %d: minimum star rating shown by the active catalog filter. */
+
+                $rating_label = sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $rating );
+
+                ?>
+
+                <span class="gt-filter-chip is-active"><?php echo esc_html( $rating_label ); ?></span><?php endif; ?>
             <?php
             if ( '' !== $selected_brand ) :
 				?>
@@ -413,7 +421,15 @@ function gt_marketplace_reference_render_catalog_filters(): void {
                 <?php
                 foreach ( array( 4, 3, 2 ) as $stars ) :
 					?>
-                    <option value="<?php echo esc_attr( (string) $stars ); ?>" <?php selected( $rating, $stars ); ?>><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $stars ) ); ?></option><?php endforeach; ?></select></fieldset>
+                    <?php
+
+                    /* translators: %d: minimum star rating shown in a catalog filter option. */
+
+                    $stars_label = sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $stars );
+
+                    ?>
+
+                    <option value="<?php echo esc_attr( (string) $stars ); ?>" <?php selected( $rating, $stars ); ?>><?php echo esc_html( $stars_label ); ?></option><?php endforeach; ?></select></fieldset>
                 <fieldset><legend><?php esc_html_e( 'الحالة', 'gt-marketplace-theme' ); ?></legend><label><input type="checkbox" name="gt_sale" value="1" <?php checked( $sale ); ?>><?php esc_html_e( 'عروض فقط', 'gt-marketplace-theme' ); ?></label><label><input type="checkbox" name="gt_featured" value="1" <?php checked( $featured ); ?>><?php esc_html_e( 'منتجات مميزة', 'gt-marketplace-theme' ); ?></label></fieldset>
                 <div class="gt-plp-filter-actions"><button type="submit"><?php esc_html_e( 'تطبيق', 'gt-marketplace-theme' ); ?></button><a href="<?php echo esc_url( gt_marketplace_reference_clear_filter_url() ); ?>"><?php esc_html_e( 'مسح', 'gt-marketplace-theme' ); ?></a></div>
             </form>
@@ -427,11 +443,12 @@ add_action( 'woocommerce_before_shop_loop', 'gt_marketplace_reference_render_cat
  * Add stable product-card classes/data hooks to WooCommerce loop items.
  *
  * @param array<int,string> $classes Existing classes.
- * @param array<int,string> $class Additional classes.
+ * @param array<int,string> $additional_classes Additional classes.
  * @param int               $product_id Product ID.
  * @return array<int,string>
  */
-function gt_marketplace_reference_product_post_classes( array $classes, array $class, int $product_id ): array {
+function gt_marketplace_reference_product_post_classes( array $classes, array $additional_classes, int $product_id ): array {
+    unset( $additional_classes );
     if ( 'product' === get_post_type( $product_id ) ) {
         $classes[] = 'gt-commerce-card';
     }

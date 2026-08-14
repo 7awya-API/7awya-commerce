@@ -446,15 +446,15 @@
 		if (sections.length && beforeCurrent.length) {
 			const products = await fetchProductsByIds(beforeCurrent);
 			if (products.length) {
-				sections.forEach((section) => {
-					const rail = section.querySelector(
+				sections.forEach((recentSection) => {
+					const rail = recentSection.querySelector(
 						'[data-gt-recently-viewed-rail]'
 					);
 					if (!rail) {
 						return;
 					}
 					rail.replaceChildren(...products.map(renderMiniProduct));
-					section.hidden = false;
+					recentSection.hidden = false;
 				});
 			}
 		}
