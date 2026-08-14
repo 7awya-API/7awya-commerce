@@ -30,12 +30,12 @@ function jsonResponse(status: number, body: Record<string, unknown>, requestId: 
   });
 }
 
-function parseHex(value: string): Uint8Array | null {
+function parseHex(value: string): Uint8Array<ArrayBuffer> | null {
   if (!/^[a-f0-9]{64}$/i.test(value)) {
     return null;
   }
 
-  const bytes = new Uint8Array(32);
+  const bytes = new Uint8Array(new ArrayBuffer(32));
 
   for (let index = 0; index < value.length; index += 2) {
     bytes[index / 2] = Number.parseInt(value.slice(index, index + 2), 16);
