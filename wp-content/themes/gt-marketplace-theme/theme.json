@@ -8,30 +8,30 @@
       "defaultGradients": false,
       "defaultPalette": false,
       "palette": [
-        { "slug": "gt-carbon", "name": "GT Carbon", "color": "#090B0F" },
-        { "slug": "gt-carbon-soft", "name": "GT Carbon Soft", "color": "#11141A" },
-        { "slug": "gt-graphite", "name": "GT Graphite", "color": "#1C212A" },
-        { "slug": "gt-gold", "name": "GT Gold", "color": "#C89B3C" },
-        { "slug": "gt-gold-refined", "name": "GT Refined Gold", "color": "#D6B15E" },
-        { "slug": "gt-gold-dark", "name": "GT Dark Gold", "color": "#8A672A" },
-        { "slug": "gt-ivory", "name": "GT Ivory", "color": "#F6F2E9" },
+        { "slug": "gt-carbon", "name": "GT Forest", "color": "#2E4A34" },
+        { "slug": "gt-carbon-soft", "name": "GT Deep Olive", "color": "#53684C" },
+        { "slug": "gt-graphite", "name": "GT Olive Graphite", "color": "#6F7B5A" },
+        { "slug": "gt-gold", "name": "GT Metallic Gold", "color": "#D4AF37" },
+        { "slug": "gt-gold-refined", "name": "GT Refined Gold", "color": "#E0C369" },
+        { "slug": "gt-gold-dark", "name": "GT Deep Gold", "color": "#9B7A1B" },
+        { "slug": "gt-ivory", "name": "GT Cream", "color": "#F8F5E9" },
         { "slug": "gt-white", "name": "GT White", "color": "#FFFFFF" },
-        { "slug": "gt-text", "name": "GT Primary Text", "color": "#17191D" },
-        { "slug": "gt-muted", "name": "GT Muted", "color": "#6E737B" },
-        { "slug": "gt-border", "name": "GT Border", "color": "#D9D4CA" },
-        { "slug": "gt-success", "name": "GT Success", "color": "#1E7A46" },
-        { "slug": "gt-warning", "name": "GT Warning", "color": "#9A6500" },
-        { "slug": "gt-danger", "name": "GT Danger", "color": "#A33A3A" },
-        { "slug": "gt-info", "name": "GT Information", "color": "#245F8A" }
+        { "slug": "gt-text", "name": "GT Primary Text", "color": "#26362A" },
+        { "slug": "gt-muted", "name": "GT Muted Olive", "color": "#6B755F" },
+        { "slug": "gt-border", "name": "GT Olive Border", "color": "#D6DCC3" },
+        { "slug": "gt-success", "name": "GT Success", "color": "#2E6B45" },
+        { "slug": "gt-warning", "name": "GT Warning", "color": "#9A6B15" },
+        { "slug": "gt-danger", "name": "GT Crimson", "color": "#C8101A" },
+        { "slug": "gt-info", "name": "GT Information", "color": "#506E57" }
       ]
     },
     "custom": {
       "border": {
-        "subtle": "rgba(9, 11, 15, 0.12)",
-        "dark": "rgba(255, 255, 255, 0.10)"
+        "subtle": "rgba(46, 74, 52, 0.14)",
+        "dark": "rgba(248, 245, 233, 0.18)"
       },
       "focus": {
-        "ring": "0 0 0 3px rgba(200, 155, 60, 0.38)"
+        "ring": "0 0 0 3px rgba(212, 175, 55, 0.38)"
       },
       "motion": {
         "fast": "150ms",
@@ -46,9 +46,9 @@
         "pill": "999px"
       },
       "shadow": {
-        "small": "0 1px 2px rgba(9, 11, 15, 0.08)",
-        "medium": "0 10px 30px rgba(9, 11, 15, 0.10)",
-        "elevated": "0 22px 60px rgba(9, 11, 15, 0.16)"
+        "small": "0 1px 2px rgba(46, 74, 52, 0.08)",
+        "medium": "0 10px 30px rgba(46, 74, 52, 0.11)",
+        "elevated": "0 22px 60px rgba(46, 74, 52, 0.17)"
       }
     },
     "layout": {
