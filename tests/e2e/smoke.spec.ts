@@ -7,6 +7,16 @@ test.describe.configure({ mode: 'serial' });
 const waitForHomepage = async (page: Page): Promise<void> => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-gt-homepage]')).toBeVisible();
+
+  const intro = page.locator('[data-gt-entry-intro]');
+  if (await intro.isVisible()) {
+    const skip = page.locator('[data-gt-entry-skip]');
+    await skip.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
+    if (await skip.isVisible()) {
+      await skip.click();
+    }
+    await expect(intro).toBeHidden({ timeout: 5000 });
+  }
 };
 
 const expectNoDocumentOverflow = async (page: Page): Promise<void> => {
@@ -91,7 +101,7 @@ test('empty catalog renders truthful English states without layout overflow', as
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Discover everything you need in one marketplace',
+      name: 'One marketplace. A more professional experience.',
     }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Shop by category' })).toBeVisible();
@@ -101,6 +111,7 @@ test('empty catalog renders truthful English states without layout overflow', as
   ).toBeVisible();
   await expect(page.locator('.gt-product-card')).toHaveCount(0);
   await expect(page.getByText('The catalog is not connected')).toHaveCount(0);
+  await expect(page.locator('[data-gt-development-notice]')).toHaveCount(0);
 
   await captureViewport(page, testInfo, 1440, 1000, 'empty-en-1440');
   await captureViewport(page, testInfo, 320, 860, 'empty-en-320');
@@ -120,13 +131,14 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'اكتشف كل ما تحتاجه في سوق واحد',
+      name: 'متجر واحد. تجربة أكثر احترافية.',
     }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'تسوق حسب القسم' })).toBeVisible();
   await expect(page.getByText('محتوى برعاية')).toBeVisible();
   await expect(page.getByText('GT Labs').first()).toBeVisible();
   await expect(page.getByText('GARHY Direct').first()).toBeVisible();
+  await expect(page.locator('[data-gt-development-notice]')).toHaveCount(0);
 
   const productCards = page.locator('.gt-product-card');
   expect(await productCards.count()).toBeGreaterThanOrEqual(4);
@@ -161,13 +173,6 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
   await nextControl.click();
   await expect.poll(() => rail.evaluate((element) => element.scrollLeft)).not.toBe(initialScroll);
 
-  const notice = page.locator('[data-gt-development-notice]');
-  await expect(notice).toBeVisible();
-  await page.getByRole('button', { name: 'إغلاق تنبيه التطوير' }).click();
-  await expect(notice).toBeHidden();
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.locator('[data-gt-development-notice]')).toBeHidden();
-
   await captureViewport(page, testInfo, 1440, 1000, 'populated-ar-1440');
   await captureViewport(page, testInfo, 1024, 900, 'populated-ar-1024');
   await captureViewport(page, testInfo, 768, 950, 'populated-ar-768');
@@ -190,7 +195,7 @@ test('populated English storefront performs AJAX add-to-cart and refreshes cart 
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Discover everything you need in one marketplace',
+      name: 'One marketplace. A more professional experience.',
     }),
   ).toBeVisible();
   await expect(page.getByText('Sponsored content')).toBeVisible();
