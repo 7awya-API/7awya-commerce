@@ -157,86 +157,86 @@
 	};
 
 	const initializeHomepageQuickAdd = () => {
-		document.addEventListener(
-			'click',
-			async (event) => {
-				const target = event.target;
-				if (!(target instanceof window.Element)) {
+		const config = window.wc_add_to_cart_params || {};
+		const ajaxTemplate = String(config.wc_ajax_url || '');
+		const jquery = window.jQuery;
+		if (!ajaxTemplate || typeof jquery !== 'function') {
+			return;
+		}
+
+		const endpoint = ajaxTemplate.replace('%%endpoint%%', 'add_to_cart');
+		document
+			.querySelectorAll(
+				'a.gt-product-card__button.ajax_add_to_cart[data-product_id]'
+			)
+			.forEach((button) => {
+				if (
+					!(button instanceof window.HTMLAnchorElement) ||
+					button.dataset.gtQuickAddReady === '1'
+				) {
 					return;
 				}
 
-				const button = target.closest(
-					'a.gt-product-card__button.ajax_add_to_cart[data-product_id]'
-				);
-				if (!(button instanceof window.HTMLAnchorElement)) {
-					return;
-				}
-
-				const config = window.wc_add_to_cart_params || {};
-				const ajaxTemplate = String(config.wc_ajax_url || '');
-				const productId = Number(button.dataset.product_id || 0);
-				if (!ajaxTemplate || !productId || button.classList.contains('loading')) {
-					return;
-				}
-
-				event.preventDefault();
-				event.stopImmediatePropagation();
-
-				const endpoint = ajaxTemplate.replace('%%endpoint%%', 'add_to_cart');
-				const payload = new URLSearchParams({
-					product_id: String(productId),
-					quantity: button.dataset.quantity || '1',
-				});
-				if (button.dataset.product_sku) {
-					payload.set('product_sku', button.dataset.product_sku);
-				}
-
-				button.classList.remove('added');
-				button.classList.add('loading');
-				button.setAttribute('aria-busy', 'true');
-
-				try {
-					const response = await fetch(endpoint, {
-						method: 'POST',
-						credentials: 'same-origin',
-						headers: {
-							Accept: 'application/json',
-							'Content-Type':
-								'application/x-www-form-urlencoded; charset=UTF-8',
-							'X-Requested-With': 'XMLHttpRequest',
-						},
-						body: payload.toString(),
-					});
-					const result = await response.json();
-
-					if (!response.ok || result?.error) {
-						if (result?.product_url) {
-							window.location.assign(result.product_url);
+				button.dataset.gtQuickAddReady = '1';
+				button.addEventListener(
+					'click',
+					(event) => {
+						const productId = Number(button.dataset.product_id || 0);
+						if (!productId || button.classList.contains('loading')) {
+							return;
 						}
-						return;
-					}
 
-					updateCartFragments(result?.fragments);
-					button.classList.add('added');
-					addViewCartLink(button, config);
+						event.preventDefault();
+						event.stopImmediatePropagation();
 
-					if (typeof window.jQuery === 'function') {
-						window.jQuery(document.body).trigger('added_to_cart', [
-							result?.fragments || {},
-							result?.cart_hash || '',
-							window.jQuery(button),
+						const data = {
+							product_id: String(productId),
+							quantity: button.dataset.quantity || '1',
+						};
+						if (button.dataset.product_sku) {
+							data.product_sku = button.dataset.product_sku;
+						}
+
+						const jqueryButton = jquery(button);
+						button.classList.remove('added');
+						button.classList.add('loading');
+						button.setAttribute('aria-busy', 'true');
+						jquery(document.body).trigger('adding_to_cart', [
+							jqueryButton,
+							data,
 						]);
-					}
-				} catch (_) {
-					// Preserve the current page and let the shopper retry. A network failure
-					// must not create a duplicate add-to-cart request via fallback navigation.
-				} finally {
-					button.classList.remove('loading');
-					button.removeAttribute('aria-busy');
-				}
-			},
-			true
-		);
+
+						jquery.ajax({
+							url: endpoint,
+							type: 'POST',
+							data,
+							dataType: 'json',
+							success: (result) => {
+								if (result?.error) {
+									if (result?.product_url) {
+										window.location.assign(result.product_url);
+									}
+									return;
+								}
+
+								updateCartFragments(result?.fragments);
+								button.classList.add('added');
+								addViewCartLink(button, config);
+								jquery(document.body).trigger('added_to_cart', [
+									result?.fragments || {},
+									result?.cart_hash || '',
+									jqueryButton,
+								]);
+							},
+							complete: () => {
+								button.classList.remove('loading');
+								button.removeAttribute('aria-busy');
+							},
+						});
+					},
+					true
+				);
+			});
 	};
 
 	const padTime = (value) => String(value).padStart(2, '0');
