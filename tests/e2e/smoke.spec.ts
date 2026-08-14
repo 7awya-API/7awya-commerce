@@ -169,7 +169,9 @@ test('populated Arabic storefront supports merchandising, discovery, and respons
   await expect(page.locator('[data-gt-development-notice]')).toBeHidden();
 
   await captureViewport(page, testInfo, 1440, 1000, 'populated-ar-1440');
+  await captureViewport(page, testInfo, 1024, 900, 'populated-ar-1024');
   await captureViewport(page, testInfo, 768, 950, 'populated-ar-768');
+  await captureViewport(page, testInfo, 430, 900, 'populated-ar-430');
   await captureViewport(page, testInfo, 390, 860, 'populated-ar-390');
   await captureViewport(page, testInfo, 320, 860, 'populated-ar-320');
 });
