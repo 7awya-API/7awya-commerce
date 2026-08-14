@@ -51,7 +51,9 @@ function validSignature(rawBody, signatureHeader) {
   const actualBuffer = Buffer.from(signatureHeader);
   const expectedBuffer = Buffer.from(expected);
 
-  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+  return (
+    actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer)
+  );
 }
 
 function buildPrompt(message, context, locale) {
@@ -212,7 +214,10 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (!Number.isFinite(timestamp) || Math.abs(Math.floor(Date.now() / 1000) - timestamp) > REQUEST_TTL_SECONDS) {
+  if (
+    !Number.isFinite(timestamp) ||
+    Math.abs(Math.floor(Date.now() / 1000) - timestamp) > REQUEST_TTL_SECONDS
+  ) {
     sendJson(response, 401, { error: 'stale_request' });
     return;
   }

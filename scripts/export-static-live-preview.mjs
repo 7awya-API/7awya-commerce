@@ -36,83 +36,92 @@ if ((await page.locator('.gt-product-card').count()) !== 0) {
   throw new Error('Static production export must not contain fixture products');
 }
 
-const html = await page.evaluate(async ({ liveOrigin }) => {
-  const absolute = new URL(liveOrigin);
+const html = await page.evaluate(
+  async ({ liveOrigin }) => {
+    const absolute = new URL(liveOrigin);
 
-  for (const link of [...document.querySelectorAll('link[rel="stylesheet"][href]')]) {
-    try {
-      const href = new URL(link.href);
-      if (href.origin !== location.origin) continue;
-      const css = await fetch(link.href).then((result) => {
-        if (!result.ok) throw new Error(`stylesheet ${result.status}`);
-        return result.text();
-      });
-      const style = document.createElement('style');
-      style.dataset.staticSource = href.pathname;
-      style.textContent = css
-        .replaceAll(location.origin, absolute.origin)
-        .replaceAll('http://localhost:8888', absolute.origin);
-      link.replaceWith(style);
-    } catch {
-      link.remove();
-    }
-  }
-
-  for (const script of [...document.querySelectorAll('script')]) script.remove();
-
-  for (const anchor of [...document.querySelectorAll('a[href]')]) {
-    try {
-      const href = new URL(anchor.href);
-      if (href.origin === location.origin) {
-        anchor.href = `${absolute.origin}${href.pathname}${href.search}${href.hash}`;
-        const allowed = href.pathname === '/' || href.pathname === '/rebranding/ma-store-to-garhy-tech';
-        if (!allowed) anchor.dataset.staticDeferred = 'true';
-      }
-    } catch {}
-  }
-
-  for (const form of [...document.querySelectorAll('form')]) {
-    form.dataset.staticDeferredForm = 'true';
-    if (form.action) {
+    for (const link of [...document.querySelectorAll('link[rel="stylesheet"][href]')]) {
       try {
-        const action = new URL(form.action);
-        if (action.origin === location.origin) form.action = `${absolute.origin}${action.pathname}`;
+        const href = new URL(link.href);
+        if (href.origin !== location.origin) continue;
+        const css = await fetch(link.href).then((result) => {
+          if (!result.ok) throw new Error(`stylesheet ${result.status}`);
+          return result.text();
+        });
+        const style = document.createElement('style');
+        style.dataset.staticSource = href.pathname;
+        style.textContent = css
+          .replaceAll(location.origin, absolute.origin)
+          .replaceAll('http://localhost:8888', absolute.origin);
+        link.replaceWith(style);
+      } catch {
+        link.remove();
+      }
+    }
+
+    for (const script of [...document.querySelectorAll('script')]) script.remove();
+
+    for (const anchor of [...document.querySelectorAll('a[href]')]) {
+      try {
+        const href = new URL(anchor.href);
+        if (href.origin === location.origin) {
+          anchor.href = `${absolute.origin}${href.pathname}${href.search}${href.hash}`;
+          const allowed =
+            href.pathname === '/' || href.pathname === '/rebranding/ma-store-to-garhy-tech';
+          if (!allowed) anchor.dataset.staticDeferred = 'true';
+        }
       } catch {}
     }
-  }
 
-  document.documentElement.dataset.staticWordpressTheme = 'garhy-live';
-  document.documentElement.setAttribute('lang', 'ar');
-  document.documentElement.setAttribute('dir', 'rtl');
-  document.body.classList.add('gt-static-live-preview');
+    for (const form of [...document.querySelectorAll('form')]) {
+      form.dataset.staticDeferredForm = 'true';
+      if (form.action) {
+        try {
+          const action = new URL(form.action);
+          if (action.origin === location.origin)
+            form.action = `${absolute.origin}${action.pathname}`;
+        } catch {}
+      }
+    }
 
-  document.title = 'GARHY TECH | GT Marketplace';
-  for (const existing of [...document.head.querySelectorAll('link[rel="canonical"], meta[name="description"], meta[name="robots"]')]) {
-    existing.remove();
-  }
-  const canonical = document.createElement('link');
-  canonical.rel = 'canonical';
-  canonical.href = 'https://garhy.ai/';
-  document.head.append(canonical);
-  const description = document.createElement('meta');
-  description.name = 'description';
-  description.content = 'GARHY TECH · GT Marketplace — واجهة المتجر الرسمية. سيتم تفعيل خدمات التجارة الكاملة عبر WordPress وWooCommerce عند ربط الاستضافة الدائمة.';
-  document.head.append(description);
-  const robots = document.createElement('meta');
-  robots.name = 'robots';
-  robots.content = 'index, follow';
-  document.head.append(robots);
+    document.documentElement.dataset.staticWordpressTheme = 'garhy-live';
+    document.documentElement.setAttribute('lang', 'ar');
+    document.documentElement.setAttribute('dir', 'rtl');
+    document.body.classList.add('gt-static-live-preview');
 
-  const toast = document.createElement('div');
-  toast.id = 'gt-static-status-toast';
-  toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-live', 'polite');
-  toast.hidden = true;
-  toast.textContent = 'هذه الوظيفة ستُفعّل تلقائيًا عند ربط استضافة WordPress وWooCommerce الدائمة.';
-  document.body.append(toast);
+    document.title = 'GARHY TECH | GT Marketplace';
+    for (const existing of [
+      ...document.head.querySelectorAll(
+        'link[rel="canonical"], meta[name="description"], meta[name="robots"]',
+      ),
+    ]) {
+      existing.remove();
+    }
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.href = 'https://garhy.ai/';
+    document.head.append(canonical);
+    const description = document.createElement('meta');
+    description.name = 'description';
+    description.content =
+      'GARHY TECH · GT Marketplace — واجهة المتجر الرسمية. سيتم تفعيل خدمات التجارة الكاملة عبر WordPress وWooCommerce عند ربط الاستضافة الدائمة.';
+    document.head.append(description);
+    const robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'index, follow';
+    document.head.append(robots);
 
-  const behavior = document.createElement('script');
-  behavior.textContent = `(() => {
+    const toast = document.createElement('div');
+    toast.id = 'gt-static-status-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.hidden = true;
+    toast.textContent =
+      'هذه الوظيفة ستُفعّل تلقائيًا عند ربط استضافة WordPress وWooCommerce الدائمة.';
+    document.body.append(toast);
+
+    const behavior = document.createElement('script');
+    behavior.textContent = `(() => {
     const toast = document.getElementById('gt-static-status-toast');
     const searchInput = document.getElementById('gt-global-search-input');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -245,10 +254,12 @@ const html = await page.evaluate(async ({ liveOrigin }) => {
       else startPlaceholder();
     });
   })();`;
-  document.body.append(behavior);
+    document.body.append(behavior);
 
-  return '<!doctype html>\n' + document.documentElement.outerHTML;
-}, { liveOrigin: 'https://garhy.ai' });
+    return '<!doctype html>\n' + document.documentElement.outerHTML;
+  },
+  { liveOrigin: 'https://garhy.ai' },
+);
 
 await browser.close();
 
@@ -257,11 +268,16 @@ const normalized = html
   .replaceAll('http://localhost:8888', 'https://garhy.ai')
   .replaceAll('http:\/\/localhost:8888', 'https:\/\/garhy.ai');
 if (normalized.includes('localhost:8888')) throw new Error('localhost leaked into static export');
-if (!normalized.includes('data-static-wordpress-theme="garhy-live"')) throw new Error('Static deployment marker missing');
-if (!normalized.includes('data-gt-motion-rails')) throw new Error('Motion rails missing from static deployment');
-if (!normalized.includes('gt-ui-polish-v1')) throw new Error('Premium UI polish marker missing from static deployment');
-if (!normalized.includes('IBM Plex Sans Arabic')) throw new Error('Premium Arabic typography CSS missing from static deployment');
-if (Buffer.byteLength(normalized, 'utf8') > 900_000) throw new Error('Static homepage export is unexpectedly large');
+if (!normalized.includes('data-static-wordpress-theme="garhy-live"'))
+  throw new Error('Static deployment marker missing');
+if (!normalized.includes('data-gt-motion-rails'))
+  throw new Error('Motion rails missing from static deployment');
+if (!normalized.includes('gt-ui-polish-v1'))
+  throw new Error('Premium UI polish marker missing from static deployment');
+if (!normalized.includes('IBM Plex Sans Arabic'))
+  throw new Error('Premium Arabic typography CSS missing from static deployment');
+if (Buffer.byteLength(normalized, 'utf8') > 900_000)
+  throw new Error('Static homepage export is unexpectedly large');
 
 fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.writeFileSync(output, normalized, 'utf8');
