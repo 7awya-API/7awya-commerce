@@ -19,6 +19,7 @@ require_once get_template_directory() . '/inc/homepage.php';
 require_once get_template_directory() . '/inc/homepage-discovery.php';
 require_once get_template_directory() . '/inc/reference-assets.php';
 require_once get_template_directory() . '/inc/reference-commerce.php';
+require_once get_template_directory() . '/inc/reference-runtime-fixes.php';
 require_once get_template_directory() . '/inc/homepage-composition.php';
 require_once get_template_directory() . '/inc/communications/emails.php';
 require_once get_template_directory() . '/inc/communications/channels.php';
