@@ -27,7 +27,15 @@
 				if (!name) {
 					return false;
 				}
-				const key = name.toLocaleLowerCase(config.locale || undefined);
+				const locale = String(config.locale || '')
+					.trim()
+					.replace(/_/g, '-');
+				let key;
+				try {
+					key = name.toLocaleLowerCase(locale || undefined);
+				} catch (_) {
+					key = name.toLowerCase();
+				}
 				if (seen.has(key)) {
 					return false;
 				}
