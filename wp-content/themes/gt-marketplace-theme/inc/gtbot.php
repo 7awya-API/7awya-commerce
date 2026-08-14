@@ -195,7 +195,9 @@ function gt_marketplace_render_gtbot(): void {
         >
             <header class="gt-bot__header">
                 <div class="gt-bot__identity">
-                    <?php if ( '' !== $panel_image ) : ?><img src="<?php echo esc_url( $panel_image ); ?>" alt="" width="48" height="48" decoding="async"><?php endif; ?>
+                    <?php if ( '' !== $panel_image ) : ?>
+                        <img src="<?php echo esc_url( $panel_image ); ?>" alt="" width="48" height="48" decoding="async">
+                    <?php endif; ?>
                     <div>
                         <strong id="gt-bot-title">GT BOT</strong>
                         <span><?php echo esc_html__( 'مساعد GT Marketplace', 'gt-marketplace-theme' ); ?></span>
