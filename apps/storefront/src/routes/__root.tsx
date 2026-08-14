@@ -15,7 +15,7 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
-const rebrandingCanonical = "https://www.garhy.ai/rebranding/ma-store-to-garhy-tech";
+const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
 
 function NotFoundComponent() {
   return (
