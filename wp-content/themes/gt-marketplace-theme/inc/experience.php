@@ -86,7 +86,7 @@ function gt_marketplace_experience_intro_bytes(): string {
     $directory = get_theme_file_path( 'assets/media/experience/intro' );
     $parts     = glob( trailingslashit( $directory ) . '*.asset' );
 
-    if ( false === $parts || 25 !== count( $parts ) ) {
+    if ( false === $parts || 32 !== count( $parts ) ) {
         return '';
     }
 
@@ -110,8 +110,8 @@ function gt_marketplace_experience_intro_bytes(): string {
     $decoded = base64_decode( $encoded, true );
     if (
         false === $decoded
-        || 879049 !== strlen( $decoded )
-        || ! hash_equals( 'f809df6336c9c06818b6e0967eaf77d039cd1b6700f877040a9875d4951c0a40', hash( 'sha256', $decoded ) )
+        || 707877 !== strlen( $decoded )
+        || ! hash_equals( '3273efc903f4affc291d77bea0444dba3704a1987ca2758c0b63a37e437ef2ed', hash( 'sha256', $decoded ) )
         || strlen( $decoded ) < 12
         || 'ftyp' !== substr( $decoded, 4, 4 )
     ) {
@@ -144,7 +144,7 @@ function gt_marketplace_experience_stream_media(): void {
     if ( 'intro-2026-08' === $asset ) {
         $bytes = gt_marketplace_experience_intro_bytes();
         $mime  = 'video/mp4';
-        $etag  = 'f809df6336c9c06818b6e0967eaf77d039cd1b6700f877040a9875d4951c0a40';
+        $etag  = '3273efc903f4affc291d77bea0444dba3704a1987ca2758c0b63a37e437ef2ed';
     } else {
         $small = gt_marketplace_experience_small_asset( $asset );
         if ( null === $small ) {
