@@ -58,7 +58,10 @@
     url.searchParams.set('per_page', String(Math.min(100, ids.length)));
 
     try {
-      const response = await fetch(url.toString(), { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      const response = await fetch(url.toString(), {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      });
       if (!response.ok) return new Map();
       const products = await response.json();
       if (!Array.isArray(products)) return new Map();
@@ -126,23 +129,26 @@
     let deltaX = 0;
     let dragging = false;
     let suppressClick = false;
+    let activePointerId = null;
 
     const render = (index, animate = true) => {
       current = Math.max(0, Math.min(images.length - 1, index));
       gallery.classList.toggle('is-dragging', !animate);
-      const direction = document.documentElement.dir === 'rtl' ? 1 : -1;
-      gallery.style.transform = `translate3d(${direction * current * 100}%,0,0)`;
+      gallery.style.transform = `translate3d(${-current * 100}%,0,0)`;
       dotNodes.forEach((dot, dotIndex) => dot.classList.toggle('is-active', dotIndex === current));
     };
 
     const finishDrag = () => {
       if (!dragging) return;
       dragging = false;
-      gallery.releasePointerCapture?.(gallery.dataset.pointerId || 0);
+      if (activePointerId !== null && gallery.hasPointerCapture?.(activePointerId)) {
+        gallery.releasePointerCapture(activePointerId);
+      }
+      activePointerId = null;
+
       const threshold = Math.min(56, Math.max(28, media.clientWidth * 0.14));
-      const rtlFactor = document.documentElement.dir === 'rtl' ? -1 : 1;
       if (Math.abs(deltaX) > threshold) {
-        render(current + (deltaX * rtlFactor < 0 ? 1 : -1));
+        render(current + (deltaX < 0 ? 1 : -1));
         suppressClick = true;
       } else {
         render(current);
@@ -155,17 +161,16 @@
       startX = event.clientX;
       deltaX = 0;
       dragging = true;
-      gallery.dataset.pointerId = String(event.pointerId);
+      activePointerId = event.pointerId;
       gallery.setPointerCapture?.(event.pointerId);
       gallery.classList.add('is-dragging');
     });
 
     media.addEventListener('pointermove', (event) => {
-      if (!dragging) return;
+      if (!dragging || activePointerId !== event.pointerId) return;
       deltaX = event.clientX - startX;
       if (Math.abs(deltaX) < 4) return;
-      const direction = document.documentElement.dir === 'rtl' ? 1 : -1;
-      const base = direction * current * 100;
+      const base = -current * 100;
       const dragPercent = (deltaX / Math.max(1, media.clientWidth)) * 100;
       gallery.style.transform = `translate3d(${base + dragPercent}%,0,0)`;
     });
