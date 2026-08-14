@@ -32,6 +32,13 @@ function gt_marketplace_theme_assets(): void {
         $version
     );
 
+    wp_enqueue_style(
+        'gt-marketplace-experience',
+        get_theme_file_uri( 'assets/css/experience.css' ),
+        array( 'gt-marketplace-theme', 'gt-marketplace-navigation' ),
+        $version
+    );
+
     if ( is_front_page() ) {
         wp_enqueue_style(
             'gt-marketplace-homepage',
@@ -49,7 +56,7 @@ function gt_marketplace_theme_assets(): void {
     }
 
     if ( is_rtl() ) {
-        $rtl_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation' );
+        $rtl_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation', 'gt-marketplace-experience' );
 
         if ( is_front_page() ) {
             $rtl_dependencies[] = 'gt-marketplace-homepage';
@@ -88,6 +95,14 @@ function gt_marketplace_theme_assets(): void {
         true
     );
 
+    wp_enqueue_script(
+        'gt-marketplace-experience',
+        get_theme_file_uri( 'assets/js/experience.js' ),
+        array( 'gt-marketplace-navigation' ),
+        $version,
+        true
+    );
+
     if ( is_front_page() ) {
         wp_enqueue_script(
             'gt-marketplace-homepage',
@@ -107,7 +122,7 @@ function gt_marketplace_theme_assets(): void {
     }
 
     if ( class_exists( 'WooCommerce' ) ) {
-        $woocommerce_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation' );
+        $woocommerce_dependencies = array( 'gt-marketplace-theme', 'gt-marketplace-navigation', 'gt-marketplace-experience' );
 
         if ( is_front_page() ) {
             $woocommerce_dependencies[] = 'gt-marketplace-homepage';
