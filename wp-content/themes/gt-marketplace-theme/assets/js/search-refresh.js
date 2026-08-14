@@ -5,6 +5,8 @@
 	 * Keep the base search shell state in sync without creating another prompt.
 	 * The reference commerce layer owns the animated prompt and sources its
 	 * rotating terms only from real WooCommerce categories and brands.
+	 *
+	 * @param {HTMLFormElement} form Search form.
 	 */
 	function enhanceSearch(form) {
 		const input = form.querySelector('input[type="search"]');
