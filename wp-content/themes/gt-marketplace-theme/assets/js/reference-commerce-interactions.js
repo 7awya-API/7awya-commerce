@@ -4,6 +4,7 @@
   const config = window.GT_REFERENCE_UI || {};
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const isRtl = document.documentElement.dir === 'rtl';
 
   function visibleLinks(panel) {
     return [...panel.querySelectorAll('a[href]')].filter((link) => !link.hidden && link.offsetParent !== null);
@@ -21,6 +22,7 @@
       input.setAttribute('aria-controls', panel.id);
       input.setAttribute('aria-autocomplete', 'list');
       input.setAttribute('aria-expanded', String(!panel.hidden));
+      panel.setAttribute('role', 'listbox');
       visibleLinks(panel).forEach((link) => link.setAttribute('role', 'option'));
     };
 
@@ -193,6 +195,7 @@
     const gallery = document.createElement('span');
     gallery.className = 'gt-archive-gallery';
     gallery.setAttribute('aria-hidden', 'true');
+    gallery.style.setProperty('--gt-archive-gallery-count', String(images.length));
     const track = document.createElement('span');
     track.className = 'gt-archive-gallery__track';
     gallery.append(track);
@@ -280,7 +283,10 @@
       controls.append(previous, next);
       rail.before(controls);
 
-      const move = (direction) => rail.scrollBy({ left: direction * rail.clientWidth * 0.82, behavior: reducedMotion ? 'auto' : 'smooth' });
+      const move = (direction) => {
+        const physicalDirection = isRtl ? direction * -1 : direction;
+        rail.scrollBy({ left: physicalDirection * rail.clientWidth * 0.82, behavior: reducedMotion ? 'auto' : 'smooth' });
+      };
       previous.addEventListener('click', () => move(-1));
       next.addEventListener('click', () => move(1));
 
@@ -297,6 +303,19 @@
     });
   }
 
+  function enhanceFilterDrawerDismissal() {
+    const panel = document.querySelector('[data-gt-filter-panel]');
+    const close = panel?.querySelector('[data-gt-filter-close]');
+    if (!(panel instanceof HTMLElement) || !(close instanceof HTMLButtonElement)) return;
+    const backdrop = document.createElement('button');
+    backdrop.type = 'button';
+    backdrop.className = 'gt-filter-backdrop';
+    backdrop.setAttribute('aria-label', config.labels?.closeFilters || 'إغلاق الفلاتر');
+    backdrop.tabIndex = -1;
+    panel.before(backdrop);
+    backdrop.addEventListener('click', () => close.click());
+  }
+
   function removeUnverifiedCardClaims() {
     document.querySelectorAll('.gt-product-card__rating-empty').forEach((node) => node.remove());
   }
@@ -304,6 +323,7 @@
   enhanceSearchAccessibility();
   buildMobileDrilldown();
   addNativeRailControls();
+  enhanceFilterDrawerDismissal();
   removeUnverifiedCardClaims();
   enhanceArchiveGalleries();
 })();
