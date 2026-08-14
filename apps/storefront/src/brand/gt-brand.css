@@ -1,0 +1,140 @@
+/*
+ * GT Marketplace — owner-approved olive / gold identity layer.
+ *
+ * Loaded after the legacy storefront stylesheet so the brand can be
+ * migrated without destabilising commerce components. Compatibility
+ * tokens keep existing class names working while removing the previous
+ * blue/purple visual language.
+ */
+
+:root {
+  --background: #f6f4e8;
+  --foreground: #243326;
+  --card: #fffdf6;
+  --card-foreground: #243326;
+  --popover: #fffdf6;
+  --popover-foreground: #243326;
+  --primary: #2e4a34;
+  --primary-foreground: #ffffff;
+  --secondary: #e5e9d7;
+  --secondary-foreground: #2e4a34;
+  --muted: #eef0e3;
+  --muted-foreground: #62705f;
+  --accent: #dfe5ca;
+  --accent-foreground: #2e4a34;
+  --destructive: #c8101a;
+  --destructive-foreground: #ffffff;
+  --border: #d9d5bf;
+  --input: #d9d5bf;
+  --ring: #d4af37;
+
+  --brand: #2e4a34;
+  --brand-foreground: #ffffff;
+  --brand-soft: #e8ecd9;
+
+  /* Compatibility names: deliberately mapped to the approved palette. */
+  --luxury-purple: #8fa174;
+  --luxury-purple-foreground: #213126;
+  --luxury-purple-soft: #e5ead9;
+  --cyan-accent: #b9c39a;
+
+  --conversion: #c8101a;
+  --conversion-foreground: #ffffff;
+  --conversion-soft: #f7dddd;
+  --gold: #d4af37;
+  --gold-foreground: #26372a;
+  --hairline: #dedac8;
+  --surface: #f1efe3;
+  --surface-elevated: #fffdf6;
+
+  --sidebar: #f3f1e6;
+  --sidebar-foreground: #243326;
+  --sidebar-primary: #2e4a34;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dfe5ca;
+  --sidebar-accent-foreground: #2e4a34;
+  --sidebar-border: #d9d5bf;
+  --sidebar-ring: #d4af37;
+}
+
+.dark {
+  --background: #293c2d;
+  --foreground: #f8f6ec;
+  --card: #314936;
+  --card-foreground: #f8f6ec;
+  --popover: #314936;
+  --popover-foreground: #f8f6ec;
+  --primary: #d4af37;
+  --primary-foreground: #243326;
+  --secondary: #3b5240;
+  --secondary-foreground: #f8f6ec;
+  --muted: #3a5040;
+  --muted-foreground: #cad1bb;
+  --accent: #485f49;
+  --accent-foreground: #ffffff;
+  --destructive: #d64a4f;
+  --destructive-foreground: #ffffff;
+  --border: rgb(212 175 55 / 18%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: #d4af37;
+
+  --brand: #b9c39a;
+  --brand-foreground: #213126;
+  --brand-soft: #405743;
+  --luxury-purple: #8fa174;
+  --luxury-purple-foreground: #1f3023;
+  --luxury-purple-soft: #405743;
+  --cyan-accent: #b9c39a;
+  --conversion: #d64a4f;
+  --conversion-foreground: #ffffff;
+  --conversion-soft: #61383a;
+  --gold: #e2c260;
+  --gold-foreground: #243326;
+  --hairline: rgb(255 255 255 / 10%);
+  --surface: #304635;
+  --surface-elevated: #38503d;
+
+  --sidebar: #304635;
+  --sidebar-foreground: #f8f6ec;
+  --sidebar-primary: #d4af37;
+  --sidebar-primary-foreground: #243326;
+  --sidebar-accent: #405743;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(212 175 55 / 15%);
+  --sidebar-ring: #d4af37;
+}
+
+/* Keep the approved mark visually stable in both writing directions. */
+.gt-brand-mark {
+  transform: none !important;
+  direction: ltr;
+  forced-color-adjust: none;
+}
+
+html[dir="rtl"] .gt-brand-mark {
+  transform: none !important;
+}
+
+/* Re-use existing gradient utilities without retaining blue/purple. */
+.text-gradient-brand {
+  background-image: linear-gradient(110deg, #2e4a34 0%, #8fa174 48%, #d4af37 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient-brand {
+  background-image: linear-gradient(110deg, #f8f6ec 0%, #b9c39a 46%, #e2c260 100%);
+}
+
+::selection {
+  background: rgb(212 175 55 / 32%);
+  color: #243326;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-brand-mark {
+    transition: none !important;
+    animation: none !important;
+  }
+}

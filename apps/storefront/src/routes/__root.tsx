@@ -10,6 +10,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import brandCss from "../brand/gt-brand.css?url";
 import { AppProviders } from "@/components/providers";
 import { WhatsAppFloat } from "@/components/common/whatsapp-float";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
@@ -69,37 +70,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "GARHY«GT»TECH | سوق عالمي ذكي ومصمم للثقة" },
+      { title: "GT Marketplace | GARHY TECH" },
       {
         name: "description",
         content:
-          "GARHY«GT»TECH منصة تجارة عالمية تجمع المنتجات الأصلية والخدمات المتميزة في تجربة تسوق ذكية ومخصصة.",
+          "GT Marketplace من GARHY TECH — واجهة المتجر الرسمية للتصفح والشراء وإدارة الحساب باللغة العربية والإنجليزية.",
       },
       { name: "robots", content: "index, follow" },
-      {
-        property: "og:title",
-        content: "GARHY«GT»TECH | سوق عالمي ذكي ومصمم للثقة",
-      },
+      { property: "og:title", content: "GT Marketplace | GARHY TECH" },
       {
         property: "og:description",
         content:
-          "اكتشف منتجات أصلية ومميزة مع شحن سريع ودعم احترافي على منصة تسوق عالمية مبنية على الجودة والثقة.",
+          "GT Marketplace من GARHY TECH — تجربة متجر رقمية عربية أولًا مع دعم واجهات عربية وإنجليزية.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "GARHY«GT»TECH" },
+      { property: "og:site_name", content: "GT Marketplace" },
       { name: "twitter:card", content: "summary" },
-      {
-        name: "twitter:title",
-        content: "GARHY«GT»TECH | سوق عالمي ذكي ومصمم للثقة",
-      },
+      { name: "twitter:title", content: "GT Marketplace | GARHY TECH" },
       {
         name: "twitter:description",
         content:
-          "منصة تجارة عالمية تجمع المنتجات الأصلية والخدمات المتميزة في تجربة تسوق ذكية ومخصصة.",
+          "واجهة GT Marketplace الرسمية من GARHY TECH للتصفح والشراء وإدارة الحساب.",
       },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: brandCss },
+      { rel: "icon", type: "image/webp", href: "/assets/gt-marketplace-brand-96.webp" },
       { rel: "canonical", href: "https://garhy.ai" },
       { rel: "alternate", href: "https://garhy.ai", hrefLang: "x-default" },
       { rel: "alternate", href: "https://garhy.ai", hrefLang: "en" },

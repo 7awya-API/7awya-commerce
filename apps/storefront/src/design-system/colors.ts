@@ -1,19 +1,26 @@
 /**
  * ============================================================
- * GARHY«-//-»TECH Design System
- * Colors
+ * GT Marketplace Design System
+ * Owner-approved controller-inspired brand palette.
  * ============================================================
  *
- * This file is the single source of truth for every color
- * used across the entire application.
- *
- * Never hardcode HEX values inside components.
- * Always import colors from this file.
+ * This file is the single source of truth for brand colors used
+ * by the TanStack storefront. Do not hard-code brand HEX values
+ * inside components.
  */
 
 export const brand = {
-  midnightBlue: "#07111F",
-  royalPurple: "#5C39FF",
+  lightOlive: "#B9C39A",
+  sageOlive: "#8FA174",
+  forestGreen: "#2E4A34",
+  metallicGold: "#D4AF37",
+  crimsonRed: "#C8101A",
+  cleanWhite: "#FFFFFF",
+
+  // Compatibility aliases retained while older components migrate
+  // to the semantic GT Marketplace palette above.
+  midnightBlue: "#2E4A34",
+  royalPurple: "#8FA174",
   premiumGold: "#D4AF37",
   pureWhite: "#FFFFFF",
 } as const;
