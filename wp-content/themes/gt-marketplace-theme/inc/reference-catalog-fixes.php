@@ -91,8 +91,13 @@ function gt_marketplace_reference_render_catalog_filters_v2(): void {
             <button class="gt-plp-filter-trigger" type="button" data-gt-filter-open aria-controls="gt-plp-filter-panel" aria-expanded="false"><?php esc_html_e( 'الفلاتر', 'gt-marketplace-theme' ); ?></button>
             <a class="gt-filter-chip<?php echo $sale ? ' is-active' : ''; ?>" href="<?php echo esc_url( $sale ? remove_query_arg( 'gt_sale' ) : add_query_arg( 'gt_sale', '1' ) ); ?>"><?php esc_html_e( 'العروض', 'gt-marketplace-theme' ); ?></a>
             <a class="gt-filter-chip<?php echo $featured ? ' is-active' : ''; ?>" href="<?php echo esc_url( $featured ? remove_query_arg( 'gt_featured' ) : add_query_arg( 'gt_featured', '1' ) ); ?>"><?php esc_html_e( 'مميز', 'gt-marketplace-theme' ); ?></a>
-            <?php if ( 0 < $rating ) : ?><span class="gt-filter-chip is-active"><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $rating ) ); ?></span><?php endif; ?>
-            <?php if ( '' !== $brand_label ) : ?><span class="gt-filter-chip is-active"><?php echo esc_html( $brand_label ); ?></span><?php endif; ?>
+            <?php if ( 0 < $rating ) : ?>
+                <?php /* translators: %d: minimum product star rating. */ ?>
+                <span class="gt-filter-chip is-active"><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $rating ) ); ?></span>
+            <?php endif; ?>
+            <?php if ( '' !== $brand_label ) : ?>
+                <span class="gt-filter-chip is-active"><?php echo esc_html( $brand_label ); ?></span>
+            <?php endif; ?>
             <?php if ( $sale || $featured || 0 < $rating || '' !== $selected_brand || '' !== $min_price || '' !== $max_price ) : ?>
                 <a class="gt-filter-clear" href="<?php echo esc_url( gt_marketplace_reference_clear_filter_url() ); ?>"><?php esc_html_e( 'مسح الكل', 'gt-marketplace-theme' ); ?></a>
             <?php endif; ?>
@@ -141,6 +146,7 @@ function gt_marketplace_reference_render_catalog_filters_v2(): void {
                     <select name="rating_filter">
                         <option value="0"><?php esc_html_e( 'كل التقييمات', 'gt-marketplace-theme' ); ?></option>
                         <?php foreach ( array( 4, 3, 2 ) as $stars ) : ?>
+                            <?php /* translators: %d: minimum product star rating. */ ?>
                             <option value="<?php echo esc_attr( (string) $stars ); ?>" <?php selected( $rating, $stars ); ?>><?php echo esc_html( sprintf( __( '%d★ فأكثر', 'gt-marketplace-theme' ), $stars ) ); ?></option>
                         <?php endforeach; ?>
                     </select>
