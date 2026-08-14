@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 remove_action( 'wp_footer', 'gt_marketplace_render_experience_layers', 4 );
 
 /**
- * Resolve a reference-media URL with the existing verified experience asset as fallback.
+ * Resolve a reference-media URL with an existing verified experience asset as fallback.
  */
 function gt_marketplace_reference_experience_url( string $key, string $legacy = '' ): string {
     if ( function_exists( 'gt_marketplace_reference_asset_url' ) ) {
@@ -24,11 +24,19 @@ function gt_marketplace_reference_experience_url( string $key, string $legacy = 
         }
     }
 
-    if ( '' !== $legacy && function_exists( 'gt_marketplace_experience_media_url' ) ) {
-        return gt_marketplace_experience_media_url( $legacy );
+    if ( '' === $legacy || ! function_exists( 'gt_marketplace_experience_media_url' ) ) {
+        return '';
     }
 
-    return '';
+    if ( 'intro-2026-08' === $legacy ) {
+        if ( ! function_exists( 'gt_marketplace_experience_intro_bytes' ) || '' === gt_marketplace_experience_intro_bytes() ) {
+            return '';
+        }
+    } elseif ( function_exists( 'gt_marketplace_experience_small_asset' ) && null === gt_marketplace_experience_small_asset( $legacy ) ) {
+        return '';
+    }
+
+    return gt_marketplace_experience_media_url( $legacy );
 }
 
 /**
