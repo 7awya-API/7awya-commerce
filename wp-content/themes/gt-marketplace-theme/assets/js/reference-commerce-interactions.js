@@ -10,6 +10,89 @@
     return [...panel.querySelectorAll('a[href]')].filter((link) => !link.hidden && link.offsetParent !== null);
   }
 
+  function searchPromptTerms() {
+    const seen = new Set();
+    const names = [
+      ...(Array.isArray(config.categories) ? config.categories : []),
+      ...(Array.isArray(config.brands) ? config.brands : []),
+    ]
+      .map((item) => String(item?.name || '').trim())
+      .filter((name) => {
+        if (!name) return false;
+        const key = name.toLocaleLowerCase(config.locale || undefined);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+    return names.slice(0, 10);
+  }
+
+  function initAnimatedSearchPrompt() {
+    const form = document.querySelector('.gt-global-search[data-gt-search-form]');
+    const input = form?.querySelector('input[type="search"]');
+    if (!(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement) || form.querySelector('[data-gt-search-prompt]')) return;
+
+    const terms = searchPromptTerms();
+    if (!terms.length) terms.push(config.labels?.products || 'المنتجات');
+
+    const prompt = document.createElement('span');
+    prompt.className = 'gt-search-prompt';
+    prompt.dataset.gtSearchPrompt = '';
+    prompt.setAttribute('aria-hidden', 'true');
+
+    const prefix = document.createElement('span');
+    prefix.className = 'gt-search-prompt__prefix';
+    prefix.textContent = config.labels?.searchPrefix || 'بحث عن';
+
+    const term = document.createElement('span');
+    term.className = 'gt-search-prompt__term';
+    term.textContent = terms[0];
+    prompt.append(prefix, term);
+    input.insertAdjacentElement('afterend', prompt);
+
+    const originalPlaceholder = input.getAttribute('placeholder') || '';
+    let index = 0;
+    let interval = 0;
+    let swapTimer = 0;
+
+    const canShow = () => document.activeElement !== input && input.value.trim() === '';
+    const sync = () => {
+      const show = canShow();
+      prompt.classList.toggle('is-hidden', !show);
+      input.setAttribute('placeholder', show ? '' : originalPlaceholder);
+    };
+
+    const rotate = () => {
+      if (reducedMotion || terms.length < 2) return;
+      interval = window.setInterval(() => {
+        if (!canShow() || document.hidden) return;
+        term.classList.add('is-leaving');
+        window.clearTimeout(swapTimer);
+        swapTimer = window.setTimeout(() => {
+          index = (index + 1) % terms.length;
+          term.textContent = terms[index];
+          term.classList.remove('is-leaving');
+          term.classList.add('is-entering');
+          requestAnimationFrame(() => requestAnimationFrame(() => term.classList.remove('is-entering')));
+        }, 140);
+      }, 1000);
+    };
+
+    input.addEventListener('focus', sync);
+    input.addEventListener('input', sync);
+    input.addEventListener('blur', sync);
+    window.addEventListener('pageshow', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', () => {
+      window.clearInterval(interval);
+      window.clearTimeout(swapTimer);
+    }, { once: true });
+
+    sync();
+    rotate();
+  }
+
   function enhanceSearchAccessibility() {
     const form = document.querySelector('.gt-global-search[data-gt-search-form]');
     const input = form?.querySelector('input[type="search"]');
@@ -320,6 +403,7 @@
     document.querySelectorAll('.gt-product-card__rating-empty').forEach((node) => node.remove());
   }
 
+  initAnimatedSearchPrompt();
   enhanceSearchAccessibility();
   buildMobileDrilldown();
   addNativeRailControls();
