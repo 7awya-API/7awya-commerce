@@ -62,3 +62,8 @@
 .gt-communications-hub h2 {
   color: #fff;
 }
+
+/* Keep gallery geometry independent from page bidi direction; labels remain RTL/LTR normally. */
+.gt-card-gallery {
+  direction: ltr;
+}
