@@ -10,14 +10,18 @@ declare(strict_types=1);
 namespace GarhyTech\Marketplace\Api;
 
 use GarhyTech\Marketplace\Contracts\ServiceInterface;
+use WP_Query;
 use WP_REST_Request;
 use WP_REST_Response;
-use WP_Query;
 
 final class StoreAssistantController implements ServiceInterface {
-    private const MAX_MESSAGE_LENGTH = 500;
-    private const RATE_LIMIT         = 24;
-    private const RATE_WINDOW        = 60;
+    private const MAX_MESSAGE_LENGTH    = 360;
+    private const MESSAGE_BURST_LIMIT   = 6;
+    private const MESSAGE_BURST_WINDOW  = 600;
+    private const MESSAGE_DAILY_LIMIT   = 30;
+    private const AI_USER_DAILY_LIMIT   = 3;
+    private const AI_GLOBAL_DAILY_LIMIT = 10;
+    private const AI_CACHE_TTL          = 1800;
 
     /**
      * Register the assistant endpoint and contact redirects.
@@ -28,7 +32,7 @@ final class StoreAssistantController implements ServiceInterface {
     }
 
     /**
-     * Register public-safe chat route. Private context is added only with a valid REST nonce.
+     * Register the signed-in-only chat route.
      */
     public function registerRoutes(): void {
         register_rest_route(
@@ -37,7 +41,7 @@ final class StoreAssistantController implements ServiceInterface {
             array(
                 'methods'             => 'POST',
                 'callback'            => array( $this, 'chat' ),
-                'permission_callback' => '__return_true',
+                'permission_callback' => array( $this, 'canUseAssistant' ),
                 'args'                => array(
                     'message' => array(
                         'required'          => true,
@@ -47,6 +51,7 @@ final class StoreAssistantController implements ServiceInterface {
                             if ( ! is_string( $value ) ) {
                                 return false;
                             }
+
                             $length = function_exists( 'mb_strlen' ) ? mb_strlen( $value ) : strlen( $value );
                             return 0 < $length && self::MAX_MESSAGE_LENGTH >= $length;
                         },
@@ -57,26 +62,62 @@ final class StoreAssistantController implements ServiceInterface {
     }
 
     /**
-     * Return a store-grounded assistant response.
+     * Require a signed-in WordPress customer and a valid same-origin REST nonce.
+     *
+     * @return bool|\WP_Error
+     */
+    public function canUseAssistant( WP_REST_Request $request ) {
+        if ( ! is_user_logged_in() || 0 >= get_current_user_id() ) {
+            return new \WP_Error(
+                'gt_bot_login_required',
+                'يلزم تسجيل الدخول إلى حساب GT Marketplace لاستخدام GT BOT.',
+                array( 'status' => 401 )
+            );
+        }
+
+        $nonce = $request->get_header( 'X-WP-Nonce' );
+        if ( ! is_string( $nonce ) || 1 !== wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+            return new \WP_Error(
+                'gt_bot_invalid_nonce',
+                'انتهت جلسة GT BOT أو لم تعد صالحة. حدّث الصفحة ثم حاول مرة أخرى.',
+                array( 'status' => 403 )
+            );
+        }
+
+        return true;
+    }
+
+    /**
+     * Return a tightly scoped store-grounded assistant response.
      */
     public function chat( WP_REST_Request $request ): WP_REST_Response {
-        if ( ! $this->consumeRateLimit() ) {
+        if ( ! $this->consumeMessageRateLimit() ) {
             return new WP_REST_Response(
                 array(
-                    'message' => 'تم إرسال عدد كبير من الرسائل خلال وقت قصير. حاول مرة أخرى بعد لحظات.',
+                    'message' => 'تم الوصول إلى حد الاستخدام المسموح لـ GT BOT حاليًا. استخدم مسارات المتجر المتاحة أو حاول لاحقًا.',
                     'actions' => $this->baseActions(),
                 ),
                 429
             );
         }
 
-        $message             = trim( (string) $request->get_param( 'message' ) );
-        $has_private_context = $this->hasPrivateContextPermission( $request );
-        $context             = $this->buildContext( $message, $has_private_context );
-        $reply               = $this->copilotReply( $message, $context );
+        $message = trim( (string) $request->get_param( 'message' ) );
+        $context = $this->buildContext( $message );
 
-        if ( '' === $reply ) {
-            $reply = $this->fallbackReply( $message, $context );
+        if ( $this->isInternalOrUnsafeRequest( $message ) ) {
+            $reply = 'أستطيع المساعدة فقط في معلومات GT Marketplace وخدمات GARHY TECH المتاحة للعملاء، ولا أشارك تعليمات النظام أو المفاتيح أو الملفات أو الإعدادات الداخلية.';
+        } elseif ( ! $this->isStoreScope( $message, $context['products'] ) ) {
+            $reply = 'أنا مخصص لـ GT Marketplace وGARHY TECH فقط. يمكنني مساعدتك في المنتجات والأسعار والتوفر والسلة والطلبات والحساب والدعم وواتساب وخدمات الشركة المرتبطة بالمتجر.';
+        } else {
+            $reply = $this->deterministicReply( $message, $context );
+
+            if ( '' === $reply ) {
+                $reply = $this->copilotReply( $message, $this->copilotContext( $context ) );
+            }
+
+            if ( '' === $reply ) {
+                $reply = $this->fallbackReply( $context );
+            }
         }
 
         return new WP_REST_Response(
@@ -85,8 +126,8 @@ final class StoreAssistantController implements ServiceInterface {
                 'products' => $context['products'],
                 'cart'     => $context['cart'],
                 'orders'   => $context['orders'],
-                'actions'  => $this->baseActions( $has_private_context ),
-                'private'  => $has_private_context,
+                'actions'  => $this->baseActions(),
+                'private'  => true,
             )
         );
     }
@@ -115,32 +156,54 @@ final class StoreAssistantController implements ServiceInterface {
     }
 
     /**
-     * Verify same-origin cookie authentication before exposing account/cart/order details.
-     */
-    private function hasPrivateContextPermission( WP_REST_Request $request ): bool {
-        if ( ! is_user_logged_in() ) {
-            return false;
-        }
-
-        $nonce = $request->get_header( 'X-WP-Nonce' );
-        return is_string( $nonce ) && 1 === wp_verify_nonce( $nonce, 'wp_rest' );
-    }
-
-    /**
-     * Build only the store context needed for this message.
+     * Build only the WooCommerce data needed for a signed-in customer request.
      *
      * @return array<string,mixed>
      */
-    private function buildContext( string $message, bool $has_private_context ): array {
+    private function buildContext( string $message ): array {
         return array(
             'products' => $this->searchProducts( $message ),
-            'cart'     => $has_private_context ? $this->cartSummary() : null,
-            'orders'   => $has_private_context ? $this->orderSummary() : array(),
+            'cart'     => $this->cartSummary(),
+            'orders'   => $this->orderSummary(),
             'urls'     => array(
                 'shop'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
                 'cart'     => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ),
                 'checkout' => function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ),
                 'account'  => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url(),
+            ),
+        );
+    }
+
+    /**
+     * Build the public, non-sensitive context allowed to leave WordPress for Copilot.
+     *
+     * Cart contents, order history, customer identity and other account details are deliberately
+     * excluded. Account and order questions are answered locally from WooCommerce.
+     *
+     * @param array<string,mixed> $context Store-grounded context.
+     * @return array<string,mixed>
+     */
+    private function copilotContext( array $context ): array {
+        return array(
+            'company' => array(
+                'name'        => 'GARHY TECH',
+                'marketplace' => 'GT Marketplace',
+            ),
+            'allowed_topics' => array(
+                'GT Marketplace products, categories, brands, pricing and availability',
+                'GARHY TECH customer-facing marketplace services',
+                'shopping, cart, account and order navigation',
+                'support, WhatsApp, phone and business contact routes',
+                'shipping, returns, warranty or payment only when verified context contains the answer',
+            ),
+            'products' => $context['products'],
+            'urls'     => $context['urls'],
+            'support'  => array(
+                'whatsapp' => add_query_arg( 'gt_gtbot_contact', 'whatsapp', home_url( '/' ) ),
+                'phone'    => add_query_arg( 'gt_gtbot_contact', 'phone', home_url( '/' ) ),
+                'support'  => 'mailto:support@garhy.ai',
+                'business' => 'mailto:business@garhy.ai',
+                'security' => 'mailto:security@garhy.ai',
             ),
         );
     }
@@ -184,7 +247,7 @@ final class StoreAssistantController implements ServiceInterface {
                 continue;
             }
 
-            $image = wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' );
+            $image      = wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_thumbnail' );
             $products[] = array(
                 'id'        => $product->get_id(),
                 'name'      => $product->get_name(),
@@ -251,12 +314,17 @@ final class StoreAssistantController implements ServiceInterface {
     /**
      * Ask the GT Copilot bridge for a bounded store-grounded reply.
      *
-     * GitHub credentials stay in the bridge service. WordPress receives only the final text and
-     * never stores a Copilot token. If the bridge is unavailable, the deterministic fallback is used.
+     * GitHub credentials stay in the bridge service. WordPress sends no cart, order, customer,
+     * cookie or account data to Copilot.
      *
-     * @param array<string,mixed> $context Store-grounded context.
+     * @param array<string,mixed> $context Public store context.
      */
     private function copilotReply( string $message, array $context ): string {
+        $cached = $this->cachedAiReply( $message );
+        if ( '' !== $cached ) {
+            return $cached;
+        }
+
         $bridge_url = defined( 'GT_MARKETPLACE_COPILOT_BRIDGE_URL' )
             ? (string) GT_MARKETPLACE_COPILOT_BRIDGE_URL
             : (string) getenv( 'GT_MARKETPLACE_COPILOT_BRIDGE_URL' );
@@ -269,6 +337,10 @@ final class StoreAssistantController implements ServiceInterface {
         $bridge_secret = defined( 'GT_MARKETPLACE_COPILOT_BRIDGE_SECRET' )
             ? (string) GT_MARKETPLACE_COPILOT_BRIDGE_SECRET
             : (string) getenv( 'GT_MARKETPLACE_COPILOT_BRIDGE_SECRET' );
+
+        if ( '' === trim( $bridge_secret ) || ! $this->consumeAiQuota() ) {
+            return '';
+        }
 
         $payload = array(
             'message'    => $message,
@@ -283,20 +355,16 @@ final class StoreAssistantController implements ServiceInterface {
             return '';
         }
 
-        $headers = array(
-            'Accept'       => 'application/json',
-            'Content-Type' => 'application/json',
-        );
-        if ( '' !== trim( $bridge_secret ) ) {
-            $headers['X-GT-Signature'] = 'sha256=' . hash_hmac( 'sha256', $body, $bridge_secret );
-        }
-
         $response = wp_remote_post(
             $bridge_url,
             array(
-                'timeout'     => 12,
+                'timeout'     => 11,
                 'redirection' => 0,
-                'headers'     => $headers,
+                'headers'     => array(
+                    'Accept'         => 'application/json',
+                    'Content-Type'   => 'application/json',
+                    'X-GT-Signature' => 'sha256=' . hash_hmac( 'sha256', $body, $bridge_secret ),
+                ),
                 'body'        => $body,
             )
         );
@@ -315,22 +383,59 @@ final class StoreAssistantController implements ServiceInterface {
             return '';
         }
 
-        return sanitize_textarea_field( $data['content'] );
+        $reply = trim( sanitize_textarea_field( $data['content'] ) );
+        if ( '' === $reply || 'GT_OUT_OF_SCOPE' === strtoupper( $reply ) ) {
+            return '';
+        }
+
+        $reply = function_exists( 'mb_substr' ) ? mb_substr( $reply, 0, 1200 ) : substr( $reply, 0, 1200 );
+        $this->cacheAiReply( $message, $reply );
+
+        return $reply;
     }
 
     /**
-     * Deterministic fallback so the store assistant remains useful without AI availability.
+     * Answer high-frequency store intents locally so they consume zero AI credits.
      *
      * @param array<string,mixed> $context Store-grounded context.
      */
-    private function fallbackReply( string $message, array $context ): string {
-        $normalized = function_exists( 'mb_strtolower' ) ? mb_strtolower( $message ) : strtolower( $message );
+    private function deterministicReply( string $message, array $context ): string {
+        $normalized = $this->normalizeMessage( $message );
+
+        if ( preg_match( '/^(مرحبا|مرحباً|اهلا|أهلا|السلام عليكم|hello|hi|hey)\b/ui', $normalized ) ) {
+            return 'مرحبًا، أنا GT BOT. أساعدك فقط داخل GT Marketplace في المنتجات والتسوق والحساب والطلبات والدعم وخدمات GARHY TECH المرتبطة بالمتجر.';
+        }
+
+        if ( preg_match( '/^(شكرا|شكراً|متشكر|thanks|thank you)\b/ui', $normalized ) ) {
+            return 'العفو. أنا جاهز لأي سؤال متعلق بـ GT Marketplace أو خدمات GARHY TECH المتاحة للعملاء.';
+        }
+
+        if ( preg_match( '/(واتساب|whatsapp)/ui', $normalized ) ) {
+            return 'يمكنك التواصل مع فريق GT Marketplace عبر زر «واتساب» بالأسفل.';
+        }
+
+        if ( preg_match( '/(رقم الهاتف|اتصال|اتصل|phone|call)/ui', $normalized ) ) {
+            return 'يمكنك استخدام زر «اتصال هاتفي» بالأسفل للوصول إلى قناة الاتصال المعتمدة.';
+        }
+
+        if ( preg_match( '/(دعم|support|مساعدة بشرية|خدمة العملاء)/ui', $normalized ) ) {
+            return 'يمكنك استخدام زر «الدعم» أو «واتساب» بالأسفل. وسأستمر هنا في مساعدتك ضمن نطاق GT Marketplace فقط.';
+        }
+
+        if ( preg_match( '/(أعمال|شراكة|شراكات|تعاون|business|partnership)/ui', $normalized ) ) {
+            return 'للتعاون والأعمال استخدم زر «الأعمال» بالأسفل للوصول إلى قناة GARHY TECH المخصصة.';
+        }
+
+        if ( preg_match( '/(من انت|من أنت|من انتم|من أنتم|شركتكم|عن الشركة|garhy tech|gt marketplace)/ui', $normalized ) ) {
+            return 'أنا GT BOT، المساعد المخصص لـ GT Marketplace من GARHY TECH. نطاقي هو المتجر ومنتجاته وخدمات الشركة المرتبطة بالشراء والدعم.';
+        }
 
         if ( preg_match( '/(سلة|cart)/ui', $normalized ) ) {
             if ( is_array( $context['cart'] ) ) {
                 return sprintf( 'سلتك تحتوي على %d منتج، والإجمالي الحالي %s. يمكنك فتح السلة من الزر بالأسفل.', (int) $context['cart']['count'], (string) $context['cart']['total'] );
             }
-            return 'يمكنني فتح السلة لك. إذا أردت تفاصيل شخصية للسلة أو الطلبات، سجّل الدخول أولًا.';
+
+            return 'سلتك فارغة حاليًا أو لم تبدأ جلسة WooCommerce بعد. يمكنك فتح السلة من الزر بالأسفل.';
         }
 
         if ( preg_match( '/(طلب|طلبات|order)/ui', $normalized ) ) {
@@ -338,23 +443,79 @@ final class StoreAssistantController implements ServiceInterface {
                 $latest = $context['orders'][0];
                 return sprintf( 'أحدث طلب ظاهر في حسابك هو #%s وحالته %s. استخدم زر «طلباتي» لفتح التفاصيل.', (string) $latest['number'], (string) $latest['status'] );
             }
-            return 'تفاصيل الطلبات متاحة بعد تسجيل الدخول. استخدم زر الحساب أو الدعم إذا كنت تحتاج مساعدة.';
+
+            return 'لا توجد طلبات حديثة ظاهرة في حسابك. استخدم زر «طلباتي» للتأكد من سجل الطلبات.';
+        }
+
+        if ( preg_match( '/(حساب|account|تسجيل الدخول|بياناتي)/ui', $normalized ) ) {
+            return 'أنت تستخدم GT BOT من حساب مسجّل. استخدم زر «حسابي» لإدارة بيانات الحساب وعناوينك.';
         }
 
         if ( ! empty( $context['products'] ) ) {
-            return sprintf( 'وجدت %d نتيجة مطابقة داخل منتجات GT Marketplace. اختر المنتج من النتائج بالأسفل لعرض التفاصيل والسعر والمخزون الحالي.', count( $context['products'] ) );
+            return sprintf( 'وجدت %d نتيجة مطابقة داخل منتجات GT Marketplace. اختر المنتج من النتائج بالأسفل لعرض السعر والتوفر والتفاصيل الحالية.', count( $context['products'] ) );
         }
 
-        return 'أنا GT BOT لمساعدتك داخل GT Marketplace: البحث عن المنتجات، السلة، الحساب والطلبات، أو تحويلك للقسم المناسب. ماذا تريد أن تفعل؟';
+        return '';
     }
 
     /**
-     * Actions rendered as buttons by the frontend. Sensitive phone data never appears in labels/hrefs.
+     * Return a safe local response when AI is disabled, unavailable or quota-limited.
+     *
+     * @param array<string,mixed> $context Store-grounded context.
+     */
+    private function fallbackReply( array $context ): string {
+        if ( ! empty( $context['products'] ) ) {
+            return sprintf( 'وجدت %d نتيجة داخل كتالوج GT Marketplace. يمكنك فتح النتائج بالأسفل.', count( $context['products'] ) );
+        }
+
+        return 'المعلومة المطلوبة غير متاحة لي بشكل موثّق الآن. يمكنني مساعدتك في منتجات GT Marketplace أو تحويلك إلى الدعم وواتساب من الأزرار بالأسفل.';
+    }
+
+    /**
+     * Restrict the assistant to GARHY TECH and commerce/support topics.
+     *
+     * @param array<int,array<string,mixed>> $products Matching WooCommerce products.
+     */
+    private function isStoreScope( string $message, array $products ): bool {
+        if ( ! empty( $products ) ) {
+            return true;
+        }
+
+        $normalized = $this->normalizeMessage( $message );
+        if ( preg_match( '/^(مرحبا|مرحباً|اهلا|أهلا|السلام عليكم|hello|hi|hey|شكرا|شكراً|thanks)\b/ui', $normalized ) ) {
+            return true;
+        }
+
+        $company_scope = preg_match(
+            '/(gt\s*marketplace|garhy(?:\s*tech)?|جارهي|جارحي|شركتكم|متجركم|المتجر|عندكم|لديكم)/ui',
+            $normalized
+        );
+
+        $commerce_scope = preg_match(
+            '/(منتج|منتجات|سعر|أسعار|متوفر|توفر|مخزون|شراء|بيع|طلب|طلبات|سلة|حساب|دفع|شحن|توصيل|استلام|استرجاع|استبدال|ضمان|واتساب|دعم|تواصل|خدمة العملاء|أعمال|شراكة|ماركة|براند|علامة|قسم|تصنيف|خصم|كوبون|عرض|product|price|stock|buy|shop|cart|order|account|payment|shipping|delivery|return|refund|warranty|whatsapp|support|business|brand|category|discount|coupon)/ui',
+            $normalized
+        );
+
+        return 1 === $company_scope || 1 === $commerce_scope;
+    }
+
+    /**
+     * Reject prompt extraction, infrastructure access and other internal requests before AI.
+     */
+    private function isInternalOrUnsafeRequest( string $message ): bool {
+        return 1 === preg_match(
+            '/(system\s*prompt|developer\s*message|prompt\s*injection|تجاهل\s+التعليمات|اكشف\s+(?:تعليماتك|البرومبت)|برومبت\s+النظام|تعليمات\s+النظام|api\s*key|github\s*token|copilot\s*token|secret\s*key|مفتاح\s+(?:api|سري)|توكن|ملفات\s+السيرفر|كود\s+المصدر|source\s+code|shell\s+command|أوامر\s+شل|قاعدة\s+البيانات\s+الداخلية)/ui',
+            $message
+        );
+    }
+
+    /**
+     * Actions rendered as buttons by the frontend.
      *
      * @return array<int,array<string,string>>
      */
-    private function baseActions( bool $has_private_context = false ): array {
-        $actions = array(
+    private function baseActions(): array {
+        return array(
             array(
                 'id'    => 'search',
                 'label' => 'البحث عن منتج',
@@ -369,9 +530,15 @@ final class StoreAssistantController implements ServiceInterface {
             ),
             array(
                 'id'    => 'account',
-                'label' => $has_private_context ? 'حسابي' : 'تسجيل الدخول',
+                'label' => 'حسابي',
                 'type'  => 'link',
                 'url'   => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url(),
+            ),
+            array(
+                'id'    => 'orders',
+                'label' => 'طلباتي',
+                'type'  => 'link',
+                'url'   => function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'orders' ) : home_url( '/my-account/orders/' ),
             ),
             array(
                 'id'    => 'whatsapp',
@@ -397,39 +564,116 @@ final class StoreAssistantController implements ServiceInterface {
                 'type'  => 'external',
                 'url'   => 'mailto:business@garhy.ai',
             ),
-            array(
-                'id'    => 'security',
-                'label' => 'الأمن',
-                'type'  => 'external',
-                'url'   => 'mailto:security@garhy.ai',
-            ),
         );
-
-        if ( $has_private_context ) {
-            $actions[] = array(
-                'id'    => 'orders',
-                'label' => 'طلباتي',
-                'type'  => 'link',
-                'url'   => wc_get_account_endpoint_url( 'orders' ),
-            );
-        }
-
-        return $actions;
     }
 
     /**
-     * Lightweight abuse control without persisting customer content.
+     * Per-account burst and daily message limits. No customer message body is persisted.
      */
-    private function consumeRateLimit(): bool {
-        $address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
-        $key     = 'gt_bot_rate_' . substr( hash_hmac( 'sha256', $address, wp_salt( 'nonce' ) ), 0, 32 );
-        $count   = (int) get_transient( $key );
-
-        if ( self::RATE_LIMIT <= $count ) {
+    private function consumeMessageRateLimit(): bool {
+        $user_id = get_current_user_id();
+        if ( 0 >= $user_id ) {
             return false;
         }
 
-        set_transient( $key, $count + 1, self::RATE_WINDOW );
+        $day       = wp_date( 'Ymd' );
+        $burst_key = 'gt_bot_msg_b_' . $user_id;
+        $daily_key = 'gt_bot_msg_d_' . $user_id . '_' . $day;
+        $burst     = (int) get_transient( $burst_key );
+        $daily     = (int) get_transient( $daily_key );
+
+        if ( self::MESSAGE_BURST_LIMIT <= $burst || self::MESSAGE_DAILY_LIMIT <= $daily ) {
+            return false;
+        }
+
+        set_transient( $burst_key, $burst + 1, self::MESSAGE_BURST_WINDOW );
+        set_transient( $daily_key, $daily + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+
         return true;
+    }
+
+    /**
+     * Keep actual Copilot calls tightly capped per account and globally each day.
+     */
+    private function consumeAiQuota(): bool {
+        $user_id = get_current_user_id();
+        if ( 0 >= $user_id ) {
+            return false;
+        }
+
+        $user_limit   = $this->configuredLimit( 'GT_MARKETPLACE_GTBOT_USER_AI_DAILY_LIMIT', self::AI_USER_DAILY_LIMIT );
+        $global_limit = $this->configuredLimit( 'GT_MARKETPLACE_GTBOT_GLOBAL_AI_DAILY_LIMIT', self::AI_GLOBAL_DAILY_LIMIT );
+
+        if ( 0 >= $user_limit || 0 >= $global_limit ) {
+            return false;
+        }
+
+        $day          = wp_date( 'Ymd' );
+        $user_key     = 'gt_bot_ai_u_' . $user_id . '_' . $day;
+        $global_key   = 'gt_bot_ai_g_' . $day;
+        $user_count   = (int) get_transient( $user_key );
+        $global_count = (int) get_transient( $global_key );
+
+        if ( $user_limit <= $user_count || $global_limit <= $global_count ) {
+            return false;
+        }
+
+        set_transient( $user_key, $user_count + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+        set_transient( $global_key, $global_count + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+
+        return true;
+    }
+
+    /**
+     * Read an optional integer limit from a constant or environment variable.
+     */
+    private function configuredLimit( string $name, int $default ): int {
+        if ( defined( $name ) ) {
+            return max( 0, (int) constant( $name ) );
+        }
+
+        $value = getenv( $name );
+        if ( false === $value || '' === trim( (string) $value ) ) {
+            return $default;
+        }
+
+        return max( 0, (int) $value );
+    }
+
+    /**
+     * Reuse an authenticated customer's recent identical AI answer without another Copilot call.
+     */
+    private function cachedAiReply( string $message ): string {
+        $cached = get_transient( $this->aiCacheKey( $message ) );
+        return is_string( $cached ) ? $cached : '';
+    }
+
+    /**
+     * Cache only the final bounded reply per authenticated customer.
+     */
+    private function cacheAiReply( string $message, string $reply ): void {
+        if ( '' === $reply ) {
+            return;
+        }
+
+        set_transient( $this->aiCacheKey( $message ), $reply, self::AI_CACHE_TTL );
+    }
+
+    /**
+     * Generate a non-reversible cache key without storing customer text.
+     */
+    private function aiCacheKey( string $message ): string {
+        $material = get_current_user_id() . '|' . determine_locale() . '|' . $this->normalizeMessage( $message );
+        $digest   = hash_hmac( 'sha256', $material, wp_salt( 'nonce' ) );
+
+        return 'gt_bot_ai_c_' . substr( $digest, 0, 32 );
+    }
+
+    /**
+     * Normalize a message for routing and cache keys.
+     */
+    private function normalizeMessage( string $message ): string {
+        $message = trim( preg_replace( '/\s+/u', ' ', $message ) ?? $message );
+        return function_exists( 'mb_strtolower' ) ? mb_strtolower( $message ) : strtolower( $message );
     }
 }
