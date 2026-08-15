@@ -17,7 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string,mixed>
  */
 function gt_marketplace_gtbot_config(): array {
-    $default_endpoint = class_exists( 'GarhyTech\\Marketplace\\Api\\StoreAssistantController' )
+    $authenticated = is_user_logged_in();
+    $default_endpoint = $authenticated && class_exists( 'GarhyTech\\Marketplace\\Api\\StoreAssistantController' )
         ? rest_url( 'gt-marketplace/v1/assistant' )
         : '';
 
@@ -27,56 +28,69 @@ function gt_marketplace_gtbot_config(): array {
      * @param string $endpoint HTTPS/first-party endpoint URL.
      */
     $assistant_endpoint = (string) apply_filters( 'gt_marketplace_gtbot_endpoint', $default_endpoint );
-    $assistant_endpoint = '' !== $assistant_endpoint ? esc_url_raw( $assistant_endpoint ) : '';
+    $assistant_endpoint = $authenticated && '' !== $assistant_endpoint ? esc_url_raw( $assistant_endpoint ) : '';
 
-    $cart_url = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
+    $cart_url    = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
     $account_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
-    $routes = array(
-        array(
-            'type'  => 'focus-search',
-            'label' => __( 'البحث عن منتج', 'gt-marketplace-theme' ),
-        ),
-        array(
-            'type'  => 'internal',
-            'label' => __( 'السلة', 'gt-marketplace-theme' ),
-            'url'   => $cart_url,
-        ),
-        array(
-            'type'  => 'internal',
-            'label' => __( 'الحساب', 'gt-marketplace-theme' ),
-            'url'   => $account_url,
-        ),
-    );
+    $routes      = array();
 
-    if ( is_user_logged_in() && function_exists( 'wc_get_account_endpoint_url' ) ) {
-        $orders_url = wc_get_account_endpoint_url( 'orders' );
-        if ( is_string( $orders_url ) && '' !== $orders_url ) {
-            $routes[] = array(
+    if ( $authenticated ) {
+        $routes = array(
+            array(
+                'type'  => 'focus-search',
+                'label' => __( 'البحث عن منتج', 'gt-marketplace-theme' ),
+            ),
+            array(
                 'type'  => 'internal',
-                'label' => __( 'طلباتي', 'gt-marketplace-theme' ),
-                'url'   => $orders_url,
-            );
+                'label' => __( 'السلة', 'gt-marketplace-theme' ),
+                'url'   => $cart_url,
+            ),
+            array(
+                'type'  => 'internal',
+                'label' => __( 'حسابي', 'gt-marketplace-theme' ),
+                'url'   => $account_url,
+            ),
+        );
+
+        if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
+            $orders_url = wc_get_account_endpoint_url( 'orders' );
+            if ( is_string( $orders_url ) && '' !== $orders_url ) {
+                $routes[] = array(
+                    'type'  => 'internal',
+                    'label' => __( 'طلباتي', 'gt-marketplace-theme' ),
+                    'url'   => $orders_url,
+                );
+            }
         }
+    } else {
+        $routes[] = array(
+            'type'  => 'internal',
+            'label' => __( 'تسجيل الدخول / إنشاء حساب', 'gt-marketplace-theme' ),
+            'url'   => $account_url,
+        );
     }
 
     /**
-     * Add verified human-support/escalation destinations (sales, returns,
-     * technical support, partnerships, WhatsApp, phone, etc.).
-     * No destination is rendered until an integration supplies a real URL.
+     * Add verified human-support/escalation destinations only inside an authenticated session.
      *
      * @param array<int,array<string,string>> $routes Support routes.
      */
-    $support_routes = apply_filters( 'gt_marketplace_gtbot_support_routes', array() );
+    $support_routes = $authenticated
+        ? apply_filters( 'gt_marketplace_gtbot_support_routes', array() )
+        : array();
+
     if ( is_array( $support_routes ) ) {
         foreach ( $support_routes as $route ) {
             if ( ! is_array( $route ) ) {
                 continue;
             }
+
             $label = sanitize_text_field( (string) ( $route['label'] ?? '' ) );
-            $url = esc_url_raw( (string) ( $route['url'] ?? '' ) );
+            $url   = esc_url_raw( (string) ( $route['url'] ?? '' ) );
             if ( '' === $label || '' === $url ) {
                 continue;
             }
+
             $routes[] = array(
                 'type'  => sanitize_key( (string) ( $route['type'] ?? 'external' ) ),
                 'label' => $label,
@@ -85,30 +99,34 @@ function gt_marketplace_gtbot_config(): array {
         }
     }
 
-    $products_endpoint = class_exists( 'WooCommerce' ) ? rest_url( 'wc/store/v1/products' ) : '';
-    $categories_endpoint = class_exists( 'WooCommerce' ) ? rest_url( 'wc/store/v1/products/categories' ) : '';
+    $products_endpoint = $authenticated && class_exists( 'WooCommerce' ) ? rest_url( 'wc/store/v1/products' ) : '';
+    $categories_endpoint = $authenticated && class_exists( 'WooCommerce' ) ? rest_url( 'wc/store/v1/products/categories' ) : '';
 
     return array(
-        'endpoint'  => $assistant_endpoint,
-        'nonce'     => wp_create_nonce( 'wp_rest' ),
-        'locale'    => determine_locale(),
-        'adapters'  => array(
+        'authenticated' => $authenticated,
+        'endpoint'      => $assistant_endpoint,
+        'nonce'         => $authenticated ? wp_create_nonce( 'wp_rest' ) : '',
+        'locale'        => determine_locale(),
+        'accountUrl'    => esc_url_raw( (string) $account_url ),
+        'adapters'      => array(
             'assistant'  => $assistant_endpoint,
             'products'   => '' !== $products_endpoint ? esc_url_raw( $products_endpoint ) : '',
             'categories' => '' !== $categories_endpoint ? esc_url_raw( $categories_endpoint ) : '',
         ),
-        'routes'    => $routes,
-        'capabilities' => array(
-            'assistant'  => '' !== $assistant_endpoint,
-            'products'   => '' !== $products_endpoint,
-            'categories' => '' !== $categories_endpoint,
-            'orders'     => is_user_logged_in() && function_exists( 'wc_get_account_endpoint_url' ),
-            'support'    => is_array( $support_routes ) && array() !== $support_routes,
+        'routes'        => $routes,
+        'capabilities'  => array(
+            'assistant'  => $authenticated && '' !== $assistant_endpoint,
+            'products'   => $authenticated && '' !== $products_endpoint,
+            'categories' => $authenticated && '' !== $categories_endpoint,
+            'orders'     => $authenticated && function_exists( 'wc_get_account_endpoint_url' ),
+            'support'    => $authenticated && is_array( $support_routes ) && array() !== $support_routes,
         ),
-        'labels' => array(
-            'offline' => __( 'خدمة المحادثة الذكية غير موصولة بعد. يمكنني البحث في المنتجات الحقيقية أو نقلك إلى المسار المناسب.', 'gt-marketplace-theme' ),
-            'searching' => __( 'جاري البحث في كتالوج المتجر…', 'gt-marketplace-theme' ),
-            'noProducts' => __( 'لم أجد منتجات مطابقة في الكتالوج الحالي.', 'gt-marketplace-theme' ),
+        'labels'        => array(
+            'loginRequired' => __( 'GT BOT متاح لأعضاء GT Marketplace فقط. سجّل الدخول أو أنشئ حسابًا أولًا لاستخدام المساعد.', 'gt-marketplace-theme' ),
+            'scopeNotice'   => __( 'GT BOT مخصص لأسئلة GARHY TECH وGT Marketplace والمنتجات والطلبات والدعم فقط.', 'gt-marketplace-theme' ),
+            'offline'       => __( 'المساعد الذكي غير متاح الآن. ما زالت مسارات المتجر والدعم متاحة داخل حسابك.', 'gt-marketplace-theme' ),
+            'searching'     => __( 'جاري مراجعة بيانات GT Marketplace…', 'gt-marketplace-theme' ),
+            'noProducts'    => __( 'لم أجد منتجات مطابقة في الكتالوج الحالي.', 'gt-marketplace-theme' ),
         ),
     );
 }
@@ -155,7 +173,8 @@ function gt_marketplace_render_gtbot(): void {
         return;
     }
 
-    $config = gt_marketplace_gtbot_config();
+    $config        = gt_marketplace_gtbot_config();
+    $authenticated = ! empty( $config['authenticated'] );
     $launcher_image = function_exists( 'gt_marketplace_reference_asset_url' )
         ? gt_marketplace_reference_asset_url( 'bot_float' )
         : '';
@@ -172,7 +191,7 @@ function gt_marketplace_render_gtbot(): void {
 
     $dialog_id = 'gt-bot-dialog';
     ?>
-    <aside class="gt-bot" data-gt-bot>
+    <aside class="gt-bot" data-gt-bot data-gt-bot-authenticated="<?php echo $authenticated ? 'true' : 'false'; ?>">
         <button
             class="gt-bot__launcher"
             type="button"
@@ -211,11 +230,18 @@ function gt_marketplace_render_gtbot(): void {
 
             <div class="gt-bot__conversation" data-gt-bot-conversation aria-live="polite">
                 <div class="gt-bot__message gt-bot__message--assistant">
-                    <p><?php echo esc_html__( 'مرحبًا، أنا GT BOT. أبحث في منتجات المتجر وأوفر مسارات سريعة للحساب والطلبات والدعم المتصل فعليًا.', 'gt-marketplace-theme' ); ?></p>
+                    <?php if ( $authenticated ) : ?>
+                        <p><?php echo esc_html( (string) $config['labels']['scopeNotice'] ); ?></p>
+                    <?php else : ?>
+                        <p><?php echo esc_html( (string) $config['labels']['loginRequired'] ); ?></p>
+                    <?php endif; ?>
                 </div>
             </div>
 
-            <div class="gt-bot__products" data-gt-bot-products hidden></div>
+            <?php if ( $authenticated ) : ?>
+                <div class="gt-bot__products" data-gt-bot-products hidden></div>
+            <?php endif; ?>
+
             <div class="gt-bot__actions" data-gt-bot-actions>
                 <?php foreach ( $config['routes'] as $route ) : ?>
                     <?php if ( 'focus-search' === ( $route['type'] ?? '' ) ) : ?>
@@ -226,19 +252,21 @@ function gt_marketplace_render_gtbot(): void {
                 <?php endforeach; ?>
             </div>
 
-            <form class="gt-bot__composer" data-gt-bot-form>
-                <label class="screen-reader-text" for="gt-bot-input"><?php echo esc_html__( 'اكتب رسالتك إلى GT BOT', 'gt-marketplace-theme' ); ?></label>
-                <input
-                    id="gt-bot-input"
-                    type="text"
-                    name="message"
-                    maxlength="500"
-                    autocomplete="off"
-                    placeholder="<?php echo esc_attr__( 'ابحث عن منتج أو اسأل عن مسار خدمة...', 'gt-marketplace-theme' ); ?>"
-                    data-gt-bot-input
-                >
-                <button type="submit" data-gt-bot-submit><?php echo esc_html__( 'إرسال', 'gt-marketplace-theme' ); ?></button>
-            </form>
+            <?php if ( $authenticated ) : ?>
+                <form class="gt-bot__composer" data-gt-bot-form>
+                    <label class="screen-reader-text" for="gt-bot-input"><?php echo esc_html__( 'اكتب رسالتك إلى GT BOT', 'gt-marketplace-theme' ); ?></label>
+                    <input
+                        id="gt-bot-input"
+                        type="text"
+                        name="message"
+                        maxlength="360"
+                        autocomplete="off"
+                        placeholder="<?php echo esc_attr__( 'اسأل عن GT Marketplace أو منتجاته وخدماته...', 'gt-marketplace-theme' ); ?>"
+                        data-gt-bot-input
+                    >
+                    <button type="submit" data-gt-bot-submit><?php echo esc_html__( 'إرسال', 'gt-marketplace-theme' ); ?></button>
+                </form>
+            <?php endif; ?>
         </section>
     </aside>
     <?php
