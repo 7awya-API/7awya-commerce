@@ -8,10 +8,7 @@ const PORT = Number.parseInt(process.env.GT_COPILOT_PORT || '8787', 10);
 const BRIDGE_SECRET = process.env.GT_COPILOT_BRIDGE_SECRET || '';
 const COPILOT_TOKEN = process.env.COPILOT_GITHUB_TOKEN || '';
 const MODEL = process.env.GT_COPILOT_MODEL || 'claude-haiku-4.5';
-const MAX_AI_CREDITS = Number.parseInt(
-  process.env.GT_COPILOT_MAX_AI_CREDITS || '35',
-  10,
-);
+const MAX_AI_CREDITS = Number.parseInt(process.env.GT_COPILOT_MAX_AI_CREDITS || '35', 10);
 const MAX_BODY_BYTES = 24 * 1024;
 const MAX_ACTIVE_REQUESTS = 1;
 const REQUEST_TTL_SECONDS = 60;
@@ -111,9 +108,7 @@ function buildPrompt(message, context, locale) {
 function runCopilot(prompt) {
   return new Promise((resolve, reject) => {
     const aiCreditLimit =
-      Number.isFinite(MAX_AI_CREDITS) && MAX_AI_CREDITS > 0
-        ? MAX_AI_CREDITS
-        : 35;
+      Number.isFinite(MAX_AI_CREDITS) && MAX_AI_CREDITS > 0 ? MAX_AI_CREDITS : 35;
     const args = [
       '-p',
       prompt,
@@ -246,14 +241,11 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  const message =
-    typeof payload.message === 'string' ? payload.message.trim() : '';
+  const message = typeof payload.message === 'string' ? payload.message.trim() : '';
   const timestamp = Number(payload.timestamp || 0);
   const requestId = payload.request_id;
-  const context =
-    payload.context && typeof payload.context === 'object' ? payload.context : {};
-  const locale =
-    typeof payload.locale === 'string' ? payload.locale.slice(0, 32) : '';
+  const context = payload.context && typeof payload.context === 'object' ? payload.context : {};
+  const locale = typeof payload.locale === 'string' ? payload.locale.slice(0, 32) : '';
   const now = Math.floor(Date.now() / 1000);
 
   if (!message || message.length > MAX_MESSAGE_LENGTH) {
@@ -261,10 +253,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (
-    !Number.isFinite(timestamp) ||
-    Math.abs(now - timestamp) > REQUEST_TTL_SECONDS
-  ) {
+  if (!Number.isFinite(timestamp) || Math.abs(now - timestamp) > REQUEST_TTL_SECONDS) {
     sendJson(response, 401, { error: 'stale_request' });
     return;
   }
