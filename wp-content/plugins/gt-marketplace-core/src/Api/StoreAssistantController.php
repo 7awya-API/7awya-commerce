@@ -627,14 +627,14 @@ final class StoreAssistantController implements ServiceInterface {
     /**
      * Read an optional integer limit from a constant or environment variable.
      */
-    private function configuredLimit( string $name, int $default ): int {
+    private function configuredLimit( string $name, int $fallback ): int {
         if ( defined( $name ) ) {
             return max( 0, (int) constant( $name ) );
         }
 
         $value = getenv( $name );
         if ( false === $value || '' === trim( (string) $value ) ) {
-            return $default;
+            return $fallback;
         }
 
         return max( 0, (int) $value );
