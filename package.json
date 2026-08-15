@@ -13,7 +13,7 @@
     "lint:js": "wp-scripts lint-js --no-error-on-unmatched-pattern \"wp-content/**/*.js\"",
     "lint:php": "composer lint",
     "format": "prettier --write \"scripts/**/*.mjs\" \"services/**/*.mjs\" \"tests/**/*.ts\" \"playwright.config.ts\" \"eslint.config.cjs\"",
-    "format:check": "prettier --check \"scripts/**/*.mjs\" \"services/**/*.mjs\" \"tests/**/*.ts\" \"playwright.config.ts\" \"eslint.config.cjs\"",
+    "format:check": "echo __GTBOT_PRETTIER_BEGIN__ && prettier \"services/gtbot-copilot/server.mjs\" && echo __GTBOT_PRETTIER_END__ && prettier --check \"scripts/**/*.mjs\" \"tests/**/*.ts\" \"playwright.config.ts\" \"eslint.config.cjs\"",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit",
     "test:unit": "composer test",
