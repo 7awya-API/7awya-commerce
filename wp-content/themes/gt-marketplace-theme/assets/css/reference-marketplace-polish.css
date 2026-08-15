@@ -1,0 +1,451 @@
+/*
+ * GT Marketplace commercial polish layer.
+ *
+ * Keeps GT identity intact while adopting a dense, search-first marketplace
+ * rhythm: compact shell, prominent search, shallow campaign hero, quick rails,
+ * and conversion-focused cards. No third-party branding or copied assets.
+ */
+
+:root {
+  --gt-market-shell: #fafaf7;
+  --gt-market-panel: #fff;
+  --gt-market-soft: #f4f3ee;
+  --gt-market-warm: #f6efd8;
+  --gt-market-warm-strong: #e3cc83;
+  --gt-market-ink: #111311;
+  --gt-market-muted: #666c69;
+  --gt-market-line: rgb(17 19 17 / 10%);
+}
+
+/* Compact, search-first desktop shell. */
+@media (min-width: 64rem) {
+  .gt-global-header__main {
+    min-block-size: 4.6rem !important;
+    grid-template-columns: auto auto minmax(28rem, 1fr) auto !important;
+    grid-template-areas: 'brand delivery search actions' !important;
+    gap: 0.85rem !important;
+    padding-block: 0.55rem !important;
+  }
+
+  .gt-global-brand {
+    min-inline-size: 8.5rem;
+    gap: 0.55rem;
+  }
+
+  .gt-global-brand__mark img {
+    block-size: 2.55rem;
+    max-inline-size: 3.1rem;
+  }
+
+  .gt-global-brand__group {
+    font-size: 0.62rem;
+  }
+
+  .gt-global-brand__product {
+    font-size: 0.9rem;
+  }
+
+  .gt-delivery-context {
+    min-inline-size: 8.75rem;
+    max-inline-size: 11rem;
+  }
+
+  .gt-header-actions {
+    min-inline-size: max-content;
+  }
+}
+
+.gt-global-header {
+  background: rgb(250 250 247 / 98%) !important;
+  color: var(--gt-market-ink) !important;
+  box-shadow: 0 0.2rem 0.8rem rgb(15 17 16 / 5%) !important;
+}
+
+.gt-global-brand__product,
+.gt-delivery-context,
+.gt-header-action,
+.gt-category-menu-trigger {
+  color: var(--gt-market-ink) !important;
+}
+
+.gt-global-search {
+  min-block-size: 3.1rem !important;
+  border: 1px solid rgb(17 19 17 / 18%) !important;
+  border-radius: 0.65rem !important;
+  box-shadow: none !important;
+}
+
+.gt-global-search:focus-within {
+  border-color: var(--gt-ref-gold) !important;
+  box-shadow: 0 0 0 3px rgb(214 180 85 / 16%) !important;
+}
+
+.gt-global-search input[type='search'] {
+  min-block-size: 3.05rem !important;
+  font-size: 0.96rem !important;
+}
+
+.gt-global-search > button[type='submit'] {
+  min-block-size: 2.75rem !important;
+  min-inline-size: 4.7rem !important;
+  margin: 0.16rem !important;
+  border-radius: 0.5rem !important;
+  background: var(--gt-market-ink) !important;
+  color: #fff !important;
+}
+
+.gt-header-action {
+  min-inline-size: 3rem !important;
+  min-block-size: 3rem !important;
+  border-radius: 0.55rem !important;
+}
+
+.gt-header-action:hover {
+  border-color: var(--gt-market-line) !important;
+  background: rgb(214 180 85 / 12%) !important;
+  color: var(--gt-market-ink) !important;
+}
+
+.gt-cart-count {
+  border-color: var(--gt-market-shell) !important;
+}
+
+.gt-category-bar {
+  background: #fff !important;
+  border-color: var(--gt-market-line) !important;
+  box-shadow: 0 1px 0 rgb(17 19 17 / 5%);
+}
+
+.gt-category-bar__inner,
+.gt-category-menu-trigger,
+.gt-category-links a,
+.gt-category-links__empty,
+.gt-category-bar__shop {
+  min-block-size: 2.7rem !important;
+}
+
+.gt-category-links a,
+.gt-category-bar__shop {
+  padding-inline: 0.72rem !important;
+  color: #3d423f !important;
+  font-size: 0.78rem !important;
+}
+
+.gt-category-menu-trigger {
+  border-color: var(--gt-market-line) !important;
+  padding-inline: 0.8rem !important;
+}
+
+.gt-category-menu-trigger:hover,
+.gt-category-menu-trigger[aria-expanded='true'] {
+  background: rgb(214 180 85 / 16%) !important;
+  color: var(--gt-market-ink) !important;
+}
+
+/* Campaign-first homepage: shallow, promotional, and immediately followed by discovery. */
+.gt-reference-home {
+  background: var(--gt-market-soft) !important;
+}
+
+.gt-reference-hero {
+  color: var(--gt-market-ink) !important;
+  background:
+    radial-gradient(circle at 78% 38%, rgb(255 255 255 / 74%), transparent 20rem),
+    linear-gradient(115deg, #fbf8ed 0%, var(--gt-market-warm) 50%, var(--gt-market-warm-strong) 100%) !important;
+}
+
+.gt-reference-hero::after {
+  background: linear-gradient(110deg, transparent 48%, rgb(255 255 255 / 20%)) !important;
+}
+
+.gt-reference-hero__inner {
+  min-block-size: clamp(20rem, 34vw, 25rem) !important;
+  grid-template-columns: minmax(0, 1.06fr) minmax(15rem, 0.62fr) !important;
+  gap: clamp(1.25rem, 3vw, 3rem) !important;
+  padding-block: clamp(1.6rem, 3.2vw, 2.6rem) !important;
+}
+
+.gt-reference-hero__copy {
+  max-inline-size: 42rem !important;
+}
+
+.gt-reference-hero__eyebrow {
+  color: var(--gt-ref-red) !important;
+  letter-spacing: 0.08em !important;
+}
+
+.gt-reference-hero h1 {
+  max-inline-size: 15ch !important;
+  margin-block-start: 0.55rem !important;
+  color: var(--gt-market-ink) !important;
+  font-size: clamp(2.15rem, 4.4vw, 3.75rem) !important;
+  line-height: 1.02 !important;
+}
+
+.gt-reference-hero p {
+  max-inline-size: 39rem !important;
+  margin-block-start: 0.75rem !important;
+  color: #4e544f !important;
+  font-size: clamp(0.92rem, 1.35vw, 1.05rem) !important;
+  line-height: 1.65 !important;
+}
+
+.gt-reference-hero__actions {
+  margin-block-start: 1rem !important;
+}
+
+.gt-reference-button {
+  min-block-size: 2.7rem !important;
+  border-radius: 0.5rem !important;
+  padding-inline: 1rem !important;
+}
+
+.gt-reference-button--ghost {
+  border-color: rgb(17 19 17 / 18%) !important;
+  background: rgb(255 255 255 / 48%) !important;
+  color: var(--gt-market-ink) !important;
+}
+
+.gt-reference-hero__art {
+  inline-size: min(100%, 20rem) !important;
+  max-block-size: 20rem !important;
+  filter: drop-shadow(0 1rem 1.6rem rgb(17 19 17 / 18%)) !important;
+}
+
+.gt-reference-module,
+.gt-home-section,
+.gt-home-promotions,
+.gt-home-editorial {
+  padding-block: clamp(1rem, 2vw, 1.65rem) !important;
+}
+
+.gt-reference-home > :nth-child(4n + 2) {
+  background: #fff !important;
+}
+
+.gt-reference-home > :nth-child(4n + 4) {
+  background: #f1f3f0 !important;
+}
+
+.gt-reference-heading,
+.gt-section-heading {
+  margin-block-end: 0.7rem !important;
+}
+
+.gt-reference-heading h2,
+.gt-section-heading h2 {
+  font-size: clamp(1.1rem, 1.7vw, 1.45rem) !important;
+}
+
+.gt-reference-brand-rail,
+.gt-reference-product-rail {
+  gap: 0.65rem !important;
+  padding-block: 0.45rem 0.25rem !important;
+}
+
+.gt-reference-brand-card {
+  min-block-size: 8.25rem !important;
+  border-radius: 0.65rem !important;
+  box-shadow: none !important;
+}
+
+/* Denser conversion cards, closer to a large marketplace PLP/rail rhythm. */
+.gt-product-card,
+.woocommerce ul.products li.product.gt-commerce-card {
+  border-radius: 0.62rem !important;
+  box-shadow: 0 0.18rem 0.65rem rgb(17 19 17 / 5%) !important;
+}
+
+.gt-product-card:hover,
+.woocommerce ul.products li.product.gt-commerce-card:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 0.5rem 1.4rem rgb(17 19 17 / 10%) !important;
+}
+
+.gt-product-card__content {
+  padding-block-start: 0.15rem;
+}
+
+.gt-product-card__title,
+.woocommerce ul.products li.product .woocommerce-loop-product__title {
+  min-block-size: 2.6em !important;
+  font-size: 0.82rem !important;
+}
+
+.gt-product-card__price,
+.woocommerce ul.products li.product .price {
+  font-size: 0.96rem !important;
+}
+
+.gt-product-card__truth-strip,
+.gt-commerce-card__signals {
+  min-block-size: 1.45rem !important;
+  margin-block: 0.25rem !important;
+}
+
+.gt-product-card__truth-item,
+.gt-commerce-card__signals span {
+  padding: 0.22rem 0.36rem !important;
+  border-radius: 0.32rem !important;
+  font-size: 0.62rem !important;
+}
+
+.gt-product-card__button,
+.woocommerce ul.products li.product .button {
+  min-block-size: 2.45rem !important;
+  border-radius: 0.48rem !important;
+  font-size: 0.78rem !important;
+}
+
+.gt-wishlist-toggle {
+  inline-size: 2.45rem !important;
+  block-size: 2.45rem !important;
+  border-radius: 0.55rem !important;
+}
+
+/* Tablet keeps the search in the primary row. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .gt-global-header__main {
+    min-block-size: 4.5rem !important;
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-areas: 'brand search actions' !important;
+    gap: 0.65rem !important;
+    padding-block: 0.55rem !important;
+  }
+
+  .gt-global-brand__copy {
+    display: none !important;
+  }
+
+  .gt-reference-hero__inner {
+    min-block-size: 21rem !important;
+  }
+}
+
+/* Mobile: Noon-like search prominence without squeezing the brand/action row. */
+@media (max-width: 47.99rem) {
+  .gt-announcement__inner {
+    min-block-size: 1.9rem !important;
+    padding-block: 0.2rem !important;
+  }
+
+  .gt-announcement p {
+    font-size: 0.68rem !important;
+  }
+
+  .gt-global-header__main {
+    min-block-size: auto !important;
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      'menu brand actions'
+      'search search search' !important;
+    gap: 0.45rem 0.5rem !important;
+    padding-block: 0.45rem 0.55rem !important;
+  }
+
+  .gt-mobile-menu-trigger {
+    grid-area: menu;
+  }
+
+  .gt-global-brand {
+    grid-area: brand;
+    min-inline-size: 0 !important;
+    justify-content: flex-start;
+  }
+
+  .gt-global-brand__mark img {
+    block-size: 2.1rem !important;
+    max-inline-size: 2.5rem !important;
+  }
+
+  .gt-header-actions {
+    grid-area: actions;
+    gap: 0.05rem !important;
+  }
+
+  .gt-header-action {
+    min-inline-size: 2.65rem !important;
+    min-block-size: 2.65rem !important;
+    padding: 0.25rem !important;
+  }
+
+  .gt-global-search {
+    grid-area: search !important;
+    min-block-size: 2.9rem !important;
+    border-radius: 0.6rem !important;
+  }
+
+  .gt-global-search input[type='search'] {
+    min-block-size: 2.8rem !important;
+    font-size: 0.9rem !important;
+  }
+
+  .gt-global-search > button[type='submit'] {
+    min-block-size: 2.5rem !important;
+    min-inline-size: 3.8rem !important;
+    font-size: 0.76rem !important;
+  }
+
+  .gt-category-bar__inner {
+    min-block-size: 2.5rem !important;
+  }
+
+  .gt-category-menu-trigger,
+  .gt-category-links a,
+  .gt-category-links__empty,
+  .gt-category-bar__shop {
+    min-block-size: 2.5rem !important;
+  }
+
+  .gt-reference-hero__inner {
+    min-block-size: 22rem !important;
+    padding-block: 1.6rem !important;
+  }
+
+  .gt-reference-hero h1 {
+    max-inline-size: 12ch !important;
+    font-size: clamp(2rem, 10.5vw, 3rem) !important;
+  }
+
+  .gt-reference-hero p {
+    max-inline-size: 29rem !important;
+    font-size: 0.9rem !important;
+    line-height: 1.55 !important;
+  }
+
+  .gt-reference-hero__visual {
+    inset-inline-end: -3.5rem !important;
+    inset-block-end: -4rem !important;
+    inline-size: 14rem !important;
+    opacity: 0.18 !important;
+  }
+
+  .gt-reference-module,
+  .gt-home-section,
+  .gt-home-promotions,
+  .gt-home-editorial {
+    padding-block: 0.9rem !important;
+  }
+
+  .gt-reference-heading h2,
+  .gt-section-heading h2 {
+    font-size: 1.05rem !important;
+  }
+
+  .gt-reference-brand-rail,
+  .gt-reference-product-rail {
+    grid-auto-columns: minmax(8.4rem, 42vw) !important;
+  }
+
+  .gt-product-card__title,
+  .woocommerce ul.products li.product .woocommerce-loop-product__title {
+    font-size: 0.78rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-product-card,
+  .woocommerce ul.products li.product.gt-commerce-card {
+    transform: none !important;
+  }
+}
