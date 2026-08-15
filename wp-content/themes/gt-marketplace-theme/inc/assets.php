@@ -143,6 +143,23 @@ function gt_marketplace_theme_assets(): void {
             $woocommerce_dependencies[] = 'gt-marketplace-homepage';
             $woocommerce_dependencies[] = 'gt-marketplace-homepage-discovery';
 
+            $ajax_url = class_exists( 'WC_AJAX' )
+                ? WC_AJAX::get_endpoint( 'add_to_cart' )
+                : add_query_arg( 'wc-ajax', 'add_to_cart', home_url( '/' ) );
+            $cart_url = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
+
+            wp_add_inline_script(
+                'gt-marketplace-homepage',
+                'window.GT_HOMEPAGE_COMMERCE = ' . wp_json_encode(
+                    array(
+                        'ajaxUrl'       => $ajax_url,
+                        'cartUrl'       => $cart_url,
+                        'viewCartLabel' => __( 'View cart', 'woocommerce' ),
+                    )
+                ) . ';',
+                'before'
+            );
+
             if ( wp_script_is( 'wc-add-to-cart', 'registered' ) ) {
                 wp_enqueue_script( 'wc-add-to-cart' );
             }
