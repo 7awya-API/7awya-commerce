@@ -53,6 +53,16 @@ function gt_marketplace_reference_ui_assets(): void {
         $polish_version
     );
 
+    $polish_fixes_path    = get_theme_file_path( 'assets/css/reference-marketplace-polish-fixes.css' );
+    $polish_fixes_version = is_file( $polish_fixes_path ) ? (string) filemtime( $polish_fixes_path ) : $version;
+
+    wp_enqueue_style(
+        'gt-marketplace-reference-marketplace-polish-fixes',
+        get_theme_file_uri( 'assets/css/reference-marketplace-polish-fixes.css' ),
+        array( 'gt-marketplace-reference-marketplace-polish' ),
+        $polish_fixes_version
+    );
+
     wp_enqueue_script(
         'gt-marketplace-reference-ui',
         get_theme_file_uri( 'assets/js/reference-ui.js' ),
