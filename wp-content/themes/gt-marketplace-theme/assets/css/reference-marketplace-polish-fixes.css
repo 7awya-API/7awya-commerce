@@ -1,0 +1,27 @@
+/* Final responsive corrections for the GT Marketplace commercial polish layer. */
+@media (max-width: 47.99rem) {
+  .gt-reference-hero__inner {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+  }
+
+  .gt-reference-hero__copy {
+    position: relative;
+    z-index: 2;
+    min-inline-size: 0;
+    inline-size: 100%;
+    max-inline-size: 29rem !important;
+  }
+
+  .gt-reference-hero h1,
+  .gt-reference-hero p {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .gt-reference-hero__visual {
+    position: absolute !important;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
