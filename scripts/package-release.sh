@@ -10,13 +10,13 @@ mkdir -p dist
 
 (
   cd wp-content/themes
-  zip -qr '../../../dist/gt-marketplace-theme.zip' gt-marketplace-theme \
+  zip -qr '../../dist/gt-marketplace-theme.zip' gt-marketplace-theme \
     -x '*/node_modules/*' '*/vendor/*' '*/tests/*' '*.map' '*.log' '.DS_Store'
 )
 
 (
   cd wp-content/plugins
-  zip -qr '../../../dist/gt-marketplace-core.zip' gt-marketplace-core \
+  zip -qr '../../dist/gt-marketplace-core.zip' gt-marketplace-core \
     -x '*/node_modules/*' '*/vendor/*' '*/tests/*' '*.map' '*.log' '.DS_Store'
 )
 
