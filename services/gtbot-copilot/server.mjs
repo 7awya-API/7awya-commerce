@@ -56,8 +56,7 @@ function validSignature(rawBody, signatureHeader) {
   const expectedBuffer = Buffer.from(expected);
 
   return (
-    actualBuffer.length === expectedBuffer.length &&
-    timingSafeEqual(actualBuffer, expectedBuffer)
+    actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer)
   );
 }
 
