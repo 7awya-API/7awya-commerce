@@ -142,6 +142,23 @@
 		});
 	};
 
+	const commerceConfig = () => {
+		const own = window.GT_HOMEPAGE_COMMERCE || {};
+		const woo = window.wc_add_to_cart_params || {};
+		let ajaxUrl = String(own.ajaxUrl || woo.wc_ajax_url || '');
+		if (ajaxUrl.includes('%%endpoint%%')) {
+			ajaxUrl = ajaxUrl.replace('%%endpoint%%', 'add_to_cart');
+		}
+
+		return {
+			ajaxUrl,
+			cartUrl: String(own.cartUrl || woo.cart_url || '/cart/'),
+			viewCartLabel: String(
+				own.viewCartLabel || woo.i18n_view_cart || 'View cart'
+			),
+		};
+	};
+
 	const addViewCartLink = (button, config) => {
 		const card = button.closest('.gt-product-card');
 		if (!(card instanceof window.HTMLElement)) {
@@ -152,96 +169,111 @@
 		if (!(link instanceof window.HTMLAnchorElement)) {
 			link = document.createElement('a');
 			link.className = 'added_to_cart wc-forward';
-			link.href = config.cart_url || '/cart/';
+			link.href = config.cartUrl;
 			button.insertAdjacentElement('afterend', link);
 		}
-		link.textContent = config.i18n_view_cart || 'View cart';
+		link.textContent = config.viewCartLabel;
+	};
+
+	const handleHomepageQuickAdd = async (event) => {
+		const button = event.currentTarget;
+		if (!(button instanceof window.HTMLAnchorElement)) {
+			return;
+		}
+
+		// This card owns its quick-add lifecycle. Cancel anchor navigation before
+		// consulting optional Woo globals so AJAX and a simultaneous GET cannot race.
+		event.preventDefault();
+		event.stopPropagation();
+		event.stopImmediatePropagation();
+
+		const productId = Number(button.dataset.product_id || 0);
+		const config = commerceConfig();
+		if (
+			!productId ||
+			!config.ajaxUrl ||
+			button.classList.contains('loading')
+		) {
+			return;
+		}
+
+		const payload = new URLSearchParams({
+			product_id: String(productId),
+			quantity: button.dataset.quantity || '1',
+		});
+		if (button.dataset.product_sku) {
+			payload.set('product_sku', button.dataset.product_sku);
+		}
+
+		button.classList.remove('added');
+		button.classList.add('loading');
+		button.setAttribute('aria-busy', 'true');
+
+		const jquery = window.jQuery;
+		if (typeof jquery === 'function') {
+			jquery(document.body).trigger('adding_to_cart', [
+				jquery(button),
+				Object.fromEntries(payload.entries()),
+			]);
+		}
+
+		try {
+			const response = await fetch(config.ajaxUrl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					Accept: 'application/json',
+					'Content-Type':
+						'application/x-www-form-urlencoded; charset=UTF-8',
+					'X-Requested-With': 'XMLHttpRequest',
+				},
+				body: payload.toString(),
+			});
+			const result = await response.json();
+
+			if (!response.ok || result?.error) {
+				if (result?.product_url) {
+					window.location.assign(result.product_url);
+				}
+				return;
+			}
+
+			updateCartFragments(result?.fragments);
+			button.classList.add('added');
+			addViewCartLink(button, config);
+
+			if (typeof jquery === 'function') {
+				jquery(document.body).trigger('added_to_cart', [
+					result?.fragments || {},
+					result?.cart_hash || '',
+					jquery(button),
+				]);
+			}
+		} catch (_) {
+			// Keep the shopper on the current page; a failed network request must
+			// not be retried as an accidental duplicate add-to-cart navigation.
+		} finally {
+			button.classList.remove('loading');
+			button.removeAttribute('aria-busy');
+		}
 	};
 
 	const initializeHomepageQuickAdd = () => {
-		document.addEventListener(
-			'click',
-			(event) => {
-				const target = event.target;
-				if (!(target instanceof window.Element)) {
-					return;
-				}
-
-				const button = target.closest(
-					'a.gt-product-card__button.ajax_add_to_cart[data-product_id]'
-				);
-				if (!(button instanceof window.HTMLAnchorElement)) {
-					return;
-				}
-
-				const config = window.wc_add_to_cart_params || {};
-				const ajaxTemplate = String(config.wc_ajax_url || '');
-				const jquery = window.jQuery;
-				const productId = Number(button.dataset.product_id || 0);
+		document
+			.querySelectorAll(
+				'a.gt-product-card__button.ajax_add_to_cart[data-product_id]'
+			)
+			.forEach((button) => {
 				if (
-					!ajaxTemplate ||
-					typeof jquery !== 'function' ||
-					!productId ||
-					button.classList.contains('loading')
+					!(button instanceof window.HTMLAnchorElement) ||
+					button.dataset.gtQuickAddReady === '1'
 				) {
 					return;
 				}
 
-				event.preventDefault();
-				event.stopPropagation();
-				event.stopImmediatePropagation();
-
-				const endpoint = ajaxTemplate.replace(
-					'%%endpoint%%',
-					'add_to_cart'
-				);
-				const data = {
-					product_id: String(productId),
-					quantity: button.dataset.quantity || '1',
-				};
-				if (button.dataset.product_sku) {
-					data.product_sku = button.dataset.product_sku;
-				}
-
-				const jqueryButton = jquery(button);
-				button.classList.remove('added');
-				button.classList.add('loading');
-				button.setAttribute('aria-busy', 'true');
-				jquery(document.body).trigger('adding_to_cart', [
-					jqueryButton,
-					data,
-				]);
-
-				jquery.ajax({
-					url: endpoint,
-					type: 'POST',
-					data,
-					dataType: 'json',
-					success: (result) => {
-						if (result?.error) {
-							if (result?.product_url) {
-								window.location.assign(result.product_url);
-							}
-							return;
-						}
-
-						updateCartFragments(result?.fragments);
-						button.classList.add('added');
-						addViewCartLink(button, config);
-						jquery(document.body).trigger('added_to_cart', [
-							result?.fragments || {},
-							result?.cart_hash || '',
-							jqueryButton,
-						]);
-					},
-					complete: () => {
-						button.classList.remove('loading');
-						button.removeAttribute('aria-busy');
-					},
-				});
-			},
-			true
-		);
+				button.dataset.gtQuickAddReady = '1';
+				button.addEventListener('click', handleHomepageQuickAdd, true);
+			});
 	};
 
 	const padTime = (value) => String(value).padStart(2, '0');
