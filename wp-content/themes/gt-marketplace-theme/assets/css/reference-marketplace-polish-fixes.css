@@ -1,4 +1,29 @@
 /* Final responsive corrections for the GT Marketplace commercial polish layer. */
+
+/*
+ * The four-column desktop header needs more breathing room than 64rem once
+ * brand, delivery, search, and account actions are populated. Keep the
+ * search-first tablet shell through common 1024px devices so the document
+ * never inherits horizontal overflow from intrinsic header widths.
+ */
+@media (min-width: 48rem) and (max-width: 69.99rem) {
+  .gt-global-header__main {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    grid-template-areas: 'brand search actions' !important;
+    gap: 0.65rem !important;
+  }
+
+  .gt-delivery-context {
+    display: none !important;
+  }
+
+  .gt-global-brand,
+  .gt-global-search,
+  .gt-header-actions {
+    min-inline-size: 0 !important;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .gt-reference-hero__inner {
     grid-template-columns: minmax(0, 1fr) !important;
