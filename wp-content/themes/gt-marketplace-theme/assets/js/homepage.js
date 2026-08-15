@@ -175,6 +175,13 @@
 		link.textContent = config.viewCartLabel;
 	};
 
+	const restoreQuickAddFallback = (button) => {
+		const fallbackUrl = String(button.dataset.gtFallbackUrl || '');
+		if (fallbackUrl) {
+			button.href = fallbackUrl;
+		}
+	};
+
 	const handleHomepageQuickAdd = async (event) => {
 		const button = event.currentTarget;
 		if (!(button instanceof window.HTMLAnchorElement)) {
@@ -194,6 +201,7 @@
 			!config.ajaxUrl ||
 			button.classList.contains('loading')
 		) {
+			restoreQuickAddFallback(button);
 			return;
 		}
 
@@ -232,9 +240,7 @@
 			const result = await response.json();
 
 			if (!response.ok || result?.error) {
-				if (result?.product_url) {
-					window.location.assign(result.product_url);
-				}
+				restoreQuickAddFallback(button);
 				return;
 			}
 
@@ -250,6 +256,7 @@
 				]);
 			}
 		} catch (_) {
+			restoreQuickAddFallback(button);
 			// Keep the shopper on the current page; a failed network request must
 			// not be retried as an accidental duplicate add-to-cart navigation.
 		} finally {
@@ -259,6 +266,7 @@
 	};
 
 	const initializeHomepageQuickAdd = () => {
+		const config = commerceConfig();
 		document
 			.querySelectorAll(
 				'a.gt-product-card__button.ajax_add_to_cart[data-product_id]'
@@ -273,6 +281,11 @@
 
 				button.dataset.gtQuickAddReady = '1';
 				button.addEventListener('click', handleHomepageQuickAdd, true);
+
+				if (config.ajaxUrl) {
+					button.dataset.gtFallbackUrl = button.href;
+					button.href = '#gt-homepage';
+			}
 			});
 	};
 
