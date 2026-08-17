@@ -51,16 +51,14 @@ async function walkFiles(root, current = '') {
 }
 
 function sourceTreeEntries(sourceRepo, sourceSha) {
-  const output = execFileSync(
-    'git',
-    ['-C', sourceRepo, 'ls-tree', '-r', '-l', '-z', sourceSha],
-    { encoding: 'utf8' }
-  );
+  const output = execFileSync('git', ['-C', sourceRepo, 'ls-tree', '-r', '-l', '-z', sourceSha], {
+    encoding: 'utf8',
+  });
 
   return output
     .split('\0')
     .filter(Boolean)
-    .map(record => {
+    .map((record) => {
       const tab = record.indexOf('\t');
       if (tab === -1) throw new Error(`Unexpected git ls-tree record: ${record}`);
       const metadata = record.slice(0, tab).trim().split(/\s+/);
@@ -83,17 +81,15 @@ async function generateManifest({ sourceRepo, sourceSha, importRoot, manifestPat
   const resolvedCommit = execFileSync(
     'git',
     ['-C', sourceRepo, 'rev-parse', `${sourceSha}^{commit}`],
-    { encoding: 'utf8' }
+    { encoding: 'utf8' },
   ).trim();
   if (resolvedCommit !== sourceSha) {
     throw new Error(`Source SHA mismatch: expected ${sourceSha}, resolved ${resolvedCommit}`);
   }
 
-  const sourceTree = execFileSync(
-    'git',
-    ['-C', sourceRepo, 'rev-parse', `${sourceSha}^{tree}`],
-    { encoding: 'utf8' }
-  ).trim();
+  const sourceTree = execFileSync('git', ['-C', sourceRepo, 'rev-parse', `${sourceSha}^{tree}`], {
+    encoding: 'utf8',
+  }).trim();
   const entries = sourceTreeEntries(sourceRepo, sourceSha);
 
   let totalBytes = 0;
@@ -107,7 +103,7 @@ async function generateManifest({ sourceRepo, sourceSha, importRoot, manifestPat
     totalBytes += content.byteLength;
     files.push({
       ...entry,
-      sha256: hash('sha256', content)
+      sha256: hash('sha256', content),
     });
   }
 
@@ -120,7 +116,7 @@ async function generateManifest({ sourceRepo, sourceSha, importRoot, manifestPat
     excluded_source_paths: ['.git/**'],
     file_count: files.length,
     total_bytes: totalBytes,
-    files
+    files,
   };
 
   await mkdir(path.dirname(manifestPath), { recursive: true });
@@ -137,7 +133,7 @@ async function verifyManifest(manifestPath) {
   const importRoot = safeRelativePath(manifest.import_root);
   if (importRoot !== DEFAULT_IMPORT_ROOT) throw new Error(`Unexpected import root: ${importRoot}`);
 
-  const expectedPaths = manifest.files.map(file => safeRelativePath(file.path));
+  const expectedPaths = manifest.files.map((file) => safeRelativePath(file.path));
   if (new Set(expectedPaths).size !== expectedPaths.length) {
     throw new Error('Import manifest contains duplicate paths');
   }
@@ -148,9 +144,11 @@ async function verifyManifest(manifestPath) {
   if (JSON.stringify(sortedActualPaths) !== JSON.stringify(sortedExpectedPaths)) {
     const expected = new Set(expectedPaths);
     const actual = new Set(actualPaths);
-    const missing = expectedPaths.filter(file => !actual.has(file));
-    const extra = actualPaths.filter(file => !expected.has(file));
-    throw new Error(`Imported file set mismatch; missing=${missing.join(',')} extra=${extra.join(',')}`);
+    const missing = expectedPaths.filter((file) => !actual.has(file));
+    const extra = actualPaths.filter((file) => !expected.has(file));
+    throw new Error(
+      `Imported file set mismatch; missing=${missing.join(',')} extra=${extra.join(',')}`,
+    );
   }
 
   let totalBytes = 0;
@@ -188,11 +186,11 @@ async function verifyManifest(manifestPath) {
         source_tree: manifest.source_tree,
         import_root: importRoot,
         file_count: manifest.file_count,
-        total_bytes: manifest.total_bytes
+        total_bytes: manifest.total_bytes,
       },
       null,
-      2
-    )
+      2,
+    ),
   );
 }
 
@@ -200,32 +198,33 @@ async function verifyGitIndex(manifestPath) {
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
   const importRoot = safeRelativePath(manifest.import_root);
   const output = execFileSync('git', ['ls-files', '--stage', '-z', '--', importRoot], {
-    encoding: 'utf8'
+    encoding: 'utf8',
   });
   const actual = output
     .split('\0')
     .filter(Boolean)
-    .map(record => {
+    .map((record) => {
       const tab = record.indexOf('\t');
       if (tab === -1) throw new Error(`Unexpected git index record: ${record}`);
       const [mode, blobSha, stage] = record.slice(0, tab).trim().split(/\s+/);
       if (stage !== '0') throw new Error(`Unmerged git index entry: ${record.slice(tab + 1)}`);
       const fullPath = safeRelativePath(record.slice(tab + 1));
       const prefix = `${importRoot}/`;
-      if (!fullPath.startsWith(prefix)) throw new Error(`Index path escaped import root: ${fullPath}`);
+      if (!fullPath.startsWith(prefix))
+        throw new Error(`Index path escaped import root: ${fullPath}`);
       return { path: fullPath.slice(prefix.length), mode, source_blob_sha1: blobSha };
     })
     .sort((left, right) => left.path.localeCompare(right.path));
   const expected = manifest.files
-    .map(file => ({ path: file.path, mode: file.mode, source_blob_sha1: file.source_blob_sha1 }))
+    .map((file) => ({ path: file.path, mode: file.mode, source_blob_sha1: file.source_blob_sha1 }))
     .sort((left, right) => left.path.localeCompare(right.path));
 
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     const mismatch = expected.find(
-      (entry, index) => JSON.stringify(entry) !== JSON.stringify(actual[index])
+      (entry, index) => JSON.stringify(entry) !== JSON.stringify(actual[index]),
     );
     throw new Error(
-      `Git index does not preserve the source tree: ${JSON.stringify({ expected: mismatch, actual: actual[expected.indexOf(mismatch)] })}`
+      `Git index does not preserve the source tree: ${JSON.stringify({ expected: mismatch, actual: actual[expected.indexOf(mismatch)] })}`,
     );
   }
 
@@ -234,11 +233,11 @@ async function verifyGitIndex(manifestPath) {
       {
         ok: true,
         index_matches_source_blobs: true,
-        indexed_file_count: actual.length
+        indexed_file_count: actual.length,
       },
       null,
-      2
-    )
+      2,
+    ),
   );
 }
 
@@ -253,7 +252,7 @@ if (process.argv.includes('--generate')) {
     sourceRepo,
     sourceSha,
     importRoot: DEFAULT_IMPORT_ROOT,
-    manifestPath
+    manifestPath,
   });
 }
 
