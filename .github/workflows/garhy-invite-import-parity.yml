@@ -85,9 +85,20 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Install the source QA browser version
+        shell: bash
         run: |
-          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.55.0
-          npx playwright install --with-deps chromium
+          set -euo pipefail
+          qa_runtime="$RUNNER_TEMP/garhy-invite-playwright"
+          mkdir -p "$qa_runtime"
+          npm install \
+            --prefix "$qa_runtime" \
+            --no-save \
+            --ignore-scripts \
+            --no-audit \
+            --no-fund \
+            playwright@1.55.0
+          node "$qa_runtime/node_modules/playwright/cli.js" --version | grep -F '1.55.0'
+          node "$qa_runtime/node_modules/playwright/cli.js" install --with-deps chromium
 
       - name: Start isolated static server
         shell: bash
@@ -108,4 +119,12 @@ jobs:
         env:
           GARHY_INVITE_QA_URL: http://127.0.0.1:4173/app-v2/index.html
           GARHY_INVITE_ARTIFACT_DIR: artifacts/garhy-invite-import-parity
-        run: node "$SNAPSHOT_ROOT/tests/e2e/visual-smoke.mjs"
+        shell: bash
+        run: |
+          set -euo pipefail
+          qa_runtime="$RUNNER_TEMP/garhy-invite-playwright"
+          cp "$SNAPSHOT_ROOT/tests/e2e/visual-smoke.mjs" "$qa_runtime/visual-smoke.mjs"
+          cmp --silent \
+            "$SNAPSHOT_ROOT/tests/e2e/visual-smoke.mjs" \
+            "$qa_runtime/visual-smoke.mjs"
+          node "$qa_runtime/visual-smoke.mjs"
