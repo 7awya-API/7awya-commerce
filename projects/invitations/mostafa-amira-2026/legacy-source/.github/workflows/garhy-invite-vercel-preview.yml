@@ -1,0 +1,142 @@
+name: GARHY INVITE Vercel Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/garhy-invite-vercel-preview.yml'
+      - 'deploy/vercel.preview.json'
+      - 'app-v2/**'
+      - 'platform/runtime/**'
+      - 'assets/v2/**'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_ORG_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+      VERCEL_PROJECT_ID: prj_IGvUFSpbw066ZLUfvIezMdZNIFEy
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      RELEASE_DIR: .garhy-release
+    steps:
+      - name: Checkout tested source
+        uses: actions/checkout@v4
+
+      - name: Preview deployment preflight
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            {
+              echo '## GARHY INVITE Vercel Preview'
+              echo
+              echo 'Preview deployment was not attempted because repository secret `VERCEL_TOKEN` is not configured.'
+              echo 'The workflow is intentionally restricted to the isolated preview project and never uses `--prod`.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: Assemble V2-only release directory
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RELEASE_DIR"
+          mkdir -p "$RELEASE_DIR/app-v2" "$RELEASE_DIR/platform/runtime" "$RELEASE_DIR/assets"
+
+          cp app-v2/index.html "$RELEASE_DIR/index.html"
+          cp app-v2/styles.css "$RELEASE_DIR/app-v2/styles.css"
+          cp app-v2/app.js "$RELEASE_DIR/app-v2/app.js"
+          cp app-v2/event.json "$RELEASE_DIR/app-v2/event.json"
+          cp app-v2/supabase-config.js "$RELEASE_DIR/app-v2/supabase-config.js"
+          cp platform/runtime/core.js "$RELEASE_DIR/platform/runtime/core.js"
+          cp -R assets/v2 "$RELEASE_DIR/assets/v2"
+          cp deploy/vercel.preview.json "$RELEASE_DIR/vercel.json"
+
+          test -s "$RELEASE_DIR/index.html"
+          test -s "$RELEASE_DIR/app-v2/event.json"
+          test -s "$RELEASE_DIR/platform/runtime/core.js"
+          test -d "$RELEASE_DIR/assets/v2"
+
+      - name: Pull isolated preview project configuration
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        run: npx --yes vercel@latest pull --yes --environment=preview --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN"
+
+      - name: Deploy isolated V2 static preview
+        if: steps.preflight.outputs.ready == 'true'
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="$(npx --yes vercel@latest deploy --yes --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN" | tail -n 1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$url" > vercel-preview-url.txt
+
+      - name: Verify protected V2 preview
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          QA_TOKEN='GARHYQAROUTETEST0123456789abcdef'
+
+          # VERCEL_TOKEN is exported in the job environment. `vercel curl`
+          # uses it automatically and generates the Deployment Protection bypass.
+          npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" > /tmp/garhy-root.html
+          grep -Fq 'data-garhy-invite' /tmp/garhy-root.html
+          grep -Fq 'A GARHY INVITE Experience' /tmp/garhy-root.html
+          if grep -Fq 'Royal Garden Palace' /tmp/garhy-root.html; then
+            echo 'Legacy root detected unexpectedly.' >&2
+            exit 1
+          fi
+
+          npx --yes vercel@latest curl /app-v2/event.json --deployment "$PREVIEW_URL" > /tmp/garhy-event.json
+          grep -Fq '"slug": "mostafa-amira-2026"' /tmp/garhy-event.json
+          grep -Fq '"assetOrigin": "/assets/v2"' /tmp/garhy-event.json
+
+          npx --yes vercel@latest curl /platform/runtime/core.js --deployment "$PREVIEW_URL" > /tmp/garhy-core.js
+          grep -Fq 'GarhyInviteCore' /tmp/garhy-core.js
+          grep -Fq "params.get('invite')" /tmp/garhy-core.js
+
+          npx --yes vercel@latest curl "/?invite=${QA_TOKEN}" --deployment "$PREVIEW_URL" > /tmp/garhy-personal.html
+          grep -Fq 'data-garhy-invite' /tmp/garhy-personal.html
+          grep -Fq 'A GARHY INVITE Experience' /tmp/garhy-personal.html
+
+          npx --yes vercel@latest curl /assets/v2/images/hero/hero-wedding-story.jpg --deployment "$PREVIEW_URL" > /tmp/garhy-hero.jpg
+          test "$(wc -c < /tmp/garhy-hero.jpg)" -gt 10000
+
+          npx --yes vercel@latest curl /assets/v2/audio/daweta-zewace.mp3 --deployment "$PREVIEW_URL" > /tmp/garhy-audio.mp3
+          test "$(wc -c < /tmp/garhy-audio.mp3)" -gt 10000
+
+          {
+            echo '## GARHY INVITE Vercel Preview'
+            echo
+            echo "Deployment: $PREVIEW_URL"
+            echo
+            echo '✅ Root serves GARHY INVITE V2.'
+            echo '✅ Personalized `?invite=<token>` entry serves GARHY INVITE V2.'
+            echo '✅ Runtime contains validated query-token extraction.'
+            echo '✅ Event config and runtime are reachable.'
+            echo '✅ Hero media and wedding audio are reachable.'
+            echo '✅ Legacy root signature was not detected.'
+            echo
+            echo 'Target: isolated `garhy-invite-v2-preview` project. Production aliases and GARHY domains were not modified.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload preview URL record
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: garhy-invite-vercel-preview-${{ github.sha }}
+          path: vercel-preview-url.txt
+          retention-days: 14

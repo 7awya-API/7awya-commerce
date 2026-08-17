@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-garhy-invite>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#123f35" />
+  <meta name="color-scheme" content="light" />
+  <title>Mostafa &amp; Amira — A GARHY INVITE Experience</title>
+  <meta name="description" content="The digital wedding experience of Mostafa and Amira — a GARHY INVITE flagship project by GARHY TECH." />
+  <meta name="author" content="GARHY TECH" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mostafa &amp; Amira — Operation Forever" />
+  <meta property="og:description" content="A premium digital invitation experience by GARHY TECH." />
+  <meta property="og:image" content="/assets/v2/images/og-operation-forever.jpg" />
+  <link rel="icon" type="image/png" href="/assets/v2/icons/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/v2/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Italiana&family=Manrope:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/v2/css/style.css" />
+  <link rel="stylesheet" href="/app-v2/styles.css" />
+  <script src="/app-v2/supabase-config.js"></script>
+  <script src="/platform/runtime/core.js" defer></script>
+  <script src="/app-v2/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip">الانتقال إلى الدعوة</a>
+
+  <div class="gi-status" data-lifecycle-banner hidden role="status" aria-live="polite"></div>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="#blessing" aria-label="Mostafa and Amira home">
+      <span class="brand__m">M<i aria-hidden="true"></i></span><b>&amp;</b><span class="brand__a">A<i aria-hidden="true">♕</i></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Invitation">
+      <a href="#details" data-i18n="navDetails">التفاصيل</a>
+      <a href="#moments" data-i18n="navMoments">حكايتنا</a>
+      <a href="#location" data-i18n="navLocation">المكان</a>
+    </nav>
+    <div class="header-actions">
+      <button class="language-toggle" type="button" data-language-toggle aria-label="Switch language"><span data-language-label>EN</span></button>
+      <a class="header-rsvp" href="#rsvp" data-rsvp-cta data-i18n="navRsvp">تأكيد الحضور</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="blessing" id="blessing" aria-labelledby="blessing-title">
+      <div class="blessing__inner reveal">
+        <picture class="blessing__app-icon">
+          <source srcset="/assets/v2/icons/app-icon-3d.avif" type="image/avif" />
+          <source srcset="/assets/v2/icons/app-icon-3d.webp" type="image/webp" />
+          <img src="/assets/v2/icons/icon-512.png" width="512" height="512" alt="شعار زفاف مصطفى وأميرة بحرفي M وA" fetchpriority="high" />
+        </picture>
+        <p class="blessing__label" data-i18n="blessingLabel">آية من كتاب الله</p>
+        <p class="blessing__bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+        <blockquote lang="ar" dir="rtl">
+          <p id="blessing-title"><span>﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنْفُسِكُمْ أَزْوَاجًا</span><span>لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَوَدَّةً وَرَحْمَةً ۚ</span><span>إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ ﴾</span></p>
+          <cite>سورة الروم · الآية ٢١</cite>
+        </blockquote>
+        <div class="gi-personal-welcome" data-personal-welcome hidden></div>
+        <a class="blessing__continue" href="#hero"><span data-i18n="enterInvitation">اكتشف الدعوة</span><i aria-hidden="true"></i></a>
+      </div>
+    </section>
+
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <div class="hero__monogram" aria-hidden="true"><span class="brand__m">M<i></i></span><b>&amp;</b><span class="brand__a">A<i>♕</i></span></div>
+        <p class="eyebrow hero__eyebrow" data-i18n="heroEyebrow">بمباركة عائلتيهما وبكل المحبة</p>
+        <h1 id="hero-title"><span>Mostafa</span><em>&amp;</em><span>Amira</span></h1>
+        <p class="hero__invitation" data-i18n="heroInvitation">يتشرّف مصطفى وأميرة بدعوتكم لمشاركتهما بداية العمر.</p>
+        <div class="hero__date" aria-label="Friday 31 July 2026 at 7 PM"><span data-i18n="heroDay">الجمعة</span><strong>31 · 07 · 2026</strong><span>7:00 PM</span></div>
+        <div class="hero__actions">
+          <a class="button button--primary" href="#rsvp" data-rsvp-cta><span data-i18n="heroRsvp">تأكيد الحضور</span><span aria-hidden="true">↘</span></a>
+          <button class="button button--quiet" type="button" data-calendar><span aria-hidden="true">＋</span><span data-i18n="addCalendar">أضف إلى التقويم</span></button>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <picture>
+          <source srcset="/assets/v2/images/hero/hero-wedding-story.avif" type="image/avif" />
+          <source srcset="/assets/v2/images/hero/hero-wedding-story.webp" type="image/webp" />
+          <img src="/assets/v2/images/hero/hero-wedding-story.jpg" width="1122" height="1402" alt="A bride pinning a white rose boutonnière on the groom" fetchpriority="high" />
+        </picture>
+        <div class="hero__image-caption"><span data-i18n="heroPlace">دار الإشارة</span><span data-i18n="heroRegion">الماظة · القاهرة</span></div>
+      </div>
+    </section>
+
+    <section class="countdown" id="countdown" aria-labelledby="countdown-title">
+      <div class="countdown__intro reveal"><p class="eyebrow eyebrow--light" data-i18n="countdownEyebrow">موعدنا مع أجمل البدايات</p><h2 id="countdown-title" data-i18n="countdownTitle">تفصلنا عن ليلة العمر</h2></div>
+      <div class="countdown__units reveal" role="timer" aria-live="off"><div><strong data-countdown="days">00</strong><span data-i18n="days">يوم</span></div><div><strong data-countdown="hours">00</strong><span data-i18n="hours">ساعة</span></div><div><strong data-countdown="minutes">00</strong><span data-i18n="minutes">دقيقة</span></div><div><strong data-countdown="seconds">00</strong><span data-i18n="seconds">ثانية</span></div></div>
+      <p class="countdown__note reveal" data-countdown-note data-i18n="countdownNote">تكتمل سعادتنا بحضوركم ومشاركتكم هذه الذكرى.</p>
+    </section>
+
+    <section class="story section-shell" aria-labelledby="story-title">
+      <div class="story__portrait reveal"><picture><source srcset="/assets/v2/images/couple/couple.avif" type="image/avif" /><source srcset="/assets/v2/images/couple/couple.webp" type="image/webp" /><img src="/assets/v2/images/couple/couple.jpg" width="480" height="600" alt="Bride and groom sharing a quiet moment" loading="lazy" /></picture><span class="story__number" aria-hidden="true">01</span></div>
+      <div class="story__copy reveal"><p class="eyebrow" data-i18n="storyEyebrow">حكاية بدأت بالمحبة</p><h2 id="story-title" data-i18n="storyTitle">قلبان.<br>وحياة واحدة.</h2><p class="story__lead" data-i18n="storyLead">هناك أرواح تجعل العالم أكثر هدوءًا وجمالًا بمجرد حضورها؛ وفي بعضنا وجدنا ذلك الشعور.</p><p data-i18n="storyBody">واليوم، بين أهلنا ومن ملأوا حياتنا محبة، نختار أن نكمل الطريق معًا. حضوركم هو اللمسة التي تكتمل بها فرحتنا.</p><div class="signature">M &amp; A</div></div>
+    </section>
+
+    <section class="details" id="details" aria-labelledby="details-title">
+      <div class="section-heading reveal"><p class="eyebrow" data-i18n="detailsEyebrow">تفاصيل ليلة العمر</p><h2 id="details-title" data-i18n="detailsTitle">موعدنا مع الفرح</h2></div>
+      <div class="details__layout section-shell">
+        <div class="details__image reveal"><picture><source srcset="/assets/v2/images/event/ballroom.avif" type="image/avif" /><source srcset="/assets/v2/images/event/ballroom.webp" type="image/webp" /><img src="/assets/v2/images/event/ballroom.jpg" width="480" height="720" alt="The elegant wedding ballroom" loading="lazy" /></picture><div class="details__image-label"><span data-i18n="detailsVenueLabel">مكان الحفل</span><strong data-i18n="venueName">دار الإشارة</strong></div></div>
+        <div class="details__cards"><article class="detail-card reveal"><span class="detail-card__index">01</span><p data-i18n="detailDateLabel">التاريخ</p><h3 data-i18n="detailDate">الجمعة، ٣١ يوليو</h3><span>2026</span></article><article class="detail-card reveal"><span class="detail-card__index">02</span><p data-i18n="detailTimeLabel">الوقت</p><h3>7:00 PM</h3><span data-i18n="detailTimeSub">بداية السهرة</span></article><article class="detail-card reveal"><span class="detail-card__index">03</span><p data-i18n="detailDressLabel">الملابس</p><h3>Black Tie</h3><span data-i18n="detailDressSub">بإطلالة تليق بليلتنا</span></article><article class="detail-card reveal"><span class="detail-card__index">04</span><p data-i18n="detailArrivalLabel">الوصول</p><h3>6:30 PM</h3><span data-i18n="detailArrivalSub">يسعدنا وصولكم مبكرًا</span></article></div>
+      </div>
+    </section>
+
+    <section class="moments" id="moments" aria-labelledby="moments-title">
+      <div class="section-heading section-heading--light reveal"><p class="eyebrow eyebrow--light" data-i18n="momentsEyebrow">فصول من حكايتنا</p><h2 id="moments-title" data-i18n="momentsTitle">لحظات صنعت الحكاية</h2><p data-i18n="momentsIntro">ضحكة، ونظرة، ولحظة هدوء بين الكلمات — تفاصيل صغيرة قادتنا إلى هذا اليوم.</p></div>
+      <div class="gallery" data-gallery>
+        <button class="gallery__item gallery__item--tall reveal" type="button" data-gallery-index="0"><img src="/assets/v2/images/gallery/gallery-01.jpg" alt="The couple beneath a floral wedding arch" loading="lazy" /><span data-i18n="photoOne">فصل جديد</span></button>
+        <button class="gallery__item reveal" type="button" data-gallery-index="1"><img src="/assets/v2/images/gallery/gallery-03.jpg" alt="Close detail of the couple holding hands" loading="lazy" /><span data-i18n="photoTwo">التفاصيل الصغيرة</span></button>
+        <button class="gallery__item gallery__item--wide reveal" type="button" data-gallery-index="2"><img src="/assets/v2/images/gallery/gallery-06.jpg" alt="The couple together by a historic palace" loading="lazy" /><span data-i18n="photoThree">معك يصبح كل مكان وطنًا</span></button>
+        <button class="gallery__item reveal" type="button" data-gallery-index="3"><img src="/assets/v2/images/gallery/gallery-05.jpg" alt="The bride and groom descending a grand staircase" loading="lazy" /><span data-i18n="photoFour">جنبًا إلى جنب</span></button>
+        <button class="gallery__item gallery__item--tall reveal" type="button" data-gallery-index="4"><img src="/assets/v2/images/gallery/gallery-02.jpg" alt="The couple in front of illuminated love letters" loading="lazy" /><span data-i18n="photoFive">كل الحكاية محبة</span></button>
+      </div>
+    </section>
+
+    <section class="location" id="location" aria-labelledby="location-title">
+      <div class="location__image reveal"><img src="/assets/v2/images/location/palace.jpg" width="480" height="720" alt="An elegant evening wedding venue" loading="lazy" /></div>
+      <div class="location__card reveal"><p class="eyebrow" data-i18n="locationEyebrow">وجهة ليلة العمر</p><h2 id="location-title" data-i18n="venueName">دار الإشارة</h2><address><span data-i18n="locationAddress">الماظة</span><span data-i18n="locationRegion">محافظة القاهرة</span></address><div class="location__facts"><div><span data-i18n="parkingLabel">الانتظار</span><strong data-i18n="parkingValue">متاح داخل المكان</strong></div><div><span data-i18n="arrivalLabel">أنسب وقت للوصول</span><strong>6:30 PM</strong></div></div><a class="button button--primary" href="https://maps.app.goo.gl/BzxKEpQVtUCoLMjm7?g_st=afm" target="_blank" rel="noopener noreferrer" data-map-link><span data-i18n="openMaps">افتح في خرائط Google</span><span aria-hidden="true">↗</span></a></div>
+    </section>
+
+    <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title">
+      <div class="rsvp__intro reveal"><p class="eyebrow eyebrow--light" data-i18n="rsvpEyebrow">مقعدكم محفوظ بمحبة</p><h2 id="rsvp-title" data-i18n="rsvpTitle">هل تشاركوننا الفرح؟</h2><p data-i18n="rsvpIntro">نرجو تأكيد حضوركم؛ فوجودكم أجمل هدية تكتمل بها ليلتنا.</p><div class="rsvp__date"><span>31</span><div><strong data-i18n="month">يوليو</strong><small>2026</small></div></div></div>
+      <div class="rsvp__panel reveal">
+        <div class="gi-rsvp-closed" data-rsvp-closed hidden><span aria-hidden="true">✦</span><h3 data-i18n="closedTitle">اكتملت ليلة العمر</h3><p data-i18n="closedBody">انتهى موعد تأكيد الحضور، وبقيت هذه الصفحة ذكرى رقمية للحكاية.</p></div>
+        <form id="rsvp-form" novalidate>
+          <fieldset><legend data-i18n="attendanceLegend">هل ستتمكنون من الحضور؟</legend><div class="attendance-options"><label><input type="radio" name="attendance" value="attending" checked /><span aria-hidden="true">♥</span><b data-i18n="attending">يسعدني الحضور</b></label><label><input type="radio" name="attendance" value="declining" /><span aria-hidden="true">×</span><b data-i18n="declining">أعتذر عن الحضور</b></label></div></fieldset>
+          <div class="form-row"><label><span data-i18n="nameLabel">الاسم</span><input type="text" name="name" autocomplete="name" minlength="2" maxlength="100" required placeholder="كيف نكتب اسمكم؟" /><small class="field-error" data-i18n="nameError">من فضلك اكتب اسمك.</small></label><label><span data-i18n="guestsLabel">عدد الضيوف</span><select name="guests"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+          <label><span data-i18n="messageLabel">كلمة للعروسين</span><textarea name="message" rows="3" maxlength="500" placeholder="اكتبوا لنا أمنية جميلة أو كلمة من القلب…"></textarea></label>
+          <label class="form-trap" aria-hidden="true"><span>Website</span><input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+          <button class="button button--dark button--full" type="submit"><span data-submit-label data-i18n="submitRsvp">تأكيد الرد</span><span aria-hidden="true">♥</span></button>
+          <p class="form-note" data-i18n="formNote">يُحفظ ردّكم بصورة خاصة عند استخدام رابط الدعوة الشخصي.</p><p class="form-status" data-rsvp-status role="status" aria-live="polite"></p>
+        </form>
+        <div class="rsvp-success" data-rsvp-success hidden tabindex="-1"><span class="rsvp-success__heart" aria-hidden="true">♥</span><p class="eyebrow" data-i18n="successEyebrow">شكرًا من القلب</p><h3 data-i18n="successTitle">تم تسجيل ردّكم.</h3><p data-i18n="successBody">وصل ردّكم، وتم تجهيز بطاقة الحضور إن كانت الدعوة مؤهلة.</p><div class="gi-pass" data-guest-pass hidden><small data-i18n="passLabel">Guest Pass</small><strong data-pass-code></strong></div><button class="button button--dark button--full" type="button" data-share-rsvp><span data-i18n="shareReply">مشاركة نسخة</span><span aria-hidden="true">↗</span></button><button class="text-button" type="button" data-edit-rsvp data-i18n="editReply">تعديل الرد</button></div>
+      </div>
+    </section>
+
+    <section class="dua" aria-labelledby="dua-title"><div class="dua__inner reveal"><span class="dua__ornament" aria-hidden="true">✦</span><p class="eyebrow eyebrow--light" data-i18n="duaEyebrow">دعاء للعروسين</p><h2 id="dua-title" lang="ar" dir="rtl">بارك الله لكما، وبارك عليكما، وجمع بينكما في خير</h2><p data-i18n="duaNote">اللهم اجعل بيتكما سكنًا، واملأ أيامكما مودةً ورحمةً وبركة.</p></div></section>
+  </main>
+
+  <footer class="site-footer"><div class="site-footer__mark" aria-hidden="true"><span class="brand__m">M<i></i></span><b>&amp;</b><span class="brand__a">A<i>♕</i></span></div><p data-i18n="footerLine">ذكرى جميلة تبدأ ولا تنتهي.</p><span>31 · 07 · 2026</span><button class="text-button text-button--light" type="button" data-share-invitation><span data-i18n="shareInvitation">شارك الدعوة</span><span aria-hidden="true">↗</span></button><small class="gi-credit">A GARHY INVITE Experience · GARHY TECH</small></footer>
+
+  <aside class="music-player" data-music-player aria-label="Wedding music player"><audio data-music-audio preload="metadata" loop><source src="/assets/v2/audio/daweta-zewace.m4a" type="audio/mp4" /><source src="/assets/v2/audio/daweta-zewace.mp3" type="audio/mpeg" /></audio><button class="music-player__toggle" type="button" data-music-toggle aria-label="Play wedding song" aria-pressed="false"><span class="music-player__disc" aria-hidden="true"><i data-music-icon>▶</i></span></button><div class="music-player__content"><div class="music-player__heading"><span data-i18n="nowPlaying">موسيقى ليلة العمر</span><strong>Daweta Zewacê</strong><span class="music-player__equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><div class="music-player__timeline"><span data-music-current>0:00</span><input type="range" min="0" max="100" value="0" step="0.1" data-music-progress aria-label="Song progress" /><span data-music-duration>0:00</span></div></div><button class="music-player__volume" type="button" data-music-volume aria-label="Mute music" aria-pressed="false"><span aria-hidden="true" data-volume-icon>VOL</span></button></aside>
+
+  <nav class="mobile-dock" aria-label="Quick actions"><a href="#details"><span aria-hidden="true">✦</span><b data-i18n="dockDetails">التفاصيل</b></a><a href="#location"><span aria-hidden="true">⌖</span><b data-i18n="dockLocation">المكان</b></a><a class="mobile-dock__primary" href="#rsvp" data-rsvp-cta><span aria-hidden="true">♥</span><b>RSVP</b></a></nav>
+
+  <dialog class="lightbox" data-lightbox aria-label="Photo viewer"><button class="lightbox__close" type="button" data-lightbox-close aria-label="Close photo">×</button><button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous photo">←</button><figure><img alt="" data-lightbox-image /><figcaption data-lightbox-caption></figcaption></figure><button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next photo">→</button></dialog>
+  <div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+</body>
+</html>

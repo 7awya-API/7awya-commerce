@@ -1,0 +1,609 @@
+{
+  "schema_version": 1,
+  "source_repository": "Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING",
+  "source_commit": "adebbbbd8366f50ac73cf1984ed2080ff0ce5836",
+  "source_tree": "917266c0a04eb1105abb7615eecfb572e6d526c0",
+  "import_root": "projects/invitations/mostafa-amira-2026/legacy-source",
+  "excluded_source_paths": [
+    ".git/**"
+  ],
+  "file_count": 85,
+  "total_bytes": 29175286,
+  "files": [
+    {
+      "path": ".ai/.gitkeep",
+      "mode": "100644",
+      "source_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".github/workflows/garhy-invite-browser-qa.yml",
+      "mode": "100644",
+      "source_blob_sha1": "744bca9843e76730b08d0a6acee185e7d004b165",
+      "size": 1570,
+      "sha256": "e8cb7745698558ed88c4822864182614751abbb2bbf5ee25b7e2f61258ccc8bd"
+    },
+    {
+      "path": ".github/workflows/garhy-invite-ci.yml",
+      "mode": "100644",
+      "source_blob_sha1": "a1a47fa0522d6a37563fb2159dec0adbff5bf1ee",
+      "size": 1749,
+      "sha256": "29eeb2c4c8e8d802208ee6494e4437f4bf23f331066d41a232253b5268ae0e69"
+    },
+    {
+      "path": ".github/workflows/garhy-invite-media-migration.yml",
+      "mode": "100644",
+      "source_blob_sha1": "01d2b41db15d085f2480b7b8c4583639c4f6ad1c",
+      "size": 5450,
+      "sha256": "eda0dcef28a321a8aa5404bd6bf1923d79b25ca911cdf7ff4a319fb3e1e9faf5"
+    },
+    {
+      "path": ".github/workflows/garhy-invite-vercel-preview.yml",
+      "mode": "100644",
+      "source_blob_sha1": "5b34c350f4df5ea764ed56be8fb8293428bf0d44",
+      "size": 5920,
+      "sha256": "fca4cf0ca8a2c2565705aa065423d2ba37b80794d9ded64fa4a5be1447a63219"
+    },
+    {
+      "path": ".replit",
+      "mode": "100644",
+      "source_blob_sha1": "9f859aee9b9cda217ae9464b22412052e5384c4e",
+      "size": 1148,
+      "sha256": "745cca0cc66cf37e9f690f020a7fe02aa5f634439a1867c09c72ff30c6459ac8"
+    },
+    {
+      "path": "app-v2/app.js",
+      "mode": "100644",
+      "source_blob_sha1": "c06b912e91041e7c3f8c9b35ec9d1ced31253942",
+      "size": 23572,
+      "sha256": "f6fb443a0f43170ffb04067817a59ab65ac5fc61c2add7ba140316e8aa243e49"
+    },
+    {
+      "path": "app-v2/event.json",
+      "mode": "100644",
+      "source_blob_sha1": "5c98641caa5f88f2fd2a3f90083b061bc94b6dad",
+      "size": 1016,
+      "sha256": "609310704f083fe90d22abb5d17c4b03d9849afa30f4d1205d82c2d3c229e2f4"
+    },
+    {
+      "path": "app-v2/index.html",
+      "mode": "100644",
+      "source_blob_sha1": "0d0bb3e3c8d3fd0b7c1416279276b8023e26a360",
+      "size": 20208,
+      "sha256": "f6d6d122f7255275298378262e564752383d4c73f5a62aea88856e7c94712598"
+    },
+    {
+      "path": "app-v2/styles.css",
+      "mode": "100644",
+      "source_blob_sha1": "7e386e2b8aa77f308d7366d0ad0f06adf98c60b6",
+      "size": 2942,
+      "sha256": "fb0948f121441fd79569f1f78bb3c8fad7fa07b52c1637f9f21ce1d9669d465f"
+    },
+    {
+      "path": "app-v2/supabase-config.js",
+      "mode": "100644",
+      "source_blob_sha1": "0adb656d28fe35a4bc328074f2e79ba6d580b8d5",
+      "size": 169,
+      "sha256": "6f3908708c0f430315bf923d394a14dc12dc37311583f89ea293356dad7a86ed"
+    },
+    {
+      "path": "assets/audio/.gitkeep",
+      "mode": "100644",
+      "source_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "assets/css/components.css",
+      "mode": "100644",
+      "source_blob_sha1": "e9a18e375047dec29ffd064ed0055323ca7ff265",
+      "size": 57910,
+      "sha256": "971a125cf0fe8aa1cf8017f3f426fb2393a39e208dcbc2a329024aa682ff2bbf"
+    },
+    {
+      "path": "assets/css/style.css",
+      "mode": "100644",
+      "source_blob_sha1": "fe6af1dba0be00e7777078b22a0201cf05738fd3",
+      "size": 56069,
+      "sha256": "b84ab287b54777d22a5a4fe8df91231be03ffcc11ec77797f24a90635cfdf1c8"
+    },
+    {
+      "path": "assets/icons/favicon.svg",
+      "mode": "100644",
+      "source_blob_sha1": "ea763218ec0fbd99b12727582d450a9f97cd7c7e",
+      "size": 770,
+      "sha256": "3ac258d10cfeb661c037ec64381df1f8aadd546ac517f9d11b4cf5b93ecdcb9f"
+    },
+    {
+      "path": "assets/js/app.js",
+      "mode": "100644",
+      "source_blob_sha1": "7a715faefff0e9bc27a010a4a81ca496f7bc28bf",
+      "size": 31237,
+      "sha256": "5759747a5699a32321851320801361c702eb07e851dd577eb40ac9ef1414575e"
+    },
+    {
+      "path": "assets/v2/audio/daweta-zewace.m4a",
+      "mode": "100644",
+      "source_blob_sha1": "f027c2a9ee62fa0d11c838d7693183a43c799f08",
+      "size": 3222764,
+      "sha256": "73d3490aebb565f718821aadfcd4d89ad55a8a26157a7156db5db95fa9951fc7"
+    },
+    {
+      "path": "assets/v2/audio/daweta-zewace.mp3",
+      "mode": "100644",
+      "source_blob_sha1": "5bb4c5899cc338a3ad5ae19b9f7a6c00a6aa35fd",
+      "size": 3133484,
+      "sha256": "30216cbc66aea200459b7d41eb1c689c166ab389fbf4cf0147e8cb7d8987e6d5"
+    },
+    {
+      "path": "assets/v2/css/style.css",
+      "mode": "100644",
+      "source_blob_sha1": "55bf7c21c47d25b20a725ccc50f0b9fea2a70a46",
+      "size": 66953,
+      "sha256": "1d12e362284745262f0af98f59c300c941a42103633b04b433b9711001e4427c"
+    },
+    {
+      "path": "assets/v2/icons/app-icon-3d.avif",
+      "mode": "100644",
+      "source_blob_sha1": "a370ff6c393ce1d88ab82425568b4eda5ade0fa7",
+      "size": 89160,
+      "sha256": "36dc9a6669aea3c3e356d6fdce7c234142968867f0c8184c55eac2e5c34ec889"
+    },
+    {
+      "path": "assets/v2/icons/app-icon-3d.webp",
+      "mode": "100644",
+      "source_blob_sha1": "b91840d61f807208c0b04dfe7d658cd8d6a5c51f",
+      "size": 108890,
+      "sha256": "42ae65f07b868628a342dd1734802093846225fd76a0293693ae0ddb67e9d14e"
+    },
+    {
+      "path": "assets/v2/icons/apple-touch-icon.png",
+      "mode": "100644",
+      "source_blob_sha1": "8bf385fb55931d2e7874ab512dc64e548c86e3b1",
+      "size": 49644,
+      "sha256": "b51bf053230cbdae42b95ef295ebb386933039ef28811f016a08aa3e5fe9ed98"
+    },
+    {
+      "path": "assets/v2/icons/favicon.png",
+      "mode": "100644",
+      "source_blob_sha1": "5beb88bd9826c212f58513c8f3086bb0d7bb7cc3",
+      "size": 17021,
+      "sha256": "a11378d4033bec9815f340e7bb8e27cd4fe40070e19541ee9c7acca17191f637"
+    },
+    {
+      "path": "assets/v2/icons/icon-512.png",
+      "mode": "100644",
+      "source_blob_sha1": "fc464c7a027606da33c86837d270f9eb147b9d49",
+      "size": 341208,
+      "sha256": "af67f53470b7d168654d4b402a4f82bde09e5ce285790484e278b00518e972f3"
+    },
+    {
+      "path": "assets/v2/images/couple/couple.avif",
+      "mode": "100644",
+      "source_blob_sha1": "4cd2b1930df72c67d6237e9a55c382070662649b",
+      "size": 7998,
+      "sha256": "697796cbe0808aaa252fccbc977df02a8913b1cb91ac64e48e055e76a5431a10"
+    },
+    {
+      "path": "assets/v2/images/couple/couple.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "ab2af7e3499fedaa7f4b7abfdd6d315bd7156858",
+      "size": 24103,
+      "sha256": "78c773191fdfc31e8635abb2732297bdfc33f135437ba3b056c2bbd4ce049c38"
+    },
+    {
+      "path": "assets/v2/images/couple/couple.webp",
+      "mode": "100644",
+      "source_blob_sha1": "852a857865e1ef9c839b375587cff44e73ce9593",
+      "size": 11094,
+      "sha256": "407ad5682f63bef48e6a3d7e7b39e6abbfb090b0a8eaabc3ca939c10cf84f7a5"
+    },
+    {
+      "path": "assets/v2/images/event/ballroom.avif",
+      "mode": "100644",
+      "source_blob_sha1": "4e381015004a430db675011fc5c921470f72dc1c",
+      "size": 32715,
+      "sha256": "02e1264269c8b549b72331fbb9f89b5f59e19c5cc11d525a2a50de9854368511"
+    },
+    {
+      "path": "assets/v2/images/event/ballroom.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "a1ce0487ccf5f0ebe0ea1572c935c2c06b80a689",
+      "size": 86993,
+      "sha256": "da8732a92fdb428443751a95b25639e11a3f91b39cda97c8d5976691ed8930bb"
+    },
+    {
+      "path": "assets/v2/images/event/ballroom.webp",
+      "mode": "100644",
+      "source_blob_sha1": "ccfbc27f124d53778b298ac245fe4d6bcbbc1ddc",
+      "size": 60826,
+      "sha256": "282d92e381b66cd7fbed12ab54974aeb946ed532f8b4b72f4e31a948f7b90de2"
+    },
+    {
+      "path": "assets/v2/images/gallery/gallery-01.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "e43c4e475fdd716bf90cebc85bf1644bd02501d8",
+      "size": 94719,
+      "sha256": "5fac89a76d8206d1ecde13a1f9910417200f7ccf77b96211f82e223c3ceeeb54"
+    },
+    {
+      "path": "assets/v2/images/gallery/gallery-02.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "a12f0706fa0032991155f6353dff86741f6ca974",
+      "size": 38654,
+      "sha256": "98aa8bbc772f597f6da940f8359924e18b13b2cafff27ad984081654b2b0f318"
+    },
+    {
+      "path": "assets/v2/images/gallery/gallery-03.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "4f3402f28253311023e08dc3aeb13ea3e40e3b94",
+      "size": 46459,
+      "sha256": "07e8aa343968819089b39f9ebfbd4251c32934774a0945590bc0505b054624bf"
+    },
+    {
+      "path": "assets/v2/images/gallery/gallery-05.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "de8a6e0fac350605fb10e2b3b56ce48dfa88afa1",
+      "size": 67121,
+      "sha256": "ea05ea32dc0066cae9299df8f1646725595ceaac374b0dad0bfb8c54a9996611"
+    },
+    {
+      "path": "assets/v2/images/gallery/gallery-06.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "178be66b8c1949cceb10165fcd4e143eb76771ce",
+      "size": 57916,
+      "sha256": "804f3f3a3db3ea4a672e4116751c95b64583e1c8395fa40cb2fdf94eba987774"
+    },
+    {
+      "path": "assets/v2/images/hero/hero-wedding-story.avif",
+      "mode": "100644",
+      "source_blob_sha1": "5143887fa64810dd4cfac15694fcb037d3f6b91c",
+      "size": 70393,
+      "sha256": "c58f3c4d6c8f1fc772a4819826e48eaf0428d02b661df0d554605fe5b5a358a6"
+    },
+    {
+      "path": "assets/v2/images/hero/hero-wedding-story.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "9de4fbd099d9de786c32918046dd21e24a22f9e6",
+      "size": 206259,
+      "sha256": "36b12894d2b496ee9c6925ee1c4b0606b6a96be8d7d6b83fce2ed6a3bcd16860"
+    },
+    {
+      "path": "assets/v2/images/hero/hero-wedding-story.webp",
+      "mode": "100644",
+      "source_blob_sha1": "bac72630432fb970d6898b10d0513d0c813088c8",
+      "size": 115058,
+      "sha256": "2e43385fbccd6c865395ae02aeba6a49b8dea98a9334be9bb548b4ff9c188e70"
+    },
+    {
+      "path": "assets/v2/images/location/palace.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "fbee85e35899bac84a2eb12cb2a807c7f49de756",
+      "size": 61868,
+      "sha256": "652c25474e1357d37e5974ea16498ca874088910935ba57a337a462a88c66147"
+    },
+    {
+      "path": "assets/v2/images/og-operation-forever.jpg",
+      "mode": "100644",
+      "source_blob_sha1": "fd7074f2179330029118b41ebeef810a9eda2ad4",
+      "size": 124792,
+      "sha256": "bb46d13eae42c140742df39b5620159d918b7dab95ead8b01797c811bcf03488"
+    },
+    {
+      "path": "assets/v2/SHA256SUMS.txt",
+      "mode": "100644",
+      "source_blob_sha1": "a64e8f3245c3c51ae0b0821cc5a578fe4d7a0268",
+      "size": 2469,
+      "sha256": "82f21872371fac494d1251014e7e7eb894c4fc2d8137db242ee28facca383900"
+    },
+    {
+      "path": "attached_assets/Pasted-Resume-development-from-the-latest-repository-state-PRO_1784285609180.txt",
+      "mode": "100644",
+      "source_blob_sha1": "c53ecb0970043ec91c01211687f03afe7819f8d2",
+      "size": 2655,
+      "sha256": "6156fa8f3975a0595693c6b7fd08000a320d0a1a9137063c3cce26e9dc22dc84"
+    },
+    {
+      "path": "deploy/vercel.preview.json",
+      "mode": "100644",
+      "source_blob_sha1": "7304ec50ad6cae767f065b092db12446d3b99e30",
+      "size": 1096,
+      "sha256": "2f614812e525f9a71f25c2118783fe709b266f6833347c5fb0a3ce27efa13dd0"
+    },
+    {
+      "path": "deploy/vercel.production.json",
+      "mode": "100644",
+      "source_blob_sha1": "6c08b781b8b42396c66c1a112bec805190b1324b",
+      "size": 863,
+      "sha256": "0d60a7b6a1f598e11d17460b0459d9ed872cbeae2fa0ce051a672153807c9a25"
+    },
+    {
+      "path": "design-system/00_PROJECT_RULES.md",
+      "mode": "100644",
+      "source_blob_sha1": "2377dd826951f74003639e4366ec9bfe40394b0e",
+      "size": 600,
+      "sha256": "7e42b9fdbba82a718bad62165d5f7fa7dcfa6713c994e9e089f3796636c24732"
+    },
+    {
+      "path": "design-system/01_LUXURY_HERO.png",
+      "mode": "100644",
+      "source_blob_sha1": "ed69556edaffa17afdc7b49e75ffaee517c7f6fb",
+      "size": 2397411,
+      "sha256": "c53eb7fed2e32b4662e0baf4e3bf64d79ef103251a8fb8284592de3d0d77dbd8"
+    },
+    {
+      "path": "design-system/02_CRYSTAL_BACKGROUND.png",
+      "mode": "100644",
+      "source_blob_sha1": "ecbf9a3ea4ba9e6009c4fe97c1068883bd09beda",
+      "size": 2597814,
+      "sha256": "b07895e6da252dcf07c78ff33cd89e7b7fc4a64984fd3a95aa8378630f2a5f72"
+    },
+    {
+      "path": "design-system/03_TYPOGRAPHY.png",
+      "mode": "100644",
+      "source_blob_sha1": "9022a322bc91a93b6575f8839afede5ce0ccac06",
+      "size": 1939147,
+      "sha256": "561380a8f4ef0061b0580f4ab16b92ebdf6e54fb3473e7822c1b7c00f81b384d"
+    },
+    {
+      "path": "design-system/04_ANIMATIONS.png",
+      "mode": "100644",
+      "source_blob_sha1": "7a8adbf304161bfb6e3ef6466bf07dfdef276acb",
+      "size": 2352126,
+      "sha256": "bb36478ce2dc4e10d09b374e8bf67cf46a8e2fd2b3bd4984763b7cf7dfa80310"
+    },
+    {
+      "path": "design-system/05_SECTIONS_LAYOUT.png",
+      "mode": "100644",
+      "source_blob_sha1": "7926168bec3feccb9e96757de2dabf6cc4253151",
+      "size": 2309552,
+      "sha256": "f376e350adaf0790f7e4da1ed180e395b89366761e833a20c1312056658fa2a9"
+    },
+    {
+      "path": "design-system/06_UI_COMPONENTS.png",
+      "mode": "100644",
+      "source_blob_sha1": "83bfea26483cf0666af82009f2bc81c92c227d19",
+      "size": 2085726,
+      "sha256": "c96fd1949760cf9ceb6e6b9a37aa27df53d0ee1d77fdf64fd4916e58d480f610"
+    },
+    {
+      "path": "design-system/07_RSVP_AND_MAP.png",
+      "mode": "100644",
+      "source_blob_sha1": "0bb972f893674344a1f7725f15f0267f9eb2cff5",
+      "size": 2474042,
+      "sha256": "c1c88ce304024026a5f1a7f18f4ad181da33af51babc8942893ace7df97a6d30"
+    },
+    {
+      "path": "design-system/08_DESIGN_SYSTEM_AND_COLOR_GUIDE.png",
+      "mode": "100644",
+      "source_blob_sha1": "37d2842de752752b431dff4b8ec70a4faf203fd8",
+      "size": 2143709,
+      "sha256": "fdcd1d31d2d6429528b1dcf5456a0c78b91be840d1cbd683a0be210f9124d46b"
+    },
+    {
+      "path": "design-system/ANIMATIONS.md",
+      "mode": "100644",
+      "source_blob_sha1": "a1611801159ecc4c07957df9ee02f175cc472fbc",
+      "size": 117,
+      "sha256": "debc472a42228efd5706042445c8fb506d2fb8d94e62d3bb53c543c717ed0851"
+    },
+    {
+      "path": "design-system/animations/ANIMATIONS.md",
+      "mode": "100644",
+      "source_blob_sha1": "941d50bd9d7378274f49d43fd6464da8b802de49",
+      "size": 111,
+      "sha256": "a44a6060245cfb93d8c7a01d8776c848e9a8d3d2d0661431fdd902b9d9f3e6ec"
+    },
+    {
+      "path": "design-system/COLORS.md",
+      "mode": "100644",
+      "source_blob_sha1": "808ac9022a0e2db203d9f2a6ad8322826635a206",
+      "size": 145,
+      "sha256": "b8a3315ba1bc5a36a3855ab0ab52fc3ddab532c8c21c56fe6f0a9297233b7902"
+    },
+    {
+      "path": "design-system/colors/COLORS.md",
+      "mode": "100644",
+      "source_blob_sha1": "b40975eed6bc47b93d83477e096098e3093659cd",
+      "size": 152,
+      "sha256": "e82862641ffed04bc74564eaebd97ceefa37afc7aa9e86ad5394cda6e725ee2e"
+    },
+    {
+      "path": "design-system/COMPONENTS.md",
+      "mode": "100644",
+      "source_blob_sha1": "7458047e1f2de7dcef5ea1c98a939e821890a919",
+      "size": 133,
+      "sha256": "df3eb9ba1584c86d812bcd0d35dafd3c93478c454c6687948be3378095d22dd8"
+    },
+    {
+      "path": "design-system/components/COMPONENTS.md",
+      "mode": "100644",
+      "source_blob_sha1": "e46403a828f9f648e14cfadcdd9829d10a5925dd",
+      "size": 136,
+      "sha256": "fe7a0d25eb7a483cdd0dfe8abcb426a7ed148166d1bf48254589d95be19f702b"
+    },
+    {
+      "path": "design-system/DESIGN_RULES.md",
+      "mode": "100644",
+      "source_blob_sha1": "f217782bcbfc7cf2066b12c9aed01f84d1d229c8",
+      "size": 191,
+      "sha256": "ff4b9392cb5d48a63841222c049f08b0ae60ac3aa8d200b789f685981e437bf0"
+    },
+    {
+      "path": "design-system/images/09_FINAL_INSPIRATION.png",
+      "mode": "100644",
+      "source_blob_sha1": "612dd564f44f29335c184d574177975d0cc3ac90",
+      "size": 2339780,
+      "sha256": "e94fca9970791f62a7b0dc838af2f56ffc06782f5d92736fe7b295586969a889"
+    },
+    {
+      "path": "design-system/prompts/REPLIT_MASTER_PROMPT.md",
+      "mode": "100644",
+      "source_blob_sha1": "ed8a91ed2a3d4c91844a5b70c4f7a321c686debd",
+      "size": 208,
+      "sha256": "0cc5931dc0a52e4aadf2e32a68febaf5da530b63a89cedf735ca139b8fd8a452"
+    },
+    {
+      "path": "design-system/rules/MASTER_RULES.md",
+      "mode": "100644",
+      "source_blob_sha1": "85d647a517c7dfb1f71920c30e47a4cd31d9519f",
+      "size": 631,
+      "sha256": "890770dd018d42a0e1f2265c3533d8fc3b83f161a6348b2a7804b4d24b1c6ef4"
+    },
+    {
+      "path": "design-system/specifications/SPECIFICATIONS.md",
+      "mode": "100644",
+      "source_blob_sha1": "76171e96af7e0c8e4211614ad336787137d372a5",
+      "size": 155,
+      "sha256": "a5fd0b61716efdfe4760953e45bd4ac5bf3a18ee7c2c441dd54a8aacc9bb4ab6"
+    },
+    {
+      "path": "design-system/TYPOGRAPHY.md",
+      "mode": "100644",
+      "source_blob_sha1": "12ff700c217c9b8b797d7da95a7dc0d32c688e11",
+      "size": 107,
+      "sha256": "f4b92702d06ec135eb513feedee5933ae967a202f3c610e5675109f5a0018a29"
+    },
+    {
+      "path": "design-system/typography/TYPOGRAPHY.md",
+      "mode": "100644",
+      "source_blob_sha1": "66bd1a6902e2cfe97fe8c8991c509d1623317eaa",
+      "size": 118,
+      "sha256": "e07656a3112ee0462e7af0f701c66bd43b037e5d63e286f4db07ca8ae1a839b8"
+    },
+    {
+      "path": "docs/.gitkeep",
+      "mode": "100644",
+      "source_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/GARHY_INVITE_V2.md",
+      "mode": "100644",
+      "source_blob_sha1": "cabd769790eb3f0f69514365cb0f0802232b0645",
+      "size": 5010,
+      "sha256": "9d4d189db2e7e74861a0d3837b655dc349bebf8351dc2406ced8f7f862640ac5"
+    },
+    {
+      "path": "docs/PRODUCTION_SYNC_GAP.md",
+      "mode": "100644",
+      "source_blob_sha1": "517e5225bd4399b5a0515f37dff7f32faf6db5e4",
+      "size": 1604,
+      "sha256": "aacd90d7f41acac409e144bef094c10e61bc10236b20562d281a2a80eb913185"
+    },
+    {
+      "path": "docs/production-status.md",
+      "mode": "100644",
+      "source_blob_sha1": "bd976a24873d9f1c19a976ad5ef09b2762988a82",
+      "size": 1251,
+      "sha256": "3347d6e99e0a0dd2498f981a4edcf42393505d0f84553a30466304c60c45db05"
+    },
+    {
+      "path": "FINAL_RELEASE.md",
+      "mode": "100644",
+      "source_blob_sha1": "d66a42b3f24df166b139f37d0baf34cd2f5bf3fa",
+      "size": 11004,
+      "sha256": "9118d867dcb073b65426c9a56bdcab7a7863fbfad13eb020e64da7703b98e081"
+    },
+    {
+      "path": "index.html",
+      "mode": "100644",
+      "source_blob_sha1": "6f6863d36c1a763e30b2d064f4eebce033e24980",
+      "size": 99510,
+      "sha256": "224b825caf67fea914e471b1c0bfb040c0ea6dc130abbeb770b78174e5b9214c"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "source_blob_sha1": "e7d7c2ac8999a5883204cf1f919cbc88fc01c173",
+      "size": 32,
+      "sha256": "7edd4384096797427699b58b68e2613d6d43937c264df0f00f1d92202e61f6a5"
+    },
+    {
+      "path": "platform/event.schema.json",
+      "mode": "100644",
+      "source_blob_sha1": "246ec3abf764f8a13ce5336d067e27f9e48b966a",
+      "size": 4775,
+      "sha256": "730474dc3c615935099be1158a6d950ec3caa59a1829468c1054b63cdba8ca71"
+    },
+    {
+      "path": "platform/examples/events.json",
+      "mode": "100644",
+      "source_blob_sha1": "197b90b49fb49ca8bd9c5f1e909a3742460837d6",
+      "size": 4472,
+      "sha256": "a236170d7d7c94c4bb81ac6c143334360266840b2a4da08a8f7e6c2722e444d3"
+    },
+    {
+      "path": "platform/runtime/core.js",
+      "mode": "100644",
+      "source_blob_sha1": "8d573674ffcd5dee47ecb8de8c0bb784e67156ee",
+      "size": 3488,
+      "sha256": "a27b491ac86765d711ad4e8bcef66d5959e58fd54cef094f18212f0b759908a1"
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "mode": "100644",
+      "source_blob_sha1": "00b0a36510ff45703baa518a98080da34c26bca1",
+      "size": 1302,
+      "sha256": "6dc82e1cc7f0fae986ccb2117e72e114a5fd6c0c173778abb5b40ab23cc22e8f"
+    },
+    {
+      "path": "PROJECT_STATE.md",
+      "mode": "100644",
+      "source_blob_sha1": "8ba0fabecde359ade2b06c02a11c34f3ec8a0d2f",
+      "size": 21794,
+      "sha256": "92a79be3c4dc3fb9acdc192fd57df28790f939f50a6f980d3035c4bbf1c6a5e0"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "source_blob_sha1": "38461ebb6fb56be9322395207df4aef26390826e",
+      "size": 1665,
+      "sha256": "207e7a39636a6b9faa5b18724dcdc632086dd2b6e8bf46de0cf4e327307de448"
+    },
+    {
+      "path": "replit.md",
+      "mode": "100644",
+      "source_blob_sha1": "61899cbe97fc841624901ae8078cf4d129993bba",
+      "size": 1957,
+      "sha256": "e4bc2734f7c58245d23885ee55b292b37e519d7c1470703b78de171ef9882277"
+    },
+    {
+      "path": "robots.txt",
+      "mode": "100644",
+      "source_blob_sha1": "fe5ca30c8ae2d7d7917bf22e445cb4c3573347f2",
+      "size": 263,
+      "sha256": "5ae9b0b98d89ae1f2b1fe1fcc3fba24f7e022ccceea655930d238b4a90c05e4b"
+    },
+    {
+      "path": "site.webmanifest",
+      "mode": "100644",
+      "source_blob_sha1": "5a3bc337ed37a593111f1c61337de834d18b46ab",
+      "size": 566,
+      "sha256": "4bef143481701549435eda578e7e7a01bbba734a5f32c41c10b7aae3c6a19d43"
+    },
+    {
+      "path": "supabase/migrations/202608150001_garhy_invite_core.sql",
+      "mode": "100644",
+      "source_blob_sha1": "57b1d96fa34e0c67313962654c718121d82f7903",
+      "size": 13615,
+      "sha256": "46dc52977bca1b30d83f66afc6875f22446a3226f312d33bc0be0db4a557ed73"
+    },
+    {
+      "path": "tests/e2e/visual-smoke.mjs",
+      "mode": "100644",
+      "source_blob_sha1": "dab29a554920a876275bf6e43003a914b588efce",
+      "size": 6768,
+      "sha256": "b1ecd18f1bcda7b716f802744816bf3eab940b89c8824bbcc5838de900b02b04"
+    },
+    {
+      "path": "vercel.json",
+      "mode": "100644",
+      "source_blob_sha1": "22f944cc1aca8e591543c46c4ac919a98caead73",
+      "size": 1194,
+      "sha256": "075bd6ab63dd255a7c1048c2b24729eb10764d84f804c66f2b9bbe1bb97b8cb3"
+    }
+  ]
+}

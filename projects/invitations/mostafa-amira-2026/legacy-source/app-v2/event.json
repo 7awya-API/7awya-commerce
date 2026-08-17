@@ -1,0 +1,46 @@
+{
+  "$schema": "../platform/event.schema.json",
+  "id": "mostafa-amira-2026",
+  "slug": "mostafa-amira-2026",
+  "type": "wedding",
+  "title": "Mostafa & Amira",
+  "subtitle": "Operation Forever",
+  "timezone": "Africa/Cairo",
+  "startsAt": "2026-07-31T19:00:00+03:00",
+  "endsAt": "2026-07-31T23:00:00+03:00",
+  "rsvpOpensAt": "2026-06-01T00:00:00+03:00",
+  "rsvpClosesAt": "2026-07-31T18:30:00+03:00",
+  "archiveAfterDays": 45,
+  "defaultLocale": "ar",
+  "locales": [
+    "ar",
+    "en"
+  ],
+  "assetOrigin": "/assets/v2",
+  "venue": {
+    "name": "Dar Al Eshara",
+    "area": "Almazah",
+    "city": "Cairo",
+    "mapsUrl": "https://maps.app.goo.gl/BzxKEpQVtUCoLMjm7?g_st=afm"
+  },
+  "sections": [
+    "blessing",
+    "hero",
+    "countdown",
+    "story",
+    "details",
+    "moments",
+    "location",
+    "rsvp",
+    "dua"
+  ],
+  "features": {
+    "music": true,
+    "gallery": true,
+    "calendar": true,
+    "guestPersonalization": true,
+    "guestPass": true,
+    "lifecycle": true,
+    "bilingual": true
+  }
+}
