@@ -71,7 +71,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$IMPORT_ROOT" projects/invitations/mostafa-amira-2026/IMPORT_MANIFEST.json
           git rm .github/workflows/garhy-invite-import-bootstrap.yml
-          git diff --cached --check
+          git diff --cached --check -- . \
+            ':!projects/invitations/mostafa-amira-2026/legacy-source/**'
           git diff --cached --quiet && { echo 'No import changes were staged.' >&2; exit 1; }
           git commit -m 'chore(invite): import exact Mostafa-Amira snapshot'
           git push origin "HEAD:$GITHUB_REF_NAME"
