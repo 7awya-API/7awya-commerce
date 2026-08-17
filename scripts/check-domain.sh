@@ -5,6 +5,7 @@ brand='garhy'
 legacy_tld='tech'
 blocked="${brand}.${legacy_tld}"
 canonical='https://garhy.ai'
+legacy_snapshot='projects/invitations/mostafa-amira-2026/legacy-source/**'
 
 approved_emails=(
   'abuse@garhy.ai'
@@ -22,7 +23,10 @@ approved_emails=(
   'support@garhy.ai'
 )
 
-if git grep -nIF -- "$blocked" -- .; then
+# The exact legacy snapshot is immutable migration evidence and can contain
+# historical domain references. Active code and all migration control files
+# outside this boundary remain subject to the repository identity policy.
+if git grep -nIF -- "$blocked" -- . ":!${legacy_snapshot}"; then
   printf 'ERROR: prohibited legacy domain found in tracked files.\n' >&2
   exit 1
 fi
@@ -40,7 +44,10 @@ for file in "${required[@]}"; do
   }
 done
 
-if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- ':!scripts/check-domain.sh'; then
+if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
+  . \
+  ':!scripts/check-domain.sh' \
+  ":!${legacy_snapshot}"; then
   printf 'ERROR: unapproved garhy.ai subdomain found.\n' >&2
   exit 1
 fi
@@ -49,7 +56,9 @@ fi
 # surrounding YAML/Markdown list markers (for example "-founder@...") are
 # not accidentally treated as part of the email address.
 mapfile -t discovered_emails < <(
-  git grep -IhoE '[[:alnum:]_][[:alnum:]._%+-]*@garhy\.ai' -- . \
+  git grep -IhoE '[[:alnum:]_][[:alnum:]._%+-]*@garhy\.ai' -- \
+    . \
+    ":!${legacy_snapshot}" \
     | tr '[:upper:]' '[:lower:]' \
     | sort -u \
     || true
