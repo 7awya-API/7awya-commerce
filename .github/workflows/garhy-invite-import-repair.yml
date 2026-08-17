@@ -1,0 +1,81 @@
+name: GARHY INVITE exact import repair
+
+on:
+  push:
+    branches:
+      - agent/garhy-invite-exact-import-phase-2
+    paths:
+      - '.github/workflows/garhy-invite-import-repair.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garhy-invite-exact-import-repair
+  cancel-in-progress: false
+
+env:
+  SOURCE_REPOSITORY: Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING
+  SOURCE_SHA: adebbbbd8366f50ac73cf1984ed2080ff0ce5836
+  IMPORT_ROOT: projects/invitations/mostafa-amira-2026/legacy-source
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out controlled target branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Enforce repair boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'Garhy-tech/gt-marketplace-wordpress'
+          test "$GITHUB_REF_NAME" = 'agent/garhy-invite-exact-import-phase-2'
+          test "$IMPORT_ROOT" = 'projects/invitations/mostafa-amira-2026/legacy-source'
+          test -d "$IMPORT_ROOT"
+          test "$(cat projects/invitations/mostafa-amira-2026/.gitattributes)" = 'legacy-source/** -text'
+
+      - name: Fetch the immutable public source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/garhy-invite-source"
+          git init "$source_dir"
+          git -C "$source_dir" remote add origin "https://github.com/$SOURCE_REPOSITORY.git"
+          git -C "$source_dir" fetch --depth=1 origin "$SOURCE_SHA"
+          git -C "$source_dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "$SOURCE_SHA"
+
+      - name: Restore exact bytes and verify the target Git index
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/garhy-invite-source"
+          rm -rf -- "$IMPORT_ROOT"
+          mkdir -p "$IMPORT_ROOT"
+          git -C "$source_dir" archive --format=tar "$SOURCE_SHA" | tar -xf - -C "$IMPORT_ROOT"
+          node scripts/verify-garhy-invite-import.mjs \
+            --generate \
+            --source-repo "$source_dir" \
+            --source-sha "$SOURCE_SHA"
+          git add -f -A -- \
+            "$IMPORT_ROOT" \
+            projects/invitations/mostafa-amira-2026/IMPORT_MANIFEST.json
+          node scripts/verify-garhy-invite-import.mjs --verify-index
+
+      - name: Commit the repaired import and retire this workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/garhy-invite-import-repair.yml
+          git diff --cached --check -- . \
+            ':!projects/invitations/mostafa-amira-2026/legacy-source/**'
+          git diff --cached --quiet && { echo 'No repair changes were staged.' >&2; exit 1; }
+          git commit -m 'fix(invite): preserve exact source blobs'
+          git push origin "HEAD:$GITHUB_REF_NAME"

@@ -32,7 +32,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Verify exact imported tree
-        run: node scripts/verify-garhy-invite-import.mjs
+        run: node scripts/verify-garhy-invite-import.mjs --verify-index
 
       - name: Validate imported application contracts
         shell: bash

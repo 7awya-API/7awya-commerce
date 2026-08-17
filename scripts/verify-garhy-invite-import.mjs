@@ -196,6 +196,52 @@ async function verifyManifest(manifestPath) {
   );
 }
 
+async function verifyGitIndex(manifestPath) {
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const importRoot = safeRelativePath(manifest.import_root);
+  const output = execFileSync('git', ['ls-files', '--stage', '-z', '--', importRoot], {
+    encoding: 'utf8'
+  });
+  const actual = output
+    .split('\0')
+    .filter(Boolean)
+    .map(record => {
+      const tab = record.indexOf('\t');
+      if (tab === -1) throw new Error(`Unexpected git index record: ${record}`);
+      const [mode, blobSha, stage] = record.slice(0, tab).trim().split(/\s+/);
+      if (stage !== '0') throw new Error(`Unmerged git index entry: ${record.slice(tab + 1)}`);
+      const fullPath = safeRelativePath(record.slice(tab + 1));
+      const prefix = `${importRoot}/`;
+      if (!fullPath.startsWith(prefix)) throw new Error(`Index path escaped import root: ${fullPath}`);
+      return { path: fullPath.slice(prefix.length), mode, source_blob_sha1: blobSha };
+    })
+    .sort((left, right) => left.path.localeCompare(right.path));
+  const expected = manifest.files
+    .map(file => ({ path: file.path, mode: file.mode, source_blob_sha1: file.source_blob_sha1 }))
+    .sort((left, right) => left.path.localeCompare(right.path));
+
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    const mismatch = expected.find(
+      (entry, index) => JSON.stringify(entry) !== JSON.stringify(actual[index])
+    );
+    throw new Error(
+      `Git index does not preserve the source tree: ${JSON.stringify({ expected: mismatch, actual: actual[expected.indexOf(mismatch)] })}`
+    );
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        index_matches_source_blobs: true,
+        indexed_file_count: actual.length
+      },
+      null,
+      2
+    )
+  );
+}
+
 const manifestPath = option('--manifest') || DEFAULT_MANIFEST;
 if (process.argv.includes('--generate')) {
   const sourceRepo = option('--source-repo');
@@ -212,3 +258,4 @@ if (process.argv.includes('--generate')) {
 }
 
 await verifyManifest(manifestPath);
+if (process.argv.includes('--verify-index')) await verifyGitIndex(manifestPath);
