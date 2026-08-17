@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "capture_id": "garhy-tech-phase-0-2026-08-17",
+  "captured_at_utc": "2026-08-17T05:21:36Z",
+  "observation_mode": "read-only",
+  "marketplace": {
+    "repository": "Garhy-tech/gt-marketplace-wordpress",
+    "default_branch": "main",
+    "main_head": "52552e432b396071afc2eaf815250fb3a4d8c19d",
+    "advanced_branch": "chatgpt/gt-reference-full-2026-08",
+    "advanced_head": "945898928df96b7854a384e8c9c84af1a2902ae9",
+    "draft_pull_request": 26,
+    "preview_branch": "preview/gt-marketplace-qa-live-2026-08-15",
+    "preview_head": "fe9c1b8f7993f215ccc2e8b901da45e6a4109640"
+  },
+  "invite": {
+    "repository": "Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING",
+    "default_branch": "main",
+    "main_head": "adebbbbd8366f50ac73cf1984ed2080ff0ce5836",
+    "vercel": {
+      "team_id": "team_mZ52AwdCUXSmkLKH3YMqqf5U",
+      "project_name": "mostafa-amira-2026",
+      "project_id": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
+      "active_production_deployment_id": "dpl_3LGFndiGU1fJrL4gLi3Gr9hLN7UV",
+      "active_production_state": "READY",
+      "active_source_commit": "fd59c6f0aedd8020d01e9a2ac09bdf9cd50fb94d",
+      "active_source": "cli",
+      "active_source_git_dirty": true,
+      "rollback_deployment_id": "dpl_4f4Eed6xebXjMA8fX1jcVjRAH4bT",
+      "rollback_state": "READY"
+    },
+    "supabase": {
+      "project_id": "zuvcvsrmrhgybgwkuvfo",
+      "project_name": "Mostafa-Amira-Wedding",
+      "status": "ACTIVE_HEALTHY",
+      "region": "eu-central-1",
+      "postgres_version": "17.6.1.147",
+      "migration_history": [
+        {
+          "version": "20260726015848",
+          "name": "create_wedding_rsvps"
+        },
+        {
+          "version": "20260815071131",
+          "name": "garhy_invite_core"
+        }
+      ],
+      "migration_reconciliation_required": true
+    }
+  },
+  "mutation_assertions": {
+    "repository_content_changed_during_capture": false,
+    "production_deployment_changed": false,
+    "dns_changed": false,
+    "supabase_schema_changed": false,
+    "production_data_changed": false
+  }
+}
