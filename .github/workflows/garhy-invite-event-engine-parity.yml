@@ -1,4 +1,4 @@
-name: GARHY INVITE event-engine parity
+name: GARHY INVITE extraction parity
 
 on:
   pull_request:
