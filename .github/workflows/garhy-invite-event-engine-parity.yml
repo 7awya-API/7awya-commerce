@@ -5,7 +5,11 @@ on:
     paths:
       - 'packages/event-engine/**'
       - 'tests/garhy-invite/event-engine-parity.mjs'
+      - 'tests/garhy-invite/event-schema-parity.mjs'
+      - 'projects/invitations/mostafa-amira-2026/event.json'
       - 'projects/invitations/mostafa-amira-2026/legacy-source/platform/runtime/core.js'
+      - 'projects/invitations/mostafa-amira-2026/legacy-source/platform/event.schema.json'
+      - 'projects/invitations/mostafa-amira-2026/legacy-source/app-v2/event.json'
       - '.github/workflows/garhy-invite-event-engine-parity.yml'
   workflow_dispatch:
 
@@ -35,6 +39,9 @@ jobs:
 
       - name: Run legacy/extracted event-engine parity
         run: node tests/garhy-invite/event-engine-parity.mjs
+
+      - name: Validate promoted event schema and flagship config parity
+        run: node tests/garhy-invite/event-schema-parity.mjs
 
       - name: Reject Phase 3 writes inside the immutable snapshot
         if: github.event_name == 'pull_request'
