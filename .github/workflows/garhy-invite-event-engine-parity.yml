@@ -1,0 +1,51 @@
+name: GARHY INVITE event-engine parity
+
+on:
+  pull_request:
+    paths:
+      - 'packages/event-engine/**'
+      - 'tests/garhy-invite/event-engine-parity.mjs'
+      - 'projects/invitations/mostafa-amira-2026/legacy-source/platform/runtime/core.js'
+      - '.github/workflows/garhy-invite-event-engine-parity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  event-engine-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout tested source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify immutable GARHY INVITE import
+        run: node scripts/verify-garhy-invite-import.mjs
+
+      - name: Check extracted browser core syntax
+        run: node --check packages/event-engine/browser/core.js
+
+      - name: Run legacy/extracted event-engine parity
+        run: node tests/garhy-invite/event-engine-parity.mjs
+
+      - name: Reject Phase 3 writes inside the immutable snapshot
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$BASE_SHA"...HEAD)"
+          if printf '%s\n' "$changed" | grep -q '^projects/invitations/mostafa-amira-2026/legacy-source/'; then
+            echo 'Phase 3 must not modify projects/invitations/mostafa-amira-2026/legacy-source/**.' >&2
+            printf '%s\n' "$changed" >&2
+            exit 1
+          fi
