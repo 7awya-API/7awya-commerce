@@ -225,7 +225,8 @@ jobs:
           done
 
           npx --yes vercel@latest curl /assets/gt-brand.css --deployment "$PREVIEW_URL" > /tmp/garhy-platform-brand.css
-          grep -Fq -- '--gt-' /tmp/garhy-platform-brand.css
+          grep -Fq 'GARHY TECH / GT Marketplace' /tmp/garhy-platform-brand.css
+          grep -Fq -- '--gold:' /tmp/garhy-platform-brand.css
 
       - name: Record Preview evidence
         shell: bash
@@ -245,6 +246,7 @@ jobs:
             echo '✅ Vercel first-deployment bootstrap production, when present, is removed only after a verified Preview exists.'
             echo '✅ No customer-facing GARHY domain is attached by this workflow.'
             echo '✅ Home, catalog, search, contact, auth and rebranding routes responded successfully.'
+            echo '✅ Canonical GARHY TECH brand override asset is present.'
             echo
             echo '⚠️ The protected WordPress/WooCommerce origin is not provisioned yet, so real catalog/cart/shipping/checkout/payment validation remains blocked and this Preview is not production approval.'
           } >> "$GITHUB_STEP_SUMMARY"
