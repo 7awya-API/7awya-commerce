@@ -7,6 +7,7 @@ const legacyRoot = join(
   repoRoot,
   'projects/invitations/mostafa-amira-2026/legacy-source'
 );
+const runtimeRoot = join(repoRoot, 'apps/invite/runtime');
 
 function outputFromArgs() {
   const index = process.argv.indexOf('--output');
@@ -19,6 +20,24 @@ function outputFromArgs() {
 function isWithin(parent, child) {
   const path = relative(parent, child);
   return path === '' || (!path.startsWith('..') && !isAbsolute(path));
+}
+
+function enhanceIndex(source) {
+  const marker = '<meta name="author" content="GARHY TECH" />';
+  const headClose = '</head>';
+  if (!source.includes(marker) || !source.includes(headClose)) {
+    throw new Error('GARHY_INVITE_INDEX_ENHANCEMENT_ANCHOR_MISSING');
+  }
+  if (source.includes('data-garhy-enhancement="mobile-dock"')) {
+    throw new Error('GARHY_INVITE_INDEX_ENHANCEMENT_ALREADY_PRESENT');
+  }
+
+  const enhancement = [
+    '  <link rel="stylesheet" href="/assets/garhy-invite/mobile-dock.css" data-garhy-enhancement="mobile-dock" />',
+    '  <script src="/assets/garhy-invite/mobile-dock.js" data-garhy-enhancement="mobile-dock" defer></script>'
+  ].join('\n');
+
+  return source.replace(headClose, `${enhancement}\n${headClose}`);
 }
 
 const output = outputFromArgs();
@@ -37,11 +56,10 @@ if (output === repoRoot || protectedSources.slice(1).some(source => isWithin(sou
 await rm(output, { recursive: true, force: true });
 await mkdir(join(output, 'app-v2'), { recursive: true });
 await mkdir(join(output, 'platform/runtime'), { recursive: true });
-await mkdir(join(output, 'assets'), { recursive: true });
+await mkdir(join(output, 'assets/garhy-invite'), { recursive: true });
 await mkdir(join(output, 'schemas'), { recursive: true });
 
 const exactCopies = [
-  ['app-v2/index.html', 'index.html'],
   ['app-v2/styles.css', 'app-v2/styles.css'],
   ['app-v2/app.js', 'app-v2/app.js'],
   ['app-v2/supabase-config.js', 'app-v2/supabase-config.js']
@@ -49,6 +67,17 @@ const exactCopies = [
 
 for (const [source, target] of exactCopies) {
   await copyFile(join(legacyRoot, source), join(output, target));
+}
+
+const legacyIndex = await readFile(join(legacyRoot, 'app-v2/index.html'), 'utf8');
+await writeFile(join(output, 'index.html'), enhanceIndex(legacyIndex), 'utf8');
+
+const enhancementCopies = [
+  ['mobile-dock.css', 'assets/garhy-invite/mobile-dock.css'],
+  ['mobile-dock.js', 'assets/garhy-invite/mobile-dock.js']
+];
+for (const [source, target] of enhancementCopies) {
+  await copyFile(join(runtimeRoot, source), join(output, target));
 }
 
 await cp(join(legacyRoot, 'assets/v2'), join(output, 'assets/v2'), {
@@ -83,5 +112,6 @@ console.log(JSON.stringify({
   runtime: 'packages/event-engine/browser/core.js',
   event: 'projects/invitations/mostafa-amira-2026/event.json',
   schema: 'packages/event-engine/event.schema.json',
-  deploymentConfig: 'infrastructure/vercel/invite/vercel.preview.json'
+  deploymentConfig: 'infrastructure/vercel/invite/vercel.preview.json',
+  enhancements: enhancementCopies.map(([, target]) => target)
 }, null, 2));
