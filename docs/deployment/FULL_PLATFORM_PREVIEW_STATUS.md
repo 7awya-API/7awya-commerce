@@ -14,11 +14,25 @@ Phase 4 prepares the complete current customer-facing TanStack Start application
 
 ## Preview automation
 
-`.github/workflows/garhy-platform-preview.yml` is the only Phase 4 storefront Preview deployment workflow.
+`.github/workflows/garhy-platform-preview.yml` is the Phase 4 storefront Preview deployment gate.
 
-It performs frozen-lockfile installation, typecheck, lint, tests, production build, canonical Vercel project resolution/restoration, Preview deployment, non-production identity verification, route smoke checks and Preview evidence capture.
+It performs frozen-lockfile installation, typecheck, lint, tests, production build, canonical Vercel project resolution/restoration, customer-domain safety checks, Preview deployment, non-production identity verification, route smoke checks and Preview evidence capture.
 
-The workflow is explicitly forbidden from using production deployment/promotion commands or attaching the GARHY customer-facing domains.
+The workflow is explicitly forbidden from invoking a production CLI deployment/promotion command or attaching the GARHY customer-facing domains.
+
+## Vercel bootstrap behavior discovered
+
+The first Phase 4 run restored the missing canonical Vercel project `gt-marketplace`. Vercel then classified that new project's first plain CLI deployment as `target=production` even though the workflow did not pass `--prod`.
+
+The independent identity gate rejected that deployment and marked the run failed. No `garhy.ai` / `www.garhy.ai` domain, DNS record, WordPress runtime, Supabase state or customer traffic was changed.
+
+Phase 4 now handles this Vercel bootstrap quirk fail-closed: it requires a verified second non-production Preview before deleting the exact bootstrap production deployment, then verifies the bootstrap ID is gone. An unexpected production target on any already-existing project is an immediate failure and is not auto-deleted.
+
+The initial bootstrap deployment being recovered is exactly:
+
+`dpl_3prsR49t2ra6sN7BDjg9P6UokQFw`
+
+No release-candidate Preview URL is considered valid until the remediation run and all same-head gates are green.
 
 ## Backend status
 
@@ -28,7 +42,7 @@ Production-like commerce validation remains blocked until the protected backend 
 
 ## Final release gate
 
-No production deployment, `main` merge, public GARHY domain attachment or DNS cutover may occur until:
+No final production deployment, `main` merge, public GARHY domain attachment or DNS cutover may occur until:
 
 1. the complete Preview URL is reviewed by the owner;
 2. all same-head CI gates are green;
