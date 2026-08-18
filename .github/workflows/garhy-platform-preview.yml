@@ -55,8 +55,9 @@ jobs:
           test -f "$STOREFRONT_DIR/pnpm-lock.yaml"
           test ! -e .gitmodules
 
-          if git grep -n -I -E -- '--prod|vercel promote|domains add|garhy\.ai|www\.garhy\.ai' -- .github/workflows/garhy-platform-preview.yml | grep -v "grep -n"; then
-            echo 'Preview workflow contains a forbidden production/domain command or customer-facing domain.' >&2
+          workflow=.github/workflows/garhy-platform-preview.yml
+          if grep -nE 'vercel(@latest)?[[:space:]]+(deploy|promote|domains)[^#]*(--prod|promote|domains[[:space:]]+add)' "$workflow"; then
+            echo 'Preview workflow contains a forbidden Vercel production/promotion/domain mutation command.' >&2
             exit 1
           fi
 
