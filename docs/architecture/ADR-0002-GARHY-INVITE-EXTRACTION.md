@@ -31,11 +31,26 @@ Extract GARHY INVITE incrementally, preserving a byte-for-byte legacy reference 
 4. Do not modify `projects/invitations/mostafa-amira-2026/legacy-source/**`.
 5. Do not introduce a root workspace manager or change existing WordPress package tooling.
 
+Phase 3A completed with the extracted browser core sharing the exact Git blob SHA with the immutable legacy runtime. Its dedicated parity workflow and all repository-wide checks passed before Phase 3B began.
+
 ### Phase 3B — event schema and flagship configuration
 
 1. Promote the event schema into the generic event-engine boundary only after Phase 3A parity passes.
 2. Create the non-legacy flagship configuration under `projects/invitations/mostafa-amira-2026/**` as a derived, reviewable file.
 3. Validate the derived configuration against the promoted schema and compare it with `legacy-source/app-v2/event.json` before switching any runtime consumer.
+4. Correct schema/instance inconsistencies only in the promoted contract; the immutable legacy evidence remains untouched.
+
+During Phase 3B validation, two pre-existing schema/instance mismatches were identified in the immutable source:
+
+- the instance contains a `$schema` property while the legacy schema has `additionalProperties: false` and does not declare `$schema`;
+- `assetOrigin` is the verified relative value `/assets/v2`, while the legacy schema declares the stricter absolute `uri` format.
+
+The promoted schema therefore makes exactly two compatibility corrections:
+
+- explicitly allows instance `$schema` as a `uri-reference`;
+- changes `assetOrigin` from `uri` to `uri-reference`.
+
+`tests/garhy-invite/event-schema-parity.mjs` locks these as the only schema differences and locks the derived flagship event as semantically identical to the legacy event except for its schema-reference path.
 
 ### Phase 3C — application shell
 
@@ -64,7 +79,7 @@ Phase 3 is migration work, not production authorization.
 
 Each Phase 3 extraction change must keep all applicable existing repository gates green and add its own path-scoped validation.
 
-Minimum Phase 3A gates:
+Phase 3A/3B gates:
 
 - Phase 2 import provenance remains exact;
 - extracted JavaScript parses successfully;
@@ -72,6 +87,9 @@ Minimum Phase 3A gates:
 - legacy/extracted RSVP-window parity;
 - legacy/extracted invitation-token parity;
 - legacy/extracted locale parity;
+- promoted-schema difference set is restricted to the two documented compatibility corrections;
+- derived flagship configuration is semantically identical to the immutable event except for `$schema` path;
+- derived flagship configuration validates against the promoted schema;
 - no writes under `legacy-source/**`;
 - repository validation and security analysis remain green.
 
