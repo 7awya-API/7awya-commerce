@@ -3,13 +3,17 @@ name: GARHY INVITE event-engine parity
 on:
   pull_request:
     paths:
+      - 'apps/invite/**'
+      - 'infrastructure/vercel/invite/**'
       - 'packages/event-engine/**'
-      - 'tests/garhy-invite/event-engine-parity.mjs'
-      - 'tests/garhy-invite/event-schema-parity.mjs'
+      - 'tests/garhy-invite/**'
       - 'projects/invitations/mostafa-amira-2026/event.json'
+      - 'projects/invitations/mostafa-amira-2026/legacy-source/app-v2/**'
+      - 'projects/invitations/mostafa-amira-2026/legacy-source/assets/v2/**'
       - 'projects/invitations/mostafa-amira-2026/legacy-source/platform/runtime/core.js'
       - 'projects/invitations/mostafa-amira-2026/legacy-source/platform/event.schema.json'
-      - 'projects/invitations/mostafa-amira-2026/legacy-source/app-v2/event.json'
+      - 'projects/invitations/mostafa-amira-2026/legacy-source/deploy/vercel.preview.json'
+      - 'projects/invitations/mostafa-amira-2026/legacy-source/tests/e2e/visual-smoke.mjs'
       - '.github/workflows/garhy-invite-event-engine-parity.yml'
   workflow_dispatch:
 
@@ -55,4 +59,91 @@ jobs:
             echo 'Phase 3 must not modify projects/invitations/mostafa-amira-2026/legacy-source/**.' >&2
             printf '%s\n' "$changed" >&2
             exit 1
+          fi
+
+  app-shell-parity:
+    needs: event-engine-parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASE_DIR: ${{ runner.temp }}/garhy-invite-release
+      QA_RUNTIME: ${{ runner.temp }}/garhy-invite-playwright
+      QA_ARTIFACTS: ${{ runner.temp }}/garhy-invite-app-shell-artifacts
+    steps:
+      - name: Checkout tested source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify immutable GARHY INVITE import
+        run: node scripts/verify-garhy-invite-import.mjs
+
+      - name: Assemble isolated app shell
+        run: node apps/invite/build-release.mjs --output "$RELEASE_DIR"
+
+      - name: Verify assembled release provenance
+        run: node tests/garhy-invite/app-shell-release-parity.mjs --release "$RELEASE_DIR"
+
+      - name: Install source-pinned Chromium runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_RUNTIME"
+          npm install \
+            --prefix "$QA_RUNTIME" \
+            --no-save \
+            --ignore-scripts \
+            --no-audit \
+            --no-fund \
+            playwright@1.55.0
+          node "$QA_RUNTIME/node_modules/playwright/cli.js" --version | grep -F '1.55.0'
+          node "$QA_RUNTIME/node_modules/playwright/cli.js" install --with-deps chromium
+
+      - name: Start isolated app-shell server
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$RELEASE_DIR" >/tmp/garhy-invite-app-shell-server.log 2>&1 &
+          echo $! > /tmp/garhy-invite-app-shell-server.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4174/ >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/garhy-invite-app-shell-server.log >&2
+          exit 1
+
+      - name: Run assembled Chromium smoke suite
+        shell: bash
+        env:
+          GARHY_INVITE_QA_URL: http://127.0.0.1:4174/
+          GARHY_INVITE_ARTIFACT_DIR: ${{ runner.temp }}/garhy-invite-app-shell-artifacts
+        run: |
+          set -euo pipefail
+          cp \
+            projects/invitations/mostafa-amira-2026/legacy-source/tests/e2e/visual-smoke.mjs \
+            "$QA_RUNTIME/visual-smoke.mjs"
+          node "$QA_RUNTIME/visual-smoke.mjs"
+
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: garhy-invite-app-shell-${{ github.sha }}
+          path: ${{ runner.temp }}/garhy-invite-app-shell-artifacts
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop isolated app-shell server
+        if: always()
+        shell: bash
+        run: |
+          if [ -f /tmp/garhy-invite-app-shell-server.pid ]; then
+            kill "$(cat /tmp/garhy-invite-app-shell-server.pid)" 2>/dev/null || true
           fi
