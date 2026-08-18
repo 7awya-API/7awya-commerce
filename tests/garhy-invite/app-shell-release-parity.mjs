@@ -18,6 +18,16 @@ function releaseFromArgs() {
   return isAbsolute(value) ? resolve(value) : resolve(repoRoot, value);
 }
 
+function expectedEnhancedIndex(source) {
+  const headClose = '</head>';
+  const enhancement = [
+    '  <link rel="stylesheet" href="/assets/garhy-invite/mobile-dock.css" data-garhy-enhancement="mobile-dock" />',
+    '  <script src="/assets/garhy-invite/mobile-dock.js" data-garhy-enhancement="mobile-dock" defer></script>'
+  ].join('\n');
+  assert.ok(source.includes(headClose), 'Immutable index must contain the controlled enhancement anchor.');
+  return source.replace(headClose, `${enhancement}\n${headClose}`);
+}
+
 async function digest(path) {
   return createHash('sha256').update(await readFile(path)).digest('hex');
 }
@@ -41,18 +51,32 @@ async function listFiles(root, prefix = '') {
 
 const release = releaseFromArgs();
 const exactFiles = [
-  ['index.html', join(legacyRoot, 'app-v2/index.html')],
   ['app-v2/styles.css', join(legacyRoot, 'app-v2/styles.css')],
   ['app-v2/app.js', join(legacyRoot, 'app-v2/app.js')],
   ['app-v2/supabase-config.js', join(legacyRoot, 'app-v2/supabase-config.js')],
   ['platform/runtime/core.js', join(repoRoot, 'packages/event-engine/browser/core.js')],
   ['schemas/invite-event.schema.json', join(repoRoot, 'packages/event-engine/event.schema.json')],
-  ['vercel.json', join(repoRoot, 'infrastructure/vercel/invite/vercel.preview.json')]
+  ['vercel.json', join(repoRoot, 'infrastructure/vercel/invite/vercel.preview.json')],
+  ['assets/garhy-invite/mobile-dock.css', join(repoRoot, 'apps/invite/runtime/mobile-dock.css')],
+  ['assets/garhy-invite/mobile-dock.js', join(repoRoot, 'apps/invite/runtime/mobile-dock.js')]
 ];
 
 for (const [releasePath, sourcePath] of exactFiles) {
   await assertSameBytes(join(release, releasePath), sourcePath, releasePath);
 }
+
+const immutableIndex = await readFile(join(legacyRoot, 'app-v2/index.html'), 'utf8');
+const releaseIndex = await readFile(join(release, 'index.html'), 'utf8');
+assert.equal(
+  releaseIndex,
+  expectedEnhancedIndex(immutableIndex),
+  'Release index may differ from the immutable flagship index only by the controlled mobile-dock enhancement tags.'
+);
+assert.equal(
+  (releaseIndex.match(/data-garhy-enhancement="mobile-dock"/g) || []).length,
+  2,
+  'Release index must contain exactly one mobile-dock stylesheet and one mobile-dock script enhancement.'
+);
 
 await assertSameBytes(
   join(repoRoot, 'infrastructure/vercel/invite/vercel.preview.json'),
@@ -85,6 +109,7 @@ assert.deepEqual(
 );
 
 const expectedFiles = [
+  'index.html',
   ...exactFiles.map(([path]) => path),
   'app-v2/event.json',
   ...legacyAssets.map(path => `assets/v2/${path}`)
@@ -105,5 +130,6 @@ console.log(JSON.stringify({
   release: relative(repoRoot, release) || release,
   exactFiles: exactFiles.length,
   verifiedAssets: legacyAssets.length,
+  controlledIndexEnhancements: 2,
   totalFiles: actualFiles.length
 }, null, 2));
