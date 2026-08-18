@@ -131,6 +131,15 @@ jobs:
             "$QA_RUNTIME/visual-smoke.mjs"
           GARHY_INVITE_ARTIFACT_DIR="$QA_ARTIFACTS" node "$QA_RUNTIME/visual-smoke.mjs"
 
+      - name: Verify deterministic mobile dock navigation
+        shell: bash
+        env:
+          GARHY_INVITE_QA_URL: http://127.0.0.1:4174/
+        run: |
+          set -euo pipefail
+          cp tests/garhy-invite/mobile-dock-navigation.mjs "$QA_RUNTIME/mobile-dock-navigation.mjs"
+          node "$QA_RUNTIME/mobile-dock-navigation.mjs"
+
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -220,6 +229,7 @@ jobs:
           npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" > /tmp/garhy-root.html
           grep -Fq 'data-garhy-invite' /tmp/garhy-root.html
           grep -Fq 'A GARHY INVITE Experience' /tmp/garhy-root.html
+          grep -Fq 'data-garhy-enhancement="mobile-dock"' /tmp/garhy-root.html
 
           npx --yes vercel@latest curl /app-v2/event.json --deployment "$PREVIEW_URL" > /tmp/garhy-event.json
           grep -Fq '"slug": "mostafa-amira-2026"' /tmp/garhy-event.json
@@ -228,6 +238,14 @@ jobs:
           npx --yes vercel@latest curl /platform/runtime/core.js --deployment "$PREVIEW_URL" > /tmp/garhy-core.js
           grep -Fq 'GarhyInviteCore' /tmp/garhy-core.js
           grep -Fq "params.get('invite')" /tmp/garhy-core.js
+
+          npx --yes vercel@latest curl /assets/garhy-invite/mobile-dock.js --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.js
+          grep -Fq "aria-current', 'location'" /tmp/garhy-mobile-dock.js
+          grep -Fq -- '--dock-active-x' /tmp/garhy-mobile-dock.js
+
+          npx --yes vercel@latest curl /assets/garhy-invite/mobile-dock.css --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.css
+          grep -Fq -- '--dock-line-x' /tmp/garhy-mobile-dock.css
+          grep -Fq '320ms var(--ease)' /tmp/garhy-mobile-dock.css
 
           npx --yes vercel@latest curl "/?invite=${QA_TOKEN}" --deployment "$PREVIEW_URL" > /tmp/garhy-personal.html
           grep -Fq 'data-garhy-invite' /tmp/garhy-personal.html
@@ -244,6 +262,7 @@ jobs:
             echo "Deployment: $PREVIEW_URL"
             echo
             echo '✅ Verified extracted runtime, derived event configuration, flagship HTML, media and token-query entry.'
+            echo '✅ Verified deterministic mobile dock active-state runtime and moving underline assets.'
             echo '✅ Deployment targets only `garhy-invite-v2-preview` and does not use `--prod`.'
           } >> "$GITHUB_STEP_SUMMARY"
 
