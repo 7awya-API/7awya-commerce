@@ -23,7 +23,7 @@
     "timezone": { "type": "string", "minLength": 1, "maxLength": 80 },
     "defaultLocale": { "type": "string", "enum": ["ar", "en"], "default": "ar" },
     "locales": { "type": "array", "items": { "type": "string", "enum": ["ar", "en"] }, "uniqueItems": true, "minItems": 1 },
-    "assetOrigin": { "type": "string", "format": "uri" },
+    "assetOrigin": { "type": "string", "format": "uri-reference" },
     "hosts": {
       "type": "array",
       "items": {
