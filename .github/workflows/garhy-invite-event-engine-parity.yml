@@ -174,12 +174,14 @@ jobs:
           if [ -z "${VERCEL_TOKEN:-}" ]; then
             echo 'ready=false' >> "$GITHUB_OUTPUT"
             {
-              echo '## GARHY INVITE isolated Preview'
+              echo '## GARHY INVITE isolated Preview — BLOCKED'
               echo
-              echo 'Preview deployment was not attempted because repository secret `VERCEL_TOKEN` is not configured.'
-              echo 'All extraction and browser parity jobs passed before this preflight.'
+              echo 'Required repository secret `VERCEL_TOKEN` is not configured in `Garhy-tech/gt-marketplace-wordpress`.'
+              echo 'Extraction, provenance, and local Chromium parity passed, but Preview deployment is a required Phase 3 gate and therefore fails closed.'
+              echo 'No production deployment, alias, GARHY domain, DNS record, or Supabase state is changed.'
             } >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            echo 'Missing required repository secret VERCEL_TOKEN; isolated Preview cannot be proven.' >&2
+            exit 1
           fi
           echo 'ready=true' >> "$GITHUB_OUTPUT"
 
