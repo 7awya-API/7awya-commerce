@@ -1,0 +1,255 @@
+name: GARHY TECH full-platform Preview
+
+on:
+  pull_request:
+    paths:
+      - 'apps/storefront/**'
+      - 'packages/**'
+      - 'wp-content/plugins/gt-marketplace-core/**'
+      - 'docs/architecture/ADR-0003-FULL-PLATFORM-PREVIEW.md'
+      - 'deploy/vercel-storefront.md'
+      - '.github/workflows/garhy-platform-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garhy-platform-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  storefront-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+      VERCEL_TEAM_SLUG: garhy
+      VERCEL_PROJECT_NAME: gt-marketplace
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      STOREFRONT_DIR: apps/storefront
+
+    steps:
+      - name: Check out tested source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Preview safety preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || {
+            echo 'Required repository secret VERCEL_TOKEN is missing.' >&2
+            exit 1
+          }
+          test -f "$STOREFRONT_DIR/package.json"
+          test -f "$STOREFRONT_DIR/pnpm-lock.yaml"
+          test ! -e .gitmodules
+
+          if git grep -n -I -E -- '--prod|vercel promote|domains add|garhy\.ai|www\.garhy\.ai' -- .github/workflows/garhy-platform-preview.yml | grep -v "grep -n"; then
+            echo 'Preview workflow contains a forbidden production/domain command or customer-facing domain.' >&2
+            exit 1
+          fi
+
+      - name: Install storefront dependencies
+        working-directory: apps/storefront
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck storefront
+        working-directory: apps/storefront
+        run: pnpm run typecheck
+
+      - name: Lint storefront
+        working-directory: apps/storefront
+        run: pnpm run lint
+
+      - name: Test storefront
+        working-directory: apps/storefront
+        run: pnpm run test
+
+      - name: Build storefront
+        working-directory: apps/storefront
+        run: pnpm run build
+
+      - name: Resolve or restore canonical Vercel Preview project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          auth_header="Authorization: Bearer $VERCEL_TOKEN"
+          project_url="https://api.vercel.com/v9/projects/${VERCEL_PROJECT_NAME}?teamId=${VERCEL_TEAM_ID}"
+          status="$(curl --silent --show-error --output /tmp/garhy-vercel-project.json --write-out '%{http_code}' \
+            --header "$auth_header" \
+            "$project_url")"
+
+          if [ "$status" = '404' ]; then
+            echo 'Canonical storefront project is absent; restoring exactly gt-marketplace in the GARHY team.'
+            status="$(curl --silent --show-error --output /tmp/garhy-vercel-project.json --write-out '%{http_code}' \
+              --request POST \
+              --url "https://api.vercel.com/v11/projects?teamId=${VERCEL_TEAM_ID}" \
+              --header "$auth_header" \
+              --header 'Content-Type: application/json' \
+              --data '{"name":"gt-marketplace","skipGitConnectDuringLink":true}')"
+            test "$status" = '200' || test "$status" = '201' || {
+              cat /tmp/garhy-vercel-project.json >&2
+              echo "Failed to restore canonical Vercel project: HTTP $status" >&2
+              exit 1
+            }
+          elif [ "$status" != '200' ]; then
+            cat /tmp/garhy-vercel-project.json >&2
+            echo "Unable to resolve canonical Vercel project: HTTP $status" >&2
+            exit 1
+          fi
+
+          project_id="$(node -e "const p=require('/tmp/garhy-vercel-project.json'); if(p.name!=='gt-marketplace'||!/^prj_/.test(p.id||'')) process.exit(2); process.stdout.write(p.id)")"
+          echo "project_id=$project_id" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$project_id" > /tmp/garhy-platform-project-id.txt
+
+      - name: Link isolated storefront working directory
+        shell: bash
+        env:
+          VERCEL_ORG_ID: ${{ env.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
+        run: |
+          set -euo pipefail
+          npx --yes vercel@latest link \
+            --yes \
+            --project "$VERCEL_PROJECT_ID" \
+            --scope "$VERCEL_TEAM_SLUG" \
+            --cwd "$STOREFRONT_DIR" \
+            --token "$VERCEL_TOKEN"
+
+      - name: Pull Preview configuration
+        shell: bash
+        env:
+          VERCEL_ORG_ID: ${{ env.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
+        run: |
+          set -euo pipefail
+          npx --yes vercel@latest pull \
+            --yes \
+            --environment=preview \
+            --scope "$VERCEL_TEAM_SLUG" \
+            --cwd "$STOREFRONT_DIR" \
+            --token "$VERCEL_TOKEN"
+
+      - name: Deploy full-platform storefront Preview
+        id: deploy
+        shell: bash
+        env:
+          VERCEL_ORG_ID: ${{ env.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
+        run: |
+          set -euo pipefail
+          url="$(npx --yes vercel@latest deploy \
+            --yes \
+            --scope "$VERCEL_TEAM_SLUG" \
+            --cwd "$STOREFRONT_DIR" \
+            --token "$VERCEL_TOKEN" | tail -n 1)"
+          case "$url" in
+            https://*.vercel.app) ;;
+            *) echo "Unexpected Vercel Preview URL: $url" >&2; exit 1 ;;
+          esac
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$url" > /tmp/garhy-platform-preview-url.txt
+
+      - name: Verify non-production deployment identity
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          PROJECT_ID: ${{ steps.project.outputs.project_id }}
+        run: |
+          set -euo pipefail
+          host="${PREVIEW_URL#https://}"
+          auth_header="Authorization: Bearer $VERCEL_TOKEN"
+
+          curl --fail --silent --show-error \
+            --header "$auth_header" \
+            "https://api.vercel.com/v13/deployments/${host}?teamId=${VERCEL_TEAM_ID}" \
+            > /tmp/garhy-platform-deployment.json
+
+          node <<'NODE'
+          const d = require('/tmp/garhy-platform-deployment.json');
+          if (d.readyState !== 'READY' && d.state !== 'READY') {
+            throw new Error(`Preview deployment is not READY: ${d.readyState || d.state}`);
+          }
+          if (d.target !== null && typeof d.target !== 'undefined') {
+            throw new Error(`Preview deployment unexpectedly has target=${d.target}`);
+          }
+          if (d.name !== 'gt-marketplace') {
+            throw new Error(`Unexpected deployment project name: ${d.name}`);
+          }
+          NODE
+
+          curl --fail --silent --show-error \
+            --header "$auth_header" \
+            "https://api.vercel.com/v9/projects/${PROJECT_ID}/domains?teamId=${VERCEL_TEAM_ID}" \
+            > /tmp/garhy-platform-domains.json
+
+          node <<'NODE'
+          const payload = require('/tmp/garhy-platform-domains.json');
+          const domains = (payload.domains || []).map((d) => String(d.name || '').toLowerCase());
+          const forbidden = domains.filter((d) => d === 'garhy.ai' || d === 'www.garhy.ai');
+          if (forbidden.length) throw new Error(`Customer-facing production domain attached during Preview: ${forbidden.join(', ')}`);
+          NODE
+
+      - name: Verify protected Preview route surface
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          VERCEL_ORG_ID: ${{ env.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
+        run: |
+          set -euo pipefail
+
+          npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" --token "$VERCEL_TOKEN" > /tmp/garhy-platform-home.html
+          grep -Fq 'GT Marketplace by GARHY TECH' /tmp/garhy-platform-home.html
+
+          for route in /catalog /search /contact /auth /rebranding/ma-store-to-garhy-tech; do
+            safe="$(printf '%s' "$route" | tr '/:' '__')"
+            npx --yes vercel@latest curl "$route" --deployment "$PREVIEW_URL" --token "$VERCEL_TOKEN" > "/tmp/garhy-platform-${safe}.html"
+            test -s "/tmp/garhy-platform-${safe}.html"
+          done
+
+          npx --yes vercel@latest curl /assets/gt-brand.css --deployment "$PREVIEW_URL" --token "$VERCEL_TOKEN" > /tmp/garhy-platform-brand.css
+          grep -Fq -- '--gt-' /tmp/garhy-platform-brand.css
+
+      - name: Record Preview evidence
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          PROJECT_ID: ${{ steps.project.outputs.project_id }}
+        run: |
+          {
+            echo '## GARHY TECH full-platform Preview'
+            echo
+            echo "Project: gt-marketplace ($PROJECT_ID)"
+            echo
+            echo "Deployment: $PREVIEW_URL"
+            echo
+            echo '✅ Frozen-lockfile install, typecheck, lint, test and production build passed.'
+            echo '✅ Deployment is READY and has no production target.'
+            echo '✅ No customer-facing GARHY domain is attached by this workflow.'
+            echo '✅ Home, catalog, search, contact, auth and rebranding routes responded successfully.'
+            echo
+            echo '⚠️ The protected WordPress/WooCommerce origin is not provisioned yet, so real catalog/cart/shipping/checkout/payment validation remains blocked and this Preview is not production approval.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload full-platform Preview record
+        uses: actions/upload-artifact@v4
+        with:
+          name: garhy-platform-preview-${{ github.sha }}
+          path: |
+            /tmp/garhy-platform-preview-url.txt
+            /tmp/garhy-platform-project-id.txt
+            /tmp/garhy-platform-deployment.json
+          retention-days: 14
