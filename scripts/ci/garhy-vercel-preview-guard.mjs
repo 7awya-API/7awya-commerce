@@ -40,14 +40,10 @@ function deploymentId(deployment) {
 
 function assertProjectIdentity(project) {
   if (project?.name !== projectName) {
-    throw new Error(
-      `Unexpected Vercel project name: ${project?.name || '<missing>'}`,
-    );
+    throw new Error(`Unexpected Vercel project name: ${project?.name || '<missing>'}`);
   }
   if (!/^prj_/.test(project?.id || '')) {
-    throw new Error(
-      `Unexpected Vercel project id: ${project?.id || '<missing>'}`,
-    );
+    throw new Error(`Unexpected Vercel project id: ${project?.id || '<missing>'}`);
   }
 }
 
@@ -59,16 +55,13 @@ async function resolveProject() {
   let project = lookup.data;
 
   if (lookup.response.status === 404) {
-    const create = await request(
-      `/v11/projects?teamId=${encodeURIComponent(teamId)}`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          name: projectName,
-          skipGitConnectDuringLink: true,
-        }),
-      },
-    );
+    const create = await request(`/v11/projects?teamId=${encodeURIComponent(teamId)}`, {
+      method: 'POST',
+      body: JSON.stringify({
+        name: projectName,
+        skipGitConnectDuringLink: true,
+      }),
+    });
     if (![200, 201].includes(create.response.status)) {
       throw new Error(
         `Unable to restore ${projectName}: HTTP ${create.response.status} ${JSON.stringify(create.data)}`,
@@ -87,8 +80,7 @@ async function resolveProject() {
 }
 
 async function assertDomains(projectId) {
-  if (!/^prj_/.test(projectId || ''))
-    throw new Error('A valid project id is required.');
+  if (!/^prj_/.test(projectId || '')) throw new Error('A valid project id is required.');
   const result = await request(
     `/v9/projects/${encodeURIComponent(projectId)}/domains?teamId=${encodeURIComponent(teamId)}`,
   );
@@ -101,9 +93,7 @@ async function assertDomains(projectId) {
   const domains = (result.data?.domains || []).map((domain) =>
     String(domain?.name || '').toLowerCase(),
   );
-  const forbidden = domains.filter(
-    (domain) => domain === 'garhy.ai' || domain === 'www.garhy.ai',
-  );
+  const forbidden = domains.filter((domain) => domain === 'garhy.ai' || domain === 'www.garhy.ai');
   if (forbidden.length) {
     throw new Error(
       `Customer-facing GARHY domain is attached during Preview: ${forbidden.join(', ')}`,
@@ -122,12 +112,9 @@ async function getDeployment(idOrUrl) {
 
 function validateDeploymentIdentity(deployment, projectId) {
   const id = deploymentId(deployment);
-  if (!/^dpl_/.test(id || ''))
-    throw new Error(`Unexpected deployment id: ${id || '<missing>'}`);
+  if (!/^dpl_/.test(id || '')) throw new Error(`Unexpected deployment id: ${id || '<missing>'}`);
   if (deployment?.name !== projectName) {
-    throw new Error(
-      `Unexpected deployment project name: ${deployment?.name || '<missing>'}`,
-    );
+    throw new Error(`Unexpected deployment project name: ${deployment?.name || '<missing>'}`);
   }
   const resolvedProjectId = projectIdFromDeployment(deployment);
   if (resolvedProjectId && resolvedProjectId !== projectId) {
@@ -169,9 +156,7 @@ async function assertPreview(idOrUrl, projectId) {
   }
   const id = validateDeploymentIdentity(result.data, projectId);
   if (result.data?.target !== null && typeof result.data?.target !== 'undefined') {
-    throw new Error(
-      `Expected non-production Preview target, got ${result.data.target}`,
-    );
+    throw new Error(`Expected non-production Preview target, got ${result.data.target}`);
   }
   console.log(
     JSON.stringify({
@@ -187,9 +172,7 @@ async function assertPreview(idOrUrl, projectId) {
 
 async function deleteBootstrap(id, projectId) {
   if (!/^dpl_/.test(id || ''))
-    throw new Error(
-      `Invalid bootstrap deployment id: ${id || '<missing>'}`,
-    );
+    throw new Error(`Invalid bootstrap deployment id: ${id || '<missing>'}`);
   const lookup = await getDeployment(id);
   if (lookup.response.status === 404) {
     console.log(JSON.stringify({ ok: true, id, alreadyAbsent: true }));
@@ -221,9 +204,7 @@ async function deleteBootstrap(id, projectId) {
     );
   }
   if (deletion.data?.uid !== id || deletion.data?.state !== 'DELETED') {
-    throw new Error(
-      `Unexpected bootstrap deletion result: ${JSON.stringify(deletion.data)}`,
-    );
+    throw new Error(`Unexpected bootstrap deletion result: ${JSON.stringify(deletion.data)}`);
   }
 
   const after = await getDeployment(id);
