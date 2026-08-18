@@ -6,6 +6,7 @@ on:
       - 'apps/storefront/**'
       - 'packages/**'
       - 'wp-content/plugins/gt-marketplace-core/**'
+      - 'scripts/ci/garhy-vercel-preview-guard.mjs'
       - 'docs/architecture/ADR-0003-FULL-PLATFORM-PREVIEW.md'
       - 'docs/deployment/FULL_PLATFORM_PREVIEW_STATUS.md'
       - 'deploy/vercel-storefront.md'
@@ -29,9 +30,9 @@ jobs:
       VERCEL_PROJECT_NAME: gt-marketplace
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       STOREFRONT_DIR: apps/storefront
-      # One-time recovery guard for run 32110393041. Vercel assigned the
-      # newly-created project's first plain CLI deployment to production.
-      # This exact deployment is deleted only after a verified Preview exists.
+      VERCEL_GUARD: scripts/ci/garhy-vercel-preview-guard.mjs
+      # Exact one-time recovery identity from the first Phase 4 run. The guard
+      # can only delete it after proving project identity and target=production.
       KNOWN_BOOTSTRAP_DEPLOYMENT_ID: dpl_3prsR49t2ra6sN7BDjg9P6UokQFw
 
     steps:
@@ -58,7 +59,9 @@ jobs:
           }
           test -f "$STOREFRONT_DIR/package.json"
           test -f "$STOREFRONT_DIR/pnpm-lock.yaml"
+          test -f "$VERCEL_GUARD"
           test ! -e .gitmodules
+          node --check "$VERCEL_GUARD"
 
           workflow=.github/workflows/garhy-platform-preview.yml
           if grep -nE 'vercel(@latest)?[[:space:]]+(deploy|promote|domains)[^#]*(--prod|promote|domains[[:space:]]+add)' "$workflow"; then
@@ -91,56 +94,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          auth_header="Authorization: Bearer $VERCEL_TOKEN"
-          project_url="https://api.vercel.com/v9/projects/${VERCEL_PROJECT_NAME}?teamId=${VERCEL_TEAM_ID}"
-          status="$(curl --silent --show-error --output /tmp/garhy-vercel-project.json --write-out '%{http_code}' \
-            --header "$auth_header" \
-            "$project_url")"
-          created=false
-
-          if [ "$status" = '404' ]; then
-            echo 'Canonical storefront project is absent; restoring exactly gt-marketplace in the GARHY team.'
-            status="$(curl --silent --show-error --output /tmp/garhy-vercel-project.json --write-out '%{http_code}' \
-              --request POST \
-              --url "https://api.vercel.com/v11/projects?teamId=${VERCEL_TEAM_ID}" \
-              --header "$auth_header" \
-              --header 'Content-Type: application/json' \
-              --data '{"name":"gt-marketplace","skipGitConnectDuringLink":true}')"
-            test "$status" = '200' || test "$status" = '201' || {
-              cat /tmp/garhy-vercel-project.json >&2
-              echo "Failed to restore canonical Vercel project: HTTP $status" >&2
-              exit 1
-            }
-            created=true
-          elif [ "$status" != '200' ]; then
-            cat /tmp/garhy-vercel-project.json >&2
-            echo "Unable to resolve canonical Vercel project: HTTP $status" >&2
+          result="$(node "$VERCEL_GUARD" resolve-project)"
+          project_id="$(node -p "JSON.parse(process.argv[1]).projectId" "$result")"
+          created="$(node -p "String(JSON.parse(process.argv[1]).created)" "$result")"
+          test "$project_id" = 'prj_F4A5JOuIRx8b4wpezcnrayTE03jB' || {
+            echo "Canonical Vercel project identity changed unexpectedly: $project_id" >&2
             exit 1
-          fi
-
-          project_id="$(node -e "const p=require('/tmp/garhy-vercel-project.json'); if(p.name!=='gt-marketplace'||!/^prj_/.test(p.id||'')) process.exit(2); process.stdout.write(p.id)")"
+          }
           echo "project_id=$project_id" >> "$GITHUB_OUTPUT"
           echo "created=$created" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$project_id" > /tmp/garhy-platform-project-id.txt
 
       - name: Verify project has no customer-facing GARHY domain
-        shell: bash
         env:
           PROJECT_ID: ${{ steps.project.outputs.project_id }}
-        run: |
-          set -euo pipefail
-          auth_header="Authorization: Bearer $VERCEL_TOKEN"
-          curl --fail --silent --show-error \
-            --header "$auth_header" \
-            "https://api.vercel.com/v9/projects/${PROJECT_ID}/domains?teamId=${VERCEL_TEAM_ID}" \
-            > /tmp/garhy-platform-domains.json
-
-          node <<'NODE'
-          const payload = require('/tmp/garhy-platform-domains.json');
-          const domains = (payload.domains || []).map((d) => String(d.name || '').toLowerCase());
-          const forbidden = domains.filter((d) => d === 'garhy.ai' || d === 'www.garhy.ai');
-          if (forbidden.length) throw new Error(`Customer-facing GARHY domain is attached: ${forbidden.join(', ')}`);
-          NODE
+        run: node "$VERCEL_GUARD" assert-domains "$PROJECT_ID"
 
       - name: Link isolated storefront working directory
         shell: bash
@@ -189,98 +157,41 @@ jobs:
               --token "$VERCEL_TOKEN" | tail -n 1
           }
 
-          fetch_deployment() {
-            local url="$1"
-            local output="$2"
-            local host="${url#https://}"
-            curl --fail --silent --show-error \
-              --header "Authorization: Bearer $VERCEL_TOKEN" \
-              "https://api.vercel.com/v13/deployments/${host}?teamId=${VERCEL_TEAM_ID}" \
-              > "$output"
-          }
-
           candidate_url="$(deploy_once)"
           case "$candidate_url" in
             https://*.vercel.app) ;;
             *) echo "Unexpected Vercel deployment URL: $candidate_url" >&2; exit 1 ;;
           esac
 
-          fetch_deployment "$candidate_url" /tmp/garhy-platform-candidate.json
-          candidate_target="$(node -e "const d=require('/tmp/garhy-platform-candidate.json'); process.stdout.write(d.target == null ? 'preview' : String(d.target))")"
+          info="$(node "$VERCEL_GUARD" inspect-deployment "$candidate_url" "$PROJECT_ID")"
+          target="$(node -p "JSON.parse(process.argv[1]).target === null ? 'preview' : JSON.parse(process.argv[1]).target" "$info")"
           bootstrap_id=''
 
-          if [ "$candidate_target" = 'production' ]; then
+          if [ "$target" = 'production' ]; then
             if [ "$PROJECT_CREATED" != 'true' ]; then
               echo 'Unexpected production-target deployment on an existing project; refusing to continue.' >&2
               exit 1
             fi
 
-            bootstrap_id="$(node -e "const d=require('/tmp/garhy-platform-candidate.json'); if(!/^dpl_/.test(d.id||d.uid||'')) process.exit(2); process.stdout.write(d.id||d.uid)")"
-            echo "Vercel assigned the new project's first deployment to production ($bootstrap_id); creating a second deployment before rollback."
-
+            bootstrap_id="$(node -p "JSON.parse(process.argv[1]).id" "$info")"
+            echo "Vercel first-deployment bootstrap detected: $bootstrap_id"
             candidate_url="$(deploy_once)"
             case "$candidate_url" in
               https://*.vercel.app) ;;
               *) echo "Unexpected second Vercel deployment URL: $candidate_url" >&2; exit 1 ;;
             esac
-            fetch_deployment "$candidate_url" /tmp/garhy-platform-candidate.json
           fi
 
-          node - "$PROJECT_ID" <<'NODE'
-          const d = require('/tmp/garhy-platform-candidate.json');
-          const projectId = process.argv[2];
-          const resolvedProjectId = d.projectId || d.project?.id;
-          if (d.readyState !== 'READY' && d.state !== 'READY') {
-            throw new Error(`Preview deployment is not READY: ${d.readyState || d.state}`);
-          }
-          if (d.target !== null && typeof d.target !== 'undefined') {
-            throw new Error(`Expected Preview target, got ${d.target}`);
-          }
-          if (d.name !== 'gt-marketplace') {
-            throw new Error(`Unexpected deployment project name: ${d.name}`);
-          }
-          if (resolvedProjectId && resolvedProjectId !== projectId) {
-            throw new Error(`Deployment project mismatch: ${resolvedProjectId}`);
-          }
-          NODE
-
-          cp /tmp/garhy-platform-candidate.json /tmp/garhy-platform-deployment.json
+          node "$VERCEL_GUARD" assert-preview "$candidate_url" "$PROJECT_ID" > /tmp/garhy-platform-deployment.json
           echo "url=$candidate_url" >> "$GITHUB_OUTPUT"
           echo "bootstrap_id=$bootstrap_id" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$candidate_url" > /tmp/garhy-platform-preview-url.txt
 
       - name: Verify non-production deployment identity
-        shell: bash
         env:
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
           PROJECT_ID: ${{ steps.project.outputs.project_id }}
-        run: |
-          set -euo pipefail
-          host="${PREVIEW_URL#https://}"
-          auth_header="Authorization: Bearer $VERCEL_TOKEN"
-
-          curl --fail --silent --show-error \
-            --header "$auth_header" \
-            "https://api.vercel.com/v13/deployments/${host}?teamId=${VERCEL_TEAM_ID}" \
-            > /tmp/garhy-platform-deployment.json
-
-          node - "$PROJECT_ID" <<'NODE'
-          const d = require('/tmp/garhy-platform-deployment.json');
-          const projectId = process.argv[2];
-          const resolvedProjectId = d.projectId || d.project?.id;
-          if (d.readyState !== 'READY' && d.state !== 'READY') {
-            throw new Error(`Preview deployment is not READY: ${d.readyState || d.state}`);
-          }
-          if (d.target !== null && typeof d.target !== 'undefined') {
-            throw new Error(`Preview deployment unexpectedly has target=${d.target}`);
-          }
-          if (d.name !== 'gt-marketplace') {
-            throw new Error(`Unexpected deployment project name: ${d.name}`);
-          }
-          if (resolvedProjectId && resolvedProjectId !== projectId) {
-            throw new Error(`Deployment project mismatch: ${resolvedProjectId}`);
-          }
-          NODE
+        run: node "$VERCEL_GUARD" assert-preview "$PREVIEW_URL" "$PROJECT_ID" > /tmp/garhy-platform-deployment.json
 
       - name: Remove Vercel bootstrap production deployment
         shell: bash
@@ -289,87 +200,17 @@ jobs:
           AUTO_BOOTSTRAP_ID: ${{ steps.deploy.outputs.bootstrap_id }}
         run: |
           set -euo pipefail
-          auth_header="Authorization: Bearer $VERCEL_TOKEN"
-
-          delete_bootstrap() {
-            local deployment_id="$1"
-            [ -n "$deployment_id" ] || return 0
-
-            local status
-            status="$(curl --silent --show-error --output /tmp/garhy-bootstrap.json --write-out '%{http_code}' \
-              --header "$auth_header" \
-              "https://api.vercel.com/v13/deployments/${deployment_id}?teamId=${VERCEL_TEAM_ID}")"
-
-            if [ "$status" = '404' ]; then
-              echo "Bootstrap deployment $deployment_id is already absent."
-              return 0
-            fi
-            test "$status" = '200' || {
-              cat /tmp/garhy-bootstrap.json >&2
-              echo "Unable to inspect bootstrap deployment $deployment_id: HTTP $status" >&2
-              exit 1
-            }
-
-            node - "$PROJECT_ID" "$deployment_id" <<'NODE'
-            const d = require('/tmp/garhy-bootstrap.json');
-            const projectId = process.argv[2];
-            const expectedId = process.argv[3];
-            const id = d.id || d.uid;
-            const resolvedProjectId = d.projectId || d.project?.id;
-            if (id !== expectedId) throw new Error(`Bootstrap ID mismatch: ${id}`);
-            if (d.name !== 'gt-marketplace') throw new Error(`Unexpected bootstrap project name: ${d.name}`);
-            if (d.target !== 'production') throw new Error(`Refusing to delete non-production deployment: target=${d.target}`);
-            if (resolvedProjectId && resolvedProjectId !== projectId) {
-              throw new Error(`Bootstrap project mismatch: ${resolvedProjectId}`);
-            }
-            NODE
-
-            curl --fail --silent --show-error \
-              --request DELETE \
-              --header "$auth_header" \
-              "https://api.vercel.com/v13/deployments/${deployment_id}?teamId=${VERCEL_TEAM_ID}" \
-              > /tmp/garhy-bootstrap-delete.json
-
-            node - "$deployment_id" <<'NODE'
-            const result = require('/tmp/garhy-bootstrap-delete.json');
-            const expectedId = process.argv[2];
-            if (result.uid !== expectedId || result.state !== 'DELETED') {
-              throw new Error(`Unexpected bootstrap deletion result: ${JSON.stringify(result)}`);
-            }
-            NODE
-
-            status="$(curl --silent --show-error --output /tmp/garhy-bootstrap-after.json --write-out '%{http_code}' \
-              --header "$auth_header" \
-              "https://api.vercel.com/v13/deployments/${deployment_id}?teamId=${VERCEL_TEAM_ID}")"
-            test "$status" = '404' || {
-              cat /tmp/garhy-bootstrap-after.json >&2
-              echo "Bootstrap deployment $deployment_id still resolves after deletion: HTTP $status" >&2
-              exit 1
-            }
-            echo "Removed bootstrap production deployment $deployment_id."
-          }
-
-          delete_bootstrap "$AUTO_BOOTSTRAP_ID"
-          if [ -n "${KNOWN_BOOTSTRAP_DEPLOYMENT_ID:-}" ] && [ "$KNOWN_BOOTSTRAP_DEPLOYMENT_ID" != "$AUTO_BOOTSTRAP_ID" ]; then
-            delete_bootstrap "$KNOWN_BOOTSTRAP_DEPLOYMENT_ID"
+          if [ -n "${AUTO_BOOTSTRAP_ID:-}" ]; then
+            node "$VERCEL_GUARD" delete-bootstrap "$AUTO_BOOTSTRAP_ID" "$PROJECT_ID"
+          fi
+          if [ -n "${KNOWN_BOOTSTRAP_DEPLOYMENT_ID:-}" ] && [ "$KNOWN_BOOTSTRAP_DEPLOYMENT_ID" != "${AUTO_BOOTSTRAP_ID:-}" ]; then
+            node "$VERCEL_GUARD" delete-bootstrap "$KNOWN_BOOTSTRAP_DEPLOYMENT_ID" "$PROJECT_ID"
           fi
 
       - name: Re-verify project has no customer-facing GARHY domain
-        shell: bash
         env:
           PROJECT_ID: ${{ steps.project.outputs.project_id }}
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error \
-            --header "Authorization: Bearer $VERCEL_TOKEN" \
-            "https://api.vercel.com/v9/projects/${PROJECT_ID}/domains?teamId=${VERCEL_TEAM_ID}" \
-            > /tmp/garhy-platform-domains-after.json
-          node <<'NODE'
-          const payload = require('/tmp/garhy-platform-domains-after.json');
-          const domains = (payload.domains || []).map((d) => String(d.name || '').toLowerCase());
-          const forbidden = domains.filter((d) => d === 'garhy.ai' || d === 'www.garhy.ai');
-          if (forbidden.length) throw new Error(`Customer-facing GARHY domain is attached: ${forbidden.join(', ')}`);
-          NODE
+        run: node "$VERCEL_GUARD" assert-domains "$PROJECT_ID"
 
       - name: Verify protected Preview route surface
         shell: bash
