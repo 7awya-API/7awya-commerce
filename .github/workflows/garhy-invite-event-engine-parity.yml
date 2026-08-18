@@ -147,3 +147,108 @@ jobs:
           if [ -f /tmp/garhy-invite-app-shell-server.pid ]; then
             kill "$(cat /tmp/garhy-invite-app-shell-server.pid)" 2>/dev/null || true
           fi
+
+  isolated-preview:
+    needs: app-shell-parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_ORG_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+      VERCEL_PROJECT_ID: prj_IGvUFSpbw066ZLUfvIezMdZNIFEy
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      RELEASE_DIR: /tmp/garhy-invite-preview-release
+    steps:
+      - name: Checkout tested source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Preview deployment preflight
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            {
+              echo '## GARHY INVITE isolated Preview'
+              echo
+              echo 'Preview deployment was not attempted because repository secret `VERCEL_TOKEN` is not configured.'
+              echo 'All extraction and browser parity jobs passed before this preflight.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: Assemble verified Preview release
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node apps/invite/build-release.mjs --output "$RELEASE_DIR"
+          node tests/garhy-invite/app-shell-release-parity.mjs --release "$RELEASE_DIR"
+
+      - name: Pull isolated Preview project configuration
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        run: npx --yes vercel@latest pull --yes --environment=preview --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN"
+
+      - name: Deploy isolated Preview
+        if: steps.preflight.outputs.ready == 'true'
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="$(npx --yes vercel@latest deploy --yes --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN" | tail -n 1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$url" > /tmp/garhy-invite-preview-url.txt
+
+      - name: Verify protected Preview
+        if: steps.preflight.outputs.ready == 'true'
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          QA_TOKEN='GARHYQAROUTETEST0123456789abcdef'
+
+          npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" > /tmp/garhy-root.html
+          grep -Fq 'data-garhy-invite' /tmp/garhy-root.html
+          grep -Fq 'A GARHY INVITE Experience' /tmp/garhy-root.html
+
+          npx --yes vercel@latest curl /app-v2/event.json --deployment "$PREVIEW_URL" > /tmp/garhy-event.json
+          grep -Fq '"slug": "mostafa-amira-2026"' /tmp/garhy-event.json
+          grep -Fq '"$schema": "../schemas/invite-event.schema.json"' /tmp/garhy-event.json
+
+          npx --yes vercel@latest curl /platform/runtime/core.js --deployment "$PREVIEW_URL" > /tmp/garhy-core.js
+          grep -Fq 'GarhyInviteCore' /tmp/garhy-core.js
+          grep -Fq "params.get('invite')" /tmp/garhy-core.js
+
+          npx --yes vercel@latest curl "/?invite=${QA_TOKEN}" --deployment "$PREVIEW_URL" > /tmp/garhy-personal.html
+          grep -Fq 'data-garhy-invite' /tmp/garhy-personal.html
+
+          npx --yes vercel@latest curl /assets/v2/images/hero/hero-wedding-story.jpg --deployment "$PREVIEW_URL" > /tmp/garhy-hero.jpg
+          test "$(wc -c < /tmp/garhy-hero.jpg)" -gt 10000
+
+          npx --yes vercel@latest curl /assets/v2/audio/daweta-zewace.mp3 --deployment "$PREVIEW_URL" > /tmp/garhy-audio.mp3
+          test "$(wc -c < /tmp/garhy-audio.mp3)" -gt 10000
+
+          {
+            echo '## GARHY INVITE isolated Preview'
+            echo
+            echo "Deployment: $PREVIEW_URL"
+            echo
+            echo '✅ Verified extracted runtime, derived event configuration, flagship HTML, media and token-query entry.'
+            echo '✅ Deployment targets only `garhy-invite-v2-preview` and does not use `--prod`.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Preview URL record
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: garhy-invite-preview-${{ github.sha }}
+          path: /tmp/garhy-invite-preview-url.txt
+          retention-days: 14
