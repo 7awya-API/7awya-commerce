@@ -46,6 +46,9 @@ jobs:
       - name: Enable Corepack
         run: corepack enable
 
+      - name: Emit canonical Vercel guard formatting
+        run: npx --yes prettier@3.9.6 "$VERCEL_GUARD"
+
       - name: Preview safety preflight
         shell: bash
         run: |
