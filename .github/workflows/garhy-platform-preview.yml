@@ -31,9 +31,6 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       STOREFRONT_DIR: apps/storefront
       VERCEL_GUARD: scripts/ci/garhy-vercel-preview-guard.mjs
-      # Exact one-time recovery identity from the first Phase 4 run. The guard
-      # can only delete it after proving project identity and target=production.
-      KNOWN_BOOTSTRAP_DEPLOYMENT_ID: dpl_3prsR49t2ra6sN7BDjg9P6UokQFw
 
     steps:
       - name: Check out tested source
@@ -203,9 +200,6 @@ jobs:
           if [ -n "${AUTO_BOOTSTRAP_ID:-}" ]; then
             node "$VERCEL_GUARD" delete-bootstrap "$AUTO_BOOTSTRAP_ID" "$PROJECT_ID"
           fi
-          if [ -n "${KNOWN_BOOTSTRAP_DEPLOYMENT_ID:-}" ] && [ "$KNOWN_BOOTSTRAP_DEPLOYMENT_ID" != "${AUTO_BOOTSTRAP_ID:-}" ]; then
-            node "$VERCEL_GUARD" delete-bootstrap "$KNOWN_BOOTSTRAP_DEPLOYMENT_ID" "$PROJECT_ID"
-          fi
 
       - name: Re-verify project has no customer-facing GARHY domain
         env:
@@ -221,16 +215,16 @@ jobs:
         run: |
           set -euo pipefail
 
-          npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" --token "$VERCEL_TOKEN" > /tmp/garhy-platform-home.html
+          npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" > /tmp/garhy-platform-home.html
           grep -Fq 'GT Marketplace by GARHY TECH' /tmp/garhy-platform-home.html
 
           for route in /catalog /search /contact /auth /rebranding/ma-store-to-garhy-tech; do
             safe="$(printf '%s' "$route" | tr '/:' '__')"
-            npx --yes vercel@latest curl "$route" --deployment "$PREVIEW_URL" --token "$VERCEL_TOKEN" > "/tmp/garhy-platform-${safe}.html"
+            npx --yes vercel@latest curl "$route" --deployment "$PREVIEW_URL" > "/tmp/garhy-platform-${safe}.html"
             test -s "/tmp/garhy-platform-${safe}.html"
           done
 
-          npx --yes vercel@latest curl /assets/gt-brand.css --deployment "$PREVIEW_URL" --token "$VERCEL_TOKEN" > /tmp/garhy-platform-brand.css
+          npx --yes vercel@latest curl /assets/gt-brand.css --deployment "$PREVIEW_URL" > /tmp/garhy-platform-brand.css
           grep -Fq -- '--gt-' /tmp/garhy-platform-brand.css
 
       - name: Record Preview evidence
