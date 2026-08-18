@@ -66,9 +66,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      RELEASE_DIR: ${{ runner.temp }}/garhy-invite-release
-      QA_RUNTIME: ${{ runner.temp }}/garhy-invite-playwright
-      QA_ARTIFACTS: ${{ runner.temp }}/garhy-invite-app-shell-artifacts
+      RELEASE_DIR: /tmp/garhy-invite-release
+      QA_RUNTIME: /tmp/garhy-invite-playwright
+      QA_ARTIFACTS: /tmp/garhy-invite-app-shell-artifacts
     steps:
       - name: Checkout tested source
         uses: actions/checkout@v4
@@ -123,20 +123,20 @@ jobs:
         shell: bash
         env:
           GARHY_INVITE_QA_URL: http://127.0.0.1:4174/
-          GARHY_INVITE_ARTIFACT_DIR: ${{ runner.temp }}/garhy-invite-app-shell-artifacts
         run: |
           set -euo pipefail
+          mkdir -p "$QA_ARTIFACTS"
           cp \
             projects/invitations/mostafa-amira-2026/legacy-source/tests/e2e/visual-smoke.mjs \
             "$QA_RUNTIME/visual-smoke.mjs"
-          node "$QA_RUNTIME/visual-smoke.mjs"
+          GARHY_INVITE_ARTIFACT_DIR="$QA_ARTIFACTS" node "$QA_RUNTIME/visual-smoke.mjs"
 
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: garhy-invite-app-shell-${{ github.sha }}
-          path: ${{ runner.temp }}/garhy-invite-app-shell-artifacts
+          path: /tmp/garhy-invite-app-shell-artifacts
           if-no-files-found: warn
           retention-days: 14
 
