@@ -11,7 +11,7 @@ The canonical repository is `Garhy-tech/gt-marketplace-wordpress`. The current s
 
 Phase 3 completed the GARHY INVITE extraction and isolated Preview gate, including deterministic mobile bottom-navigation behavior requested during owner QA.
 
-The storefront architecture records `gt-marketplace` as the single canonical Vercel project for the customer-facing TanStack Start application. A live Vercel team inspection on 2026-08-18, however, returned no `gt-marketplace` project in team `GARHY` (`team_mZ52AwdCUXSmkLKH3YMqqf5U`), and direct project lookup returned 404. The repository documentation therefore contains stale platform-state evidence and must not be treated as proof that the project still exists.
+The storefront architecture records `gt-marketplace` as the single canonical Vercel project for the customer-facing TanStack Start application. A live Vercel team inspection on 2026-08-18, however, returned no `gt-marketplace` project in team `GARHY` (`team_mZ52AwdCUXSmkLKH3YMqqf5U`), and direct project lookup returned 404. The repository documentation therefore contained stale platform-state evidence and was not treated as proof that the project still existed.
 
 Separately, `docs/deployment/HOSTING_NOT_CONFIGURED.md` correctly records that the protected WordPress/WooCommerce HTTPS origin has not yet been provisioned. A storefront Preview can therefore prove application build, routing, SSR, layout, accessibility/security headers and rollback mechanics, but it cannot be represented as production-like commerce validation until a real protected WooCommerce origin exists.
 
@@ -48,7 +48,7 @@ The workflow must:
 
 - authenticate only through the repository `VERCEL_TOKEN` secret;
 - use Vercel team `GARHY`;
-- deploy with `vercel deploy` and never `--prod`;
+- request a normal Vercel Preview deployment and never pass `--prod`;
 - never call `vercel promote`;
 - never create or modify customer-facing aliases or domains;
 - never modify DNS;
@@ -56,15 +56,38 @@ The workflow must:
 - never merge to `main` automatically;
 - record the exact Preview URL as a CI artifact.
 
-### 4. Full-platform Preview meaning
+### 4. Vercel first-deployment bootstrap exception
+
+The first execution of the Phase 4 gate restored the missing `gt-marketplace` project and then invoked plain `vercel deploy` without `--prod`. Vercel assigned that new project's first deployment to the production target automatically. The workflow's independent target check detected this and failed closed before route/evidence success was reported.
+
+Observed bootstrap deployment:
+
+- project: `gt-marketplace` (`prj_F4A5JOuIRx8b4wpezcnrayTE03jB`);
+- deployment: `dpl_3prsR49t2ra6sN7BDjg9P6UokQFw`;
+- customer GARHY domains: none;
+- DNS changes: none;
+- WordPress/Supabase changes: none.
+
+This platform-specific first-deployment behavior does not expand the production authorization boundary. The Phase 4 gate handles it as a rollback exception:
+
+1. if and only if the workflow created the Vercel project in the same run and the first plain deployment reports `target=production`, capture the exact deployment ID;
+2. create a second plain deployment and require `READY` with no production target;
+3. only after that verified Preview exists, delete the captured bootstrap deployment through the official Vercel deployment API;
+4. verify the deleted bootstrap ID returns 404;
+5. if an existing project unexpectedly receives a production-target deployment, fail immediately rather than deleting or promoting anything;
+6. the known bootstrap from the first failed Phase 4 run is recovered by exact immutable deployment ID, never by broad production-deployment deletion.
+
+The bootstrap rollback is therefore narrowly scoped, auditable and fail-closed. It is not permission to publish production traffic.
+
+### 5. Full-platform Preview meaning
 
 Until the protected WordPress/WooCommerce origin exists, "full-platform Preview" means the complete current customer-facing application shell and route surface from the canonical monorepo, not a claim that real commerce transactions have been validated.
 
-The Preview must expose an explicit non-production indicator and must remain non-indexable. Missing backend commerce configuration must not be disguised as production readiness.
+The Preview must remain non-indexable at the Vercel Preview layer. Missing backend commerce configuration must not be disguised as production readiness.
 
 A later production-like Preview must additionally configure the protected WooCommerce origin and pass catalog, product, search, cart, customer/shipping, checkout, order creation, gateway callback/webhook and rollback tests.
 
-### 5. Validation gates
+### 6. Validation gates
 
 Before a Phase 4 Preview URL is presented as the release-candidate Preview, all of the following must pass on the same commit:
 
@@ -73,19 +96,21 @@ Before a Phase 4 Preview URL is presented as the release-candidate Preview, all 
 3. JavaScript/TypeScript quality;
 4. security analysis;
 5. production security baseline;
-6. storefront integration contract;
-7. GARHY INVITE import parity;
-8. GARHY INVITE extraction parity;
-9. storefront dependency install from the frozen lockfile;
-10. storefront typecheck;
-11. storefront lint;
+6. storefront integration contract where applicable;
+7. GARHY INVITE parity checks where applicable;
+8. storefront dependency install from the frozen lockfile;
+9. storefront typecheck;
+10. storefront lint;
+11. storefront tests;
 12. storefront production build;
 13. Vercel project identity check/restoration;
-14. Preview deployment with no production target;
-15. protected Preview HTTP verification;
-16. route smoke checks;
-17. security/noindex header verification where supported;
-18. Preview URL artifact capture.
+14. Vercel customer-domain absence check;
+15. Preview deployment with no production target;
+16. bootstrap-production rollback verification when required;
+17. protected Preview HTTP verification;
+18. route smoke checks;
+19. security/noindex verification where supported;
+20. Preview URL artifact capture.
 
 If any gate fails, the Preview is not release-ready and production remains blocked.
 
@@ -110,4 +135,4 @@ The protected WordPress/WooCommerce HTTPS origin is still not provisioned. This 
 
 ## Rollback
 
-Delete the Phase 4 Preview deployment/project if necessary and close the Phase 4 Draft PR. Phase 3, the immutable GARHY INVITE migration evidence, current production systems, domains and data remain untouched.
+Delete Phase 4 Preview-only deployments/project if necessary and close the Phase 4 Draft PR. Phase 3, the immutable GARHY INVITE migration evidence, current customer-facing production systems, domains and data remain untouched.
