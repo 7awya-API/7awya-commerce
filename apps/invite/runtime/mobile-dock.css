@@ -1,0 +1,87 @@
+/* GARHY INVITE mobile dock active-state enhancement.
+ * Loaded after the immutable flagship styles by apps/invite/build-release.mjs.
+ * The legacy snapshot remains untouched.
+ */
+
+@media (max-width: 760px) {
+  .mobile-dock[data-active-ready="true"] {
+    --dock-active-x: 0px;
+    --dock-active-width: 0px;
+    --dock-line-x: 0px;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .mobile-dock[data-active-ready="true"]::before,
+  .mobile-dock[data-active-ready="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+    will-change: transform, width;
+  }
+
+  .mobile-dock[data-active-ready="true"]::before {
+    top: 6px;
+    bottom: 6px;
+    z-index: 0;
+    width: var(--dock-active-width);
+    border-radius: 15px;
+    background: var(--emerald);
+    box-shadow: 0 8px 20px rgba(9, 45, 39, 0.18);
+    transform: translate3d(var(--dock-active-x), 0, 0);
+    transition:
+      transform 320ms var(--ease),
+      width 320ms var(--ease),
+      box-shadow 220ms ease;
+  }
+
+  .mobile-dock[data-active-ready="true"]::after {
+    bottom: 2px;
+    z-index: 2;
+    width: 24px;
+    height: 2px;
+    border-radius: 999px;
+    background: #e9bab0;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+    transform: translate3d(var(--dock-line-x), 0, 0);
+    transition: transform 320ms var(--ease);
+  }
+
+  .mobile-dock[data-active-ready="true"] a {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    color: var(--emerald) !important;
+    transition:
+      color 220ms ease,
+      transform 220ms var(--ease);
+  }
+
+  .mobile-dock[data-active-ready="true"] a span {
+    color: var(--rose-gold) !important;
+    transition: color 220ms ease;
+  }
+
+  .mobile-dock[data-active-ready="true"] a[aria-current="location"] {
+    color: #fff !important;
+    transform: translateY(-1px);
+  }
+
+  .mobile-dock[data-active-ready="true"] a[aria-current="location"] span {
+    color: #e9bab0 !important;
+  }
+
+  .mobile-dock[data-active-ready="true"] .mobile-dock__primary {
+    background: transparent;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .mobile-dock[data-active-ready="true"]::before,
+  .mobile-dock[data-active-ready="true"]::after,
+  .mobile-dock[data-active-ready="true"] a,
+  .mobile-dock[data-active-ready="true"] a span {
+    transition: none !important;
+  }
+}
