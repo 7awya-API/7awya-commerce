@@ -5,14 +5,14 @@ import { Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, Truck, X } from "lu
 import { useEffect, useMemo, useState } from "react";
 import { useCart, useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
+import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
-
-const FREE_SHIPPING_THRESHOLD = 150; // USD
 
 export function CartDrawer() {
   const { lines, subtotal, setQty, remove, open, setOpen, count } = useCart();
   const { format, country } = useCountry();
-  const { lang, dir } = useLanguage();
+  const { locale, dir } = useLanguage();
+  const ui = getMarketUi(locale);
   const [coupon, setCoupon] = useState("");
   const [applied, setApplied] = useState<{ code: string; pct: number } | null>(null);
 
@@ -23,12 +23,14 @@ export function CartDrawer() {
     };
   }, [open]);
 
-  const progress = useMemo(
-    () => Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100),
-    [subtotal],
-  );
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const free = remaining === 0 && subtotal > 0;
+  const localizedCountryName = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([locale], { type: "region" }).of(country.code) || country.name;
+    } catch {
+      return country.name;
+    }
+  }, [country.code, country.name, locale]);
+
   const discount = applied ? subtotal * (applied.pct / 100) : 0;
   const total = Math.max(0, subtotal - discount);
 
@@ -64,15 +66,12 @@ export function CartDrawer() {
               "fixed top-0 z-[81] flex h-full w-full max-w-md flex-col glass-strong",
               side,
             )}
-            aria-label={lang === "ar" ? "السلة" : "Cart"}
+            aria-label={ui.cart.title}
           >
-            {/* Header */}
             <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="h-4 w-4" />
-                <h2 className="font-display text-base font-extrabold">
-                  {lang === "ar" ? "سلة التسوق" : "Your cart"}
-                </h2>
+                <h2 className="font-display text-base font-extrabold">{ui.cart.title}</h2>
                 <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">
                   {count}
                 </span>
@@ -87,60 +86,35 @@ export function CartDrawer() {
               </button>
             </div>
 
-            {/* Shipping progress */}
-            <div className="border-b border-hairline px-5 py-3">
-              <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Truck className="h-3 w-3" />
-                  {free
-                    ? lang === "ar"
-                      ? "تم تفعيل الشحن المجاني"
-                      : "Free shipping unlocked"
-                    : lang === "ar"
-                      ? `يتبقى ${format(remaining)} للوصول إلى الشحن المجاني`
-                      : `Add ${format(remaining)} for free shipping`}
-                </span>
-                <span className="font-bold text-foreground">{Math.round(progress)}%</span>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
-                <motion.div
-                  className={cn("h-full rounded-full", free ? "bg-conversion" : "gradient-brand")}
-                  initial={false}
-                  animate={{ width: `${progress}%` }}
-                  transition={{ type: "spring", stiffness: 220, damping: 28 }}
-                />
-              </div>
+            <div className="flex items-center gap-2 border-b border-hairline bg-surface/40 px-5 py-3 text-[11px] font-medium text-muted-foreground">
+              <Truck className="h-3.5 w-3.5 shrink-0 text-brand" />
+              <span>
+                {ui.cart.shipping}: {ui.cart.atCheckout} · {localizedCountryName}
+              </span>
             </div>
 
-            {/* Lines */}
             <div className="flex-1 overflow-y-auto">
               {lines.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 px-6 py-12 text-center">
                   <div className="grid h-14 w-14 place-items-center rounded-full bg-surface text-muted-foreground">
                     <ShoppingBag className="h-6 w-6" />
                   </div>
-                  <h3 className="font-display text-base font-bold">
-                    {lang === "ar" ? "سلتك فارغة" : "Your cart is empty"}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {lang === "ar"
-                      ? "استكشف المنتجات التي تحبها وأضفها هنا بسهولة."
-                      : "Discover products you love and add them here."}
-                  </p>
+                  <h3 className="font-display text-base font-bold">{ui.cart.empty}</h3>
+                  <p className="text-sm text-muted-foreground">{ui.cart.emptyHint}</p>
                   <Link
                     to="/catalog"
                     onClick={() => setOpen(false)}
                     className="mt-2 inline-flex h-10 items-center justify-center rounded-full bg-foreground px-5 text-sm font-semibold text-background"
                   >
-                    {lang === "ar" ? "ابدأ التسوق" : "Start shopping"}
+                    {ui.cart.startShopping}
                   </Link>
                 </div>
               ) : (
                 <ul className="divide-y divide-hairline px-5">
                   <AnimatePresence initial={false}>
-                    {lines.map((l) => (
+                    {lines.map((line) => (
                       <motion.li
-                        key={l.id}
+                        key={line.id}
                         layout
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -150,8 +124,8 @@ export function CartDrawer() {
                       >
                         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface">
                           <img
-                            src={l.product.image}
-                            alt={l.product.title}
+                            src={line.product.image}
+                            alt={line.product.title}
                             loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover"
@@ -160,57 +134,57 @@ export function CartDrawer() {
                         <div className="flex min-w-0 flex-1 flex-col">
                           <div className="flex items-start justify-between gap-2">
                             <p className="line-clamp-2 text-sm font-semibold leading-snug">
-                              {l.product.title}
+                              {line.product.title}
                             </p>
                             <button
                               type="button"
-                              onClick={() => remove(l.id)}
+                              onClick={() => remove(line.id)}
                               className="text-muted-foreground transition-colors hover:text-destructive"
-                              aria-label="Remove"
+                              aria-label={ui.cart.remove}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          {l.product.brand && (
+                          {line.product.brand && (
                             <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                              {l.product.brand}
+                              {line.product.brand}
                             </p>
                           )}
                           <div className="mt-auto flex items-center justify-between pt-2">
                             <div className="inline-flex items-center rounded-full border border-hairline">
                               <button
                                 type="button"
-                                onClick={() => setQty(l.id, l.qty - 1)}
-                                aria-label="Decrease"
+                                onClick={() => setQty(line.id, line.qty - 1)}
+                                aria-label={ui.cart.decrease}
                                 className="inline-flex h-7 w-7 items-center justify-center text-foreground hover:bg-surface"
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
                               <motion.span
-                                key={l.qty}
+                                key={line.qty}
                                 initial={{ scale: 0.7, opacity: 0.5 }}
                                 animate={{ scale: 1, opacity: 1 }}
                                 transition={{ type: "spring", stiffness: 500, damping: 22 }}
                                 className="w-7 text-center text-xs font-bold"
                               >
-                                {l.qty}
+                                {line.qty}
                               </motion.span>
                               <button
                                 type="button"
-                                onClick={() => setQty(l.id, l.qty + 1)}
-                                aria-label="Increase"
+                                onClick={() => setQty(line.id, line.qty + 1)}
+                                aria-label={ui.cart.increase}
                                 className="inline-flex h-7 w-7 items-center justify-center text-foreground hover:bg-surface"
                               >
                                 <Plus className="h-3 w-3" />
                               </button>
                             </div>
                             <motion.span
-                              key={l.qty + ":" + l.product.price}
+                              key={line.qty + ":" + line.product.price}
                               initial={{ y: -4, opacity: 0 }}
                               animate={{ y: 0, opacity: 1 }}
                               className="font-display text-sm font-extrabold"
                             >
-                              {format(l.product.price * l.qty)}
+                              {format(line.product.price * line.qty)}
                             </motion.span>
                           </div>
                         </div>
@@ -221,7 +195,6 @@ export function CartDrawer() {
               )}
             </div>
 
-            {/* Footer */}
             {lines.length > 0 && (
               <div className="space-y-3 border-t border-hairline bg-surface/40 px-5 py-4">
                 <div className="flex items-center gap-2">
@@ -229,8 +202,8 @@ export function CartDrawer() {
                     <Tag className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                     <input
                       value={coupon}
-                      onChange={(e) => setCoupon(e.target.value)}
-                      placeholder={lang === "ar" ? "أدخل رمز الخصم" : "Coupon code"}
+                      onChange={(event) => setCoupon(event.target.value)}
+                      placeholder={ui.cart.couponCode}
                       className="h-10 w-full rounded-full border border-hairline bg-background ps-9 pe-3 text-sm outline-none transition-colors focus:border-brand"
                     />
                   </div>
@@ -239,7 +212,7 @@ export function CartDrawer() {
                     onClick={applyCoupon}
                     className="h-10 rounded-full bg-foreground px-4 text-xs font-bold text-background"
                   >
-                    {lang === "ar" ? "تطبيق" : "Apply"}
+                    {ui.cart.apply}
                   </button>
                 </div>
                 {applied && (
@@ -249,19 +222,13 @@ export function CartDrawer() {
                       applied.pct > 0 ? "text-conversion" : "text-destructive",
                     )}
                   >
-                    {applied.pct > 0
-                      ? lang === "ar"
-                        ? `تم تطبيق ${applied.code} (-${applied.pct}%)`
-                        : `${applied.code} applied (-${applied.pct}%)`
-                      : lang === "ar"
-                        ? "رمز غير صالح"
-                        : "Invalid code"}
+                    {applied.pct > 0 ? `${applied.code} (-${applied.pct}%)` : ui.cart.invalidCode}
                   </p>
                 )}
 
                 <div className="space-y-1 text-sm">
                   <div className="flex justify-between text-muted-foreground">
-                    <span>{lang === "ar" ? "المجموع الفرعي" : "Subtotal"}</span>
+                    <span>{ui.cart.subtotal}</span>
                     <motion.span
                       key={subtotal}
                       initial={{ y: -3, opacity: 0 }}
@@ -273,26 +240,16 @@ export function CartDrawer() {
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between text-conversion">
-                      <span>{lang === "ar" ? "الخصم" : "Discount"}</span>
+                      <span>{ui.cart.discount}</span>
                       <span>-{format(discount)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-muted-foreground">
-                    <span>{lang === "ar" ? "الشحن" : "Shipping"}</span>
-                    <span>
-                      {free
-                        ? lang === "ar"
-                          ? "مجاني"
-                          : "Free"
-                        : lang === "ar"
-                          ? "يحدد عند الدفع"
-                          : "At checkout"}
-                    </span>
+                    <span>{ui.cart.shipping}</span>
+                    <span>{ui.cart.atCheckout}</span>
                   </div>
                   <div className="mt-1 flex items-baseline justify-between border-t border-hairline pt-2">
-                    <span className="font-display text-sm font-bold">
-                      {lang === "ar" ? "الإجمالي" : "Total"}
-                    </span>
+                    <span className="font-display text-sm font-bold">{ui.cart.total}</span>
                     <motion.span
                       key={total}
                       initial={{ y: -3, opacity: 0 }}
@@ -309,14 +266,13 @@ export function CartDrawer() {
                   onClick={() => setOpen(false)}
                   className="inline-flex h-12 w-full items-center justify-center rounded-full bg-foreground font-semibold text-background transition-transform hover:scale-[1.01]"
                 >
-                  {lang === "ar" ? "إتمام الطلب" : "Checkout"}
+                  {ui.cart.checkout}
                 </Link>
 
                 <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
                   <ShieldCheck className="h-3 w-3" />
-                  {lang === "ar"
-                    ? `دفع آمن • شحن إلى ${country.nameAr}`
-                    : `Secure checkout • Shipping to ${country.name}`}
+                  {ui.cart.secureCheckout} ·{" "}
+                  {interpolate(ui.cart.shippingTo, { country: localizedCountryName })}
                 </p>
               </div>
             )}
