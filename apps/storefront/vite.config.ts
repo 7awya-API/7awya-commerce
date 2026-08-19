@@ -43,7 +43,7 @@ export default defineConfig(({ command, mode }) => {
         // TanStack Router leaves automatic route splitting disabled by default.
         // Enable it explicitly so non-critical route components are loaded only
         // for the matched route instead of inflating the public bootstrap graph.
-        tsr: {
+        router: {
           autoCodeSplitting: true,
         },
         importProtection: {
