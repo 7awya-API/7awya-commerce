@@ -60,9 +60,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
           {country.flag}
         </span>
         {!compact && (
-          <span className="max-w-28 truncate text-xs">
-            {ar ? country.nameAr : country.name}
-          </span>
+          <span className="max-w-28 truncate text-xs">{ar ? country.nameAr : country.name}</span>
         )}
         <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-1.5 py-0.5 text-[10px] font-extrabold text-gold">
           <span>{country.symbol}</span>
@@ -162,9 +160,15 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
             <div className="space-y-2 border-t border-hairline bg-surface/45 px-4 py-3 text-[10px] leading-5 text-muted-foreground">
               <div className="flex items-start gap-2">
                 {fxStatus === "loading" ? (
-                  <RefreshCw className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-brand" aria-hidden />
+                  <RefreshCw
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-brand"
+                    aria-hidden
+                  />
                 ) : (
-                  <CircleDollarSign className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden />
+                  <CircleDollarSign
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand"
+                    aria-hidden
+                  />
                 )}
                 <span>
                   {fxStatus === "loading"
