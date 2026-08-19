@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { Categories } from "@/components/home/categories";
 import { Hero } from "@/components/home/hero";
+import { LaunchCapabilities } from "@/components/home/launch-capabilities";
+import { MarketplaceUniverse } from "@/components/home/marketplace-universe";
 import { TrustSection } from "@/components/home/trust-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -29,8 +31,7 @@ function uniqueProducts(groups: CatalogProduct[][]): CatalogProduct[] {
 
 function HomePage() {
   const { categories, bestSellers, newArrivals, recommended, trending } = Route.useLoaderData();
-  const { lang } = useLanguage();
-  const ar = lang === "ar";
+  const { t } = useLanguage();
   const catalog = uniqueProducts([bestSellers, newArrivals, recommended, trending]);
 
   return (
@@ -39,20 +40,20 @@ function HomePage() {
 
       <main className="min-h-screen bg-background">
         <Hero />
+        <LaunchCapabilities />
+        <MarketplaceUniverse />
         <Categories categories={categories} />
 
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="mb-7 max-w-2xl">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-gold">
-              {ar ? "واجهة المنتجات" : "Storefront catalog"}
+              {t("catalog.title")}
             </p>
             <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-              {ar ? "بطاقات جاهزة لمنتجاتك" : "Product cards ready for your catalog"}
+              {t("home.newArrivals")}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {ar
-                ? "إذا لم توجد منتجات أو صور، يبقى القالب نظيفًا وفارغًا. أضف المنتجات والصور من WooCommerce وستظهر تلقائيًا هنا."
-                : "If products or images are not available yet, the template stays clean and empty. Add them in WooCommerce and they will appear here automatically."}
+              {t("common.noDataYet")}
             </p>
           </div>
 
