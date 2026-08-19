@@ -44,9 +44,7 @@ export function AnnouncementMarquee() {
 
   useEffect(() => {
     const track = trackRef.current;
-    const primaryGroup = track?.querySelector<HTMLElement>(
-      '[data-garhy-marquee-group="primary"]',
-    );
+    const primaryGroup = track?.querySelector<HTMLElement>('[data-garhy-marquee-group="primary"]');
 
     if (!track || !primaryGroup) return;
 
