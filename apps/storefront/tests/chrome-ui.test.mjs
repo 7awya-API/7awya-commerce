@@ -107,7 +107,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
   assert.match(cartDrawer, /getMarketUi\(locale\)/);
   assert.doesNotMatch(cartDrawer, /FREE_SHIPPING_THRESHOLD/);
   assert.match(checkout, /getMarketUi\(locale\)/);
-  assert.match(checkout, /currencyCode: cart\?\.currencyCode/);
+  assert.match(checkout, /const currencyCode = cart\?\.currencyCode/);
   assert.match(productPage, /getMarketUi\(locale\)/);
   assert.match(searchOverlay, /recognition\.lang = locale/);
   assert.match(megaMenu, /getMarketExperience\(locale\)/);
