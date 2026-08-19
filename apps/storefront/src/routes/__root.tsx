@@ -10,6 +10,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { BrandIntro } from "@/components/common/brand-intro";
 import { WhatsAppFloat } from "@/components/common/whatsapp-float";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
@@ -104,6 +105,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
+        {
+          rel: "preload",
+          href: "/assets/garhy-tech-logo.webp",
+          as: "image",
+          type: "image/webp",
+        },
+        {
+          rel: "preload",
+          href: "/assets/intro/garhy-intro-poster.webp",
+          as: "image",
+          type: "image/webp",
+        },
         { rel: "canonical", href: canonicalHref },
         { rel: "alternate", href: canonicalHref, hrefLang: "x-default" },
         { rel: "alternate", href: canonicalHref, hrefLang: "en" },
@@ -142,6 +155,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
+        <BrandIntro />
         <Outlet />
         <WhatsAppFloat />
         <MobileBottomNav />
