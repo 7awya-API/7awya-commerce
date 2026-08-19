@@ -42,12 +42,22 @@ test("preview caching stays disabled from build through browser and CDN", async 
     read("package.json"),
   ]);
 
+  // Origin policy: all three layers are explicitly told not to cache. Vercel
+  // consumes Vercel-CDN-Cache-Control internally, so it is intentionally not
+  // required to be echoed back to the browser by the runtime verification.
   assert.match(securityHeaders, /headers\.set\("Cache-Control", "no-store"\)/);
   assert.match(securityHeaders, /headers\.set\("CDN-Cache-Control", "no-store"\)/);
   assert.match(securityHeaders, /headers\.set\("Vercel-CDN-Cache-Control", "no-store"\)/);
+
   assert.match(workflow, /vercel@\$\{VERCEL_CLI_VERSION\}[\s\S]*deploy[\s\S]*--force/);
+  assert.match(workflow, /cache-control:\[\[:space:\]\]\*no-store/);
   assert.match(workflow, /cdn-cache-control:\[\[:space:\]\]\*no-store/);
-  assert.match(workflow, /vercel-cdn-cache-control:\[\[:space:\]\]\*no-store/);
+  assert.match(workflow, /x-vercel-cache/);
+  assert.match(workflow, /HIT/);
+  assert.doesNotMatch(
+    workflow,
+    /grep -Eiq '\^vercel-cdn-cache-control:\[\[:space:\]\]\*no-store\$'/,
+  );
 
   assert.doesNotMatch(packageJson, /workbox|vite-plugin-pwa/i);
   assert.equal(existsSync(path.resolve("public/sw.js")), false);
