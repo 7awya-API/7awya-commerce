@@ -117,12 +117,16 @@ export function AnnouncementMarquee() {
           {copy.marqueeBadge}
         </span>
 
-        <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
+        <div
+          data-garhy-marquee-viewport
+          dir="ltr"
+          className="min-w-0 flex-1 overflow-hidden text-left [direction:ltr] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+        >
           <div
             ref={trackRef}
             data-garhy-launch-marquee
             dir="ltr"
-            className="inline-flex w-max items-center gap-0 whitespace-nowrap will-change-transform"
+            className="flex w-max items-center gap-0 whitespace-nowrap will-change-transform"
           >
             <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} primary />
             <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} hidden />
