@@ -36,7 +36,9 @@ export function AnnouncementMarquee() {
           <div
             data-garhy-launch-marquee
             className="flex w-max items-center will-change-transform"
-            style={{ animation: `garhy-launch-marquee ${MARQUEE_DURATION_SECONDS}s linear infinite` }}
+            style={{
+              animation: `garhy-launch-marquee ${MARQUEE_DURATION_SECONDS}s linear infinite`,
+            }}
           >
             {[...messages, ...messages].map((message, index) => (
               <span

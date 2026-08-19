@@ -43,7 +43,9 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="absolute inset-x-0 top-0 truncate leading-5"
         >
-          <span className="text-muted-foreground/75">{lang === "ar" ? "ابحث عن " : "Search for "}</span>
+          <span className="text-muted-foreground/75">
+            {lang === "ar" ? "ابحث عن " : "Search for "}
+          </span>
           <span className="font-semibold text-foreground/75">{terms[index]}</span>
         </motion.span>
       </AnimatePresence>

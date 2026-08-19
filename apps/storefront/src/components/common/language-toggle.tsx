@@ -7,7 +7,9 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
   const code = target === "en" ? "EN" : "AR";
   const label = target === "en" ? "English" : "العربية";
   const ariaLabel =
-    target === "en" ? "Switch the entire storefront to English" : "تحويل واجهة المتجر بالكامل إلى العربية";
+    target === "en"
+      ? "Switch the entire storefront to English"
+      : "تحويل واجهة المتجر بالكامل إلى العربية";
 
   return (
     <button
