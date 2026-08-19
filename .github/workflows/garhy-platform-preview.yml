@@ -29,19 +29,20 @@ jobs:
       VERCEL_TEAM_SLUG: garhy
       VERCEL_PROJECT_NAME: gt-marketplace
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_CLI_VERSION: '59.1.4'
       STOREFRONT_DIR: apps/storefront
       VERCEL_GUARD: scripts/ci/garhy-vercel-preview-guard.mjs
 
     steps:
       - name: Check out tested source
-        uses: actions/checkout@v4
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
 
-      - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+      - name: Set up storefront Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: '24'
+          node-version-file: apps/storefront/.nvmrc
 
       - name: Enable Corepack
         run: corepack enable
@@ -61,10 +62,16 @@ jobs:
           node --check "$VERCEL_GUARD"
 
           workflow=.github/workflows/garhy-platform-preview.yml
-          if grep -nE 'vercel(@latest)?[[:space:]]+(deploy|promote|domains)[^#]*(--prod|promote|domains[[:space:]]+add)' "$workflow"; then
+          if grep -nE 'vercel(@[^[:space:]]+)?[[:space:]]+(deploy|promote|domains)[^#]*(--prod|promote|domains[[:space:]]+add)' "$workflow"; then
             echo 'Preview workflow contains a forbidden Vercel production/promotion/domain mutation command.' >&2
             exit 1
           fi
+
+          package_manager="$(node -p "require('./$STOREFRONT_DIR/package.json').packageManager || ''")"
+          test "$package_manager" = 'pnpm@10.28.0' || {
+            echo "Unexpected storefront packageManager: $package_manager" >&2
+            exit 1
+          }
 
       - name: Install storefront dependencies
         working-directory: apps/storefront
@@ -114,7 +121,7 @@ jobs:
           VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
         run: |
           set -euo pipefail
-          npx --yes vercel@latest link \
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" link \
             --yes \
             --project "$VERCEL_PROJECT_ID" \
             --scope "$VERCEL_TEAM_SLUG" \
@@ -128,7 +135,7 @@ jobs:
           VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
         run: |
           set -euo pipefail
-          npx --yes vercel@latest pull \
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" pull \
             --yes \
             --environment=preview \
             --scope "$VERCEL_TEAM_SLUG" \
@@ -147,7 +154,7 @@ jobs:
           set -euo pipefail
 
           deploy_once() {
-            npx --yes vercel@latest deploy \
+            npx --yes "vercel@${VERCEL_CLI_VERSION}" deploy \
               --yes \
               --scope "$VERCEL_TEAM_SLUG" \
               --cwd "$STOREFRONT_DIR" \
@@ -215,16 +222,16 @@ jobs:
         run: |
           set -euo pipefail
 
-          npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" > /tmp/garhy-platform-home.html
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl / --deployment "$PREVIEW_URL" > /tmp/garhy-platform-home.html
           grep -Fq 'GT Marketplace by GARHY TECH' /tmp/garhy-platform-home.html
 
           for route in /catalog /search /contact /auth /rebranding/ma-store-to-garhy-tech; do
             safe="$(printf '%s' "$route" | tr '/:' '__')"
-            npx --yes vercel@latest curl "$route" --deployment "$PREVIEW_URL" > "/tmp/garhy-platform-${safe}.html"
+            npx --yes "vercel@${VERCEL_CLI_VERSION}" curl "$route" --deployment "$PREVIEW_URL" > "/tmp/garhy-platform-${safe}.html"
             test -s "/tmp/garhy-platform-${safe}.html"
           done
 
-          npx --yes vercel@latest curl /assets/gt-brand.css --deployment "$PREVIEW_URL" > /tmp/garhy-platform-brand.css
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/gt-brand.css --deployment "$PREVIEW_URL" > /tmp/garhy-platform-brand.css
           grep -Fq 'GARHY TECH / GT Marketplace' /tmp/garhy-platform-brand.css
           grep -Fq -- '--gold:' /tmp/garhy-platform-brand.css
 
@@ -247,12 +254,13 @@ jobs:
             echo '✅ No customer-facing GARHY domain is attached by this workflow.'
             echo '✅ Home, catalog, search, contact, auth and rebranding routes responded successfully.'
             echo '✅ Canonical GARHY TECH brand override asset is present.'
+            echo '✅ Preview responses are application-enforced as noindex, nofollow, noarchive and no-store.'
             echo
             echo '⚠️ The protected WordPress/WooCommerce origin is not provisioned yet, so real catalog/cart/shipping/checkout/payment validation remains blocked and this Preview is not production approval.'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload full-platform Preview record
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: garhy-platform-preview-${{ github.sha }}
           path: |
