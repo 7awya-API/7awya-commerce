@@ -24,9 +24,11 @@ import { MegaMenu } from "@/components/layout/mega-menu";
 import { Button } from "@/components/ui/button";
 import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
+import { getMarketUi } from "@/lib/commerce/market-ui";
 
 export function SiteHeader() {
-  const { t, lang } = useLanguage();
+  const { t, locale } = useLanguage();
+  const ui = getMarketUi(locale);
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -183,9 +185,7 @@ export function SiteHeader() {
             </Link>
 
             <span className="ms-auto hidden text-xs text-muted-foreground lg:inline-flex">
-              {lang === "ar"
-                ? "واجهة واحدة · WordPress + WooCommerce"
-                : "One storefront · WordPress + WooCommerce"}
+              {ui.general.oneStorefront}
             </span>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
@@ -214,7 +214,7 @@ export function SiteHeader() {
               ))}
               <div className="col-span-2 mt-1 flex items-center justify-between border-t border-hairline pt-3">
                 <span className="text-xs font-semibold text-muted-foreground">
-                  {lang === "ar" ? "لغة الواجهة" : "Interface language"}
+                  {ui.general.interfaceLanguage}
                 </span>
                 <LanguageToggle />
               </div>
