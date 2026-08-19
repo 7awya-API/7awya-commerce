@@ -1,15 +1,18 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { verifyAuthenticated } from "@/lib/api/auth.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    if (!isSupabaseConfigured()) {
-      throw redirect({ to: "/auth" });
-    }
-
     try {
+      // This parent route definition is referenced by the generated route tree
+      // for every visitor. Keep the Supabase SDK out of the public bootstrap and
+      // load it only when navigation actually enters an authenticated route.
+      const { isSupabaseConfigured, supabase } = await import("@/integrations/supabase/client");
+      if (!isSupabaseConfigured()) {
+        throw redirect({ to: "/auth" });
+      }
+
       const { data, error } = await supabase.auth.getUser();
       if (error || !data.user) throw redirect({ to: "/auth" });
 
