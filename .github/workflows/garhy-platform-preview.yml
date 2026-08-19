@@ -222,16 +222,36 @@ jobs:
         run: |
           set -euo pipefail
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl / --deployment "$PREVIEW_URL" > /tmp/garhy-platform-home.html
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl / \
+            --deployment "$PREVIEW_URL" \
+            --fail-with-body \
+            --silent \
+            --show-error \
+            --dump-header /tmp/garhy-platform-home.headers \
+            --output /tmp/garhy-platform-home.html
           grep -Fq 'GT Marketplace by GARHY TECH' /tmp/garhy-platform-home.html
+
+          tr -d '\r' < /tmp/garhy-platform-home.headers > /tmp/garhy-platform-home.headers.normalized
+          grep -Eiq '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow,[[:space:]]*noarchive$' /tmp/garhy-platform-home.headers.normalized
+          grep -Eiq '^cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
 
           for route in /catalog /search /contact /auth /rebranding/ma-store-to-garhy-tech; do
             safe="$(printf '%s' "$route" | tr '/:' '__')"
-            npx --yes "vercel@${VERCEL_CLI_VERSION}" curl "$route" --deployment "$PREVIEW_URL" > "/tmp/garhy-platform-${safe}.html"
+            npx --yes "vercel@${VERCEL_CLI_VERSION}" curl "$route" \
+              --deployment "$PREVIEW_URL" \
+              --fail-with-body \
+              --silent \
+              --show-error \
+              --output "/tmp/garhy-platform-${safe}.html"
             test -s "/tmp/garhy-platform-${safe}.html"
           done
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/gt-brand.css --deployment "$PREVIEW_URL" > /tmp/garhy-platform-brand.css
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/gt-brand.css \
+            --deployment "$PREVIEW_URL" \
+            --fail-with-body \
+            --silent \
+            --show-error \
+            --output /tmp/garhy-platform-brand.css
           grep -Fq 'GARHY TECH / GT Marketplace' /tmp/garhy-platform-brand.css
           grep -Fq -- '--gold:' /tmp/garhy-platform-brand.css
 
@@ -254,7 +274,7 @@ jobs:
             echo '✅ No customer-facing GARHY domain is attached by this workflow.'
             echo '✅ Home, catalog, search, contact, auth and rebranding routes responded successfully.'
             echo '✅ Canonical GARHY TECH brand override asset is present.'
-            echo '✅ Preview responses are application-enforced as noindex, nofollow, noarchive and no-store.'
+            echo '✅ Preview response headers are runtime-verified as noindex, nofollow, noarchive and no-store.'
             echo
             echo '⚠️ The protected WordPress/WooCommerce origin is not provisioned yet, so real catalog/cart/shipping/checkout/payment validation remains blocked and this Preview is not production approval.'
           } >> "$GITHUB_STEP_SUMMARY"
