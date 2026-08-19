@@ -52,9 +52,7 @@ function HomePage() {
             <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
               {t("home.newArrivals")}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {t("common.noDataYet")}
-            </p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("common.noDataYet")}</p>
           </div>
 
           <ProductGrid products={catalog} emptySlots={8} />
