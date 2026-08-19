@@ -15,10 +15,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { EmptyState } from "@/components/common/empty-state";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { useCart, useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import {
@@ -34,12 +34,13 @@ import {
   type StorePaymentMethod,
 } from "@/lib/api/payment-methods.functions";
 import { readWooCartToken } from "@/lib/cart-session";
+import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — GT Marketplace" },
+      { title: "Checkout — GARHY TECH" },
       {
         name: "description",
         content: "Secure checkout powered by WooCommerce.",
@@ -103,7 +104,8 @@ function safePaymentRedirect(urlValue: string): boolean {
 
 function CheckoutPage() {
   const discoveredPaymentMethods = Route.useLoaderData() as StorePaymentMethod[];
-  const { lang } = useLanguage();
+  const { locale } = useLanguage();
+  const ui = getMarketUi(locale);
   const { lines, subtotal, clear } = useCart();
   const { country } = useCountry();
 
@@ -135,12 +137,12 @@ function CheckoutPage() {
 
   const steps = useMemo(
     () => [
-      { id: 0 as const, label: lang === "ar" ? "العنوان" : "Address" },
-      { id: 1 as const, label: lang === "ar" ? "الشحن" : "Shipping" },
-      { id: 2 as const, label: lang === "ar" ? "الدفع" : "Payment" },
-      { id: 3 as const, label: lang === "ar" ? "المراجعة" : "Review" },
+      { id: 0 as const, label: ui.checkout.stepAddress },
+      { id: 1 as const, label: ui.checkout.stepShipping },
+      { id: 2 as const, label: ui.checkout.stepPayment },
+      { id: 3 as const, label: ui.checkout.stepReview },
     ],
-    [lang],
+    [ui],
   );
 
   const addressValid = useMemo(
@@ -166,26 +168,42 @@ function CheckoutPage() {
     setPaymentMethodId(firstUsable?.id ?? "");
   }, [paymentMethodId, paymentMethods]);
 
-  const displayCurrency = cart?.currencySymbol || cart?.currencyCode || "";
-  const formatMoney = (value: number) =>
-    `${displayCurrency} ${value.toLocaleString(lang === "ar" ? "ar" : "en", {
+  const formatMoney = (value: number) => {
+    const currencyCode = cart?.currencyCode;
+    if (currencyCode && /^[A-Z]{3}$/.test(currencyCode)) {
+      try {
+        return new Intl.NumberFormat(country.locale, {
+          style: "currency",
+          currency: currencyCode,
+          currencyDisplay: "narrowSymbol",
+        }).format(value);
+      } catch {
+        /* use the Woo symbol fallback below */
+      }
+    }
+
+    const symbol = cart?.currencySymbol || currencyCode || "";
+    return `${symbol} ${value.toLocaleString(country.locale, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`.trim();
+  };
 
   const currentSubtotal = cart?.subtotal ?? subtotal;
   const currentShipping = cart?.shippingTotal ?? 0;
   const currentTotal = cart?.total ?? currentSubtotal + currentShipping;
 
+  const localizedCountryName = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([locale], { type: "region" }).of(country.code) || country.name;
+    } catch {
+      return country.name;
+    }
+  }, [country.code, country.name, locale]);
+
   const getTokenOrThrow = () => {
     const token = readWooCartToken();
-    if (!token) {
-      throw new Error(
-        lang === "ar"
-          ? "تعذر العثور على جلسة السلة. حدّث الصفحة وحاول مرة أخرى."
-          : "The cart session is missing. Refresh the page and try again.",
-      );
-    }
+    if (!token) throw new Error(ui.checkout.cartMissing);
     return token;
   };
 
@@ -243,18 +261,14 @@ function CheckoutPage() {
       }
 
       if (!snapshot.shippingRates.length) {
-        setError(
-          lang === "ar"
-            ? "لا توجد طريقة شحن متاحة لهذا العنوان حاليًا. تحقق من العنوان أو مناطق الشحن في WooCommerce."
-            : "No shipping method is available for this address. Check the address or WooCommerce shipping zones.",
-        );
+        setError(ui.checkout.noShippingMethod);
         setStep(1);
         return;
       }
 
       setStep(1);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to update the checkout address.");
+      setError(reason instanceof Error ? reason.message : ui.checkout.noShippingMethod);
     } finally {
       setWorking(false);
     }
@@ -272,7 +286,7 @@ function CheckoutPage() {
       const selected = snapshot.shippingRates.find((candidate) => candidate.selected);
       setShippingRateId(selected?.rateId ?? rate.rateId);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to select the shipping method.");
+      setError(reason instanceof Error ? reason.message : ui.checkout.noShippingMethod);
     } finally {
       setWorking(false);
     }
@@ -301,18 +315,14 @@ function CheckoutPage() {
 
       if (result.redirectUrl) {
         if (!safePaymentRedirect(result.redirectUrl)) {
-          throw new Error(
-            lang === "ar"
-              ? "أنشأ WooCommerce الطلب لكن رابط تحويل الدفع غير آمن أو غير صالح."
-              : "WooCommerce created the order, but the payment redirect URL is invalid or unsafe.",
-          );
+          throw new Error(ui.checkout.unsafePaymentRedirect);
         }
         return;
       }
 
       clear();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unable to place the WooCommerce order.");
+      setError(reason instanceof Error ? reason.message : ui.checkout.noEligibleGateway);
     } finally {
       setWorking(false);
     }
@@ -326,18 +336,14 @@ function CheckoutPage() {
           <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
             <EmptyState
               icon={<ShoppingBag className="h-6 w-6" />}
-              title={lang === "ar" ? "سلتك فارغة" : "Your cart is empty"}
-              description={
-                lang === "ar"
-                  ? "أضف منتجات إلى السلة قبل المتابعة للدفع."
-                  : "Add products to your cart before checking out."
-              }
+              title={ui.cart.empty}
+              description={ui.checkout.emptyDescription}
               action={
                 <Link
                   to="/catalog"
                   className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
-                  {lang === "ar" ? "تصفح المتجر" : "Browse the shop"}
+                  {ui.checkout.browseShop}
                 </Link>
               }
             />
@@ -420,12 +426,10 @@ function CheckoutPage() {
                       <div className="mb-5 flex items-center justify-between gap-3">
                         <div>
                           <h1 className="font-display text-xl font-bold">
-                            {lang === "ar" ? "عنوان الفوترة والشحن" : "Billing & shipping address"}
+                            {ui.checkout.billingShippingAddress}
                           </h1>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {lang === "ar"
-                              ? "سيستخدم WooCommerce هذا العنوان لحساب الشحن المتاح."
-                              : "WooCommerce will use this address to calculate eligible shipping rates."}
+                            {ui.checkout.addressHelp}
                           </p>
                         </div>
                         <CountrySwitcher compact />
@@ -434,17 +438,13 @@ function CheckoutPage() {
                       <div className="grid gap-3 sm:grid-cols-2">
                         {(
                           [
-                            ["email", lang === "ar" ? "البريد الإلكتروني" : "Email", "email"],
-                            ["name", lang === "ar" ? "الاسم الكامل" : "Full name", "text"],
-                            ["phone", lang === "ar" ? "رقم الهاتف" : "Phone", "tel"],
-                            ["zip", lang === "ar" ? "الرمز البريدي" : "Postal code", "text"],
-                            ["address", lang === "ar" ? "العنوان" : "Address", "text"],
-                            ["city", lang === "ar" ? "المدينة" : "City", "text"],
-                            [
-                              "state",
-                              lang === "ar" ? "المحافظة / الولاية" : "State / province",
-                              "text",
-                            ],
+                            ["email", ui.checkout.email, "email"],
+                            ["name", ui.checkout.fullName, "text"],
+                            ["phone", ui.checkout.phone, "tel"],
+                            ["zip", ui.checkout.postalCode, "text"],
+                            ["address", ui.checkout.address, "text"],
+                            ["city", ui.checkout.city, "text"],
+                            ["state", ui.checkout.stateProvince, "text"],
                           ] as const
                         ).map(([key, label, type]) => {
                           const value = form[key];
@@ -506,12 +506,10 @@ function CheckoutPage() {
                     <>
                       <div className="mb-5">
                         <h2 className="font-display text-xl font-bold">
-                          {lang === "ar" ? "طريقة الشحن" : "Shipping method"}
+                          {ui.checkout.shippingMethod}
                         </h2>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {lang === "ar"
-                            ? "الأسعار أدناه محسوبة مباشرة من مناطق الشحن في WooCommerce."
-                            : "These rates are calculated directly from your WooCommerce shipping zones."}
+                          {ui.checkout.shippingRatesHelp}
                         </p>
                       </div>
 
@@ -545,9 +543,7 @@ function CheckoutPage() {
                               </div>
                               <span className="font-display text-sm font-extrabold">
                                 {rate.price === 0
-                                  ? lang === "ar"
-                                    ? "مجاني"
-                                    : "Free"
+                                  ? ui.cart.free
                                   : `${rate.currencySymbol} ${rate.price.toFixed(2)}`}
                               </span>
                             </button>
@@ -556,12 +552,8 @@ function CheckoutPage() {
                       ) : (
                         <div className="rounded-xl border border-hairline bg-surface p-5 text-sm text-muted-foreground">
                           {cart?.needsShipping
-                            ? lang === "ar"
-                              ? "لم يرجع WooCommerce أي سعر شحن لهذا العنوان."
-                              : "WooCommerce returned no shipping rate for this address."
-                            : lang === "ar"
-                              ? "هذا الطلب لا يحتاج إلى شحن."
-                              : "This order does not require shipping."}
+                            ? ui.checkout.noShippingRate
+                            : ui.checkout.noShippingRequired}
                         </div>
                       )}
                     </>
@@ -571,12 +563,10 @@ function CheckoutPage() {
                     <>
                       <div className="mb-5">
                         <h2 className="font-display text-xl font-bold">
-                          {lang === "ar" ? "طريقة الدفع" : "Payment method"}
+                          {ui.checkout.paymentMethod}
                         </h2>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {lang === "ar"
-                            ? "نعرض فقط البوابات المفعلة والمتاحة لهذا السلة في WooCommerce."
-                            : "Only gateways enabled and eligible for this WooCommerce cart are shown."}
+                          {ui.checkout.paymentHelp}
                         </p>
                       </div>
 
@@ -605,9 +595,7 @@ function CheckoutPage() {
                                     <span className="text-sm font-bold">{method.title}</span>
                                     {unavailable && (
                                       <span className="rounded-full bg-surface px-2 py-1 text-[10px] font-semibold text-muted-foreground">
-                                        {lang === "ar"
-                                          ? "يتطلب تكامل بوابة"
-                                          : "Gateway adapter required"}
+                                        {ui.checkout.gatewayAdapterRequired}
                                       </span>
                                     )}
                                   </div>
@@ -623,17 +611,13 @@ function CheckoutPage() {
                         </div>
                       ) : (
                         <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm">
-                          {lang === "ar"
-                            ? "لا توجد بوابة دفع مؤهلة حاليًا. فعّل بوابة دفع في WooCommerce أو أكمل تكامل البوابة الحالية."
-                            : "No eligible payment gateway is available. Enable one in WooCommerce or complete the adapter for the current gateway."}
+                          {ui.checkout.noEligibleGateway}
                         </div>
                       )}
 
                       <p className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                         <Lock className="h-3 w-3" />
-                        {lang === "ar"
-                          ? "لا يتم تخزين بيانات بطاقات الدفع داخل GT Marketplace."
-                          : "GT Marketplace does not store payment card data."}
+                        {ui.checkout.noCardStorage}
                       </p>
                     </>
                   )}
@@ -641,7 +625,7 @@ function CheckoutPage() {
                   {step === 3 && (
                     <>
                       <h2 className="mb-4 font-display text-xl font-bold">
-                        {lang === "ar" ? "مراجعة الطلب" : "Review your order"}
+                        {ui.checkout.reviewOrder}
                       </h2>
                       <ul className="divide-y divide-hairline">
                         {lines.map((line) => (
@@ -676,7 +660,7 @@ function CheckoutPage() {
                         <div>
                           <p>{form.address}</p>
                           <p className="text-muted-foreground">
-                            {[form.city, form.state, form.zip, country.name]
+                            {[form.city, form.state, form.zip, localizedCountryName]
                               .filter(Boolean)
                               .join(", ")}
                           </p>
@@ -685,22 +669,14 @@ function CheckoutPage() {
 
                       <div className="mt-3 rounded-xl border border-hairline p-4 text-xs">
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-muted-foreground">
-                            {lang === "ar" ? "الشحن" : "Shipping"}
-                          </span>
+                          <span className="text-muted-foreground">{ui.cart.shipping}</span>
                           <span className="font-semibold">
                             {selectedShippingRate?.name ||
-                              (cart?.needsShipping
-                                ? "—"
-                                : lang === "ar"
-                                  ? "غير مطلوب"
-                                  : "Not required")}
+                              (cart?.needsShipping ? "—" : ui.checkout.notRequired)}
                           </span>
                         </div>
                         <div className="mt-2 flex items-center justify-between gap-3">
-                          <span className="text-muted-foreground">
-                            {lang === "ar" ? "الدفع" : "Payment"}
-                          </span>
+                          <span className="text-muted-foreground">{ui.checkout.stepPayment}</span>
                           <span className="font-semibold">
                             {selectedPaymentMethod?.title || "—"}
                           </span>
@@ -721,7 +697,7 @@ function CheckoutPage() {
                   disabled={step === 0 || working}
                   className="h-11 rounded-full border border-hairline px-5 text-sm font-semibold transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
                 >
-                  {lang === "ar" ? "السابق" : "Back"}
+                  {ui.checkout.back}
                 </button>
 
                 {step === 0 && (
@@ -732,8 +708,8 @@ function CheckoutPage() {
                     className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background transition-opacity hover:opacity-90 disabled:opacity-40"
                   >
                     {working && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                    {lang === "ar" ? "احسب الشحن" : "Calculate shipping"}
-                    <ChevronRight className="h-4 w-4" />
+                    {ui.checkout.calculateShipping}
+                    <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                   </button>
                 )}
 
@@ -747,8 +723,8 @@ function CheckoutPage() {
                     }}
                     className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background disabled:opacity-40"
                   >
-                    {lang === "ar" ? "متابعة للدفع" : "Continue to payment"}
-                    <ChevronRight className="h-4 w-4" />
+                    {ui.checkout.continueToPayment}
+                    <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                   </button>
                 )}
 
@@ -764,8 +740,8 @@ function CheckoutPage() {
                     }}
                     className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background disabled:opacity-40"
                   >
-                    {lang === "ar" ? "مراجعة الطلب" : "Review order"}
-                    <ChevronRight className="h-4 w-4" />
+                    {ui.checkout.reviewOrder}
+                    <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                   </button>
                 )}
 
@@ -783,7 +759,7 @@ function CheckoutPage() {
                     ) : (
                       <ShieldCheck className="h-4 w-4" />
                     )}
-                    {lang === "ar" ? "تأكيد الطلب" : "Place order"}
+                    {ui.checkout.placeOrder}
                   </button>
                 )}
               </div>
@@ -791,24 +767,20 @@ function CheckoutPage() {
 
             <aside className="lg:sticky lg:top-28 lg:self-start">
               <div className="space-y-3 rounded-2xl border border-hairline bg-card p-5">
-                <h3 className="font-display text-base font-bold">
-                  {lang === "ar" ? "ملخص WooCommerce" : "WooCommerce summary"}
-                </h3>
+                <h3 className="font-display text-base font-bold">{ui.checkout.wooSummary}</h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-muted-foreground">
-                    <span>{lang === "ar" ? "المنتجات" : "Items"}</span>
+                    <span>{ui.checkout.items}</span>
                     <span className="font-semibold text-foreground">
                       {formatMoney(currentSubtotal)}
                     </span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">
-                    <span>{lang === "ar" ? "الشحن" : "Shipping"}</span>
+                    <span>{ui.cart.shipping}</span>
                     <span>{formatMoney(currentShipping)}</span>
                   </div>
                   <div className="flex items-baseline justify-between border-t border-hairline pt-3">
-                    <span className="font-display text-sm font-bold">
-                      {lang === "ar" ? "الإجمالي" : "Total"}
-                    </span>
+                    <span className="font-display text-sm font-bold">{ui.cart.total}</span>
                     <span className="font-display text-lg font-extrabold">
                       {formatMoney(currentTotal)}
                     </span>
@@ -818,17 +790,15 @@ function CheckoutPage() {
                 <div className="space-y-1.5 border-t border-hairline pt-3 text-[11px] text-muted-foreground">
                   <p className="flex items-center gap-1.5">
                     <ShieldCheck className="h-3 w-3" />
-                    {lang === "ar"
-                      ? "الأسعار والمخزون من WooCommerce"
-                      : "Pricing and stock from WooCommerce"}
+                    {ui.checkout.pricingStockWoo}
                   </p>
                   <p className="flex items-center gap-1.5">
                     <Lock className="h-3 w-3" />
-                    {lang === "ar" ? "جلسة سلة عبر Cart-Token" : "Cart session via Cart-Token"}
+                    {ui.checkout.cartTokenSession}
                   </p>
                   <p className="flex items-center gap-1.5">
                     <Truck className="h-3 w-3" />
-                    {lang === "ar" ? `الشحن إلى ${country.nameAr}` : `Shipping to ${country.name}`}
+                    {interpolate(ui.cart.shippingTo, { country: localizedCountryName })}
                   </p>
                 </div>
               </div>
@@ -853,19 +823,19 @@ function CheckoutPage() {
                   <PackageCheck className="h-10 w-10" />
                 </div>
                 <h3 className="mt-5 font-display text-2xl font-extrabold">
-                  {lang === "ar" ? "تم إنشاء الطلب" : "Order created"}
+                  {ui.checkout.orderCreated}
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {lang === "ar" ? "رقم الطلب" : "Order number"}: #{order.orderId}
+                  {ui.checkout.orderNumber}: #{order.orderId}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {lang === "ar" ? "الحالة" : "Status"}: {order.status}
+                  {ui.checkout.status}: {order.status}
                 </p>
                 <Link
                   to="/"
                   className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-bold text-background"
                 >
-                  {lang === "ar" ? "العودة للرئيسية" : "Return home"}
+                  {ui.checkout.returnHome}
                 </Link>
               </motion.div>
             </motion.div>
