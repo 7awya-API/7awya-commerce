@@ -20,13 +20,9 @@ export default defineConfig(({ command, mode }) => {
     // (PostCSS-only dev can mask build-time CSS transforms).
     css: { transformer: "lightningcss" },
     build: {
-      // This is an SSR app: the main client entry legitimately bundles the
-      // framework runtime (React, TanStack Router/Query) together with
-      // framer-motion. Splitting those into separate chunks (React especially)
-      // risks client/SSR duplication and load waterfalls, so we set an explicit,
-      // intentional chunk-size limit rather than force manual chunks. This keeps
-      // `npm run build` free of the advisory "chunks larger than 500 kB" warning.
-      chunkSizeWarningLimit: 900,
+      // Keep the standard strict warning budget visible. If a chunk exceeds
+      // 500 kB, optimize/split it rather than hiding the warning.
+      chunkSizeWarningLimit: 500,
     },
     resolve: {
       alias: {
