@@ -4,10 +4,12 @@ import { Heart, ShoppingBag, Star, Truck, X, Zap } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useCart, useCountry, useWishlist, type Product } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
+import { getMarketUi } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
 
 export function QuickViewModal({ product, onClose }: { product: Product; onClose: () => void }) {
-  const { lang } = useLanguage();
+  const { locale } = useLanguage();
+  const ui = getMarketUi(locale);
   const { add, setOpen } = useCart();
   const { format } = useCountry();
   const wish = useWishlist();
@@ -90,7 +92,7 @@ export function QuickViewModal({ product, onClose }: { product: Product; onClose
                 <span className="font-semibold text-foreground">{product.rating?.toFixed(1)}</span>
                 {product.reviews ? (
                   <span>
-                    • {product.reviews.toLocaleString()} {lang === "ar" ? "تقييم" : "reviews"}
+                    • {product.reviews.toLocaleString()} {ui.product.reviews}
                   </span>
                 ) : null}
               </div>
@@ -109,13 +111,13 @@ export function QuickViewModal({ product, onClose }: { product: Product; onClose
               {product.freeShipping && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-2 py-1 text-[11px] font-semibold text-brand">
                   <Truck className="h-3 w-3" />
-                  {lang === "ar" ? "شحن مجاني" : "Free shipping"}
+                  {ui.product.freeShipping}
                 </span>
               )}
               {product.fastDelivery && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-conversion/10 px-2 py-1 text-[11px] font-semibold text-conversion">
                   <Zap className="h-3 w-3" />
-                  {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
+                  {ui.product.fastDelivery}
                 </span>
               )}
             </div>
@@ -128,12 +130,12 @@ export function QuickViewModal({ product, onClose }: { product: Product; onClose
                 className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
               >
                 <ShoppingBag className="h-4 w-4" />
-                {lang === "ar" ? "أضف إلى السلة" : "Add to cart"}
+                {ui.product.addToCart}
               </button>
               <button
                 type="button"
                 onClick={() => wish.toggle(product)}
-                aria-label="Wishlist"
+                aria-label={ui.product.wishlist}
                 className={cn(
                   "inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline transition-colors",
                   wish.has(product.id)
