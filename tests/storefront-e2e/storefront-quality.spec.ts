@@ -63,6 +63,27 @@ async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
   }
 }
 
+async function expectMarqueePauseResume(page: Page) {
+  const track = page.locator('[data-garhy-launch-marquee]');
+  const toggle = page.locator('[data-garhy-marquee-toggle]');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(150);
+  const pausedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  await page.waitForTimeout(500);
+  const stillPausedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  expect(stillPausedTransform).toBe(pausedTransform);
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.waitForTimeout(500);
+  const resumedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  expect(resumedTransform).not.toBe(stillPausedTransform);
+}
+
 test('Arabic RTL storefront keeps continuous marquee and opposite floating actions', async ({ page }) => {
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -71,6 +92,7 @@ test('Arabic RTL storefront keeps continuous marquee and opposite floating actio
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
   await expectNoHorizontalPageOverflow(page);
   await expectMarqueeNeverBlank(page);
+  await expectMarqueePauseResume(page);
 
   const bot = page.locator('[data-gt-bot-float]');
   const whatsapp = page.getByRole('link', { name: 'WhatsApp' });
@@ -113,6 +135,7 @@ for (const width of requiredWidths) {
     await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
     await expectNoHorizontalPageOverflow(page);
     await expect(page.locator('[data-garhy-marquee-viewport]')).toBeVisible();
+    await expect(page.locator('[data-garhy-marquee-toggle]')).toBeVisible();
     await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
     await expect(page.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
   });
