@@ -10,6 +10,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { GTBotFloat } from "@/components/common/gt-bot-float";
 import { WhatsAppFloat } from "@/components/common/whatsapp-float";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
@@ -152,6 +153,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppProviders>
         <Outlet />
+        <GTBotFloat />
         <WhatsAppFloat />
         <MobileBottomNav />
       </AppProviders>
