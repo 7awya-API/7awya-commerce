@@ -45,4 +45,13 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  {
+    // This file is a multilingual content registry rather than executable UI logic.
+    // Keeping each market's copy grouped compactly makes translation review safer;
+    // the rest of the application remains under the repository Prettier contract.
+    files: ["src/lib/commerce/market-experience.ts"],
+    rules: {
+      "prettier/prettier": "off",
+    },
+  },
 );
