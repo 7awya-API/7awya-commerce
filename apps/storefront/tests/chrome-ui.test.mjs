@@ -67,16 +67,20 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
   assert.match(announcement, /data-garhy-marquee-group=\{primary \? "primary" : "clone"\}/);
   assert.match(announcement, /new ResizeObserver\(syncMarqueeGeometry\)/);
   assert.match(announcement, /primaryGroup\.getBoundingClientRect\(\)\.width/);
-  assert.match(announcement, /--garhy-marquee-shift/);
-  assert.match(announcement, /--garhy-marquee-duration/);
+  assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
+  assert.match(announcement, /window\.cancelAnimationFrame\(frameId\)/);
   assert.match(
     announcement,
-    /translate3d\(var\(--garhy-marquee-shift, -50%\), 0, 0\)/,
+    /offset = \(offset \+ \(elapsedMs \/ 1000\) \* speed\) % distance/,
   );
-  assert.match(announcement, /linear infinite/);
+  assert.match(announcement, /translate3d\(-\$\{offset\}px, 0, 0\)/);
+  assert.match(announcement, /MARQUEE_MAX_FRAME_DELTA_MS/);
+  assert.match(announcement, /document\.addEventListener\("visibilitychange", resetFrameClock\)/);
+  assert.match(announcement, /prefers-reduced-motion: reduce/);
   assert.match(announcement, /gap-0/);
-  assert.match(announcement, /prefers-reduced-motion/);
-  assert.doesNotMatch(announcement, /animation-play-state:\s*paused/i);
+  assert.doesNotMatch(announcement, /@keyframes garhy-launch-marquee/);
+  assert.doesNotMatch(announcement, /animation:\s*`?garhy-launch-marquee/);
+  assert.doesNotMatch(marketExperience, /Math\.random|shuffle\s*\(/);
 
   assert.match(gtBot, /data-gt-bot-float/);
   assert.match(gtBot, /start-4/);
