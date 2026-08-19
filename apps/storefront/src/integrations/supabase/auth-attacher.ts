@@ -1,5 +1,4 @@
 import { createMiddleware } from "@tanstack/react-start";
-import { isSupabaseConfigured, supabase } from "./client";
 
 /**
  * Attach a Supabase bearer token to server-function RPCs when authentication is
@@ -10,14 +9,20 @@ import { isSupabaseConfigured, supabase } from "./client";
  * so missing/misbehaving auth configuration is treated as an anonymous request.
  * Protected server middleware still validates the bearer token and therefore
  * remains fail-closed.
+ *
+ * Supabase is intentionally imported inside the client middleware. A static
+ * import here makes the auth SDK part of every public storefront bootstrap even
+ * when no authenticated RPC is made.
  */
 export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
   async ({ next }) => {
-    if (!isSupabaseConfigured()) {
-      return next({ headers: {} });
-    }
-
     try {
+      const { isSupabaseConfigured, supabase } = await import("./client");
+
+      if (!isSupabaseConfigured()) {
+        return next({ headers: {} });
+      }
+
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       return next({
