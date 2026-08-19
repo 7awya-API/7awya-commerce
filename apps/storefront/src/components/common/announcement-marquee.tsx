@@ -148,6 +148,7 @@ export function AnnouncementMarquee() {
 
         <button
           type="button"
+          data-garhy-marquee-toggle
           aria-label={motionLabel}
           aria-pressed={paused}
           onClick={() => setPaused((value) => !value)}
