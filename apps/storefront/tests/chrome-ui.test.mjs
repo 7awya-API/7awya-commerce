@@ -12,6 +12,9 @@ async function source(relativePath) {
 test("GARHY launch chrome keeps seamless, market-native UX contracts", async () => {
   const [
     announcement,
+    gtBot,
+    whatsapp,
+    rootRoute,
     languageToggle,
     rotatingHint,
     siteHeader,
@@ -31,6 +34,9 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     megaMenu,
   ] = await Promise.all([
     source("components/common/announcement-marquee.tsx"),
+    source("components/common/gt-bot-float.tsx"),
+    source("components/common/whatsapp-float.tsx"),
+    source("routes/__root.tsx"),
     source("components/common/language-toggle.tsx"),
     source("components/common/rotating-search-hint.tsx"),
     source("components/layout/site-header.tsx"),
@@ -71,6 +77,20 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
   assert.match(announcement, /gap-0/);
   assert.match(announcement, /prefers-reduced-motion/);
   assert.doesNotMatch(announcement, /animation-play-state:\s*paused/i);
+
+  assert.match(gtBot, /data-gt-bot-float/);
+  assert.match(gtBot, /start-4/);
+  assert.match(gtBot, /GT BOT متاح للأعضاء فقط/);
+  assert.match(gtBot, /الزائر لا يستهلك أي رصيد AI/);
+  assert.match(gtBot, /to="\/auth"/);
+  assert.doesNotMatch(gtBot, /wa\.me/);
+  assert.match(whatsapp, /end-4/);
+  assert.match(rootRoute, /<GTBotFloat \/>/);
+  assert.match(rootRoute, /<WhatsAppFloat \/>/);
+  assert.ok(
+    rootRoute.indexOf("<GTBotFloat />") < rootRoute.indexOf("<WhatsAppFloat />"),
+    "GT BOT and WhatsApp must be mounted as separate launchers",
+  );
 
   assert.match(marketExperience, /searchPrefix: "ابحث عن"/);
   assert.match(marketExperience, /شحن محلي ودولي/);
@@ -140,6 +160,8 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
 
   const combined = [
     announcement,
+    gtBot,
+    whatsapp,
     languageToggle,
     rotatingHint,
     siteHeader,
