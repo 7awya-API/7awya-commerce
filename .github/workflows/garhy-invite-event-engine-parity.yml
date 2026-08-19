@@ -20,18 +20,21 @@ on:
 permissions:
   contents: read
 
+env:
+  VERCEL_CLI_VERSION: '59.1.4'
+
 jobs:
   event-engine-parity:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout tested source
-        uses: actions/checkout@v4
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: .nvmrc
 
@@ -71,12 +74,12 @@ jobs:
       QA_ARTIFACTS: /tmp/garhy-invite-app-shell-artifacts
     steps:
       - name: Checkout tested source
-        uses: actions/checkout@v4
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: .nvmrc
 
@@ -142,7 +145,7 @@ jobs:
 
       - name: Upload browser evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: garhy-invite-app-shell-${{ github.sha }}
           path: /tmp/garhy-invite-app-shell-artifacts
@@ -168,10 +171,10 @@ jobs:
       RELEASE_DIR: /tmp/garhy-invite-preview-release
     steps:
       - name: Checkout tested source
-        uses: actions/checkout@v4
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: .nvmrc
 
@@ -205,7 +208,7 @@ jobs:
       - name: Pull isolated Preview project configuration
         if: steps.preflight.outputs.ready == 'true'
         shell: bash
-        run: npx --yes vercel@latest pull --yes --environment=preview --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN"
+        run: npx --yes "vercel@${VERCEL_CLI_VERSION}" pull --yes --environment=preview --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN"
 
       - name: Deploy isolated Preview
         if: steps.preflight.outputs.ready == 'true'
@@ -213,7 +216,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          url="$(npx --yes vercel@latest deploy --yes --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN" | tail -n 1)"
+          url="$(npx --yes "vercel@${VERCEL_CLI_VERSION}" deploy --yes --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN" | tail -n 1)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$url" > /tmp/garhy-invite-preview-url.txt
 
@@ -226,34 +229,34 @@ jobs:
           set -euo pipefail
           QA_TOKEN='GARHYQAROUTETEST0123456789abcdef'
 
-          npx --yes vercel@latest curl / --deployment "$PREVIEW_URL" > /tmp/garhy-root.html
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl / --deployment "$PREVIEW_URL" > /tmp/garhy-root.html
           grep -Fq 'data-garhy-invite' /tmp/garhy-root.html
           grep -Fq 'A GARHY INVITE Experience' /tmp/garhy-root.html
           grep -Fq 'data-garhy-enhancement="mobile-dock"' /tmp/garhy-root.html
 
-          npx --yes vercel@latest curl /app-v2/event.json --deployment "$PREVIEW_URL" > /tmp/garhy-event.json
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /app-v2/event.json --deployment "$PREVIEW_URL" > /tmp/garhy-event.json
           grep -Fq '"slug": "mostafa-amira-2026"' /tmp/garhy-event.json
           grep -Fq '"$schema": "../schemas/invite-event.schema.json"' /tmp/garhy-event.json
 
-          npx --yes vercel@latest curl /platform/runtime/core.js --deployment "$PREVIEW_URL" > /tmp/garhy-core.js
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /platform/runtime/core.js --deployment "$PREVIEW_URL" > /tmp/garhy-core.js
           grep -Fq 'GarhyInviteCore' /tmp/garhy-core.js
           grep -Fq "params.get('invite')" /tmp/garhy-core.js
 
-          npx --yes vercel@latest curl /assets/garhy-invite/mobile-dock.js --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.js
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/garhy-invite/mobile-dock.js --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.js
           grep -Fq "aria-current', 'location'" /tmp/garhy-mobile-dock.js
           grep -Fq -- '--dock-active-x' /tmp/garhy-mobile-dock.js
 
-          npx --yes vercel@latest curl /assets/garhy-invite/mobile-dock.css --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.css
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/garhy-invite/mobile-dock.css --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.css
           grep -Fq -- '--dock-line-x' /tmp/garhy-mobile-dock.css
           grep -Fq '320ms var(--ease)' /tmp/garhy-mobile-dock.css
 
-          npx --yes vercel@latest curl "/?invite=${QA_TOKEN}" --deployment "$PREVIEW_URL" > /tmp/garhy-personal.html
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl "/?invite=${QA_TOKEN}" --deployment "$PREVIEW_URL" > /tmp/garhy-personal.html
           grep -Fq 'data-garhy-invite' /tmp/garhy-personal.html
 
-          npx --yes vercel@latest curl /assets/v2/images/hero/hero-wedding-story.jpg --deployment "$PREVIEW_URL" > /tmp/garhy-hero.jpg
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/v2/images/hero/hero-wedding-story.jpg --deployment "$PREVIEW_URL" > /tmp/garhy-hero.jpg
           test "$(wc -c < /tmp/garhy-hero.jpg)" -gt 10000
 
-          npx --yes vercel@latest curl /assets/v2/audio/daweta-zewace.mp3 --deployment "$PREVIEW_URL" > /tmp/garhy-audio.mp3
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/v2/audio/daweta-zewace.mp3 --deployment "$PREVIEW_URL" > /tmp/garhy-audio.mp3
           test "$(wc -c < /tmp/garhy-audio.mp3)" -gt 10000
 
           {
@@ -268,7 +271,7 @@ jobs:
 
       - name: Upload Preview URL record
         if: steps.preflight.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: garhy-invite-preview-${{ github.sha }}
           path: /tmp/garhy-invite-preview-url.txt
