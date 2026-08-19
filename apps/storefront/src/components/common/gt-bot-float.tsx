@@ -169,7 +169,10 @@ export function GTBotFloat() {
         className="group flex items-center gap-2 rounded-full border border-amber-300/35 bg-neutral-950 px-4 py-3 text-white shadow-[0_12px_40px_-8px_rgba(0,0,0,0.55)] backdrop-blur-md transition-all hover:scale-105 hover:border-amber-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/50"
       >
         <span className="relative grid h-6 w-6 place-items-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-amber-300/20" aria-hidden="true" />
+          <span
+            className="absolute inset-0 animate-ping rounded-full bg-amber-300/20"
+            aria-hidden="true"
+          />
           <Bot className="relative h-5 w-5 text-amber-300" aria-hidden="true" />
         </span>
         <span className="hidden text-sm font-extrabold sm:inline">GT BOT</span>
