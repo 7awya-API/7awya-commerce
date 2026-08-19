@@ -40,11 +40,13 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       tailwindcss(),
       tanstackStart({
-        // TanStack Router leaves automatic route splitting disabled by default.
-        // Enable it explicitly so non-critical route components are loaded only
-        // for the matched route instead of inflating the public bootstrap graph.
+        // Start exposes the Router bundler options under router.plugin in the
+        // pinned 1.168.x line. Auto-split non-critical route configuration so
+        // public bootstrap code contains only what the matched route requires.
         router: {
-          autoCodeSplitting: true,
+          plugin: {
+            autoCodeSplitting: true,
+          },
         },
         importProtection: {
           behavior: "error",
