@@ -1,10 +1,20 @@
 name: Package validation
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/package-validation.yml'
+      - 'scripts/package-release.sh'
+      - 'wp-content/themes/gt-marketplace-theme/**'
+      - 'wp-content/plugins/gt-marketplace-core/**'
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: package-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   packages:
