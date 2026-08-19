@@ -65,8 +65,8 @@ jobs:
       - name: Validate active runtime components
         run: npm run wp:validate
 
-      - name: Run homepage browser validation
-        run: npm run test:e2e:homepage
+      - name: Run WordPress and GT BOT browser validation
+        run: npm run test:e2e
 
       - name: Capture wp-env logs
         if: always()
@@ -80,7 +80,7 @@ jobs:
 
       - name: Upload runtime evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: wordpress-runtime-evidence-${{ github.run_id }}
           if-no-files-found: warn
