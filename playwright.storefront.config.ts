@@ -20,7 +20,16 @@ export default defineConfig({
   reporter: process.env.CI
     ? [
         ['github'],
-        ['html', { open: 'never', outputFolder: 'storefront-playwright-report' }],
+        [
+          'html',
+          {
+            open: 'never',
+            outputFolder: 'storefront-playwright-report',
+          },
+        ],
       ]
-    : [['list'], ['html', { open: 'never', outputFolder: 'storefront-playwright-report' }]],
+    : [
+        ['list'],
+        ['html', { open: 'never', outputFolder: 'storefront-playwright-report' }],
+      ],
 });
