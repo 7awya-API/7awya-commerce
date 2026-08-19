@@ -6,40 +6,7 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 const MARQUEE_SPEED_PX_PER_SECOND = 48;
 const MARQUEE_REDUCED_MOTION_SPEED_PX_PER_SECOND = 24;
 const MARQUEE_MAX_FRAME_DELTA_MS = 80;
-
-function MarqueeGroup({
-  messages,
-  dir,
-  hidden = false,
-  primary = false,
-}: {
-  messages: string[];
-  dir: "rtl" | "ltr";
-  hidden?: boolean;
-  primary?: boolean;
-}) {
-  return (
-    <div
-      data-garhy-marquee-group={primary ? "primary" : "clone"}
-      className="flex min-w-max shrink-0 items-center"
-      aria-hidden={hidden || undefined}
-    >
-      {messages.map((message, index) => (
-        <span
-          key={`${index}-${message}`}
-          dir={dir}
-          className="inline-flex shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-white/82 sm:text-xs"
-        >
-          <span
-            className="mx-4 h-1 w-1 shrink-0 rounded-full bg-amber-300/90 sm:mx-6"
-            aria-hidden
-          />
-          {message}
-        </span>
-      ))}
-    </div>
-  );
-}
+const MARQUEE_RENDER_COPIES = 3;
 
 export function AnnouncementMarquee() {
   const { locale } = useLanguage();
@@ -48,9 +15,14 @@ export function AnnouncementMarquee() {
 
   useEffect(() => {
     const track = trackRef.current;
-    const primaryGroup = track?.querySelector<HTMLElement>('[data-garhy-marquee-group="primary"]');
+    const firstCycleStart = track?.querySelector<HTMLElement>(
+      '[data-garhy-marquee-copy="0"][data-garhy-marquee-index="0"]',
+    );
+    const secondCycleStart = track?.querySelector<HTMLElement>(
+      '[data-garhy-marquee-copy="1"][data-garhy-marquee-index="0"]',
+    );
 
-    if (!track || !primaryGroup) return;
+    if (!track || !firstCycleStart || !secondCycleStart) return;
 
     let frameId = 0;
     let distance = 0;
@@ -63,7 +35,10 @@ export function AnnouncementMarquee() {
     };
 
     const syncMarqueeGeometry = () => {
-      const nextDistance = primaryGroup.getBoundingClientRect().width;
+      const firstRect = firstCycleStart.getBoundingClientRect();
+      const secondRect = secondCycleStart.getBoundingClientRect();
+      const nextDistance = Math.abs(secondRect.left - firstRect.left);
+
       if (!Number.isFinite(nextDistance) || nextDistance <= 0) return;
 
       distance = nextDistance;
@@ -96,7 +71,7 @@ export function AnnouncementMarquee() {
 
     const resizeObserver =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncMarqueeGeometry) : null;
-    resizeObserver?.observe(primaryGroup);
+    resizeObserver?.observe(track);
 
     document.fonts?.ready.then(syncMarqueeGeometry).catch(() => undefined);
     document.addEventListener("visibilitychange", resetFrameClock);
@@ -126,10 +101,26 @@ export function AnnouncementMarquee() {
             ref={trackRef}
             data-garhy-launch-marquee
             dir="ltr"
-            className="flex w-max items-center gap-0 will-change-transform"
+            className="inline-flex w-max items-center gap-0 whitespace-nowrap will-change-transform"
           >
-            <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} primary />
-            <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} hidden />
+            {Array.from({ length: MARQUEE_RENDER_COPIES }, (_, copyIndex) =>
+              copy.marqueeMessages.map((message, index) => (
+                <span
+                  key={`${copyIndex}-${index}-${message}`}
+                  data-garhy-marquee-copy={copyIndex}
+                  data-garhy-marquee-index={index}
+                  dir={copy.dir}
+                  aria-hidden={copyIndex > 0 || undefined}
+                  className="inline-flex shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-white/82 sm:text-xs"
+                >
+                  <span
+                    className="mx-4 h-1 w-1 shrink-0 rounded-full bg-amber-300/90 sm:mx-6"
+                    aria-hidden
+                  />
+                  {message}
+                </span>
+              )),
+            )}
           </div>
         </div>
       </div>
