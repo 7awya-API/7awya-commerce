@@ -47,8 +47,7 @@ function selectorUi(locale: string): SelectorUi {
     return {
       label: "Land und Anzeigewährung wählen",
       title: "Land & Anzeigewährung",
-      subtitle:
-        "Markt wechseln, um Sprache, Währung und angezeigte Preise automatisch anzupassen",
+      subtitle: "Markt wechseln, um Sprache, Währung und angezeigte Preise automatisch anzupassen",
       loadingFx: "Wechselkurse werden aktualisiert...",
       conversion: "Automatische Umrechnung {from} → {to}",
       unavailable:
@@ -69,8 +68,7 @@ function selectorUi(locale: string): SelectorUi {
     return {
       label: "Choisir le pays et la devise d'affichage",
       title: "Pays & devise d'affichage",
-      subtitle:
-        "Changez de marché pour adapter automatiquement langue, devise et prix affichés",
+      subtitle: "Changez de marché pour adapter automatiquement langue, devise et prix affichés",
       loadingFx: "Mise à jour des taux de change...",
       conversion: "Conversion automatique {from} → {to}",
       unavailable:
@@ -118,8 +116,7 @@ function selectorUi(locale: string): SelectorUi {
       conversion: "自动换算 {from} → {to}",
       unavailable: "暂时无法更新汇率，将安全显示商城原始货币。",
       displayCurrency: "当前显示货币：{currency}",
-      disclaimer:
-        "换算仅用于价格展示。启用多币种结算前，最终结算仍使用 WooCommerce 商城货币。",
+      disclaimer: "换算仅用于价格展示。启用多币种结算前，最终结算仍使用 WooCommerce 商城货币。",
       fxData: "汇率数据：ExchangeRate-API",
       groups: { gulf: "海湾国家", mena: "中东与北非", europe: "欧洲", asia: "亚洲" },
     };
@@ -317,7 +314,9 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                                 {candidate.flag}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-bold">{localizedName}</span>
+                                <span className="block truncate text-sm font-bold">
+                                  {localizedName}
+                                </span>
                                 <span className="mt-0.5 block text-[10px] text-muted-foreground">
                                   {candidate.languageNativeName} · {candidate.currency}
                                 </span>

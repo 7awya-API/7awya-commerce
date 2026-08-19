@@ -371,7 +371,8 @@ const DE: MarketUiCopy = {
     stepReview: "Prüfen",
     cartMissing: "Die Warenkorb-Sitzung fehlt. Lade die Seite neu und versuche es erneut.",
     noShippingMethod: "Für diese Adresse ist derzeit keine Versandart verfügbar.",
-    unsafePaymentRedirect: "Die Bestellung wurde erstellt, aber die Zahlungsweiterleitung ist ungültig oder unsicher.",
+    unsafePaymentRedirect:
+      "Die Bestellung wurde erstellt, aber die Zahlungsweiterleitung ist ungültig oder unsicher.",
     emptyDescription: "Lege Produkte in den Warenkorb, bevor du zur Kasse gehst.",
     browseShop: "Shop ansehen",
     billingShippingAddress: "Rechnungs- & Lieferadresse",
@@ -388,7 +389,8 @@ const DE: MarketUiCopy = {
     noShippingRate: "WooCommerce hat für diese Adresse keinen Versandpreis zurückgegeben.",
     noShippingRequired: "Diese Bestellung benötigt keinen Versand.",
     paymentMethod: "Zahlungsart",
-    paymentHelp: "Es werden nur für diesen Warenkorb aktivierte und zulässige WooCommerce-Zahlungsarten angezeigt.",
+    paymentHelp:
+      "Es werden nur für diesen Warenkorb aktivierte und zulässige WooCommerce-Zahlungsarten angezeigt.",
     gatewayAdapterRequired: "Gateway-Integration erforderlich",
     noEligibleGateway: "Derzeit ist keine geeignete Zahlungsart verfügbar.",
     noCardStorage: "GT Marketplace speichert keine Kartendaten.",
@@ -473,11 +475,13 @@ const FR: MarketUiCopy = {
     stepReview: "Vérification",
     cartMissing: "La session du panier est introuvable. Actualisez la page et réessayez.",
     noShippingMethod: "Aucun mode de livraison n'est disponible pour cette adresse.",
-    unsafePaymentRedirect: "La commande a été créée, mais la redirection de paiement est invalide ou non sécurisée.",
+    unsafePaymentRedirect:
+      "La commande a été créée, mais la redirection de paiement est invalide ou non sécurisée.",
     emptyDescription: "Ajoutez des produits au panier avant de passer commande.",
     browseShop: "Voir la boutique",
     billingShippingAddress: "Adresse de facturation et de livraison",
-    addressHelp: "WooCommerce utilisera cette adresse pour calculer les modes de livraison éligibles.",
+    addressHelp:
+      "WooCommerce utilisera cette adresse pour calculer les modes de livraison éligibles.",
     email: "E-mail",
     fullName: "Nom complet",
     phone: "Téléphone",
@@ -486,11 +490,13 @@ const FR: MarketUiCopy = {
     city: "Ville",
     stateProvince: "Région / province",
     shippingMethod: "Mode de livraison",
-    shippingRatesHelp: "Ces tarifs sont calculés directement à partir des zones de livraison WooCommerce.",
+    shippingRatesHelp:
+      "Ces tarifs sont calculés directement à partir des zones de livraison WooCommerce.",
     noShippingRate: "WooCommerce n'a renvoyé aucun tarif de livraison pour cette adresse.",
     noShippingRequired: "Cette commande ne nécessite pas de livraison.",
     paymentMethod: "Mode de paiement",
-    paymentHelp: "Seules les passerelles WooCommerce activées et éligibles pour ce panier sont affichées.",
+    paymentHelp:
+      "Seules les passerelles WooCommerce activées et éligibles pour ce panier sont affichées.",
     gatewayAdapterRequired: "Intégration de passerelle requise",
     noEligibleGateway: "Aucune passerelle de paiement éligible n'est disponible actuellement.",
     noCardStorage: "GT Marketplace ne stocke pas les données de carte bancaire.",
@@ -575,7 +581,8 @@ const IT: MarketUiCopy = {
     stepReview: "Riepilogo",
     cartMissing: "La sessione del carrello non è disponibile. Aggiorna la pagina e riprova.",
     noShippingMethod: "Nessun metodo di spedizione è disponibile per questo indirizzo.",
-    unsafePaymentRedirect: "L'ordine è stato creato, ma il reindirizzamento di pagamento non è valido o sicuro.",
+    unsafePaymentRedirect:
+      "L'ordine è stato creato, ma il reindirizzamento di pagamento non è valido o sicuro.",
     emptyDescription: "Aggiungi prodotti al carrello prima del checkout.",
     browseShop: "Esplora il negozio",
     billingShippingAddress: "Indirizzo di fatturazione e spedizione",
@@ -588,7 +595,8 @@ const IT: MarketUiCopy = {
     city: "Città",
     stateProvince: "Regione / provincia",
     shippingMethod: "Metodo di spedizione",
-    shippingRatesHelp: "Le tariffe sono calcolate direttamente dalle zone di spedizione WooCommerce.",
+    shippingRatesHelp:
+      "Le tariffe sono calcolate direttamente dalle zone di spedizione WooCommerce.",
     noShippingRate: "WooCommerce non ha restituito tariffe di spedizione per questo indirizzo.",
     noShippingRequired: "Questo ordine non richiede spedizione.",
     paymentMethod: "Metodo di pagamento",
@@ -738,7 +746,8 @@ const JA: MarketUiCopy = {
     wishlist: "お気に入り",
     noReviewsYet: "まだレビューはありません",
     productNotFound: "商品が見つかりません",
-    productNotFoundDescription: "この商品は利用できないか削除されています。カタログから他の商品をご覧ください。",
+    productNotFoundDescription:
+      "この商品は利用できないか削除されています。カタログから他の商品をご覧ください。",
     browseCatalog: "カタログを見る",
     description: "商品説明",
     noDescription: "商品説明はまだありません。",
@@ -839,7 +848,8 @@ const MS: MarketUiCopy = {
     wishlist: "Senarai hajat",
     noReviewsYet: "Belum ada ulasan",
     productNotFound: "Produk tidak ditemui",
-    productNotFoundDescription: "Produk ini tidak tersedia atau telah dialih keluar. Terokai katalog untuk produk lain.",
+    productNotFoundDescription:
+      "Produk ini tidak tersedia atau telah dialih keluar. Terokai katalog untuk produk lain.",
     browseCatalog: "Terokai katalog",
     description: "Penerangan",
     noDescription: "Belum ada penerangan produk.",

@@ -271,7 +271,9 @@ function ProductView({ product }: { product: CatalogProduct }) {
               ))}
             </div>
             <div className="py-6 text-sm leading-relaxed text-muted-foreground">
-              {tab === "desc" && <p className="max-w-3xl">{p.description || ui.product.noDescription}</p>}
+              {tab === "desc" && (
+                <p className="max-w-3xl">{p.description || ui.product.noDescription}</p>
+              )}
               {tab === "reviews" &&
                 (hasReviews ? (
                   <p className="max-w-3xl">

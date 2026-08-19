@@ -239,9 +239,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
       recognition.onstart = () => setListening(true);
       recognition.onerror = () => setListening(false);
       recognition.onend = () => setListening(false);
-      recognition.onresult = (event: {
-        results: ArrayLike<ArrayLike<{ transcript: string }>>;
-      }) => {
+      recognition.onresult = (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => {
         const text = event.results[0][0].transcript;
         setQuery(text);
         setListening(false);
@@ -253,11 +251,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   const suggestions = query
-    ? [
-        `${query} — ${ui.bestDeals}`,
-        `${query} — ${ui.bestSellers}`,
-        `${query} — ${ui.newArrivals}`,
-      ]
+    ? [`${query} — ${ui.bestDeals}`, `${query} — ${ui.bestSellers}`, `${query} — ${ui.newArrivals}`]
     : [];
 
   const hasContent = recent.length > 0 || categories.length > 0 || query.length > 0;
