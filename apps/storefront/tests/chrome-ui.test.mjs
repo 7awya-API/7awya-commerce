@@ -23,6 +23,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     i18n,
     marketUi,
     marketOverrides,
+    securityHeaders,
     cartDrawer,
     checkout,
     productPage,
@@ -41,6 +42,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     source("lib/i18n.ts"),
     source("lib/commerce/market-ui.ts"),
     source("lib/locales/market-overrides.ts"),
+    source("lib/security-headers.ts"),
     source("components/commerce/cart-drawer.tsx"),
     source("routes/checkout.tsx"),
     source("routes/product.$slug.tsx"),
@@ -105,6 +107,10 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     brandNames.every((name) => name === "GARHY TECH"),
     "GARHY TECH must remain untranslated in every market resource",
   );
+
+  assert.match(securityHeaders, /process\.env\.VERCEL_ENV === "preview"/);
+  assert.match(securityHeaders, /X-Robots-Tag", "noindex, nofollow, noarchive"/);
+  assert.match(securityHeaders, /Cache-Control", "no-store"/);
 
   assert.match(cartDrawer, /getMarketUi\(locale\)/);
   assert.doesNotMatch(cartDrawer, /FREE_SHIPPING_THRESHOLD/);
