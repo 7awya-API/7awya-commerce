@@ -1,24 +1,20 @@
 import { ThemeProvider } from "next-themes";
 import { MotionConfig } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
-import i18n from "@/lib/i18n";
+import i18n, { resolveSupportedLocale } from "@/lib/i18n";
 import { useLanguage } from "@/hooks/use-language";
 import { Toaster } from "@/components/ui/sonner";
 import { CommerceProvider } from "@/contexts/commerce-context";
 import { CartDrawer } from "@/components/commerce/cart-drawer";
 import { FlyToCart } from "@/components/commerce/fly-to-cart";
 
-function normalizeDetectedLanguage(value?: string | null): "ar" | "en" {
-  return value?.toLowerCase().startsWith("ar") ? "ar" : "en";
-}
-
 function LangSync({ children }: { children: ReactNode }) {
-  const { lang, dir } = useLanguage();
+  const { locale, dir } = useLanguage();
 
   // SSR + the first client render stay English so hydration is deterministic.
   // Restore the user's stored/browser locale only after the full page load and
-  // a short post-load settling window. LangSync wraps streamed route content,
-  // so changing translated text immediately on mount can race React hydration.
+  // a short post-load settling window. Country selection can subsequently
+  // promote this to the selected market's exact native locale.
   useEffect(() => {
     let timer: number | undefined;
 
@@ -26,8 +22,8 @@ function LangSync({ children }: { children: ReactNode }) {
       timer = window.setTimeout(() => {
         const stored = window.localStorage.getItem("rw_lang");
         const browser = window.navigator.languages?.[0] ?? window.navigator.language;
-        const target = normalizeDetectedLanguage(stored || browser);
-        const current = normalizeDetectedLanguage(i18n.resolvedLanguage || i18n.language);
+        const target = resolveSupportedLocale(stored || browser);
+        const current = resolveSupportedLocale(i18n.resolvedLanguage || i18n.language);
 
         if (target !== current) {
           void i18n.changeLanguage(target);
@@ -48,9 +44,9 @@ function LangSync({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = locale;
     document.documentElement.dir = dir;
-  }, [lang, dir]);
+  }, [locale, dir]);
 
   return <>{children}</>;
 }
