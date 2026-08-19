@@ -3,9 +3,9 @@ import { useEffect, useRef } from "react";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
 
-const MARQUEE_FALLBACK_DURATION_SECONDS = 58;
 const MARQUEE_SPEED_PX_PER_SECOND = 48;
-const MARQUEE_MIN_DURATION_SECONDS = 18;
+const MARQUEE_REDUCED_MOTION_SPEED_PX_PER_SECOND = 24;
+const MARQUEE_MAX_FRAME_DELTA_MS = 80;
 
 function MarqueeGroup({
   messages,
@@ -52,27 +52,61 @@ export function AnnouncementMarquee() {
 
     if (!track || !primaryGroup) return;
 
+    let frameId = 0;
+    let distance = 0;
+    let offset = 0;
+    let lastFrameTime: number | null = null;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const renderOffset = () => {
+      track.style.transform = `translate3d(-${offset}px, 0, 0)`;
+    };
+
     const syncMarqueeGeometry = () => {
-      const distance = primaryGroup.getBoundingClientRect().width;
-      if (!Number.isFinite(distance) || distance <= 0) return;
+      const nextDistance = primaryGroup.getBoundingClientRect().width;
+      if (!Number.isFinite(nextDistance) || nextDistance <= 0) return;
 
-      const duration = Math.max(
-        MARQUEE_MIN_DURATION_SECONDS,
-        distance / MARQUEE_SPEED_PX_PER_SECOND,
-      );
+      distance = nextDistance;
+      offset %= distance;
+      renderOffset();
+    };
 
-      track.style.setProperty("--garhy-marquee-shift", `-${distance}px`);
-      track.style.setProperty("--garhy-marquee-duration", `${duration}s`);
+    const animate = (time: number) => {
+      if (lastFrameTime === null) lastFrameTime = time;
+
+      const elapsedMs = Math.min(time - lastFrameTime, MARQUEE_MAX_FRAME_DELTA_MS);
+      lastFrameTime = time;
+
+      if (distance > 0 && elapsedMs > 0) {
+        const speed = reducedMotion.matches
+          ? MARQUEE_REDUCED_MOTION_SPEED_PX_PER_SECOND
+          : MARQUEE_SPEED_PX_PER_SECOND;
+        offset = (offset + (elapsedMs / 1000) * speed) % distance;
+        renderOffset();
+      }
+
+      frameId = window.requestAnimationFrame(animate);
+    };
+
+    const resetFrameClock = () => {
+      lastFrameTime = null;
     };
 
     syncMarqueeGeometry();
 
-    const resizeObserver = new ResizeObserver(syncMarqueeGeometry);
-    resizeObserver.observe(primaryGroup);
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncMarqueeGeometry) : null;
+    resizeObserver?.observe(primaryGroup);
 
     document.fonts?.ready.then(syncMarqueeGeometry).catch(() => undefined);
+    document.addEventListener("visibilitychange", resetFrameClock);
+    frameId = window.requestAnimationFrame(animate);
 
-    return () => resizeObserver.disconnect();
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      resizeObserver?.disconnect();
+      document.removeEventListener("visibilitychange", resetFrameClock);
+    };
   }, [locale]);
 
   return (
@@ -93,28 +127,12 @@ export function AnnouncementMarquee() {
             data-garhy-launch-marquee
             dir="ltr"
             className="flex w-max items-center gap-0 will-change-transform"
-            style={{
-              animation: `garhy-launch-marquee var(--garhy-marquee-duration, ${MARQUEE_FALLBACK_DURATION_SECONDS}s) linear infinite`,
-            }}
           >
             <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} primary />
             <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} hidden />
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes garhy-launch-marquee {
-          from { transform: translate3d(0, 0, 0); }
-          to { transform: translate3d(var(--garhy-marquee-shift, -50%), 0, 0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          [data-garhy-launch-marquee] {
-            animation: none !important;
-            transform: none !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }
