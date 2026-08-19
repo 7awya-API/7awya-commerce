@@ -13,6 +13,10 @@ function isProduction(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
+function isVercelPreview(): boolean {
+  return process.env.VERCEL_ENV === "preview";
+}
+
 function supabaseOrigin(): string {
   const url = process.env.SUPABASE_URL;
   if (!url) return "";
@@ -60,6 +64,13 @@ export function applySecurityHeaders<T extends { headers: Headers }>(
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     if (requestId) headers.set("X-Request-Id", requestId);
+
+    if (isVercelPreview()) {
+      // Preview deployments must never be indexed, followed, archived, or
+      // cached as if they were customer-facing production responses.
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.set("Cache-Control", "no-store");
+    }
 
     if (isProduction()) {
       headers.set("Content-Security-Policy", buildContentSecurityPolicy());
