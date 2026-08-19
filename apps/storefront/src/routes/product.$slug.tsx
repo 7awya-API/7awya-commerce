@@ -21,6 +21,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { useCart, useCountry, useWishlist, type Product } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
+import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
 import { getProductBySlug, type CatalogProduct } from "@/lib/api/catalog.functions";
 
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/product/$slug")({
   head: ({ params }) => ({
     meta: [
       {
-        title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — GARHY«GT»TECH`,
+        title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — GARHY TECH`,
       },
     ],
   }),
@@ -63,9 +64,9 @@ function ProductPage() {
   return <ProductView product={dbProduct} />;
 }
 
-/** Shown for slugs that do not exist in the catalog. */
 function ProductNotFound() {
-  const { lang } = useLanguage();
+  const { locale } = useLanguage();
+  const ui = getMarketUi(locale);
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
@@ -73,16 +74,12 @@ function ProductNotFound() {
         <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
           <EmptyState
             icon={<PackageX className="h-6 w-6" />}
-            title={lang === "ar" ? "المنتج غير موجود" : "Product not found"}
-            description={
-              lang === "ar"
-                ? "هذا المنتج غير متوفر أو تمت إزالته. تصفّح الكتالوج لاكتشاف منتجات أخرى."
-                : "This product is unavailable or has been removed. Browse the catalog to discover other products."
-            }
+            title={ui.product.productNotFound}
+            description={ui.product.productNotFoundDescription}
             action={
               <Link to="/catalog">
                 <Button size="lg" className="h-11 px-6">
-                  {lang === "ar" ? "تصفّح الكتالوج" : "Browse catalog"}
+                  {ui.product.browseCatalog}
                 </Button>
               </Link>
             }
@@ -95,7 +92,8 @@ function ProductNotFound() {
 }
 
 function ProductView({ product }: { product: CatalogProduct }) {
-  const { lang } = useLanguage();
+  const { lang, locale } = useLanguage();
+  const ui = getMarketUi(locale);
   const cart = useCart();
   const wish = useWishlist();
   const { format } = useCountry();
@@ -126,7 +124,6 @@ function ProductView({ product }: { product: CatalogProduct }) {
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
             <ProductGallery images={images} title={p.title} />
 
-            {/* Purchase panel */}
             <div className="lg:sticky lg:top-28 lg:self-start">
               <div className="space-y-5">
                 <div>
@@ -144,19 +141,19 @@ function ProductView({ product }: { product: CatalogProduct }) {
                         <Star className="h-3.5 w-3.5 fill-conversion text-conversion" />
                         <span className="font-bold text-foreground">{p.rating?.toFixed(1)}</span>
                         <span>
-                          ({p.reviews?.toLocaleString()} {lang === "ar" ? "تقييم" : "reviews"})
+                          ({p.reviews?.toLocaleString()} {ui.product.reviews})
                         </span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1">
                         <Star className="h-3.5 w-3.5" />
-                        {lang === "ar" ? "لا توجد تقييمات بعد" : "No reviews yet"}
+                        {ui.product.noReviewsYet}
                       </span>
                     )}
                     {p.badge === "best-seller" && (
                       <span className="inline-flex items-center gap-1 text-conversion">
                         <Award className="h-3.5 w-3.5" />
-                        {lang === "ar" ? "الأكثر مبيعاً" : "Best seller"}
+                        {ui.product.bestSeller}
                       </span>
                     )}
                   </div>
@@ -178,13 +175,12 @@ function ProductView({ product }: { product: CatalogProduct }) {
                   </div>
                 </div>
 
-                {/* Qty + actions */}
                 <div className="flex flex-wrap items-stretch gap-2">
                   <div className="inline-flex items-center rounded-full border border-hairline">
                     <button
                       type="button"
                       onClick={() => setQty(Math.max(1, qty - 1))}
-                      aria-label="Decrease"
+                      aria-label={ui.cart.decrease}
                       className="grid h-12 w-11 place-items-center rounded-s-full transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                     >
                       <Minus className="h-4 w-4" />
@@ -200,7 +196,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
                     <button
                       type="button"
                       onClick={() => setQty(qty + 1)}
-                      aria-label="Increase"
+                      aria-label={ui.cart.increase}
                       className="grid h-12 w-11 place-items-center rounded-e-full transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                     >
                       <Plus className="h-4 w-4" />
@@ -214,12 +210,12 @@ function ProductView({ product }: { product: CatalogProduct }) {
                     className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
                   >
                     <ShoppingBag className="h-4 w-4" />
-                    {lang === "ar" ? "أضف إلى السلة" : "Add to cart"}
+                    {ui.product.addToCart}
                   </motion.button>
                   <button
                     type="button"
                     onClick={() => wish.toggle(p)}
-                    aria-label="Wishlist"
+                    aria-label={ui.product.wishlist}
                     className={cn(
                       "inline-flex h-12 w-12 items-center justify-center rounded-full border border-hairline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                       wish.has(p.id)
@@ -231,19 +227,15 @@ function ProductView({ product }: { product: CatalogProduct }) {
                   </button>
                 </div>
 
-                {/* Trust badges */}
                 <div className="grid grid-cols-3 gap-2 rounded-2xl border border-hairline bg-card p-3 text-center text-[11px]">
                   {[
-                    { Icon: Truck, t: lang === "ar" ? "شحن سريع" : "Fast shipping" },
-                    {
-                      Icon: RotateCcw,
-                      t: lang === "ar" ? "إرجاع ١٤ يوم" : "14-day returns",
-                    },
-                    { Icon: ShieldCheck, t: lang === "ar" ? "ضمان أصلي" : "Authentic" },
-                  ].map(({ Icon, t }) => (
-                    <div key={t} className="flex flex-col items-center gap-1.5 py-1">
+                    { Icon: Truck, label: ui.product.fastDelivery },
+                    { Icon: RotateCcw, label: ui.product.returns14 },
+                    { Icon: ShieldCheck, label: ui.product.authentic },
+                  ].map(({ Icon, label }) => (
+                    <div key={label} className="flex flex-col items-center gap-1.5 py-1">
                       <Icon className="h-4 w-4 text-brand" />
-                      <span className="font-semibold">{t}</span>
+                      <span className="font-semibold">{label}</span>
                     </div>
                   ))}
                 </div>
@@ -251,26 +243,25 @@ function ProductView({ product }: { product: CatalogProduct }) {
             </div>
           </div>
 
-          {/* Tabs */}
           <section className="mt-14">
             <div className="flex gap-1 border-b border-hairline">
               {[
-                { id: "desc" as const, label: lang === "ar" ? "الوصف" : "Description" },
-                { id: "reviews" as const, label: lang === "ar" ? "التقييمات" : "Reviews" },
-              ].map((tItem) => (
+                { id: "desc" as const, label: ui.product.description },
+                { id: "reviews" as const, label: ui.product.reviews },
+              ].map((tabItem) => (
                 <button
-                  key={tItem.id}
+                  key={tabItem.id}
                   type="button"
-                  onClick={() => setTab(tItem.id)}
+                  onClick={() => setTab(tabItem.id)}
                   className={cn(
                     "relative rounded-t-md px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                    tab === tItem.id
+                    tab === tabItem.id
                       ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {tItem.label}
-                  {tab === tItem.id && (
+                  {tabItem.label}
+                  {tab === tabItem.id && (
                     <motion.span
                       layoutId="prod-tab"
                       className="absolute inset-x-2 -bottom-px h-0.5 bg-foreground"
@@ -280,34 +271,22 @@ function ProductView({ product }: { product: CatalogProduct }) {
               ))}
             </div>
             <div className="py-6 text-sm leading-relaxed text-muted-foreground">
-              {tab === "desc" && (
-                <p className="max-w-3xl">
-                  {p.description
-                    ? p.description
-                    : lang === "ar"
-                      ? "لا يوجد وصف لهذا المنتج بعد."
-                      : "No description available yet."}
-                </p>
-              )}
+              {tab === "desc" && <p className="max-w-3xl">{p.description || ui.product.noDescription}</p>}
               {tab === "reviews" &&
                 (hasReviews ? (
                   <p className="max-w-3xl">
-                    {lang === "ar"
-                      ? `متوسط التقييم ${p.rating?.toFixed(1)} / 5 من ${p.reviews?.toLocaleString()} تقييم.`
-                      : `Average rating ${p.rating?.toFixed(1)} / 5 from ${p.reviews?.toLocaleString()} reviews.`}
+                    {interpolate(ui.product.averageRating, {
+                      rating: p.rating?.toFixed(1) || "0.0",
+                      count: p.reviews?.toLocaleString() || "0",
+                    })}
                   </p>
                 ) : (
-                  <p className="max-w-3xl">
-                    {lang === "ar"
-                      ? "لا توجد تقييمات لهذا المنتج بعد."
-                      : "This product has no reviews yet."}
-                  </p>
+                  <p className="max-w-3xl">{ui.product.noProductReviews}</p>
                 ))}
             </div>
           </section>
         </div>
 
-        {/* Mobile floating buy bar */}
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-background/95 px-4 py-3 backdrop-blur sm:hidden">
           <div className="flex items-center gap-3">
             <div className="min-w-0">
@@ -324,7 +303,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
               className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-bold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <Zap className="h-4 w-4" />
-              {lang === "ar" ? "اشتري الآن" : "Buy now"}
+              {ui.product.addToCart}
             </button>
           </div>
         </div>
