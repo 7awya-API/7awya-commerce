@@ -67,9 +67,11 @@ export function applySecurityHeaders<T extends { headers: Headers }>(
 
     if (isVercelPreview()) {
       // Preview deployments must never be indexed, followed, archived, or
-      // cached as if they were customer-facing production responses.
+      // cached by the browser, downstream CDNs, or Vercel's CDN.
       headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.set("Cache-Control", "no-store");
+      headers.set("CDN-Cache-Control", "no-store");
+      headers.set("Vercel-CDN-Cache-Control", "no-store");
     }
 
     if (isProduction()) {
