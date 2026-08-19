@@ -2,27 +2,29 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Boxes } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import type { CatalogCategory } from "@/lib/api/catalog.functions";
+import { getMarketExperience } from "@/lib/commerce/market-experience";
 
 export function Categories({ categories }: { categories: CatalogCategory[] }) {
-  const { lang } = useLanguage();
+  const { lang, locale } = useLanguage();
+  const copy = getMarketExperience(locale);
   if (!categories.length) return null;
 
   return (
     <section
-      aria-label={lang === "ar" ? "فئات المنتجات" : "Product categories"}
+      aria-label={copy.universe.title}
       className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8"
     >
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-gold">
-            {lang === "ar" ? "الأقسام" : "Categories"}
+            {copy.universe.eyebrow}
           </p>
           <h2 className="mt-2 font-display text-2xl font-black sm:text-3xl">
-            {lang === "ar" ? "تسوّق حسب الفئة" : "Shop by category"}
+            {copy.universe.title}
           </h2>
         </div>
         <Link to="/catalog" className="text-sm font-bold text-gold hover:underline">
-          {lang === "ar" ? "عرض الكل" : "View all"}
+          {copy.universe.viewAll}
         </Link>
       </div>
 
