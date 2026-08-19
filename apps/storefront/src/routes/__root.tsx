@@ -82,7 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           content:
             "GT Marketplace by GARHY TECH is a bilingual storefront powered by WordPress and WooCommerce, designed for a fast and professional shopping experience.",
         },
-        { name: "robots", content: "index, follow" },
+        // The storefront is still in a non-production/pre-launch checkpoint. Keep the
+        // document directive aligned with Preview response headers until an explicit
+        // production go-live authorizes indexing.
+        { name: "robots", content: "noindex, nofollow, noarchive" },
         {
           property: "og:title",
           content: "GT Marketplace by GARHY TECH",
