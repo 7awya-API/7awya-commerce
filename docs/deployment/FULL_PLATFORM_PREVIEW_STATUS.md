@@ -1,51 +1,64 @@
 # GARHY TECH Full-Platform Preview Status
 
-## Current phase
+## Current checkpoint
 
-Phase 4 prepares the complete current customer-facing TanStack Start application for a Vercel Preview before any final production promotion.
+The current non-production storefront checkpoint is the stacked Phase 7 branch line, with retrospective repair work reviewed in a dedicated audit branch before any roadmap work resumes.
+
+The Preview exists to verify the complete current customer-facing TanStack Start application without authorizing production promotion, a `main` merge, a public GARHY domain change, DNS changes, or production data mutation.
 
 ## Source
 
 - Repository: `Garhy-tech/gt-marketplace-wordpress`
-- Branch: `agent/garhy-platform-preview-phase-4`
-- App root: `apps/storefront`
+- Storefront app root: `apps/storefront`
 - Stack: TanStack Start + React 19 + Nitro
 - Commerce authority: WordPress + WooCommerce
+- Root WordPress toolchain: Node 22, PHP 8.2, wp-env
+- Storefront Preview toolchain: Node 24, pnpm 10.28.0
+
+The exact branch, head SHA, workflow run, Vercel deployment ID and Preview URL are recorded on the active audit/Phase PR because those values change on every verified repair commit.
 
 ## Preview automation
 
-`.github/workflows/garhy-platform-preview.yml` is the Phase 4 storefront Preview deployment gate.
+`.github/workflows/garhy-platform-preview.yml` is the storefront Preview deployment gate.
 
-It performs frozen-lockfile installation, typecheck, lint, tests, production build, canonical Vercel project resolution/restoration, customer-domain safety checks, Preview deployment, non-production identity verification, route smoke checks and Preview evidence capture.
+It performs a frozen-lockfile install, typecheck, lint, tests, production build, canonical Vercel project resolution/restoration, customer-domain safety checks, Preview deployment, non-production identity verification, protected route smoke checks and evidence capture.
 
-The workflow is explicitly forbidden from invoking a production CLI deployment/promotion command or attaching the GARHY customer-facing domains.
+The workflow uses a pinned Vercel CLI and pinned GitHub Actions. It is explicitly forbidden from invoking a production CLI deployment/promotion command or attaching customer-facing GARHY domains.
 
-## Vercel bootstrap behavior discovered
+Preview responses are application-enforced with:
 
-The first Phase 4 run restored the missing canonical Vercel project `gt-marketplace`. Vercel then classified that new project's first plain CLI deployment as `target=production` even though the workflow did not pass `--prod`.
+- `X-Robots-Tag: noindex, nofollow, noarchive`
+- `Cache-Control: no-store`
 
-The independent identity gate rejected that deployment and marked the run failed. No `garhy.ai` / `www.garhy.ai` domain, DNS record, WordPress runtime, Supabase state or customer traffic was changed.
+Vercel deployment protection remains an additional control, not the sole crawler-isolation mechanism.
 
-Phase 4 now handles this Vercel bootstrap quirk fail-closed: it requires a verified second non-production Preview before deleting the exact bootstrap production deployment, then verifies the bootstrap ID is gone. An unexpected production target on any already-existing project is an immediate failure and is not auto-deleted.
+## Vercel bootstrap behavior
 
-The initial bootstrap deployment being recovered is exactly:
+The first restored canonical Vercel project deployment demonstrated that Vercel can classify the first plain CLI deployment of a newly created project as `target=production` even when `--prod` is absent.
+
+The workflow therefore handles only that narrowly defined bootstrap case fail-closed: it requires a verified second non-production Preview before deleting the exact bootstrap production deployment. Any unexpected production target on an already-existing project is an immediate failure and is not auto-deleted.
+
+The historical bootstrap deployment remediated during Phase 4 was:
 
 `dpl_3prsR49t2ra6sN7BDjg9P6UokQFw`
 
-No release-candidate Preview URL is considered valid until the remediation run and all same-head gates are green.
+That historical event did not attach `garhy.ai` / `www.garhy.ai`, change DNS, alter WordPress/Supabase state, or route customer traffic.
 
-## Backend status
+## WordPress / WooCommerce runtime verification
 
-The protected WordPress/WooCommerce HTTPS origin is not provisioned yet. Therefore the Phase 4 Preview is a complete application-shell/route Preview, not proof of real commerce readiness.
+The Vercel Preview and the WordPress runtime are separate verification layers.
 
-Production-like commerce validation remains blocked until the protected backend origin exists and the Preview is configured against it.
+WordPress/WooCommerce is exercised with the pinned local `wp-env` workflow, including theme/plugin activation, deterministic fixtures, Chromium/Playwright browser tests, responsive RTL/LTR checks, WooCommerce AJAX cart-fragment behavior, and GT BOT guest/authentication controls.
+
+The current Vercel Preview does **not** have a protected production-like WordPress/WooCommerce HTTPS origin. Therefore it proves the application shell and Preview isolation, but it is not proof of production commerce readiness.
 
 ## Final release gate
 
-No final production deployment, `main` merge, public GARHY domain attachment or DNS cutover may occur until:
+No final production deployment, `main` merge, public GARHY domain attachment or DNS cutover may occur until all of the following are true:
 
-1. the complete Preview URL is reviewed by the owner;
-2. all same-head CI gates are green;
-3. the WordPress/WooCommerce origin is provisioned and validated;
-4. real catalog/cart/shipping/checkout/order/payment tests pass;
-5. explicit owner approval is given for final production promotion.
+1. all same-head audit/CI gates are green;
+2. the non-production Preview is runtime-verified;
+3. the WordPress/WooCommerce runtime tests are green;
+4. a protected production-like WordPress/WooCommerce origin is provisioned and validated;
+5. real catalog/cart/shipping/checkout/order/payment tests pass against that protected origin;
+6. the owner gives explicit approval for production promotion.
