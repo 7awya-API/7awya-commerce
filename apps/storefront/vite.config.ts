@@ -5,6 +5,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 
+const VENDOR_CHUNK_TARGET_BYTES = 240 * 1024;
+
 export default defineConfig(({ command, mode }) => {
   // Inline VITE_* env vars so they are available in both client and SSR bundles.
   const env = loadEnv(mode, process.cwd(), "VITE_");
@@ -20,9 +22,36 @@ export default defineConfig(({ command, mode }) => {
     // (PostCSS-only dev can mask build-time CSS transforms).
     css: { transformer: "lightningcss" },
     build: {
-      // Keep the standard strict warning budget visible. If a chunk exceeds
-      // 500 kB, optimize/split it rather than hiding the warning.
+      // Keep Vite's strict default warning budget visible. Large chunks are a
+      // performance defect to optimize, never a warning to suppress.
       chunkSizeWarningLimit: 500,
+      // Vite 8 uses Rolldown. Keep frequently reused framework/vendor code in
+      // stable, size-bounded chunks for cacheability while entriesAware avoids
+      // forcing unrelated dynamic-route dependencies into the public entry.
+      // Browser CI separately budgets the total JavaScript actually fetched by
+      // the initial route, so this cannot turn file-splitting into a fake pass.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: "framework",
+                test: /node_modules[\\/](?:react|react-dom|scheduler|@tanstack)[\\/]/,
+                entriesAware: true,
+                maxSize: VENDOR_CHUNK_TARGET_BYTES,
+                priority: 20,
+              },
+              {
+                name: "vendor",
+                test: /node_modules/,
+                entriesAware: true,
+                maxSize: VENDOR_CHUNK_TARGET_BYTES,
+                priority: 10,
+              },
+            ],
+          },
+        },
+      },
     },
     resolve: {
       alias: {
@@ -40,14 +69,6 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       tailwindcss(),
       tanstackStart({
-        // Start exposes the Router bundler options under router.plugin in the
-        // pinned 1.168.x line. Auto-split non-critical route configuration so
-        // public bootstrap code contains only what the matched route requires.
-        router: {
-          plugin: {
-            autoCodeSplitting: true,
-          },
-        },
         importProtection: {
           behavior: "error",
           client: {
