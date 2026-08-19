@@ -1,19 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { isRTL } from "@/lib/i18n";
+import { isRTL, resolveSupportedLocale } from "@/lib/i18n";
 
 export type StorefrontLanguage = "ar" | "en";
 
-function normalizeLanguage(value?: string | null): StorefrontLanguage {
+function baseLanguage(value?: string | null): StorefrontLanguage {
   return value?.toLowerCase().startsWith("ar") ? "ar" : "en";
 }
 
 export function useLanguage() {
   const { i18n, t } = useTranslation();
-  const lang = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
-  const dir = isRTL(lang) ? "rtl" : "ltr";
+  const locale = resolveSupportedLocale(i18n.resolvedLanguage || i18n.language);
+  const lang = baseLanguage(locale);
+  const dir = isRTL(locale) ? "rtl" : "ltr";
 
   const setLang = async (value: string) => {
-    const target = normalizeLanguage(value);
+    const target = resolveSupportedLocale(value);
     if (typeof window !== "undefined") {
       window.localStorage.setItem("rw_lang", target);
     }
@@ -22,5 +23,5 @@ export function useLanguage() {
 
   const toggle = () => setLang(lang === "ar" ? "en" : "ar");
 
-  return { lang, dir, t, toggle, setLang };
+  return { lang, locale, dir, t, toggle, setLang };
 }
