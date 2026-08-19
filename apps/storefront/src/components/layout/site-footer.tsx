@@ -17,9 +17,11 @@ export function SiteFooter() {
             aria-label="GARHY TECH GT Marketplace"
           >
             <img
-              src="/assets/logo.png"
-              alt="GARHY TECH"
-              className="h-12 w-12 rounded-xl object-contain"
+              src="/assets/garhy-tech-logo.webp"
+              alt="GARHY TECH GT"
+              width={128}
+              height={128}
+              className="h-12 w-12 rounded-full object-cover shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_6px_22px_rgba(20,80,180,0.18)]"
               loading="lazy"
               decoding="async"
             />
