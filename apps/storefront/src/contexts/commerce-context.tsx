@@ -1,5 +1,20 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { addStoreCartItem, clearStoreCart, getStoreCart, removeStoreCartItem, updateStoreCartItem, type StoreCartSnapshot } from "@/lib/api/cart.functions";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  addStoreCartItem,
+  clearStoreCart,
+  getStoreCart,
+  removeStoreCartItem,
+  updateStoreCartItem,
+  type StoreCartSnapshot,
+} from "@/lib/api/cart.functions";
 import { getDisplayFxRates } from "@/lib/api/fx.functions";
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
@@ -181,9 +196,9 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     const cached = ls.get<StoredFxSnapshot | null>(cacheKey, null);
     const cachedIsUsable = Boolean(
       cached &&
-        cached.baseCode === baseCode &&
-        Date.now() - cached.savedAt <= FX_CLIENT_CACHE_MAX_AGE_MS &&
-        Object.values(cached.rates).some(validRate),
+      cached.baseCode === baseCode &&
+      Date.now() - cached.savedAt <= FX_CLIENT_CACHE_MAX_AGE_MS &&
+      Object.values(cached.rates).some(validRate),
     );
 
     if (cachedIsUsable && cached) {
@@ -320,7 +335,11 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
           }
           applyCartSnapshot(
             await addStoreCartItem({
-              data: { cartToken: token, productId: requestedId, quantity: Math.max(1, Math.floor(qty)) },
+              data: {
+                cartToken: token,
+                productId: requestedId,
+                quantity: Math.max(1, Math.floor(qty)),
+              },
             }),
           );
         } catch (error) {
@@ -417,7 +436,13 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         }}
       >
         <WishContext.Provider
-          value={{ items: wish, has: wishHas, toggle: wishToggle, remove: wishRemove, count: wish.length }}
+          value={{
+            items: wish,
+            has: wishHas,
+            toggle: wishToggle,
+            remove: wishRemove,
+            count: wish.length,
+          }}
         >
           {children}
         </WishContext.Provider>
