@@ -34,19 +34,25 @@ async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
     const groups = Array.from(
       document.querySelectorAll<HTMLElement>('[data-garhy-marquee-group]'),
     ).map((element) => element.getBoundingClientRect());
-    if (groups.length < 3) return { count: groups.length, gaps: [Number.POSITIVE_INFINITY] };
+    if (groups.length < 3) {
+      return { count: groups.length, gaps: [Number.POSITIVE_INFINITY] };
+    }
     return {
       count: groups.length,
       gaps: [groups[1].left - groups[0].right, groups[2].left - groups[1].right],
     };
   });
   expect(adjacency.count).toBeGreaterThanOrEqual(3);
-  for (const gap of adjacency.gaps) expect(Math.abs(gap)).toBeLessThanOrEqual(1.5);
+  for (const gap of adjacency.gaps) {
+    expect(Math.abs(gap)).toBeLessThanOrEqual(1.5);
+  }
 
   const deadline = Date.now() + durationMs;
   while (Date.now() < deadline) {
     const hasVisibleContent = await page.evaluate(() => {
-      const viewportElement = document.querySelector<HTMLElement>('[data-garhy-marquee-viewport]');
+      const viewportElement = document.querySelector<HTMLElement>(
+        '[data-garhy-marquee-viewport]',
+      );
       const groups = Array.from(
         document.querySelectorAll<HTMLElement>('[data-garhy-marquee-group]'),
       );
@@ -74,7 +80,9 @@ async function expectMarqueePauseResume(page: Page) {
   await page.waitForTimeout(150);
   const pausedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   await page.waitForTimeout(500);
-  const stillPausedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  const stillPausedTransform = await track.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
   expect(stillPausedTransform).toBe(pausedTransform);
 
   await toggle.click();
@@ -84,7 +92,9 @@ async function expectMarqueePauseResume(page: Page) {
   expect(resumedTransform).not.toBe(stillPausedTransform);
 }
 
-test('Arabic RTL storefront keeps continuous marquee and opposite floating actions', async ({ page }) => {
+test('Arabic RTL storefront keeps continuous marquee and opposite floating actions', async ({
+  page,
+}) => {
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
