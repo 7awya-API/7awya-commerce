@@ -3,11 +3,34 @@ import { Bot, LockKeyhole, Search, ShoppingBag, UserRound, X } from "lucide-reac
 import { useEffect, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
+import { supabase } from "@/integrations/supabase/client";
 
 export function GTBotFloat() {
   const { locale } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
   const arabic = locale.startsWith("ar");
+
+  useEffect(() => {
+    let active = true;
+
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      setAuthenticated(Boolean(data.session));
+      setAuthReady(true);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthenticated(Boolean(session));
+      setAuthReady(true);
+    });
+
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -65,12 +88,30 @@ export function GTBotFloat() {
                 </span>
                 <div>
                   <p className="text-sm font-extrabold">
-                    {arabic ? "GT BOT متاح للأعضاء فقط" : "GT BOT is for members only"}
+                    {!authReady
+                      ? arabic
+                        ? "جاري التحقق من الحساب"
+                        : "Checking account"
+                      : authenticated
+                        ? arabic
+                          ? "أنت مسجل الدخول"
+                          : "You are signed in"
+                        : arabic
+                          ? "GT BOT متاح للأعضاء فقط"
+                          : "GT BOT is for members only"}
                   </p>
                   <p className="mt-1 text-xs leading-6 text-muted-foreground">
-                    {arabic
-                      ? "سجّل الدخول أو أنشئ حسابًا لاستخدام مساعد GARHY TECH. الزائر لا يستهلك أي رصيد AI."
-                      : "Sign in or create an account to use the GARHY TECH assistant. Guests never consume AI credits."}
+                    {!authReady
+                      ? arabic
+                        ? "لحظة واحدة للتحقق من جلسة GT Marketplace."
+                        : "Checking your GT Marketplace session."
+                      : authenticated
+                        ? arabic
+                          ? "واجهة GT BOT جاهزة، لكن هذه المعاينة المعزولة لا ترسل طلبات AI حتى يتم توصيل WordPress origin المحمي."
+                          : "The GT BOT interface is ready, but this isolated preview does not send AI requests until the protected WordPress origin is connected."
+                        : arabic
+                          ? "سجّل الدخول أو أنشئ حسابًا لاستخدام مساعد GARHY TECH. الزائر لا يستهلك أي رصيد AI."
+                          : "Sign in or create an account to use the GARHY TECH assistant. Guests never consume AI credits."}
                   </p>
                 </div>
               </div>
@@ -106,13 +147,15 @@ export function GTBotFloat() {
               </Link>
             </div>
 
-            <Link
-              to="/auth"
-              onClick={() => setOpen(false)}
-              className="flex min-h-11 w-full items-center justify-center rounded-xl bg-neutral-950 px-4 text-sm font-extrabold text-white transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/50"
-            >
-              {arabic ? "تسجيل الدخول / إنشاء حساب" : "Sign in / Create account"}
-            </Link>
+            {authReady && !authenticated && (
+              <Link
+                to="/auth"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 w-full items-center justify-center rounded-xl bg-neutral-950 px-4 text-sm font-extrabold text-white transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/50"
+              >
+                {arabic ? "تسجيل الدخول / إنشاء حساب" : "Sign in / Create account"}
+              </Link>
+            )}
           </div>
         </section>
       )}
