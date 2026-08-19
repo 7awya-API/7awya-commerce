@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { getNavCategories, type CatalogCategory } from "@/lib/api/catalog.functions";
+import { getMarketExperience } from "@/lib/commerce/market-experience";
 
 /** Maps a category slug to an icon. Unknown slugs fall back to a grid icon. */
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -38,7 +39,8 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lang, dir } = useLanguage();
+  const { lang, locale, dir, t } = useLanguage();
+  const copy = getMarketExperience(locale);
   // `null` = not yet loaded, `[]` = loaded but empty.
   const [categories, setCategories] = useState<CatalogCategory[] | null>(null);
 
@@ -78,13 +80,13 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
             dir={dir}
             onMouseLeave={onClose}
             role="menu"
-            aria-label="Categories"
+            aria-label={t("nav.categories")}
           >
             <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_280px] lg:px-8">
               {loading ? (
                 <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <li key={i} className="rounded-xl p-3">
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <li key={index} className="rounded-xl p-3">
                       <div className="flex items-start gap-3">
                         <span className="shimmer h-10 w-10 shrink-0 rounded-lg" />
                         <div className="min-w-0 flex-1 space-y-2 py-1">
@@ -100,13 +102,9 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                   <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand">
                     <LayoutGrid className="h-5 w-5" />
                   </span>
-                  <p className="font-display text-sm font-bold">
-                    {lang === "ar" ? "لا توجد أقسام بعد" : "No categories yet"}
-                  </p>
+                  <p className="font-display text-sm font-bold">{t("common.empty")}</p>
                   <p className="mt-1 max-w-xs text-[12px] text-muted-foreground">
-                    {lang === "ar"
-                      ? "ستظهر الأقسام هنا بمجرد إضافتها."
-                      : "Categories will appear here once they are added."}
+                    {t("common.noDataYet")}
                   </p>
                 </div>
               ) : (
@@ -116,20 +114,24 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                   variants={{ hidden: {}, show: { transition: { staggerChildren: 0.025 } } }}
                   className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4"
                 >
-                  {categories!.map((cat) => {
-                    const Icon = CATEGORY_ICONS[cat.slug] ?? LayoutGrid;
-                    const name = lang === "ar" ? cat.name_ar : cat.name_en;
+                  {categories!.map((category) => {
+                    const Icon = CATEGORY_ICONS[category.slug] ?? LayoutGrid;
+                    const name = lang === "ar" ? category.name_ar : category.name_en;
                     return (
                       <motion.li
-                        key={cat.id}
+                        key={category.id}
                         variants={{
                           hidden: { opacity: 0, y: 8 },
-                          show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE } },
+                          show: {
+                            opacity: 1,
+                            y: 0,
+                            transition: { duration: 0.32, ease: EASE },
+                          },
                         }}
                       >
                         <Link
                           to="/catalog/$category"
-                          params={{ category: cat.slug }}
+                          params={{ category: category.slug }}
                           onClick={onClose}
                           className="group block rounded-xl p-3 transition-colors hover:bg-brand-soft"
                         >
@@ -140,7 +142,7 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                             <div className="min-w-0">
                               <p className="font-display text-sm font-bold">{name}</p>
                               <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                                {lang === "ar" ? "تسوق الآن" : "Shop now"}
+                                {t("common.explore")}
                               </p>
                             </div>
                           </div>
@@ -160,22 +162,18 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.25),transparent_60%)]" />
                 <div className="relative">
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-80">
-                    GARHY«GT»TECH
+                    GARHY TECH
                   </p>
                   <h3 className="mt-2 font-display text-xl font-extrabold leading-tight">
-                    {lang === "ar" ? "كل ما تحتاجه في مكان واحد" : "Everything in one place"}
+                    {copy.universe.title}
                   </h3>
-                  <p className="mt-2 text-sm opacity-90">
-                    {lang === "ar"
-                      ? "تصفّح الكتالوج الكامل واكتشف منتجاتنا."
-                      : "Browse the full catalog and discover our products."}
-                  </p>
+                  <p className="mt-2 text-sm opacity-90">{copy.universe.subtitle}</p>
                   <Link
                     to="/catalog"
                     onClick={onClose}
                     className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-brand"
                   >
-                    {lang === "ar" ? "تصفّح الكتالوج" : "Browse catalog"}
+                    {copy.universe.viewAll}
                   </Link>
                 </div>
               </motion.aside>
