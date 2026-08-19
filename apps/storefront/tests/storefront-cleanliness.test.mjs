@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+
+async function read(relativePath) {
+  return readFile(path.resolve(relativePath), "utf8");
+}
+
+test("storefront keeps one marquee engine with deterministic RTL isolation", async () => {
+  const [announcement, siteHeader, styles, providers] = await Promise.all([
+    read("src/components/common/announcement-marquee.tsx"),
+    read("src/components/layout/site-header.tsx"),
+    read("src/styles.css"),
+    read("src/components/providers.tsx"),
+  ]);
+
+  assert.equal(
+    (siteHeader.match(/<AnnouncementMarquee \/>/g) ?? []).length,
+    1,
+    "SiteHeader must mount exactly one announcement marquee",
+  );
+  assert.match(announcement, /data-garhy-marquee-viewport/);
+  assert.match(announcement, /data-garhy-marquee-viewport[\s\S]*dir="ltr"/);
+  assert.match(announcement, /\[direction:ltr\]/);
+  assert.match(announcement, /className="flex w-max items-center gap-0/);
+  assert.match(announcement, /MARQUEE_SEPARATOR/);
+  assert.match(announcement, /MARQUEE_BIDI_END/);
+  assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
+  assert.doesNotMatch(styles, /@keyframes\s+marquee-scroll|\.marquee-track\b/);
+
+  assert.doesNotMatch(providers, /resolveSupportedLocale/);
+  assert.doesNotMatch(providers, /navigator\.languages|navigator\.language/);
+  assert.doesNotMatch(providers, /localStorage\.getItem\(["']rw_lang["']\)/);
+});
+
+test("preview caching stays disabled from build through browser and CDN", async () => {
+  const [securityHeaders, workflow, packageJson] = await Promise.all([
+    read("src/lib/security-headers.ts"),
+    read("../../.github/workflows/garhy-platform-preview.yml"),
+    read("package.json"),
+  ]);
+
+  assert.match(securityHeaders, /headers\.set\("Cache-Control", "no-store"\)/);
+  assert.match(securityHeaders, /headers\.set\("CDN-Cache-Control", "no-store"\)/);
+  assert.match(securityHeaders, /headers\.set\("Vercel-CDN-Cache-Control", "no-store"\)/);
+  assert.match(workflow, /vercel@\$\{VERCEL_CLI_VERSION\}[\s\S]*deploy[\s\S]*--force/);
+  assert.match(workflow, /cdn-cache-control:\[\[:space:\]\]\*no-store/);
+  assert.match(workflow, /vercel-cdn-cache-control:\[\[:space:\]\]\*no-store/);
+
+  assert.doesNotMatch(packageJson, /workbox|vite-plugin-pwa/i);
+  assert.equal(existsSync(path.resolve("public/sw.js")), false);
+  assert.equal(existsSync(path.resolve("public/service-worker.js")), false);
+});
+
+test("storefront ignore rules contain no accidental duplicates", async () => {
+  const gitignore = await read(".gitignore");
+  const rules = gitignore
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+
+  const seen = new Set();
+  const duplicates = new Set();
+  for (const rule of rules) {
+    if (seen.has(rule)) duplicates.add(rule);
+    seen.add(rule);
+  }
+
+  assert.deepEqual([...duplicates], [], `duplicate .gitignore rules: ${[...duplicates].join(", ")}`);
+});
