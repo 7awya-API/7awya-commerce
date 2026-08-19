@@ -16,32 +16,28 @@ import { useRef, useState, type MouseEvent } from "react";
 import { QuickViewModal } from "@/components/commerce/quick-view-modal";
 import { useCart, useCountry, useWishlist, type Product } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
+import { getMarketUi } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
 
 const BADGE_META = {
   "best-seller": {
     Icon: Flame,
-    en: "Best seller",
-    ar: "الأكثر مبيعًا",
     tone: "bg-conversion text-conversion-foreground",
   },
   trending: {
     Icon: TrendingUp,
-    en: "Trending",
-    ar: "الرائج",
     tone: "bg-brand text-brand-foreground",
   },
-  new: { Icon: Sparkles, en: "New", ar: "جديد", tone: "bg-foreground text-background" },
+  new: { Icon: Sparkles, tone: "bg-foreground text-background" },
   limited: {
     Icon: Zap,
-    en: "Limited",
-    ar: "محدود",
     tone: "bg-destructive text-destructive-foreground",
   },
 } as const;
 
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
-  const { lang } = useLanguage();
+  const { locale } = useLanguage();
+  const ui = getMarketUi(locale);
   const { add, setOpen } = useCart();
   const { format } = useCountry();
   const wish = useWishlist();
@@ -76,6 +72,14 @@ export function ProductCard({ product, priority }: { product: Product; priority?
 
   const isWished = wish.has(product.id);
   const Badge = product.badge ? BADGE_META[product.badge] : null;
+  const badgeLabel = product.badge
+    ? {
+        "best-seller": ui.product.bestSeller,
+        trending: ui.product.trending,
+        new: ui.product.new,
+        limited: ui.product.limited,
+      }[product.badge]
+    : "";
 
   return (
     <>
@@ -120,7 +124,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                     )}
                   >
                     <Badge.Icon className="h-3 w-3" />
-                    {lang === "ar" ? Badge.ar : Badge.en}
+                    {badgeLabel}
                   </span>
                 )}
               </div>
@@ -129,7 +133,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                 type="button"
                 onClick={onWish}
                 whileTap={{ scale: 0.8 }}
-                aria-label="Wishlist"
+                aria-label={ui.product.wishlist}
                 className={cn(
                   "pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-background/95 backdrop-blur transition-colors",
                   isWished ? "text-destructive" : "text-foreground/70 hover:text-destructive",
@@ -154,7 +158,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                   className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-hairline bg-background/95 text-xs font-semibold text-foreground shadow-soft backdrop-blur transition-colors hover:bg-background"
                 >
                   <Eye className="h-3.5 w-3.5" />
-                  {lang === "ar" ? "معاينة" : "Quick view"}
+                  {ui.product.quickView}
                 </button>
                 <button
                   ref={btnRef}
@@ -163,7 +167,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                   className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-neutral-950 text-xs font-semibold text-white shadow-soft transition-transform hover:scale-[1.02] dark:bg-amber-300 dark:text-neutral-950"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
-                  {lang === "ar" ? "أضف" : "Add"}
+                  {ui.product.add}
                 </button>
               </div>
             </div>
@@ -198,13 +202,13 @@ export function ProductCard({ product, priority }: { product: Product; priority?
               {product.freeShipping && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">
                   <Truck className="h-3 w-3" />
-                  {lang === "ar" ? "شحن مجاني" : "Free shipping"}
+                  {ui.product.freeShipping}
                 </span>
               )}
               {product.fastDelivery && (
                 <span className="inline-flex items-center gap-1 rounded-md bg-conversion/10 px-1.5 py-0.5 text-[10px] font-semibold text-conversion">
                   <Zap className="h-3 w-3" />
-                  {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
+                  {ui.product.fastDelivery}
                 </span>
               )}
             </div>
