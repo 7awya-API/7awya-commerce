@@ -124,8 +124,11 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
   assert.match(rotatingHint, /copy\.searchPrefix/);
   assert.match(rotatingHint, /copy\.searchTerms\[index\]/);
   assert.match(rotatingHint, /setInterval/);
+  assert.match(rotatingHint, /element\.animate\(/);
+  assert.match(rotatingHint, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(rotatingHint, /framer-motion|AnimatePresence|motion\.span/);
   assert.ok(
-    rotatingHint.indexOf("copy.searchPrefix") < rotatingHint.indexOf("<AnimatePresence"),
+    rotatingHint.indexOf("copy.searchPrefix") < rotatingHint.indexOf("ref={termRef}"),
     "the fixed search prefix must sit outside the animated term",
   );
 
