@@ -71,9 +71,7 @@ export function Hero() {
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-300">
                     {copy.universe.eyebrow}
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-white/80">
-                    {copy.universe.title}
-                  </p>
+                  <p className="mt-1 text-sm font-semibold text-white/80">{copy.universe.title}</p>
                 </div>
                 <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-bold text-white/50">
                   GARHY TECH
