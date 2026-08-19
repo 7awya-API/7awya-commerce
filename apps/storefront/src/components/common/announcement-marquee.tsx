@@ -6,6 +6,8 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 const MARQUEE_SPEED_PX_PER_SECOND = 48;
 const MARQUEE_REDUCED_MOTION_SPEED_PX_PER_SECOND = 24;
 const MARQUEE_MAX_FRAME_DELTA_MS = 80;
+const MARQUEE_SEPARATOR = "   •   ";
+const MARQUEE_BIDI_END = "\u2069";
 
 function MarqueeGroup({
   messages,
@@ -18,25 +20,20 @@ function MarqueeGroup({
   hidden?: boolean;
   primary?: boolean;
 }) {
+  const isolateStart = dir === "rtl" ? "\u2067" : "\u2066";
+  const cycleText = `${messages
+    .map((message) => `${isolateStart}${message}${MARQUEE_BIDI_END}`)
+    .join(MARQUEE_SEPARATOR)}${MARQUEE_SEPARATOR}`;
+
   return (
-    <>
-      {messages.map((message, index) => (
-        <span
-          key={`${primary ? "primary" : "clone"}-${index}-${message}`}
-          data-garhy-marquee-group={primary ? "primary" : "clone"}
-          data-garhy-marquee-index={index}
-          dir={dir}
-          aria-hidden={hidden || undefined}
-          className="inline-flex shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-white/82 sm:text-xs"
-        >
-          <span
-            className="mx-4 h-1 w-1 shrink-0 rounded-full bg-amber-300/90 sm:mx-6"
-            aria-hidden
-          />
-          {message}
-        </span>
-      ))}
-    </>
+    <span
+      data-garhy-marquee-group={primary ? "primary" : "clone"}
+      dir="ltr"
+      aria-hidden={hidden || undefined}
+      className="inline-block shrink-0 whitespace-nowrap text-[11px] font-semibold text-white/82 sm:text-xs"
+    >
+      {cycleText}
+    </span>
   );
 }
 
@@ -48,13 +45,10 @@ export function AnnouncementMarquee() {
   useEffect(() => {
     const track = trackRef.current;
     const primaryGroup = track?.querySelector<HTMLElement>(
-      '[data-garhy-marquee-group="primary"][data-garhy-marquee-index="0"]',
-    );
-    const cloneGroup = track?.querySelector<HTMLElement>(
-      '[data-garhy-marquee-group="clone"][data-garhy-marquee-index="0"]',
+      '[data-garhy-marquee-group="primary"]',
     );
 
-    if (!track || !primaryGroup || !cloneGroup) return;
+    if (!track || !primaryGroup) return;
 
     let frameId = 0;
     let distance = 0;
@@ -67,19 +61,8 @@ export function AnnouncementMarquee() {
     };
 
     const syncMarqueeGeometry = () => {
-      const primaryItemWidth = primaryGroup.getBoundingClientRect().width;
-      const primaryRect = primaryGroup.getBoundingClientRect();
-      const cloneRect = cloneGroup.getBoundingClientRect();
-      const nextDistance = Math.abs(cloneRect.left - primaryRect.left);
-
-      if (
-        !Number.isFinite(primaryItemWidth) ||
-        primaryItemWidth <= 0 ||
-        !Number.isFinite(nextDistance) ||
-        nextDistance <= 0
-      ) {
-        return;
-      }
+      const nextDistance = primaryGroup.getBoundingClientRect().width;
+      if (!Number.isFinite(nextDistance) || nextDistance <= 0) return;
 
       distance = nextDistance;
       offset %= distance;
@@ -111,7 +94,7 @@ export function AnnouncementMarquee() {
 
     const resizeObserver =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncMarqueeGeometry) : null;
-    resizeObserver?.observe(track);
+    resizeObserver?.observe(primaryGroup);
 
     document.fonts?.ready.then(syncMarqueeGeometry).catch(() => undefined);
     document.addEventListener("visibilitychange", resetFrameClock);
