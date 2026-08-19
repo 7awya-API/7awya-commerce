@@ -22,8 +22,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Install archive tools
-        run: sudo apt-get update && sudo apt-get install -y zip unzip
+      - name: Verify archive tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zip >/dev/null 2>&1 || { echo 'zip is unavailable on the runner.' >&2; exit 1; }
+          command -v unzip >/dev/null 2>&1 || { echo 'unzip is unavailable on the runner.' >&2; exit 1; }
+          command -v sha256sum >/dev/null 2>&1 || { echo 'sha256sum is unavailable on the runner.' >&2; exit 1; }
       - name: Build release packages
         run: bash scripts/package-release.sh
       - name: Verify release artifacts
