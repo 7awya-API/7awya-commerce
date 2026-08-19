@@ -249,6 +249,4 @@ export const MARKET_GROUPS: Array<{
   { id: "asia", name: "Asia", nameAr: "آسيا" },
 ];
 
-export const DISPLAY_CURRENCIES = Array.from(
-  new Set(COUNTRIES.map((country) => country.currency)),
-);
+export const DISPLAY_CURRENCIES = Array.from(new Set(COUNTRIES.map((country) => country.currency)));
