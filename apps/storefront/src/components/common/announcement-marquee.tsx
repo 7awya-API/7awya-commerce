@@ -3,7 +3,15 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 
 const MARQUEE_DURATION_SECONDS = 58;
 
-function MarqueeGroup({ messages, dir, hidden = false }: { messages: string[]; dir: "rtl" | "ltr"; hidden?: boolean }) {
+function MarqueeGroup({
+  messages,
+  dir,
+  hidden = false,
+}: {
+  messages: string[];
+  dir: "rtl" | "ltr";
+  hidden?: boolean;
+}) {
   return (
     <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {messages.map((message, index) => (
@@ -12,7 +20,10 @@ function MarqueeGroup({ messages, dir, hidden = false }: { messages: string[]; d
           dir={dir}
           className="inline-flex shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-white/82 sm:text-xs"
         >
-          <span className="mx-4 h-1 w-1 shrink-0 rounded-full bg-amber-300/90 sm:mx-6" aria-hidden />
+          <span
+            className="mx-4 h-1 w-1 shrink-0 rounded-full bg-amber-300/90 sm:mx-6"
+            aria-hidden
+          />
           {message}
         </span>
       ))}
