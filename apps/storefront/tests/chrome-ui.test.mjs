@@ -9,32 +9,85 @@ async function source(relativePath) {
   return readFile(path.join(srcRoot, relativePath), "utf8");
 }
 
-test("GARHY launch chrome keeps original bilingual UX contracts", async () => {
-  const [announcement, languageToggle, rotatingHint, siteHeader] = await Promise.all([
+test("GARHY launch chrome keeps seamless, market-native UX contracts", async () => {
+  const [
+    announcement,
+    languageToggle,
+    rotatingHint,
+    siteHeader,
+    marketExperience,
+    marketUniverse,
+    launchCapabilities,
+    commerceContext,
+    i18n,
+  ] = await Promise.all([
     source("components/common/announcement-marquee.tsx"),
     source("components/common/language-toggle.tsx"),
     source("components/common/rotating-search-hint.tsx"),
     source("components/layout/site-header.tsx"),
+    source("lib/commerce/market-experience.ts"),
+    source("components/home/marketplace-universe.tsx"),
+    source("components/home/launch-capabilities.tsx"),
+    source("contexts/commerce-context.tsx"),
+    source("lib/i18n.ts"),
   ]);
 
-  assert.match(announcement, /قريبًا: الافتتاح والنشر الرسمي/);
-  assert.match(announcement, /official launch of GARHY TECH/);
-  assert.match(announcement, /التراخيص الرسمية/);
-  assert.match(announcement, /product catalog/);
+  assert.match(announcement, /MarqueeGroup messages=\{copy\.marqueeMessages\}/);
+  assert.match(announcement, /MarqueeGroup messages=\{copy\.marqueeMessages\} dir=\{copy\.dir\} hidden/);
+  assert.match(announcement, /translate3d\(-50%, 0, 0\)/);
+  assert.match(announcement, /linear infinite/);
   assert.match(announcement, /prefers-reduced-motion/);
+  assert.doesNotMatch(announcement, /animation-play-state:\s*paused/i);
 
-  assert.match(languageToggle, /setLang\(target\)/);
-  assert.match(languageToggle, /English/);
-  assert.match(languageToggle, /العربية/);
+  assert.match(marketExperience, /searchPrefix: "ابحث عن"/);
+  assert.match(marketExperience, /شحن محلي ودولي/);
+  assert.match(marketExperience, /الدفع عند الاستلام/);
+  assert.match(marketExperience, /عروض افتتاح حصرية/);
+  assert.match(marketExperience, /تصنيع الملابس/);
+  assert.match(marketExperience, /هل من منافس؟/);
+  assert.match(marketExperience, /apparelManufacturing/);
+  assert.match(marketExperience, /internationalProducts/);
+  assert.match(marketExperience, /"de-DE"/);
+  assert.match(marketExperience, /"fr-FR"/);
+  assert.match(marketExperience, /"it-IT"/);
+  assert.match(marketExperience, /"zh-CN"/);
+  assert.match(marketExperience, /"ja-JP"/);
+  assert.match(marketExperience, /"ms-MY"/);
 
+  assert.match(rotatingHint, /copy\.searchPrefix/);
+  assert.match(rotatingHint, /copy\.searchTerms\[index\]/);
   assert.match(rotatingHint, /setInterval/);
-  assert.match(rotatingHint, /هواتف وآيفون/);
-  assert.match(rotatingHint, /phones and iPhone/);
+  assert.ok(
+    rotatingHint.indexOf("copy.searchPrefix") < rotatingHint.indexOf("<AnimatePresence"),
+    "the fixed search prefix must sit outside the animated term",
+  );
 
+  assert.match(marketUniverse, /MARKET_CATEGORY_KEYS\.map/);
+  assert.match(marketUniverse, /manufacturingBadge/);
+  assert.match(launchCapabilities, /copy\.capabilities\.shipping/);
+  assert.match(launchCapabilities, /copy\.capabilities\.cod/);
+  assert.match(launchCapabilities, /copy\.capabilities\.offers/);
+  assert.match(launchCapabilities, /copy\.capabilities\.manufacturing/);
+
+  assert.match(commerceContext, /country\.uiLocale/);
+  assert.match(commerceContext, /i18n\.changeLanguage\(target\)/);
+  assert.match(i18n, /SUPPORTED_STOREFRONT_LOCALES/);
+  assert.match(i18n, /marketLocaleOverrides/);
+
+  assert.match(languageToggle, /country\.languageNativeName/);
+  assert.match(languageToggle, /Switch the storefront to English/);
   assert.match(siteHeader, /RotatingSearchHint/);
   assert.match(siteHeader, /LanguageToggle compact/);
-  assert.match(siteHeader, /md:hidden/);
+  assert.match(siteHeader, /<CountrySwitcher compact \/>/);
 
-  const combined = `${announcement}\n${languageToggle}\n${rotatingHint}\n${siteHeader}`;
+  const combined = [
+    announcement,
+    languageToggle,
+    rotatingHint,
+    siteHeader,
+    marketExperience,
+    marketUniverse,
+    launchCapabilities,
+  ].join("\n");
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
