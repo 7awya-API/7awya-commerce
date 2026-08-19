@@ -22,6 +22,7 @@ final class StoreAssistantController implements ServiceInterface {
     private const AI_USER_DAILY_LIMIT   = 3;
     private const AI_GLOBAL_DAILY_LIMIT = 10;
     private const AI_CACHE_TTL          = 1800;
+    private const COUNTER_LOCK_TTL      = 15;
 
     /**
      * Register the assistant endpoint and contact redirects.
@@ -579,17 +580,27 @@ final class StoreAssistantController implements ServiceInterface {
         $day       = wp_date( 'Ymd' );
         $burst_key = 'gt_bot_msg_b_' . $user_id;
         $daily_key = 'gt_bot_msg_d_' . $user_id . '_' . $day;
-        $burst     = (int) get_transient( $burst_key );
-        $daily     = (int) get_transient( $daily_key );
+        $lock_key  = $this->acquireCounterLock( 'messages:' . $user_id );
 
-        if ( self::MESSAGE_BURST_LIMIT <= $burst || self::MESSAGE_DAILY_LIMIT <= $daily ) {
+        if ( '' === $lock_key ) {
             return false;
         }
 
-        set_transient( $burst_key, $burst + 1, self::MESSAGE_BURST_WINDOW );
-        set_transient( $daily_key, $daily + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+        try {
+            $burst = (int) get_transient( $burst_key );
+            $daily = (int) get_transient( $daily_key );
 
-        return true;
+            if ( self::MESSAGE_BURST_LIMIT <= $burst || self::MESSAGE_DAILY_LIMIT <= $daily ) {
+                return false;
+            }
+
+            set_transient( $burst_key, $burst + 1, self::MESSAGE_BURST_WINDOW );
+            set_transient( $daily_key, $daily + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+
+            return true;
+        } finally {
+            $this->releaseCounterLock( $lock_key );
+        }
     }
 
     /**
@@ -608,20 +619,64 @@ final class StoreAssistantController implements ServiceInterface {
             return false;
         }
 
-        $day          = wp_date( 'Ymd' );
-        $user_key     = 'gt_bot_ai_u_' . $user_id . '_' . $day;
-        $global_key   = 'gt_bot_ai_g_' . $day;
-        $user_count   = (int) get_transient( $user_key );
-        $global_count = (int) get_transient( $global_key );
+        $day        = wp_date( 'Ymd' );
+        $user_key   = 'gt_bot_ai_u_' . $user_id . '_' . $day;
+        $global_key = 'gt_bot_ai_g_' . $day;
+        $lock_key   = $this->acquireCounterLock( 'ai:' . $day );
 
-        if ( $user_limit <= $user_count || $global_limit <= $global_count ) {
+        if ( '' === $lock_key ) {
             return false;
         }
 
-        set_transient( $user_key, $user_count + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
-        set_transient( $global_key, $global_count + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+        try {
+            $user_count   = (int) get_transient( $user_key );
+            $global_count = (int) get_transient( $global_key );
 
-        return true;
+            if ( $user_limit <= $user_count || $global_limit <= $global_count ) {
+                return false;
+            }
+
+            set_transient( $user_key, $user_count + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+            set_transient( $global_key, $global_count + 1, DAY_IN_SECONDS + HOUR_IN_SECONDS );
+
+            return true;
+        } finally {
+            $this->releaseCounterLock( $lock_key );
+        }
+    }
+
+    /**
+     * Acquire a short database-backed lock before updating a rate-limit counter.
+     *
+     * WordPress options have a unique option_name key, so add_option() provides the atomic
+     * compare-and-set primitive needed to prevent concurrent transient read/write races.
+     */
+    private function acquireCounterLock( string $scope ): string {
+        $lock_key  = 'gt_bot_counter_lock_' . substr( hash( 'sha256', $scope ), 0, 32 );
+        $now       = time();
+        $lock_time = (string) $now;
+
+        if ( add_option( $lock_key, $lock_time, '', false ) ) {
+            return $lock_key;
+        }
+
+        $locked_at = (int) get_option( $lock_key, 0 );
+        if ( 0 >= $locked_at || self::COUNTER_LOCK_TTL >= ( $now - $locked_at ) ) {
+            return '';
+        }
+
+        delete_option( $lock_key );
+
+        return add_option( $lock_key, $lock_time, '', false ) ? $lock_key : '';
+    }
+
+    /**
+     * Release a rate-limit counter lock after the protected update finishes.
+     */
+    private function releaseCounterLock( string $lock_key ): void {
+        if ( '' !== $lock_key ) {
+            delete_option( $lock_key );
+        }
     }
 
     /**
