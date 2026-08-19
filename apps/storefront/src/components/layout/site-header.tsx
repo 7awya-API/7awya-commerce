@@ -42,7 +42,7 @@ export function SiteHeader() {
       >
         <AnnouncementMarquee />
 
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
           <Logo />
 
           <div className="mx-auto hidden min-w-0 max-w-2xl flex-1 md:block">
@@ -61,9 +61,7 @@ export function SiteHeader() {
           </div>
 
           <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <div className="hidden lg:block">
-              <CountrySwitcher compact />
-            </div>
+            <CountrySwitcher compact />
 
             <Link to="/wishlist" className="hidden lg:inline-flex">
               <Button

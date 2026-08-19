@@ -1,25 +1,9 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import {
-  addStoreCartItem,
-  clearStoreCart,
-  getStoreCart,
-  removeStoreCartItem,
-  updateStoreCartItem,
-  type StoreCartSnapshot,
-} from "@/lib/api/cart.functions";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { addStoreCartItem, clearStoreCart, getStoreCart, removeStoreCartItem, updateStoreCartItem, type StoreCartSnapshot } from "@/lib/api/cart.functions";
+import { getDisplayFxRates } from "@/lib/api/fx.functions";
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
+import { COUNTRIES, type Country } from "@/lib/commerce/markets";
 
-/* ============================================================
-   TYPES
-============================================================ */
 export type Product = {
   id: string;
   slug: string;
@@ -38,195 +22,15 @@ export type Product = {
 };
 
 export type CartLine = {
-  id: string; // WooCommerce cart item key
+  id: string;
   product: Product;
   variantId?: string;
   qty: number;
 };
 
-export type Country = {
-  code: string;
-  name: string;
-  nameAr: string;
-  flag: string;
-  currency: string;
-  symbol: string;
-  lang: "ar" | "en";
-  shipping: string;
-  shippingAr: string;
-};
+export type { Country } from "@/lib/commerce/markets";
+export { COUNTRIES } from "@/lib/commerce/markets";
 
-export const COUNTRIES: Country[] = [
-  {
-    code: "EG",
-    name: "Egypt",
-    nameAr: "مصر",
-    flag: "🇪🇬",
-    currency: "EGP",
-    symbol: "ج.م",
-    lang: "ar",
-    shipping: "3–6 days",
-    shippingAr: "٣–٦ أيام",
-  },
-  {
-    code: "SA",
-    name: "Saudi Arabia",
-    nameAr: "السعودية",
-    flag: "🇸🇦",
-    currency: "SAR",
-    symbol: "ر.س",
-    lang: "ar",
-    shipping: "1–3 days",
-    shippingAr: "١–٣ أيام",
-  },
-  {
-    code: "AE",
-    name: "United Arab Emirates",
-    nameAr: "الإمارات",
-    flag: "🇦🇪",
-    currency: "AED",
-    symbol: "د.إ",
-    lang: "ar",
-    shipping: "1–2 days",
-    shippingAr: "١–٢ أيام",
-  },
-  {
-    code: "QA",
-    name: "Qatar",
-    nameAr: "قطر",
-    flag: "🇶🇦",
-    currency: "QAR",
-    symbol: "ر.ق",
-    lang: "ar",
-    shipping: "2–4 days",
-    shippingAr: "٢–٤ أيام",
-  },
-  {
-    code: "KW",
-    name: "Kuwait",
-    nameAr: "الكويت",
-    flag: "🇰🇼",
-    currency: "KWD",
-    symbol: "د.ك",
-    lang: "ar",
-    shipping: "2–4 days",
-    shippingAr: "٢–٤ أيام",
-  },
-  {
-    code: "BH",
-    name: "Bahrain",
-    nameAr: "البحرين",
-    flag: "🇧🇭",
-    currency: "BHD",
-    symbol: "د.ب",
-    lang: "ar",
-    shipping: "2–4 days",
-    shippingAr: "٢–٤ أيام",
-  },
-  {
-    code: "OM",
-    name: "Oman",
-    nameAr: "عمان",
-    flag: "🇴🇲",
-    currency: "OMR",
-    symbol: "ر.ع",
-    lang: "ar",
-    shipping: "2–4 days",
-    shippingAr: "٢–٤ أيام",
-  },
-  {
-    code: "JO",
-    name: "Jordan",
-    nameAr: "الأردن",
-    flag: "🇯🇴",
-    currency: "JOD",
-    symbol: "د.ا",
-    lang: "ar",
-    shipping: "3–5 days",
-    shippingAr: "٣–٥ أيام",
-  },
-  {
-    code: "IQ",
-    name: "Iraq",
-    nameAr: "العراق",
-    flag: "🇮🇶",
-    currency: "IQD",
-    symbol: "د.ع",
-    lang: "ar",
-    shipping: "4–7 days",
-    shippingAr: "٤–٧ أيام",
-  },
-  {
-    code: "TR",
-    name: "Turkey",
-    nameAr: "تركيا",
-    flag: "🇹🇷",
-    currency: "TRY",
-    symbol: "₺",
-    lang: "en",
-    shipping: "3–6 days",
-    shippingAr: "٣–٦ أيام",
-  },
-  {
-    code: "GB",
-    name: "United Kingdom",
-    nameAr: "المملكة المتحدة",
-    flag: "🇬🇧",
-    currency: "GBP",
-    symbol: "£",
-    lang: "en",
-    shipping: "4–7 days",
-    shippingAr: "٤–٧ أيام",
-  },
-  {
-    code: "DE",
-    name: "Germany",
-    nameAr: "ألمانيا",
-    flag: "🇩🇪",
-    currency: "EUR",
-    symbol: "€",
-    lang: "en",
-    shipping: "4–7 days",
-    shippingAr: "٤–٧ أيام",
-  },
-  {
-    code: "FR",
-    name: "France",
-    nameAr: "فرنسا",
-    flag: "🇫🇷",
-    currency: "EUR",
-    symbol: "€",
-    lang: "en",
-    shipping: "4–7 days",
-    shippingAr: "٤–٧ أيام",
-  },
-  {
-    code: "CA",
-    name: "Canada",
-    nameAr: "كندا",
-    flag: "🇨🇦",
-    currency: "CAD",
-    symbol: "C$",
-    lang: "en",
-    shipping: "5–8 days",
-    shippingAr: "٥–٨ أيام",
-  },
-  {
-    code: "US",
-    name: "United States",
-    nameAr: "الولايات المتحدة الأمريكية",
-    flag: "🇺🇸",
-    currency: "USD",
-    symbol: "$",
-    lang: "en",
-    shipping: "5–8 days",
-    shippingAr: "٥–٨ أيام",
-  },
-];
-
-/* ============================================================
-   STORAGE
-============================================================ */
 const ls = {
   get<T>(key: string, fallback: T): T {
     try {
@@ -239,25 +43,22 @@ const ls = {
   },
   set(key: string, value: unknown) {
     try {
-      if (typeof window === "undefined") return;
-      window.localStorage.setItem(key, JSON.stringify(value));
+      if (typeof window !== "undefined") window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
       /* storage is optional */
     }
   },
   remove(key: string) {
     try {
-      if (typeof window === "undefined") return;
-      window.localStorage.removeItem(key);
+      if (typeof window !== "undefined") window.localStorage.removeItem(key);
     } catch {
       /* storage is optional */
     }
   },
 };
 
-/* ============================================================
-   COUNTRY + STORE CURRENCY
-============================================================ */
+export type FxStatus = "idle" | "loading" | "ready" | "stale" | "unavailable";
+
 type CountryCtx = {
   country: Country;
   setCountry: (code: string) => void;
@@ -265,18 +66,21 @@ type CountryCtx = {
   countries: Country[];
   storeCurrencyCode: string;
   storeCurrencySymbol: string;
+  displayCurrencyCode: string;
+  displayCurrencySymbol: string;
+  conversionRate: number | null;
+  isConverted: boolean;
+  fxStatus: FxStatus;
+  fxUpdatedAt: string | null;
 };
-const CountryContext = createContext<CountryCtx | null>(null);
 
+const CountryContext = createContext<CountryCtx | null>(null);
 export function useCountry() {
-  const context = useContext(CountryContext);
-  if (!context) throw new Error("useCountry must be used within CommerceProvider");
-  return context;
+  const value = useContext(CountryContext);
+  if (!value) throw new Error("useCountry must be used within CommerceProvider");
+  return value;
 }
 
-/* ============================================================
-   CART
-============================================================ */
 type CartCtx = {
   lines: CartLine[];
   count: number;
@@ -292,16 +96,12 @@ type CartCtx = {
   bumpNonce: number;
 };
 const CartContext = createContext<CartCtx | null>(null);
-
 export function useCart() {
-  const context = useContext(CartContext);
-  if (!context) throw new Error("useCart must be used within CommerceProvider");
-  return context;
+  const value = useContext(CartContext);
+  if (!value) throw new Error("useCart must be used within CommerceProvider");
+  return value;
 }
 
-/* ============================================================
-   WISHLIST
-============================================================ */
 type WishCtx = {
   items: Product[];
   has: (id: string) => boolean;
@@ -310,35 +110,46 @@ type WishCtx = {
   count: number;
 };
 const WishContext = createContext<WishCtx | null>(null);
-
 export function useWishlist() {
-  const context = useContext(WishContext);
-  if (!context) throw new Error("useWishlist must be used within CommerceProvider");
-  return context;
+  const value = useContext(WishContext);
+  if (!value) throw new Error("useWishlist must be used within CommerceProvider");
+  return value;
 }
 
-/* ============================================================
-   PROVIDER
-============================================================ */
 const LEGACY_CART_KEY = "rwgh.cart.v1";
 const WISH_KEY = "rwgh.wishlist.v1";
 const COUNTRY_KEY = "rwgh.country.v1";
+const FX_CACHE_PREFIX = "garhy.fx.v1";
+const FX_CLIENT_CACHE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
+
+type StoredFxSnapshot = {
+  baseCode: string;
+  rates: Record<string, number>;
+  updatedAt: string;
+  savedAt: number;
+};
+
+function validRate(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
 
 export function CommerceProvider({ children }: { children: ReactNode }) {
-  const [countryCode, setCountryCode] = useState<string>("SA");
+  const [countryCode, setCountryCode] = useState("SA");
   const [storeCurrencyCode, setStoreCurrencyCode] = useState("");
   const [storeCurrencySymbol, setStoreCurrencySymbol] = useState("");
+  const [fxRates, setFxRates] = useState<Record<string, number>>({});
+  const [fxStatus, setFxStatus] = useState<FxStatus>("idle");
+  const [fxUpdatedAt, setFxUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
-    if (saved) {
+    if (saved && COUNTRIES.some((item) => item.code === saved)) {
       setCountryCode(saved);
       return;
     }
-
     try {
       const locale = (navigator.language || "").toUpperCase();
-      const detected = COUNTRIES.find((candidate) => locale.endsWith("-" + candidate.code));
+      const detected = COUNTRIES.find((item) => locale.endsWith(`-${item.code}`));
       if (detected) setCountryCode(detected.code);
     } catch {
       /* locale detection is optional */
@@ -346,37 +157,102 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const country = useMemo(
-    () => COUNTRIES.find((candidate) => candidate.code === countryCode) || COUNTRIES[1],
+    () => COUNTRIES.find((item) => item.code === countryCode) || COUNTRIES[0],
     [countryCode],
   );
 
   const setCountry = useCallback((code: string) => {
+    if (!COUNTRIES.some((item) => item.code === code)) return;
     setCountryCode(code);
     ls.set(COUNTRY_KEY, code);
   }, []);
 
+  useEffect(() => {
+    const baseCode = storeCurrencyCode.trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(baseCode)) {
+      setFxRates({});
+      setFxUpdatedAt(null);
+      setFxStatus("idle");
+      return;
+    }
+
+    let active = true;
+    const cacheKey = `${FX_CACHE_PREFIX}.${baseCode}`;
+    const cached = ls.get<StoredFxSnapshot | null>(cacheKey, null);
+    const cachedIsUsable = Boolean(
+      cached &&
+        cached.baseCode === baseCode &&
+        Date.now() - cached.savedAt <= FX_CLIENT_CACHE_MAX_AGE_MS &&
+        Object.values(cached.rates).some(validRate),
+    );
+
+    if (cachedIsUsable && cached) {
+      setFxRates(cached.rates);
+      setFxUpdatedAt(cached.updatedAt);
+      setFxStatus("stale");
+    } else {
+      setFxRates({});
+      setFxUpdatedAt(null);
+      setFxStatus("loading");
+    }
+
+    void getDisplayFxRates({ data: { baseCode } })
+      .then((snapshot) => {
+        if (!active) return;
+        setFxRates(snapshot.rates);
+        setFxUpdatedAt(snapshot.updatedAt);
+        setFxStatus("ready");
+        ls.set(cacheKey, { ...snapshot, savedAt: Date.now() } satisfies StoredFxSnapshot);
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.warn("[fx] Unable to refresh display exchange rates:", error);
+        setFxStatus(cachedIsUsable ? "stale" : "unavailable");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [storeCurrencyCode]);
+
+  const conversionRate = useMemo(() => {
+    const baseCode = storeCurrencyCode.trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(baseCode)) return null;
+    if (baseCode === country.currency) return 1;
+    const rate = fxRates[country.currency];
+    return validRate(rate) ? rate : null;
+  }, [country.currency, fxRates, storeCurrencyCode]);
+
+  const isConverted = Boolean(
+    conversionRate && storeCurrencyCode && storeCurrencyCode !== country.currency,
+  );
+  const displayCurrencyCode = conversionRate ? country.currency : storeCurrencyCode;
+  const displayCurrencySymbol = conversionRate ? country.symbol : storeCurrencySymbol;
+
   const format = useCallback(
     (amount: number) => {
-      const value = Number.isFinite(amount) ? amount : 0;
-      if (storeCurrencyCode && /^[A-Z]{3}$/.test(storeCurrencyCode)) {
+      const baseValue = Number.isFinite(amount) ? amount : 0;
+      const value = conversionRate ? baseValue * conversionRate : baseValue;
+      const currencyCode = conversionRate ? country.currency : storeCurrencyCode;
+      const locale = conversionRate ? country.locale : undefined;
+      if (currencyCode && /^[A-Z]{3}$/.test(currencyCode)) {
         try {
-          return new Intl.NumberFormat(undefined, {
+          return new Intl.NumberFormat(locale, {
             style: "currency",
-            currency: storeCurrencyCode,
-            currencyDisplay: "symbol",
+            currency: currencyCode,
+            currencyDisplay: "narrowSymbol",
           }).format(value);
         } catch {
-          // Fall through to the Woo-provided symbol.
+          /* fall through */
         }
       }
-
-      const number = value.toLocaleString(undefined, {
+      const number = value.toLocaleString(locale, {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
-      return storeCurrencySymbol ? `${storeCurrencySymbol} ${number}` : number;
+      return displayCurrencySymbol ? `${displayCurrencySymbol} ${number}` : number;
     },
-    [storeCurrencyCode, storeCurrencySymbol],
+    [conversionRate, country.currency, country.locale, displayCurrencySymbol, storeCurrencyCode],
   );
 
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -413,7 +289,6 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     ls.remove(LEGACY_CART_KEY);
     const savedToken = ls.get<string | null>(WOO_CART_TOKEN_STORAGE_KEY, null);
-
     void getStoreCart({ data: { cartToken: savedToken ?? undefined } })
       .then(applyCartSnapshot)
       .catch((error) => {
@@ -422,7 +297,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       });
   }, [applyCartSnapshot]);
 
-  const ensureCartToken = useCallback(async (): Promise<string> => {
+  const ensureCartToken = useCallback(async () => {
     if (cartToken) return cartToken;
     const snapshot = await getStoreCart({ data: { cartToken: undefined } });
     applyCartSnapshot(snapshot);
@@ -436,7 +311,6 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         setFlyNonce((nonce) => nonce + 1);
       }
       setBumpNonce((nonce) => nonce + 1);
-
       void (async () => {
         try {
           const token = await ensureCartToken();
@@ -444,15 +318,11 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
           if (!Number.isInteger(requestedId) || requestedId <= 0) {
             throw new Error("WooCommerce product ID is invalid.");
           }
-
-          const snapshot = await addStoreCartItem({
-            data: {
-              cartToken: token,
-              productId: requestedId,
-              quantity: Math.max(1, Math.floor(qty)),
-            },
-          });
-          applyCartSnapshot(snapshot);
+          applyCartSnapshot(
+            await addStoreCartItem({
+              data: { cartToken: token, productId: requestedId, quantity: Math.max(1, Math.floor(qty)) },
+            }),
+          );
         } catch (error) {
           console.error("[cart] Unable to add item:", error);
         }
@@ -474,15 +344,12 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const setQty = useCallback(
     (lineId: string, qty: number) => {
       if (!cartToken) return;
-      const nextQty = Math.floor(qty);
-      if (nextQty <= 0) {
-        void removeStoreCartItem({ data: { cartToken, key: lineId } })
-          .then(applyCartSnapshot)
-          .catch((error) => console.error("[cart] Unable to remove item:", error));
-        return;
-      }
-
-      void updateStoreCartItem({ data: { cartToken, key: lineId, quantity: nextQty } })
+      const quantity = Math.floor(qty);
+      const request =
+        quantity <= 0
+          ? removeStoreCartItem({ data: { cartToken, key: lineId } })
+          : updateStoreCartItem({ data: { cartToken, key: lineId, quantity } });
+      void request
         .then(applyCartSnapshot)
         .catch((error) => console.error("[cart] Unable to update quantity:", error));
     },
@@ -495,23 +362,15 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       setCartSubtotal(0);
       return;
     }
-
     void clearStoreCart({ data: { cartToken } })
       .then(applyCartSnapshot)
       .catch((error) => console.error("[cart] Unable to clear cart:", error));
   }, [applyCartSnapshot, cartToken]);
 
   const count = useMemo(() => lines.reduce((sum, line) => sum + line.qty, 0), [lines]);
-  const subtotal = cartSubtotal;
-
   const [wish, setWish] = useState<Product[]>([]);
-  useEffect(() => {
-    setWish(ls.get<Product[]>(WISH_KEY, []));
-  }, []);
-  useEffect(() => {
-    ls.set(WISH_KEY, wish);
-  }, [wish]);
-
+  useEffect(() => setWish(ls.get<Product[]>(WISH_KEY, [])), []);
+  useEffect(() => ls.set(WISH_KEY, wish), [wish]);
   const wishHas = useCallback((id: string) => wish.some((item) => item.id === id), [wish]);
   const wishToggle = useCallback((product: Product) => {
     setWish((current) =>
@@ -533,13 +392,19 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         countries: COUNTRIES,
         storeCurrencyCode,
         storeCurrencySymbol,
+        displayCurrencyCode,
+        displayCurrencySymbol,
+        conversionRate,
+        isConverted,
+        fxStatus,
+        fxUpdatedAt,
       }}
     >
       <CartContext.Provider
         value={{
           lines,
           count,
-          subtotal,
+          subtotal: cartSubtotal,
           add,
           remove,
           setQty,
@@ -552,13 +417,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         }}
       >
         <WishContext.Provider
-          value={{
-            items: wish,
-            has: wishHas,
-            toggle: wishToggle,
-            remove: wishRemove,
-            count: wish.length,
-          }}
+          value={{ items: wish, has: wishHas, toggle: wishToggle, remove: wishRemove, count: wish.length }}
         >
           {children}
         </WishContext.Provider>
