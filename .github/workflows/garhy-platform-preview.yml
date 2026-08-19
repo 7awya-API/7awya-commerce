@@ -237,7 +237,17 @@ jobs:
           grep -Eiq '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow,[[:space:]]*noarchive$' /tmp/garhy-platform-home.headers.normalized
           grep -Eiq '^cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
           grep -Eiq '^cdn-cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
-          grep -Eiq '^vercel-cdn-cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
+
+          # Vercel consumes Vercel-CDN-Cache-Control internally and does not
+          # forward it to clients. Cache-Control: no-store also makes a Function
+          # response ineligible for Vercel CDN caching. Require a cache-status
+          # header and fail closed if the protected HTML was served as a HIT.
+          grep -Eiq '^x-vercel-cache:[[:space:]]*[^[:space:]]+' /tmp/garhy-platform-home.headers.normalized
+          if grep -Eiq '^x-vercel-cache:[[:space:]]*HIT$' /tmp/garhy-platform-home.headers.normalized; then
+            echo 'Preview HTML was served from Vercel CDN cache despite no-store policy.' >&2
+            cat /tmp/garhy-platform-home.headers.normalized >&2
+            exit 1
+          fi
 
           for route in /catalog /search /contact /auth /rebranding/ma-store-to-garhy-tech; do
             safe="$(printf '%s' "$route" | tr '/:' '__')"
@@ -279,7 +289,8 @@ jobs:
             echo '✅ No customer-facing GARHY domain is attached by this workflow.'
             echo '✅ Home, catalog, search, contact, auth and rebranding routes responded successfully.'
             echo '✅ Canonical GARHY TECH brand override asset is present.'
-            echo '✅ Preview browser, downstream CDN and Vercel CDN cache headers are runtime-verified as no-store.'
+            echo '✅ Preview browser and downstream-CDN cache headers are runtime-verified as no-store.'
+            echo '✅ Vercel cache status is runtime-verified and protected HTML is rejected if served as HIT.'
             echo '✅ Preview document robots metadata and response headers are runtime-verified as noindex, nofollow and noarchive.'
             echo
             echo '⚠️ The protected WordPress/WooCommerce origin is not provisioned yet, so real catalog/cart/shipping/checkout/payment validation remains blocked and this Preview is not production approval.'
