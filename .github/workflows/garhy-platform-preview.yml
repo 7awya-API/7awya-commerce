@@ -230,6 +230,7 @@ jobs:
             --dump-header /tmp/garhy-platform-home.headers \
             --output /tmp/garhy-platform-home.html
           grep -Fq 'GT Marketplace by GARHY TECH' /tmp/garhy-platform-home.html
+          grep -Fq '<meta name="robots" content="noindex, nofollow, noarchive"' /tmp/garhy-platform-home.html
 
           tr -d '\r' < /tmp/garhy-platform-home.headers > /tmp/garhy-platform-home.headers.normalized
           grep -Eiq '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow,[[:space:]]*noarchive$' /tmp/garhy-platform-home.headers.normalized
@@ -274,7 +275,7 @@ jobs:
             echo '✅ No customer-facing GARHY domain is attached by this workflow.'
             echo '✅ Home, catalog, search, contact, auth and rebranding routes responded successfully.'
             echo '✅ Canonical GARHY TECH brand override asset is present.'
-            echo '✅ Preview response headers are runtime-verified as noindex, nofollow, noarchive and no-store.'
+            echo '✅ Preview document robots metadata and response headers are runtime-verified as noindex, nofollow, noarchive and no-store.'
             echo
             echo '⚠️ The protected WordPress/WooCommerce origin is not provisioned yet, so real catalog/cart/shipping/checkout/payment validation remains blocked and this Preview is not production approval.'
           } >> "$GITHUB_STEP_SUMMARY"
