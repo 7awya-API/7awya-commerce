@@ -59,6 +59,15 @@ jobs:
             sleep 8
           done
 
+      - name: Reset post-bootstrap WordPress debug evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          # wp-env provisions pinned WordPress/WooCommerce before the application
+          # runtime is configured. Keep provisioning diagnostics in wp-env logs,
+          # then start a clean debug boundary for the code/runtime under test.
+          npx wp-env run cli sh -lc 'mkdir -p wp-content && : > wp-content/debug.log'
+
       - name: Configure WordPress and WooCommerce
         run: npm run wp:setup
 
@@ -77,6 +86,18 @@ jobs:
         if: always()
         continue-on-error: true
         run: npx wp-env run cli sh -lc 'test ! -f wp-content/debug.log || cat wp-content/debug.log' > wp-debug.log
+
+      - name: Reject post-bootstrap PHP runtime diagnostics
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f wp-debug.log || touch wp-debug.log
+          if grep -Eiq 'PHP (Fatal error|Parse error|Warning|Notice):' wp-debug.log; then
+            echo 'WordPress emitted a post-bootstrap PHP runtime diagnostic:' >&2
+            cat wp-debug.log >&2
+            exit 1
+          fi
 
       - name: Upload runtime evidence
         if: always()
