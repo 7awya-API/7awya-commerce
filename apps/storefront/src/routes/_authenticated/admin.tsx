@@ -10,25 +10,31 @@ import { verifyAdmin } from "@/lib/api/auth.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
+    let supabaseModule: typeof import("@/integrations/supabase/client");
     try {
       // Admin route metadata is part of the generated route tree for all users;
       // keep the Supabase SDK out of public bootstrap and load it only when the
       // admin branch is actually entered.
-      const { supabase } = await import("@/integrations/supabase/client");
-      const { data: userData, error: userErr } = await supabase.auth.getUser();
-      if (userErr || !userData.user) throw redirect({ to: "/auth" });
+      supabaseModule = await import("@/integrations/supabase/client");
+    } catch {
+      throw redirect({ to: "/auth" });
+    }
 
-      const { data, error } = await supabase.rpc("has_role", {
-        _user_id: userData.user.id,
-        _role: "admin",
-      });
-      if (error || !data) throw redirect({ to: "/" });
+    const { supabase } = supabaseModule;
+    const { data: userData, error: userErr } = await supabase.auth.getUser();
+    if (userErr || !userData.user) throw redirect({ to: "/auth" });
 
-      // Defense-in-depth: re-validate admin authorization at the server boundary
-      // so the section cannot be entered on the client-only check alone.
+    const { data, error } = await supabase.rpc("has_role", {
+      _user_id: userData.user.id,
+      _role: "admin",
+    });
+    if (error || !data) throw redirect({ to: "/" });
+
+    // Defense-in-depth: re-validate admin authorization at the server boundary
+    // so the section cannot be entered on the client-only check alone.
+    try {
       await verifyAdmin();
-    } catch (error) {
-      if (error != null && typeof error === "object" && "statusCode" in error) throw error;
+    } catch {
       throw redirect({ to: "/" });
     }
   },
