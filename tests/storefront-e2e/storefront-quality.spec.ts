@@ -127,6 +127,22 @@ test('LTR storefront keeps continuous marquee and opposite floating actions', as
   expect(botBox!.x).toBeLessThan(whatsappBox!.x);
 });
 
+test('reduced-motion preference stops non-essential marquee movement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
+
+  const track = page.locator('[data-garhy-launch-marquee]');
+  await expect(track).toBeVisible();
+  await page.waitForTimeout(200);
+  const firstTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  await page.waitForTimeout(700);
+  const secondTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  expect(secondTransform).toBe(firstTransform);
+});
+
 for (const width of requiredWidths) {
   test(`storefront has no horizontal overflow at ${width}px`, async ({ page }) => {
     await selectStoredMarket(page, 'SA');
