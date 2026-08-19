@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: storefront-browser-e2e-${{ github.sha }}
-  cancel-in-progress: false
+  group: storefront-browser-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   browser-quality:
