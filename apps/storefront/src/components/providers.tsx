@@ -1,5 +1,4 @@
 import { ThemeProvider } from "next-themes";
-import { MotionConfig } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
 import { useLanguage } from "@/hooks/use-language";
 import { Toaster } from "@/components/ui/sonner";
@@ -24,16 +23,14 @@ function LangSync({ children }: { children: ReactNode }) {
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-      <MotionConfig reducedMotion="user">
-        <LangSync>
-          <CommerceProvider>
-            {children}
-            <CartDrawer />
-            <FlyToCart />
-            <Toaster richColors position="top-center" />
-          </CommerceProvider>
-        </LangSync>
-      </MotionConfig>
+      <LangSync>
+        <CommerceProvider>
+          {children}
+          <CartDrawer />
+          <FlyToCart />
+          <Toaster richColors position="top-center" />
+        </CommerceProvider>
+      </LangSync>
     </ThemeProvider>
   );
 }
