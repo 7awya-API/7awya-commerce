@@ -16,6 +16,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     rotatingHint,
     siteHeader,
     marketExperience,
+    markets,
     marketUniverse,
     launchCapabilities,
     commerceContext,
@@ -33,6 +34,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     source("components/common/rotating-search-hint.tsx"),
     source("components/layout/site-header.tsx"),
     source("lib/commerce/market-experience.ts"),
+    source("lib/commerce/markets.ts"),
     source("components/home/marketplace-universe.tsx"),
     source("components/home/launch-capabilities.tsx"),
     source("contexts/commerce-context.tsx"),
@@ -92,7 +94,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
   assert.match(i18n, /marketLocaleOverrides/);
 
   for (const marker of ["Deutsch", "Français", "Italiano", "简体中文", "日本語", "Bahasa Melayu"]) {
-    assert.match(marketUi + marketOverrides + marketExperience, new RegExp(marker));
+    assert.match(markets, new RegExp(marker));
   }
 
   const brandNames = [...marketOverrides.matchAll(/brand:\s*\{\s*name:\s*"([^"]+)"/g)].map(
