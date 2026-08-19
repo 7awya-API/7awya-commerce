@@ -271,4 +271,7 @@ function gt_marketplace_render_gtbot(): void {
     </aside>
     <?php
 }
-add_action( 'wp_footer', 'gt_marketplace_render_gtbot', 50 );
+// WordPress prints enqueued footer scripts from wp_footer at priority 20. Render
+// the assistant markup first so gtbot.js can bind to the real launcher/panel
+// instead of executing against a DOM that does not contain the assistant yet.
+add_action( 'wp_footer', 'gt_marketplace_render_gtbot', 5 );
