@@ -6,7 +6,39 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 const MARQUEE_SPEED_PX_PER_SECOND = 48;
 const MARQUEE_REDUCED_MOTION_SPEED_PX_PER_SECOND = 24;
 const MARQUEE_MAX_FRAME_DELTA_MS = 80;
-const MARQUEE_RENDER_COPIES = 3;
+
+function MarqueeGroup({
+  messages,
+  dir,
+  hidden = false,
+  primary = false,
+}: {
+  messages: string[];
+  dir: "rtl" | "ltr";
+  hidden?: boolean;
+  primary?: boolean;
+}) {
+  return (
+    <>
+      {messages.map((message, index) => (
+        <span
+          key={`${primary ? "primary" : "clone"}-${index}-${message}`}
+          data-garhy-marquee-group={primary ? "primary" : "clone"}
+          data-garhy-marquee-index={index}
+          dir={dir}
+          aria-hidden={hidden || undefined}
+          className="inline-flex shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-white/82 sm:text-xs"
+        >
+          <span
+            className="mx-4 h-1 w-1 shrink-0 rounded-full bg-amber-300/90 sm:mx-6"
+            aria-hidden
+          />
+          {message}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export function AnnouncementMarquee() {
   const { locale } = useLanguage();
@@ -15,14 +47,14 @@ export function AnnouncementMarquee() {
 
   useEffect(() => {
     const track = trackRef.current;
-    const firstCycleStart = track?.querySelector<HTMLElement>(
-      '[data-garhy-marquee-copy="0"][data-garhy-marquee-index="0"]',
+    const primaryGroup = track?.querySelector<HTMLElement>(
+      '[data-garhy-marquee-group="primary"][data-garhy-marquee-index="0"]',
     );
-    const secondCycleStart = track?.querySelector<HTMLElement>(
-      '[data-garhy-marquee-copy="1"][data-garhy-marquee-index="0"]',
+    const cloneGroup = track?.querySelector<HTMLElement>(
+      '[data-garhy-marquee-group="clone"][data-garhy-marquee-index="0"]',
     );
 
-    if (!track || !firstCycleStart || !secondCycleStart) return;
+    if (!track || !primaryGroup || !cloneGroup) return;
 
     let frameId = 0;
     let distance = 0;
@@ -35,11 +67,19 @@ export function AnnouncementMarquee() {
     };
 
     const syncMarqueeGeometry = () => {
-      const firstRect = firstCycleStart.getBoundingClientRect();
-      const secondRect = secondCycleStart.getBoundingClientRect();
-      const nextDistance = Math.abs(secondRect.left - firstRect.left);
+      const primaryItemWidth = primaryGroup.getBoundingClientRect().width;
+      const primaryRect = primaryGroup.getBoundingClientRect();
+      const cloneRect = cloneGroup.getBoundingClientRect();
+      const nextDistance = Math.abs(cloneRect.left - primaryRect.left);
 
-      if (!Number.isFinite(nextDistance) || nextDistance <= 0) return;
+      if (
+        !Number.isFinite(primaryItemWidth) ||
+        primaryItemWidth <= 0 ||
+        !Number.isFinite(nextDistance) ||
+        nextDistance <= 0
+      ) {
+        return;
+      }
 
       distance = nextDistance;
       offset %= distance;
@@ -103,24 +143,9 @@ export function AnnouncementMarquee() {
             dir="ltr"
             className="inline-flex w-max items-center gap-0 whitespace-nowrap will-change-transform"
           >
-            {Array.from({ length: MARQUEE_RENDER_COPIES }, (_, copyIndex) =>
-              copy.marqueeMessages.map((message, index) => (
-                <span
-                  key={`${copyIndex}-${index}-${message}`}
-                  data-garhy-marquee-copy={copyIndex}
-                  data-garhy-marquee-index={index}
-                  dir={copy.dir}
-                  aria-hidden={copyIndex > 0 || undefined}
-                  className="inline-flex shrink-0 items-center whitespace-nowrap text-[11px] font-semibold text-white/82 sm:text-xs"
-                >
-                  <span
-                    className="mx-4 h-1 w-1 shrink-0 rounded-full bg-amber-300/90 sm:mx-6"
-                    aria-hidden
-                  />
-                  {message}
-                </span>
-              )),
-            )}
+            <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} primary />
+            <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} hidden />
+            <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} hidden />
           </div>
         </div>
       </div>
