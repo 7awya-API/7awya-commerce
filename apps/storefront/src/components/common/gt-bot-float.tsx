@@ -3,7 +3,6 @@ import { Bot, LockKeyhole, Search, ShoppingBag, UserRound, X } from "lucide-reac
 import { useEffect, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
-import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 
 export function GTBotFloat() {
   const { locale } = useLanguage();
@@ -13,22 +12,44 @@ export function GTBotFloat() {
   const arabic = locale.startsWith("ar");
 
   useEffect(() => {
+    if (!open) return;
+
     let active = true;
+    let unsubscribe: (() => void) | undefined;
+    setAuthReady(false);
 
-    if (!isSupabaseConfigured()) {
-      setAuthenticated(false);
-      setAuthReady(true);
-      return () => {
-        active = false;
-      };
-    }
-
-    void supabase.auth
-      .getSession()
-      .then(({ data }) => {
+    // Keep the Supabase client and auth runtime out of the initial storefront
+    // bundle. Authentication is relevant only after the user explicitly opens
+    // GT BOT, so load it on demand and fail closed to the guest state.
+    void import("@/integrations/supabase/client")
+      .then(({ isSupabaseConfigured, supabase }) => {
         if (!active) return;
-        setAuthenticated(Boolean(data.session));
-        setAuthReady(true);
+
+        if (!isSupabaseConfigured()) {
+          setAuthenticated(false);
+          setAuthReady(true);
+          return;
+        }
+
+        void supabase.auth
+          .getSession()
+          .then(({ data }) => {
+            if (!active) return;
+            setAuthenticated(Boolean(data.session));
+            setAuthReady(true);
+          })
+          .catch(() => {
+            if (!active) return;
+            setAuthenticated(false);
+            setAuthReady(true);
+          });
+
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (!active) return;
+          setAuthenticated(Boolean(session));
+          setAuthReady(true);
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
       })
       .catch(() => {
         if (!active) return;
@@ -36,17 +57,11 @@ export function GTBotFloat() {
         setAuthReady(true);
       });
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      setAuthenticated(Boolean(session));
-      setAuthReady(true);
-    });
-
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      unsubscribe?.();
     };
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
