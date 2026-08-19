@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import {
   Bell,
   ChevronDown,
@@ -12,10 +12,11 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { AnnouncementMarquee } from "@/components/common/announcement-marquee";
 import { LanguageToggle } from "@/components/common/language-toggle";
 import { Logo } from "@/components/common/logo";
+import { RotatingSearchHint } from "@/components/common/rotating-search-hint";
 import { SearchOverlay } from "@/components/common/search-overlay";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
@@ -27,18 +28,10 @@ import { useLanguage } from "@/hooks/use-language";
 export function SiteHeader() {
   const { t, lang } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
-  const navigate = useNavigate();
   const cart = useCart();
   const wish = useWishlist();
-
-  const onSearch = (event: FormEvent) => {
-    event.preventDefault();
-    if (query.trim()) navigate({ to: "/search" });
-    else setSearchOpen(true);
-  };
 
   return (
     <>
@@ -52,32 +45,22 @@ export function SiteHeader() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
           <Logo />
 
-          <form onSubmit={onSearch} className="mx-auto hidden min-w-0 max-w-2xl flex-1 md:block">
+          <div className="mx-auto hidden min-w-0 max-w-2xl flex-1 md:block">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="group relative flex h-11 w-full items-center rounded-full border border-hairline bg-surface px-4 text-start text-sm text-muted-foreground transition-all hover:border-gold/50 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30"
+              className="group relative flex h-11 w-full items-center rounded-full border border-hairline bg-surface px-4 text-start text-sm transition-all hover:border-gold/50 hover:bg-background hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30"
               aria-label={t("nav.search")}
             >
-              <Search className="pointer-events-none h-4 w-4 shrink-0" />
-              <span className="ms-3 min-w-0 flex-1 truncate">{t("header.searchPlaceholder")}</span>
+              <Search className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground" />
+              <RotatingSearchHint className="ms-3 min-w-0 flex-1" />
               <span className="ms-3 hidden rounded-full bg-neutral-950 px-3 py-1.5 text-[11px] font-bold text-white lg:inline-flex dark:bg-amber-300 dark:text-neutral-950">
                 {t("nav.search")}
               </span>
             </button>
-          </form>
+          </div>
 
           <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label={t("nav.search")}
-              onClick={() => setSearchOpen(true)}
-            >
-              <Search className="h-4 w-4" />
-            </Button>
-
             <div className="hidden lg:block">
               <CountrySwitcher compact />
             </div>
@@ -125,8 +108,11 @@ export function SiteHeader() {
               </Button>
             </Link>
 
-            <div className="hidden sm:block">
+            <div className="hidden lg:block">
               <LanguageToggle />
+            </div>
+            <div className="lg:hidden">
+              <LanguageToggle compact />
             </div>
             <ThemeToggle />
 
@@ -141,6 +127,18 @@ export function SiteHeader() {
               {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </Button>
           </div>
+        </div>
+
+        <div className="px-4 pb-3 sm:px-6 md:hidden">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="flex h-11 w-full items-center rounded-full border border-hairline bg-surface px-4 text-start shadow-sm transition-all hover:border-gold/45 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30"
+            aria-label={t("nav.search")}
+          >
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <RotatingSearchHint className="ms-3 min-w-0 flex-1 text-sm" />
+          </button>
         </div>
 
         <div className="relative hidden border-t border-hairline md:block">
@@ -216,7 +214,10 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
-              <div className="col-span-2 mt-1 border-t border-hairline pt-2 sm:hidden">
+              <div className="col-span-2 mt-1 flex items-center justify-between border-t border-hairline pt-3">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {lang === "ar" ? "لغة الواجهة" : "Interface language"}
+                </span>
                 <LanguageToggle />
               </div>
             </nav>
