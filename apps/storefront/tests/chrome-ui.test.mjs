@@ -83,6 +83,13 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
   assert.match(gtBot, /GT BOT متاح للأعضاء فقط/);
   assert.match(gtBot, /الزائر لا يستهلك أي رصيد AI/);
   assert.match(gtBot, /to="\/auth"/);
+  assert.match(gtBot, /isSupabaseConfigured/);
+  assert.match(gtBot, /if \(!isSupabaseConfigured\(\)\)/);
+  assert.ok(
+    gtBot.indexOf("if (!isSupabaseConfigured())") < gtBot.indexOf("supabase.auth"),
+    "GT BOT must never touch Supabase auth before optional configuration is verified",
+  );
+  assert.match(gtBot, /\.getSession\(\)[\s\S]*\.catch\(\(\) =>/);
   assert.doesNotMatch(gtBot, /wa\.me/);
   assert.match(whatsapp, /end-4/);
   assert.match(rootRoute, /<GTBotFloat \/>/);
