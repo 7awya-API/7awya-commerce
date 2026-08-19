@@ -6,23 +6,29 @@ import { ThemeToggle } from "@/components/common/theme-toggle";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
-import { supabase } from "@/integrations/supabase/client";
 import { verifyAdmin } from "@/lib/api/auth.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
-    const { data: userData, error: userErr } = await supabase.auth.getUser();
-    if (userErr || !userData.user) throw redirect({ to: "/auth" });
-    const { data, error } = await supabase.rpc("has_role", {
-      _user_id: userData.user.id,
-      _role: "admin",
-    });
-    if (error || !data) throw redirect({ to: "/" });
-    // Defense-in-depth: re-validate admin authorization at the server boundary
-    // so the section cannot be entered on the client-only check alone.
     try {
+      // Admin route metadata is part of the generated route tree for all users;
+      // keep the Supabase SDK out of public bootstrap and load it only when the
+      // admin branch is actually entered.
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data: userData, error: userErr } = await supabase.auth.getUser();
+      if (userErr || !userData.user) throw redirect({ to: "/auth" });
+
+      const { data, error } = await supabase.rpc("has_role", {
+        _user_id: userData.user.id,
+        _role: "admin",
+      });
+      if (error || !data) throw redirect({ to: "/" });
+
+      // Defense-in-depth: re-validate admin authorization at the server boundary
+      // so the section cannot be entered on the client-only check alone.
       await verifyAdmin();
-    } catch {
+    } catch (error) {
+      if (error != null && typeof error === "object" && "statusCode" in error) throw error;
       throw redirect({ to: "/" });
     }
   },
