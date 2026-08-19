@@ -347,29 +347,6 @@ body::before {
   }
 }
 
-@keyframes marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-track {
-  animation: marquee-scroll 38s linear infinite;
-  will-change: transform;
-}
-.group:hover .marquee-track,
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
-
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
