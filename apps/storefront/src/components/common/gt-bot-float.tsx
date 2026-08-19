@@ -3,7 +3,7 @@ import { Bot, LockKeyhole, Search, ShoppingBag, UserRound, X } from "lucide-reac
 import { useEffect, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 
 export function GTBotFloat() {
   const { locale } = useLanguage();
@@ -15,13 +15,29 @@ export function GTBotFloat() {
   useEffect(() => {
     let active = true;
 
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setAuthenticated(Boolean(data.session));
+    if (!isSupabaseConfigured()) {
+      setAuthenticated(false);
       setAuthReady(true);
-    });
+      return () => {
+        active = false;
+      };
+    }
+
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        setAuthenticated(Boolean(data.session));
+        setAuthReady(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setAuthenticated(false);
+        setAuthReady(true);
+      });
 
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
       setAuthenticated(Boolean(session));
       setAuthReady(true);
     });
