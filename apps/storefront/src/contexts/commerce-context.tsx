@@ -18,6 +18,7 @@ import {
 import { getDisplayFxRates } from "@/lib/api/fx.functions";
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
+import i18n from "@/lib/i18n";
 
 export type Product = {
   id: string;
@@ -150,6 +151,7 @@ function validRate(value: unknown): value is number {
 
 export function CommerceProvider({ children }: { children: ReactNode }) {
   const [countryCode, setCountryCode] = useState("SA");
+  const [countryReady, setCountryReady] = useState(false);
   const [storeCurrencyCode, setStoreCurrencyCode] = useState("");
   const [storeCurrencySymbol, setStoreCurrencySymbol] = useState("");
   const [fxRates, setFxRates] = useState<Record<string, number>>({});
@@ -157,18 +159,22 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
+    let resolvedCountry = "SA";
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
     if (saved && COUNTRIES.some((item) => item.code === saved)) {
-      setCountryCode(saved);
-      return;
+      resolvedCountry = saved;
+    } else {
+      try {
+        const locale = (navigator.language || "").toUpperCase();
+        const detected = COUNTRIES.find((item) => locale.endsWith(`-${item.code}`));
+        if (detected) resolvedCountry = detected.code;
+      } catch {
+        /* locale detection is optional */
+      }
     }
-    try {
-      const locale = (navigator.language || "").toUpperCase();
-      const detected = COUNTRIES.find((item) => locale.endsWith(`-${item.code}`));
-      if (detected) setCountryCode(detected.code);
-    } catch {
-      /* locale detection is optional */
-    }
+
+    setCountryCode(resolvedCountry);
+    setCountryReady(true);
   }, []);
 
   const country = useMemo(
@@ -181,6 +187,17 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     setCountryCode(code);
     ls.set(COUNTRY_KEY, code);
   }, []);
+
+  useEffect(() => {
+    if (!countryReady) return;
+    const target = country.uiLocale;
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("rw_lang", target);
+    }
+    if ((i18n.resolvedLanguage || i18n.language) !== target) {
+      void i18n.changeLanguage(target);
+    }
+  }, [country.uiLocale, countryReady]);
 
   useEffect(() => {
     const baseCode = storeCurrencyCode.trim().toUpperCase();
