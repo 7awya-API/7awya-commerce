@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
+import { getMarketExperience } from "@/lib/commerce/market-experience";
 
 export function SiteFooter() {
-  const { t, lang } = useLanguage();
+  const { t, locale } = useLanguage();
+  const copy = getMarketExperience(locale);
   const year = new Date().getFullYear();
-  const ar = lang === "ar";
 
   return (
     <footer className="mt-16 bg-neutral-950 text-white">
@@ -35,11 +36,7 @@ export function SiteFooter() {
             </span>
           </Link>
 
-          <p className="mt-5 max-w-md text-sm leading-7 text-white/60">
-            {ar
-              ? "واجهة متجر ثنائية اللغة من GARHY TECH، متصلة بـ WordPress وWooCommerce لإدارة المنتجات والتجارة من مصدر واحد."
-              : "A bilingual GARHY TECH storefront designed to connect WordPress and WooCommerce as the single commerce source."}
-          </p>
+          <p className="mt-5 max-w-md text-sm leading-7 text-white/60">{copy.hero.subtitle}</p>
 
           <div className="mt-6 grid gap-2.5 text-sm sm:max-w-md sm:grid-cols-2">
             <a
@@ -68,20 +65,20 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <FooterColumn title={ar ? "المتجر" : "Shop"}>
+        <FooterColumn title={t("footer.shop")}>
           <FooterLink to="/catalog">{t("nav.categories")}</FooterLink>
           <FooterLink to="/catalog">{t("nav.offers")}</FooterLink>
           <FooterLink to="/catalog">{t("nav.brands")}</FooterLink>
           <FooterLink to="/search">{t("nav.search")}</FooterLink>
         </FooterColumn>
 
-        <FooterColumn title={ar ? "الحساب والدعم" : "Account & support"}>
+        <FooterColumn title={t("account.title")}>
           <FooterLink to="/account">{t("account.overview")}</FooterLink>
           <FooterLink to="/account/orders">{t("account.orders")}</FooterLink>
           <FooterLink to="/wishlist">{t("nav.wishlist")}</FooterLink>
           <FooterLink to="/contact">{t("footer.contact")}</FooterLink>
           <FooterLink to="/rebranding/ma-store-to-garhy-tech">
-            {ar ? "إعلان إعادة التسمية الرسمي" : "Official rebranding announcement"}
+            {t("footer.about")} · GARHY TECH
           </FooterLink>
         </FooterColumn>
       </div>
