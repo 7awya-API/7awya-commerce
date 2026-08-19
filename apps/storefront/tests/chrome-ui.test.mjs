@@ -20,6 +20,13 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     launchCapabilities,
     commerceContext,
     i18n,
+    marketUi,
+    marketOverrides,
+    cartDrawer,
+    checkout,
+    productPage,
+    searchOverlay,
+    megaMenu,
   ] = await Promise.all([
     source("components/common/announcement-marquee.tsx"),
     source("components/common/language-toggle.tsx"),
@@ -30,10 +37,20 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     source("components/home/launch-capabilities.tsx"),
     source("contexts/commerce-context.tsx"),
     source("lib/i18n.ts"),
+    source("lib/commerce/market-ui.ts"),
+    source("lib/locales/market-overrides.ts"),
+    source("components/commerce/cart-drawer.tsx"),
+    source("routes/checkout.tsx"),
+    source("routes/product.$slug.tsx"),
+    source("components/common/search-overlay.tsx"),
+    source("components/layout/mega-menu.tsx"),
   ]);
 
   assert.match(announcement, /MarqueeGroup messages=\{copy\.marqueeMessages\}/);
-  assert.match(announcement, /MarqueeGroup messages=\{copy\.marqueeMessages\} dir=\{copy\.dir\} hidden/);
+  assert.match(
+    announcement,
+    /MarqueeGroup messages=\{copy\.marqueeMessages\} dir=\{copy\.dir\} hidden/,
+  );
   assert.match(announcement, /translate3d\(-50%, 0, 0\)/);
   assert.match(announcement, /linear infinite/);
   assert.match(announcement, /prefers-reduced-motion/);
@@ -74,6 +91,27 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
   assert.match(i18n, /SUPPORTED_STOREFRONT_LOCALES/);
   assert.match(i18n, /marketLocaleOverrides/);
 
+  for (const marker of ["Deutsch", "Français", "Italiano", "简体中文", "日本語", "Bahasa Melayu"]) {
+    assert.match(marketUi + marketOverrides + marketExperience, new RegExp(marker));
+  }
+
+  const brandNames = [...marketOverrides.matchAll(/brand:\s*\{\s*name:\s*"([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  assert.ok(brandNames.length >= 6, "expected localized brand resource entries");
+  assert.ok(
+    brandNames.every((name) => name === "GARHY TECH"),
+    "GARHY TECH must remain untranslated in every market resource",
+  );
+
+  assert.match(cartDrawer, /getMarketUi\(locale\)/);
+  assert.doesNotMatch(cartDrawer, /FREE_SHIPPING_THRESHOLD/);
+  assert.match(checkout, /getMarketUi\(locale\)/);
+  assert.match(checkout, /currencyCode: cart\?\.currencyCode/);
+  assert.match(productPage, /getMarketUi\(locale\)/);
+  assert.match(searchOverlay, /recognition\.lang = locale/);
+  assert.match(megaMenu, /getMarketExperience\(locale\)/);
+
   assert.match(languageToggle, /country\.languageNativeName/);
   assert.match(languageToggle, /Switch the storefront to English/);
   assert.match(siteHeader, /RotatingSearchHint/);
@@ -88,6 +126,13 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     marketExperience,
     marketUniverse,
     launchCapabilities,
+    marketUi,
+    marketOverrides,
+    cartDrawer,
+    checkout,
+    productPage,
+    searchOverlay,
+    megaMenu,
   ].join("\n");
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
