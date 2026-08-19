@@ -50,13 +50,25 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     source("components/layout/mega-menu.tsx"),
   ]);
 
-  assert.match(announcement, /MarqueeGroup messages=\{copy\.marqueeMessages\}/);
+  assert.match(
+    announcement,
+    /MarqueeGroup messages=\{copy\.marqueeMessages\} dir=\{copy\.dir\} primary/,
+  );
   assert.match(
     announcement,
     /MarqueeGroup messages=\{copy\.marqueeMessages\} dir=\{copy\.dir\} hidden/,
   );
-  assert.match(announcement, /translate3d\(-50%, 0, 0\)/);
+  assert.match(announcement, /data-garhy-marquee-group=\{primary \? "primary" : "clone"\}/);
+  assert.match(announcement, /new ResizeObserver\(syncMarqueeGeometry\)/);
+  assert.match(announcement, /primaryGroup\.getBoundingClientRect\(\)\.width/);
+  assert.match(announcement, /--garhy-marquee-shift/);
+  assert.match(announcement, /--garhy-marquee-duration/);
+  assert.match(
+    announcement,
+    /translate3d\(var\(--garhy-marquee-shift, -50%\), 0, 0\)/,
+  );
   assert.match(announcement, /linear infinite/);
+  assert.match(announcement, /gap-0/);
   assert.match(announcement, /prefers-reduced-motion/);
   assert.doesNotMatch(announcement, /animation-play-state:\s*paused/i);
 
