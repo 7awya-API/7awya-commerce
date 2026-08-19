@@ -1,19 +1,29 @@
+import { useEffect, useRef } from "react";
+
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
 
-const MARQUEE_DURATION_SECONDS = 58;
+const MARQUEE_FALLBACK_DURATION_SECONDS = 58;
+const MARQUEE_SPEED_PX_PER_SECOND = 48;
+const MARQUEE_MIN_DURATION_SECONDS = 18;
 
 function MarqueeGroup({
   messages,
   dir,
   hidden = false,
+  primary = false,
 }: {
   messages: string[];
   dir: "rtl" | "ltr";
   hidden?: boolean;
+  primary?: boolean;
 }) {
   return (
-    <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+    <div
+      data-garhy-marquee-group={primary ? "primary" : "clone"}
+      className="flex min-w-max shrink-0 items-center"
+      aria-hidden={hidden || undefined}
+    >
       {messages.map((message, index) => (
         <span
           key={`${index}-${message}`}
@@ -34,6 +44,38 @@ function MarqueeGroup({
 export function AnnouncementMarquee() {
   const { locale } = useLanguage();
   const copy = getMarketExperience(locale);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const primaryGroup = track?.querySelector<HTMLElement>(
+      '[data-garhy-marquee-group="primary"]',
+    );
+
+    if (!track || !primaryGroup) return;
+
+    const syncMarqueeGeometry = () => {
+      const distance = primaryGroup.getBoundingClientRect().width;
+      if (!Number.isFinite(distance) || distance <= 0) return;
+
+      const duration = Math.max(
+        MARQUEE_MIN_DURATION_SECONDS,
+        distance / MARQUEE_SPEED_PX_PER_SECOND,
+      );
+
+      track.style.setProperty("--garhy-marquee-shift", `-${distance}px`);
+      track.style.setProperty("--garhy-marquee-duration", `${duration}s`);
+    };
+
+    syncMarqueeGeometry();
+
+    const resizeObserver = new ResizeObserver(syncMarqueeGeometry);
+    resizeObserver.observe(primaryGroup);
+
+    document.fonts?.ready.then(syncMarqueeGeometry).catch(() => undefined);
+
+    return () => resizeObserver.disconnect();
+  }, [locale]);
 
   return (
     <div
@@ -49,14 +91,15 @@ export function AnnouncementMarquee() {
 
         <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
           <div
+            ref={trackRef}
             data-garhy-launch-marquee
             dir="ltr"
-            className="flex w-max items-center will-change-transform"
+            className="flex w-max items-center gap-0 will-change-transform"
             style={{
-              animation: `garhy-launch-marquee ${MARQUEE_DURATION_SECONDS}s linear infinite`,
+              animation: `garhy-launch-marquee var(--garhy-marquee-duration, ${MARQUEE_FALLBACK_DURATION_SECONDS}s) linear infinite`,
             }}
           >
-            <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} />
+            <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} primary />
             <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} hidden />
           </div>
         </div>
@@ -65,7 +108,7 @@ export function AnnouncementMarquee() {
       <style>{`
         @keyframes garhy-launch-marquee {
           from { transform: translate3d(0, 0, 0); }
-          to { transform: translate3d(-50%, 0, 0); }
+          to { transform: translate3d(var(--garhy-marquee-shift, -50%), 0, 0); }
         }
         @media (prefers-reduced-motion: reduce) {
           [data-garhy-launch-marquee] {
