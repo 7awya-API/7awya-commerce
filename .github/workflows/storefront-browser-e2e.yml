@@ -53,26 +53,68 @@ jobs:
             exit 1
           fi
 
-      - name: Start production storefront locally
+      - name: Start production Preview locally
         shell: bash
         run: |
           set -euo pipefail
           (
             cd apps/storefront
-            HOST=127.0.0.1 PORT=4173 node .output/server/index.mjs > ../../storefront-server.log 2>&1
+            pnpm exec vite preview --host 127.0.0.1 --port 4173 > ../../storefront-server.log 2>&1
           ) &
           echo $! > /tmp/storefront-server.pid
 
           for attempt in $(seq 1 40); do
-            if curl --fail --silent --show-error http://127.0.0.1:4173/ > /dev/null; then
-              exit 0
+            if curl --fail --silent --show-error http://127.0.0.1:4173/ > /tmp/storefront-home.html; then
+              break
             fi
             sleep 1
           done
 
-          echo 'Storefront production server did not become ready.' >&2
-          cat storefront-server.log >&2 || true
-          exit 1
+          if [ ! -s /tmp/storefront-home.html ]; then
+            echo 'Storefront production Preview did not become ready.' >&2
+            cat storefront-server.log >&2 || true
+            exit 1
+          fi
+
+      - name: Verify built client assets are actually served
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t assets < <(
+            grep -oE '(src|href)="/assets/[^"]+' /tmp/storefront-home.html \
+              | sed -E 's/^(src|href)="//' \
+              | sort -u
+          )
+
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo 'No built /assets references were found in rendered storefront HTML.' >&2
+            exit 1
+          fi
+
+          for asset in "${assets[@]}"; do
+            headers="$(mktemp)"
+            body="$(mktemp)"
+            curl --fail --silent --show-error \
+              --dump-header "$headers" \
+              --output "$body" \
+              "http://127.0.0.1:4173${asset}"
+            content_type="$(awk 'BEGIN{IGNORECASE=1} /^content-type:/ {gsub("\r", ""); print $2; exit}' "$headers")"
+            case "$asset" in
+              *.js)
+                [[ "$content_type" == *javascript* ]] || {
+                  echo "JavaScript asset returned wrong Content-Type: $asset ($content_type)" >&2
+                  exit 1
+                }
+                ;;
+              *.css)
+                [[ "$content_type" == text/css* ]] || {
+                  echo "CSS asset returned wrong Content-Type: $asset ($content_type)" >&2
+                  exit 1
+                }
+                ;;
+            esac
+            rm -f "$headers" "$body"
+          done
 
       - name: Set up browser-test Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
