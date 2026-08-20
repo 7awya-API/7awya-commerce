@@ -43,6 +43,7 @@ jobs:
       github.head_ref == 'platform/garhy-unified-monorepo-2026-08' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    environment: Preview
     timeout-minutes: 55
     env:
       GARHY_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -70,11 +71,11 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${VERCEL_TOKEN:-}" || {
-            echo 'BLOCKED: repository secret VERCEL_TOKEN is missing.' >&2
+            echo 'BLOCKED: repository or Preview-environment secret VERCEL_TOKEN is missing.' >&2
             exit 1
           }
           test -n "${CLOUDFLARE_API_TOKEN:-}" || {
-            echo 'BLOCKED: repository secret CLOUDFLARE_API_TOKEN is missing.' >&2
+            echo 'BLOCKED: repository or Preview-environment secret CLOUDFLARE_API_TOKEN is missing.' >&2
             exit 1
           }
 
