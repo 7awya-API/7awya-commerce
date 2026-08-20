@@ -41,12 +41,6 @@
         "status": "keep"
       },
       {
-        "id": "prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ",
-        "name": "al-ra3d-tech-buraimi",
-        "role": "legacy standalone client-work runtime",
-        "status": "recover-source-before-consolidation"
-      },
-      {
         "id": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
         "name": "mostafa-amira-2026",
         "role": "legacy production rollback anchor for flagship invite",
