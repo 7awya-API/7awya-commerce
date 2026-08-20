@@ -46,7 +46,7 @@ export function LaunchCapabilities() {
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-gold/20 bg-gold/10 text-gold">
                   <Icon className="h-4.5 w-4.5" aria-hidden />
                 </span>
-                <span className="text-[9px] font-black tabular-nums tracking-[0.15em] text-muted-foreground/40">
+                <span className="text-[9px] font-black tabular-nums tracking-[0.15em] text-muted-foreground">
                   0{index + 1}
                 </span>
               </div>
