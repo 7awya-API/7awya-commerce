@@ -109,13 +109,11 @@ async function installVitalsObserver(page: Page) {
             );
           }
         }
-      }).observe(
-        {
-          type: 'event',
-          buffered: true,
-          durationThreshold: 16,
-        } as PerformanceObserverInit & { durationThreshold: number },
-      );
+      }).observe({
+        type: 'event',
+        buffered: true,
+        durationThreshold: 16,
+      } as PerformanceObserverInit & { durationThreshold: number });
     }
   });
 }
