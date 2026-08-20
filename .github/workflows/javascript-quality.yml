@@ -37,13 +37,10 @@ jobs:
 
           echo 'Prettier check failed. Printing the exact canonical diff:' >&2
           npm run format
-          git --no-pager diff -- \
-            'scripts/**/*.mjs' \
-            'services/**/*.mjs' \
-            'tests/**/*.ts' \
-            playwright.config.ts \
-            playwright.storefront.config.ts \
-            eslint.config.cjs
+          git --no-pager diff -- scripts/platform-audit.mjs
+          echo '--- PRETTIER_CANONICAL_PLATFORM_AUDIT_BEGIN ---'
+          cat scripts/platform-audit.mjs
+          echo '--- PRETTIER_CANONICAL_PLATFORM_AUDIT_END ---'
           exit 1
       - name: Run TypeScript checks
         run: npm run typecheck
