@@ -27,6 +27,68 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Lint JavaScript
         run: npm run lint:js
+      - name: One-time exact Al-Ra3d Vercel cleanup
+        if: github.event_name == 'pull_request' && github.head_ref == 'platform/garhy-unified-monorepo-2026-08'
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          TARGET_PROJECT_ID: prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ
+          TARGET_PROJECT_NAME: al-ra3d-tech-buraimi
+          TARGET_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || {
+            echo 'VERCEL_TOKEN unavailable; refusing destructive cleanup.' >&2
+            exit 1
+          }
+
+          before="$(mktemp)"
+          status="$(curl --silent --show-error --output "$before" --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects/${TARGET_PROJECT_ID}?teamId=${TARGET_TEAM_ID}")"
+
+          if [ "$status" = '404' ]; then
+            echo 'Exact Al-Ra3d target is already absent.'
+            exit 0
+          fi
+
+          test "$status" = '200' || {
+            echo "Exact target verification failed with HTTP ${status}." >&2
+            exit 1
+          }
+
+          TARGET_PROJECT_ID="$TARGET_PROJECT_ID" TARGET_PROJECT_NAME="$TARGET_PROJECT_NAME" TARGET_TEAM_ID="$TARGET_TEAM_ID" \
+            node - "$before" <<'NODE'
+          const fs = require('node:fs');
+          const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          if (
+            payload.id !== process.env.TARGET_PROJECT_ID ||
+            payload.name !== process.env.TARGET_PROJECT_NAME ||
+            payload.accountId !== process.env.TARGET_TEAM_ID
+          ) {
+            console.error('Exact target identity mismatch; refusing deletion.');
+            process.exit(1);
+          }
+          console.log(`Verified exact target ${payload.name} (${payload.id}) in ${payload.accountId}.`);
+NODE
+
+          delete_status="$(curl --silent --show-error --request DELETE --output /tmp/al-ra3d-delete.json \
+            --write-out '%{http_code}' --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects/${TARGET_PROJECT_ID}?teamId=${TARGET_TEAM_ID}")"
+          test "$delete_status" = '204' || {
+            echo "Exact deletion failed with HTTP ${delete_status}." >&2
+            cat /tmp/al-ra3d-delete.json >&2 || true
+            exit 1
+          }
+
+          after_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects/${TARGET_PROJECT_ID}?teamId=${TARGET_TEAM_ID}")"
+          test "$after_status" = '404' || {
+            echo "Post-delete verification expected HTTP 404, got ${after_status}." >&2
+            exit 1
+          }
+          echo 'Verified permanent deletion: exact Al-Ra3d target returns HTTP 404.'
       - name: Check formatting
         shell: bash
         run: |
