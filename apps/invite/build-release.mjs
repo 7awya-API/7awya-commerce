@@ -1,3 +1,4 @@
+// Release-candidate trigger only: release assembly logic is intentionally unchanged.
 import { cp, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
