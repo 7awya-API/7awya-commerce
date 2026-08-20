@@ -36,7 +36,11 @@ export function FlyToCart() {
     const animation = particle.animate(
       [
         { transform: `translate3d(${fromX}px, ${fromY}px, 0) scale(1)`, opacity: 1 },
-        { transform: `translate3d(${midX}px, ${midY}px, 0) scale(.9)`, opacity: 1, offset: 0.6 },
+        {
+          transform: `translate3d(${midX}px, ${midY}px, 0) scale(.9)`,
+          opacity: 1,
+          offset: 0.6,
+        },
         { transform: `translate3d(${toX}px, ${toY}px, 0) scale(.4)`, opacity: 0.2 },
       ],
       {
@@ -46,9 +50,7 @@ export function FlyToCart() {
       },
     );
 
-    void animation.finished
-      .catch(() => undefined)
-      .finally(() => particle.remove());
+    void animation.finished.catch(() => undefined).finally(() => particle.remove());
 
     return () => {
       animation.cancel();
