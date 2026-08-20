@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "Garhy-tech/garhy-tech-telegram-n8n",
+  "sourceCommit": "cd8040376d3f48ae515be3016317dbd6f0504146",
+  "migrationPolicy": "byte-for-byte sanitized workflow parity before legacy repository retirement",
+  "files": [
+    {
+      "path": "workflows/topic-registration.json",
+      "sourceGitBlobSha1": "db6d476d60ddc27733edd101c7642cf60eed3971"
+    },
+    {
+      "path": "workflows/telegram-publishing-system.json",
+      "sourceGitBlobSha1": "a0ca9a8167f7880005ff0476c9a8f8477084ad19"
+    }
+  ]
+}
