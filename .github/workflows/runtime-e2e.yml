@@ -1,3 +1,4 @@
+# Release-candidate trigger only: runtime E2E logic is intentionally unchanged.
 name: WordPress runtime E2E
 
 on:
