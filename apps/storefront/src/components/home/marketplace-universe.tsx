@@ -133,7 +133,7 @@ export function MarketplaceUniverse() {
               <p className="mt-4 line-clamp-2 text-xs font-extrabold leading-5 sm:text-[13px]">
                 {copy.universe.labels[key]}
               </p>
-              <span className="absolute bottom-2.5 end-3 text-[9px] font-black tabular-nums text-muted-foreground/45">
+              <span className="absolute bottom-2.5 end-3 text-[9px] font-black tabular-nums text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
             </Link>
