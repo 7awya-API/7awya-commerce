@@ -1,0 +1,89 @@
+name: GARHY retire exact stale historical branches
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/retire-stale-branches-20260820.yml'
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  retire:
+    if: >-
+      github.head_ref == 'ops/retire-stale-branches-20260820' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      SELF_BRANCH: ops/retire-stale-branches-20260820
+      EXPECTED_MAIN_SHA: 9b57368480cdd8800038f1931a412cc3d7790e84
+    steps:
+      - name: Retire exact stale branches and self-delete
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >/tmp/retire-stale.mjs <<'NODE'
+          const { GH_TOKEN, REPOSITORY, SELF_BRANCH, EXPECTED_MAIN_SHA } = process.env;
+          const base = `https://api.github.com/repos/${REPOSITORY}`;
+          const headers = { Authorization: `Bearer ${GH_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+          async function api(path, init = {}) {
+            const r = await fetch(base + path, { ...init, headers: { ...headers, ...(init.headers || {}) } });
+            const text = await r.text();
+            let body = null;
+            if (text) { try { body = JSON.parse(text); } catch { body = text; } }
+            if (!r.ok) throw new Error(`${init.method || 'GET'} ${path} -> ${r.status}: ${JSON.stringify(body)}`);
+            return body;
+          }
+          const targets = new Map([
+            ['chatgpt/experience-media-gtbot','3cb172d9d090ac670cf58cac210085a10ab4acce'],
+            ['chatgpt/gt-brand-refresh-2026-08','56fa8c4be14b1b4a91a7f5d2393524bd988cbe50'],
+            ['chatgpt/phase-03-search-navigation-refresh','d8f366eee6f1a871ce63abde94423c916ef55c58'],
+            ['chatgpt/phase-04-homepage-marquees-categories','ee5f7320b4a509efea3f7fdb8792a9faebc66d99'],
+            ['chatgpt/phase-05-product-card-gallery','6bdd0cbe2fb71a3fc73aba745cbb5f3511a62ae9'],
+            ['chatgpt/phase-06-real-search','3cb172d9d090ac670cf58cac210085a10ab4acce'],
+            ['chatgpt/wp-experience-search-refresh-2026-08','9ebe78dc3a02e818808c04745b0e5f66ad17dfe4'],
+            ['chatgpt/wp-gtbot-2026-08','0e1905ab7c5a2759d6789e7c596c2c9ac6958ab3'],
+            ['chatgpt/wp-search-noon-ux-2026-08','a8f4cbf4d739646ead4ae2ca830636ea3242e947'],
+            ['ops/cloudflare-secret-probe-20260811','733dc3ef654671b5cc75bfb3ede97a92f55099bb'],
+            ['ops/cloudflare-strict-readiness-20260820','4e7f863f8fa288aa5b5d3d478f568d9537011efd'],
+            ['ops/final-release-control-plane-probe-20260820','e46b0a39f8c28e27ecc0e8fbe1aa24fa7edc9fc8'],
+            ['preview/gt-marketplace-qa-2026-08','853897b1d5cffbfff0313fd6c8d75ad3d2cc9c76'],
+            ['preview/gt-marketplace-qa-live-2026-08-15','fe9c1b8f7993f215ccc2e8b901da45e6a4109640'],
+          ]);
+
+          const main = await api('/branches/main');
+          if (main.commit.sha !== EXPECTED_MAIN_SHA) throw new Error(`main moved: ${main.commit.sha}`);
+          const openPrs = await api('/pulls?state=open&per_page=100');
+          for (const pr of openPrs) {
+            if (targets.has(pr.head?.ref)) throw new Error(`target branch still has open PR #${pr.number}: ${pr.head.ref}`);
+          }
+
+          for (const [name, expectedSha] of targets) {
+            const refPath = name.split('/').map(encodeURIComponent).join('/');
+            const branch = await api(`/branches/${refPath}`);
+            if (branch.commit.sha !== expectedSha) throw new Error(`branch moved: ${name} expected=${expectedSha} actual=${branch.commit.sha}`);
+          }
+
+          for (const [name, expectedSha] of targets) {
+            const refPath = name.split('/').map(encodeURIComponent).join('/');
+            await api(`/git/refs/heads/${refPath}`, { method: 'DELETE' });
+            console.log(`RETIRED=${name}:${expectedSha}`);
+          }
+
+          const remaining = await api('/branches?per_page=100');
+          for (const name of targets.keys()) {
+            if (remaining.some(b => b.name === name)) throw new Error(`deletion did not converge: ${name}`);
+          }
+          console.log(`RETIRED_COUNT=${targets.size}`);
+          console.log(`MAIN_SHA=${EXPECTED_MAIN_SHA}`);
+
+          const selfPath = SELF_BRANCH.split('/').map(encodeURIComponent).join('/');
+          await api(`/git/refs/heads/${selfPath}`, { method: 'DELETE' });
+          console.log(`SELF_DELETED=${SELF_BRANCH}`);
+          NODE
+          node /tmp/retire-stale.mjs
