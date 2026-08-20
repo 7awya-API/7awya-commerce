@@ -7,6 +7,7 @@ export function WhatsAppFloat() {
   const href = `https://wa.me/${PHONE}?text=${encodeURIComponent(MESSAGE)}`;
   return (
     <a
+      data-whatsapp-float="true"
       href={href}
       target="_blank"
       rel="noopener noreferrer"
