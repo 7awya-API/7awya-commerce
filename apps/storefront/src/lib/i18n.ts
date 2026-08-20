@@ -59,10 +59,12 @@ if (!i18n.isInitialized) {
       en: { translation: en },
       ...marketResources,
     },
-    // SSR and the first client render must be identical. Start in English and
-    // apply the stored/browser/market locale only after hydration.
-    fallbackLng: "en",
-    lng: "en",
+    // The commerce provider's deterministic first market is Saudi Arabia, so
+    // SSR and the first client render must use the same Saudi Arabic locale.
+    // Persisted market changes are applied after hydration without making the
+    // default route paint in a contradictory language/direction first.
+    fallbackLng: "ar-SA",
+    lng: "ar-SA",
     supportedLngs: [...SUPPORTED_STOREFRONT_LOCALES],
     interpolation: { escapeValue: false },
     initAsync: false,
@@ -73,7 +75,7 @@ export default i18n;
 
 export function resolveSupportedLocale(value?: string | null): string {
   const normalized = value?.trim();
-  if (!normalized) return "en";
+  if (!normalized) return "ar-SA";
 
   const exact = SUPPORTED_STOREFRONT_LOCALES.find(
     (locale) => locale.toLowerCase() === normalized.toLowerCase(),
@@ -89,7 +91,7 @@ export function resolveSupportedLocale(value?: string | null): string {
   if (lower.startsWith("ja")) return "ja-JP";
   if (lower.startsWith("ms")) return "ms-MY";
   if (lower.startsWith("en")) return "en";
-  return "en";
+  return "ar-SA";
 }
 
 export const RTL_LANGS = ["ar"];
