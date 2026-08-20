@@ -80,3 +80,37 @@ test("storefront ignore rules contain no accidental duplicates", async () => {
 
   assert.deepEqual([...duplicates], [], `duplicate .gitignore rules: ${[...duplicates].join(", ")}`);
 });
+
+test("GARHY project registry exposes only canonical work under garhy.ai", async () => {
+  const [registry, showcase, inventoryRaw] = await Promise.all([
+    read("src/lib/platform-projects.ts"),
+    read("src/components/home/projects-showcase.tsx"),
+    read("../../infrastructure/platform/resource-inventory.json"),
+  ]);
+  const inventory = JSON.parse(inventoryRaw);
+
+  assert.equal(inventory.canonicalDomain, "garhy.ai");
+  assert.equal(inventory.canonicalRepository, "Garhy-tech/gt-marketplace-wordpress");
+  assert.equal(inventory.publicUrlPolicy.temporaryProviderAliasesPublic, false);
+
+  for (const slug of [
+    "gt-marketplace",
+    "mostafa-amira-2026",
+    "al-ra3d-tech-buraimi",
+    "garhy-telegram-automation",
+  ]) {
+    assert.match(registry, new RegExp(`slug: ["']${slug}["']`));
+  }
+
+  assert.equal((registry.match(/\bslug:\s*"/g) ?? []).length, 4);
+  assert.doesNotMatch(registry, /https?:\/\/[^"']*vercel\.app/i);
+  assert.doesNotMatch(showcase, /https?:\/\/[^"']*vercel\.app/i);
+
+  for (const infrastructureName of [
+    "garhy-invite-v2-preview",
+    "garhy-invite-rewrite-qa",
+    "garhy-invite-v2-schema-probe",
+  ]) {
+    assert.doesNotMatch(registry, new RegExp(`slug: ["']${infrastructureName}["']`));
+  }
+});
