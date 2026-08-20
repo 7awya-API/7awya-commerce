@@ -1,3 +1,4 @@
+// Release-candidate marker: no storefront behavior change.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   HeadContent,
