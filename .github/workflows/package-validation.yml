@@ -179,7 +179,7 @@ jobs:
             console.error('BLOCKED: GT-Marketplace Supabase evidence is not fresh and fully green.');
             process.exit(1);
           }
-NODE
+          NODE
 
       - name: Audit Cloudflare DNS TLS and mail control plane
         run: node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-evidence.json
@@ -235,7 +235,7 @@ NODE
             process.exit(1);
           }
           fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-NODE
+          NODE
 
       - name: Upload final release evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
