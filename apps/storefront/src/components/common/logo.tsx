@@ -18,7 +18,7 @@ export function Logo({ className = "" }: { className?: string }) {
         decoding="async"
       />
 
-      <span className="hidden min-w-0 leading-none min-[390px]:block">
+      <span className="hidden min-w-0 leading-none min-[430px]:block">
         <span className="block whitespace-nowrap font-display text-[15px] font-extrabold tracking-[-0.03em] sm:text-base">
           <span className="text-foreground">GARHY</span>
           <span className="ms-1.5 text-gold">TECH</span>
