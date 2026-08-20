@@ -30,7 +30,7 @@ export function SiteFooter() {
               <span className="block font-display text-lg font-black tracking-[-0.03em] text-white">
                 GARHY <span className="text-amber-300">TECH</span>
               </span>
-              <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-white/45">
+              <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-white/65">
                 GT Marketplace
               </span>
             </span>
@@ -84,7 +84,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-[11px] font-medium text-white/45 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-[11px] font-medium text-white/65 sm:flex-row sm:px-6 lg:px-8">
           <span suppressHydrationWarning>
             © {year} GARHY TECH. {t("footer.rights")}.
           </span>
