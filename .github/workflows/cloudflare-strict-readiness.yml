@@ -1,4 +1,4 @@
-name: GARHY production domain bootstrap
+name: GARHY guarded production cutover
 
 on:
   pull_request:
@@ -9,143 +9,284 @@ permissions:
   contents: read
 
 jobs:
-  bootstrap:
+  cutover:
     if: >-
+      github.event.pull_request.number == 36 &&
       github.head_ref == 'ops/cloudflare-strict-readiness-20260820' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       GARHY_ZONE: garhy.ai
+      GARHY_CF_ZONE_ID: 4b4760cde975ae2d078a0b1bd0804df6
       GARHY_VERCEL_PROJECT_ID: prj_F4A5JOuIRx8b4wpezcnrayTE03jB
       GARHY_VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+      GARHY_RELEASE_HEAD_SHA: 9b57368480cdd8800038f1931a412cc3d7790e84
+      GARHY_RELEASE_MERGE_SHA: 2918077a83531efd13fe78f19e8c398977b4e439
+      GARHY_DEPLOYMENT_ID: dpl_6qemjuoqzBbn3abHxZBJMgctEf1a
+      GARHY_APEX_IP_1: 216.198.79.1
+      GARHY_APEX_IP_2: 64.29.17.1
+      GARHY_WWW_CNAME: 535f7977a8e0fde3.vercel-dns-017.com
     steps:
-      - name: Require control-plane credentials
+      - name: Guard exact release and credentials
         shell: bash
         run: |
           set -euo pipefail
-          test -n "${CLOUDFLARE_API_TOKEN:-}" || { echo 'BLOCKED: CLOUDFLARE_API_TOKEN missing' >&2; exit 1; }
-          test -n "${VERCEL_TOKEN:-}" || { echo 'BLOCKED: VERCEL_TOKEN missing' >&2; exit 1; }
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || exit 1
+          test -n "${VERCEL_TOKEN:-}" || exit 1
+          test "${{ github.event.pull_request.base.sha }}" = "$GARHY_RELEASE_HEAD_SHA" || {
+            echo 'Release base SHA drifted; refusing cutover.' >&2
+            exit 1
+          }
 
-      - name: Snapshot current Cloudflare web and mail surface
+      - name: Execute guarded cutover with rollback
         shell: bash
         run: |
           set -euo pipefail
-          node <<'NODE'
-          const token = process.env.CLOUDFLARE_API_TOKEN;
-          const zoneName = process.env.GARHY_ZONE;
-          async function api(path) {
+          cat > /tmp/cutover.mjs <<'NODE'
+          import crypto from 'node:crypto';
+          import { setTimeout as sleep } from 'node:timers/promises';
+
+          const env = process.env;
+          const cfToken = env.CLOUDFLARE_API_TOKEN;
+          const vercelToken = env.VERCEL_TOKEN;
+          const zoneName = env.GARHY_ZONE;
+          const zoneId = env.GARHY_CF_ZONE_ID;
+          const projectId = env.GARHY_VERCEL_PROJECT_ID;
+          const teamId = env.GARHY_VERCEL_TEAM_ID;
+          const deploymentId = env.GARHY_DEPLOYMENT_ID;
+          const expectedMergeSha = env.GARHY_RELEASE_MERGE_SHA;
+          const apexIps = [env.GARHY_APEX_IP_1, env.GARHY_APEX_IP_2];
+          const wwwCname = env.GARHY_WWW_CNAME;
+
+          async function cf(path, options = {}) {
             const r = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-            const p = await r.json();
-            if (!r.ok || p.success !== true) throw new Error(`Cloudflare HTTP ${r.status}: ${path}`);
-            return p.result;
-          }
-          const zones = await api(`/zones?name=${encodeURIComponent(zoneName)}&per_page=50`);
-          if (zones.length !== 1) throw new Error(`Expected one ${zoneName} zone, got ${zones.length}`);
-          const zone = zones[0];
-          const records = await api(`/zones/${zone.id}/dns_records?per_page=500`);
-          const web = records
-            .filter((r) => r.name === zoneName || r.name === `www.${zoneName}`)
-            .filter((r) => ['A','AAAA','CNAME'].includes(r.type))
-            .map(({ id, type, name, content, proxied }) => ({ id, type, name, content, proxied }));
-          const mx = records.filter((r) => r.type === 'MX');
-          const txt = records.filter((r) => r.type === 'TXT');
-          const spf = txt.filter((r) => r.name === zoneName && String(r.content).toLowerCase().includes('v=spf1'));
-          const dmarc = txt.filter((r) => r.name === `_dmarc.${zoneName}` && String(r.content).toLowerCase().includes('v=dmarc1'));
-          const dkim = records.filter((r) => r.name.includes('._domainkey.') && ['TXT','CNAME'].includes(r.type));
-          console.log(JSON.stringify({
-            zone: { id: zone.id, name: zone.name, status: zone.status },
-            web,
-            mail: { mx: mx.length, spf: spf.length, dmarc: dmarc.length, dkim: dkim.length },
-          }, null, 2));
-          if (!mx.length || !spf.length || !dmarc.length || !dkim.length) {
-            throw new Error('Mail-preservation baseline is incomplete; refusing domain bootstrap.');
-          }
-          NODE
-
-      - name: Register canonical domains on exact Vercel project
-        shell: bash
-        run: |
-          set -euo pipefail
-          node <<'NODE'
-          const token = process.env.VERCEL_TOKEN;
-          const team = process.env.GARHY_VERCEL_TEAM_ID;
-          const project = process.env.GARHY_VERCEL_PROJECT_ID;
-          async function request(path, options = {}) {
-            const r = await fetch(`https://api.vercel.com${path}`, {
               ...options,
               headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${cfToken}`,
                 ...(options.body ? { 'Content-Type': 'application/json' } : {}),
               },
             });
             const text = await r.text();
-            let data = null;
-            if (text) {
-              try { data = JSON.parse(text); } catch { data = { raw: text }; }
+            let p = null;
+            if (text) { try { p = JSON.parse(text); } catch { p = { raw: text }; } }
+            if (!r.ok || p?.success !== true) {
+              throw new Error(`Cloudflare HTTP ${r.status}: ${path} ${JSON.stringify(p)}`);
             }
-            return { r, data };
+            return p.result;
           }
-          async function ensure(name, redirect = null) {
-            const get = await request(`/v9/projects/${project}/domains/${encodeURIComponent(name)}?teamId=${encodeURIComponent(team)}`);
-            if (get.r.status === 404) {
-              const body = redirect
-                ? { name, redirect, redirectStatusCode: 308 }
-                : { name };
-              const add = await request(`/v10/projects/${project}/domains?teamId=${encodeURIComponent(team)}`, {
-                method: 'POST',
-                body: JSON.stringify(body),
-              });
-              if (!add.r.ok) throw new Error(`Unable to add ${name}: HTTP ${add.r.status} ${JSON.stringify(add.data)}`);
-              console.log(`VERCEL_DOMAIN_ADDED name=${name} verified=${Boolean(add.data?.verified)}`);
-              return;
-            }
-            if (!get.r.ok) throw new Error(`Unable to inspect ${name}: HTTP ${get.r.status} ${JSON.stringify(get.data)}`);
-            if (get.data?.projectId && get.data.projectId !== project) throw new Error(`${name} belongs to unexpected project ${get.data.projectId}`);
-            console.log(`VERCEL_DOMAIN_PRESENT name=${name} verified=${Boolean(get.data?.verified)}`);
-          }
-          await ensure('garhy.ai');
-          await ensure('www.garhy.ai', 'garhy.ai');
-          NODE
 
-      - name: Inspect Vercel verification and recommended DNS
-        shell: bash
-        run: |
-          set -euo pipefail
-          node <<'NODE'
-          const token = process.env.VERCEL_TOKEN;
-          const team = process.env.GARHY_VERCEL_TEAM_ID;
-          const project = process.env.GARHY_VERCEL_PROJECT_ID;
-          async function get(path) {
+          async function vercel(path, options = {}) {
             const r = await fetch(`https://api.vercel.com${path}`, {
-              headers: { Authorization: `Bearer ${token}` },
+              ...options,
+              headers: {
+                Authorization: `Bearer ${vercelToken}`,
+                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+              },
             });
             const text = await r.text();
-            let data = null;
-            if (text) { try { data = JSON.parse(text); } catch { data = { raw: text }; } }
-            if (!r.ok) throw new Error(`Vercel HTTP ${r.status}: ${path} ${JSON.stringify(data)}`);
-            return data;
+            let p = null;
+            if (text) { try { p = JSON.parse(text); } catch { p = { raw: text }; } }
+            if (!r.ok) throw new Error(`Vercel HTTP ${r.status}: ${path} ${JSON.stringify(p)}`);
+            return p;
           }
-          for (const name of ['garhy.ai', 'www.garhy.ai']) {
-            const domain = await get(`/v9/projects/${project}/domains/${encodeURIComponent(name)}?teamId=${encodeURIComponent(team)}`);
-            const config = await get(`/v6/domains/${encodeURIComponent(name)}/config?projectIdOrName=${encodeURIComponent(project)}&teamId=${encodeURIComponent(team)}`);
-            console.log(JSON.stringify({
-              name,
-              verified: Boolean(domain?.verified),
-              redirect: domain?.redirect || null,
-              redirectStatusCode: domain?.redirectStatusCode || null,
-              verification: domain?.verification || [],
-              config: {
-                configuredBy: config?.configuredBy || null,
-                misconfigured: Boolean(config?.misconfigured),
-                recommendedIPv4: config?.recommendedIPv4 || [],
-                recommendedCNAME: config?.recommendedCNAME || [],
-                acceptedChallenges: config?.acceptedChallenges || [],
-              },
-            }, null, 2));
+
+          function canonical(records) {
+            return records
+              .map(({ type, name, content, priority, proxied, ttl }) => ({
+                type, name, content, priority: priority ?? null, proxied: Boolean(proxied), ttl,
+              }))
+              .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+          }
+
+          function hash(value) {
+            return crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+          }
+
+          async function allRecords() {
+            return cf(`/zones/${zoneId}/dns_records?per_page=500`);
+          }
+
+          const settingsBefore = {};
+          const originalWeb = [];
+          let nonWebHashBefore = null;
+          let cutoverStarted = false;
+
+          async function restore() {
+            if (!cutoverStarted) return;
+            console.error('ROLLBACK_START');
+            try {
+              const records = await allRecords();
+              for (const r of records.filter((r) =>
+                (r.name === zoneName || r.name === `www.${zoneName}`) &&
+                ['A','AAAA','CNAME'].includes(r.type))) {
+                await cf(`/zones/${zoneId}/dns_records/${r.id}`, { method: 'DELETE' });
+              }
+              for (const r of originalWeb) {
+                await cf(`/zones/${zoneId}/dns_records`, {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    type: r.type,
+                    name: r.name,
+                    content: r.content,
+                    proxied: Boolean(r.proxied),
+                    ttl: r.proxied ? 1 : (r.ttl || 300),
+                  }),
+                });
+              }
+              for (const [id, value] of Object.entries(settingsBefore)) {
+                await cf(`/zones/${zoneId}/settings/${id}`, {
+                  method: 'PATCH', body: JSON.stringify({ value }),
+                });
+              }
+              console.error('ROLLBACK_COMPLETE');
+            } catch (error) {
+              console.error(`ROLLBACK_FAILED ${error.message}`);
+            }
+          }
+
+          try {
+            const dep = await vercel(`/v13/deployments/${deploymentId}?teamId=${encodeURIComponent(teamId)}`);
+            if ((dep?.id || dep?.uid) !== deploymentId) throw new Error('Deployment identity mismatch');
+            if (dep?.name !== 'gt-marketplace') throw new Error(`Unexpected deployment name ${dep?.name}`);
+            if ((dep?.readyState || dep?.state) !== 'READY') throw new Error('Deployment is not READY');
+            if (dep?.meta?.githubCommitSha !== expectedMergeSha) {
+              throw new Error(`Deployment SHA mismatch ${dep?.meta?.githubCommitSha}`);
+            }
+
+            for (const name of [zoneName, `www.${zoneName}`]) {
+              const d = await vercel(`/v9/projects/${projectId}/domains/${encodeURIComponent(name)}?teamId=${encodeURIComponent(teamId)}`);
+              if (!d?.verified || d?.projectId !== projectId) throw new Error(`${name} not verified on exact project`);
+              if (name.startsWith('www.') && (d.redirect !== zoneName || Number(d.redirectStatusCode) !== 308)) {
+                throw new Error('www redirect contract mismatch');
+              }
+            }
+
+            const before = await allRecords();
+            const webSelector = (r) =>
+              (r.name === zoneName || r.name === `www.${zoneName}`) &&
+              ['A','AAAA','CNAME'].includes(r.type);
+            originalWeb.push(...before.filter(webSelector).map((r) => ({
+              type: r.type, name: r.name, content: r.content, proxied: r.proxied, ttl: r.ttl,
+            })));
+            if (originalWeb.length !== 2 || !originalWeb.every((r) => r.type === 'AAAA' && r.content === '100::' && r.proxied)) {
+              throw new Error(`Unexpected pre-cutover web DNS: ${JSON.stringify(originalWeb)}`);
+            }
+            const nonWebBefore = canonical(before.filter((r) => !webSelector(r)));
+            nonWebHashBefore = hash(nonWebBefore);
+            const mx = before.filter((r) => r.type === 'MX');
+            const txt = before.filter((r) => r.type === 'TXT');
+            const spf = txt.filter((r) => r.name === zoneName && String(r.content).toLowerCase().includes('v=spf1'));
+            const dmarc = txt.filter((r) => r.name === `_dmarc.${zoneName}` && String(r.content).toLowerCase().includes('v=dmarc1'));
+            const dkim = before.filter((r) => r.name.includes('._domainkey.') && ['TXT','CNAME'].includes(r.type));
+            if (!mx.length || !spf.length || !dmarc.length || !dkim.length) throw new Error('Mail baseline incomplete');
+
+            const settings = await cf(`/zones/${zoneId}/settings`);
+            const map = new Map(settings.map((s) => [s.id, s.value]));
+            for (const id of ['ssl','always_use_https','min_tls_version']) settingsBefore[id] = map.get(id);
+            if (map.get('tls_1_3') !== 'on') throw new Error('TLS 1.3 unexpectedly disabled');
+
+            console.log(`PRE_CUTOVER mailHash=${nonWebHashBefore} ssl=${settingsBefore.ssl}`);
+
+            const promote = await fetch(
+              `https://api.vercel.com/v10/projects/${projectId}/promote/${deploymentId}?teamId=${encodeURIComponent(teamId)}`,
+              { method: 'POST', headers: { Authorization: `Bearer ${vercelToken}` } },
+            );
+            if (!promote.ok) throw new Error(`Vercel promote failed HTTP ${promote.status}: ${await promote.text()}`);
+            console.log(`VERCEL_PROMOTE=PASS deployment=${deploymentId}`);
+            cutoverStarted = true;
+
+            const current = await allRecords();
+            for (const r of current.filter(webSelector)) {
+              await cf(`/zones/${zoneId}/dns_records/${r.id}`, { method: 'DELETE' });
+            }
+            for (const ip of apexIps) {
+              await cf(`/zones/${zoneId}/dns_records`, {
+                method: 'POST',
+                body: JSON.stringify({ type: 'A', name: zoneName, content: ip, ttl: 60, proxied: false }),
+              });
+            }
+            await cf(`/zones/${zoneId}/dns_records`, {
+              method: 'POST',
+              body: JSON.stringify({ type: 'CNAME', name: `www.${zoneName}`, content: wwwCname, ttl: 60, proxied: false }),
+            });
+            console.log('DNS_STAGE=DNS_ONLY');
+
+            let configured = false;
+            for (let i = 0; i < 40; i++) {
+              const configs = await Promise.all([zoneName, `www.${zoneName}`].map((name) =>
+                vercel(`/v6/domains/${encodeURIComponent(name)}/config?projectIdOrName=${encodeURIComponent(projectId)}&teamId=${encodeURIComponent(teamId)}`),
+              ));
+              if (configs.every((c) => c?.misconfigured === false)) {
+                configured = true;
+                break;
+              }
+              await sleep(7500);
+            }
+            if (!configured) throw new Error('Vercel domain configuration did not converge');
+            console.log('VERCEL_DOMAIN_CONFIG=PASS');
+
+            async function fetchStatus(url, options = {}) {
+              const r = await fetch(url, { redirect: 'manual', ...options });
+              return { status: r.status, location: r.headers.get('location'), text: await r.text() };
+            }
+
+            const apexDnsOnly = await fetchStatus(`https://${zoneName}/`);
+            if (apexDnsOnly.status !== 200) throw new Error(`DNS-only apex returned ${apexDnsOnly.status}`);
+            const wwwDnsOnly = await fetchStatus(`https://www.${zoneName}/`);
+            if (![301,302,307,308].includes(wwwDnsOnly.status) || !String(wwwDnsOnly.location).startsWith(`https://${zoneName}`)) {
+              throw new Error(`DNS-only www redirect invalid ${wwwDnsOnly.status} ${wwwDnsOnly.location}`);
+            }
+            console.log('ORIGIN_CERT_AND_HTTP=PASS');
+
+            const staged = await allRecords();
+            for (const r of staged.filter(webSelector)) {
+              await cf(`/zones/${zoneId}/dns_records/${r.id}`, {
+                method: 'PATCH', body: JSON.stringify({ proxied: true }),
+              });
+            }
+            await cf(`/zones/${zoneId}/settings/ssl`, { method: 'PATCH', body: JSON.stringify({ value: 'strict' }) });
+            await cf(`/zones/${zoneId}/settings/always_use_https`, { method: 'PATCH', body: JSON.stringify({ value: 'on' }) });
+            await cf(`/zones/${zoneId}/settings/min_tls_version`, { method: 'PATCH', body: JSON.stringify({ value: '1.2' }) });
+            console.log('CLOUDFLARE_EDGE_HARDENING=PASS');
+
+            await sleep(10000);
+            const routes = ['/', '/catalog', '/search', '/cart', '/account', '/work', '/invite', '/invite/mostafa-amira-2026'];
+            for (let iteration = 1; iteration <= 20; iteration++) {
+              for (const route of routes) {
+                const r = await fetch(`https://${zoneName}${route}`, { redirect: 'follow' });
+                if (r.status < 200 || r.status >= 400) throw new Error(`Burn-in route ${route} returned ${r.status}`);
+                const robots = r.headers.get('x-robots-tag') || '';
+                if (/noindex|nofollow|noarchive/i.test(robots)) throw new Error(`Production route ${route} has X-Robots-Tag=${robots}`);
+                await r.arrayBuffer();
+              }
+              const redirect = await fetch(`https://www.${zoneName}/`, { redirect: 'manual' });
+              if (![301,302,307,308].includes(redirect.status) || !String(redirect.headers.get('location')).startsWith(`https://${zoneName}`)) {
+                throw new Error(`www redirect failed during burn-in: ${redirect.status}`);
+              }
+              if (iteration < 20) await sleep(15000);
+            }
+            console.log('PRODUCTION_BURN_IN=PASS iterations=20');
+
+            const after = await allRecords();
+            const nonWebAfter = canonical(after.filter((r) => !webSelector(r)));
+            const nonWebHashAfter = hash(nonWebAfter);
+            if (nonWebHashAfter !== nonWebHashBefore) {
+              throw new Error(`Non-web DNS drift detected before=${nonWebHashBefore} after=${nonWebHashAfter}`);
+            }
+            const postSettings = new Map((await cf(`/zones/${zoneId}/settings`)).map((s) => [s.id, s.value]));
+            if (postSettings.get('ssl') !== 'strict') throw new Error('SSL is not strict after cutover');
+            if (postSettings.get('always_use_https') !== 'on') throw new Error('Always Use HTTPS is not on');
+            if (!['1.2','1.3'].includes(postSettings.get('min_tls_version'))) throw new Error('Minimum TLS is below 1.2');
+            if (postSettings.get('tls_1_3') !== 'on') throw new Error('TLS 1.3 is off');
+
+            console.log(`GARHY_PRODUCTION_CUTOVER=PASS mailHash=${nonWebHashAfter} deployment=${deploymentId}`);
+          } catch (error) {
+            console.error(`CUTOVER_FAIL ${error.stack || error.message}`);
+            await restore();
+            process.exitCode = 1;
           }
           NODE
+          node /tmp/cutover.mjs
