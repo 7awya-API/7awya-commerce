@@ -4,6 +4,7 @@ import { Categories } from "@/components/home/categories";
 import { Hero } from "@/components/home/hero";
 import { LaunchCapabilities } from "@/components/home/launch-capabilities";
 import { MarketplaceUniverse } from "@/components/home/marketplace-universe";
+import { ProjectsShowcase } from "@/components/home/projects-showcase";
 import { TrustSection } from "@/components/home/trust-section";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -41,6 +42,7 @@ function HomePage() {
       <main className="min-h-screen bg-background">
         <Hero />
         <LaunchCapabilities />
+        <ProjectsShowcase />
         <MarketplaceUniverse />
         <Categories categories={categories} />
 
