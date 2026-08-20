@@ -4,6 +4,7 @@ import { stat } from "node:fs/promises";
 import { createServer, get as httpGet, request as httpRequest } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGzip } from "node:zlib";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const storefrontRoot = path.resolve(scriptDirectory, "..");
@@ -38,6 +39,32 @@ function isInsidePublicRoot(candidate) {
   return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
 }
 
+function acceptsGzip(req) {
+  return /(?:^|,)\s*gzip\s*(?:;|,|$)/i.test(String(req.headers["accept-encoding"] || ""));
+}
+
+function isCompressible(contentType) {
+  const value = String(contentType || "").toLowerCase();
+  return (
+    value.startsWith("text/") ||
+    value.includes("javascript") ||
+    value.includes("application/json") ||
+    value.includes("image/svg+xml")
+  );
+}
+
+function withVaryAcceptEncoding(headers) {
+  const current = String(headers.vary || "");
+  const vary = current
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (!vary.some((item) => item.toLowerCase() === "accept-encoding")) {
+    vary.push("Accept-Encoding");
+  }
+  return vary.join(", ");
+}
+
 async function resolveStaticFile(requestUrl) {
   let pathname;
   try {
@@ -69,8 +96,25 @@ function proxyToNitro(req, res) {
       headers,
     },
     (upstreamResponse) => {
-      res.writeHead(upstreamResponse.statusCode || 502, upstreamResponse.headers);
-      upstreamResponse.pipe(res);
+      const responseHeaders = { ...upstreamResponse.headers };
+      const contentType = responseHeaders["content-type"];
+      const canCompress =
+        req.method !== "HEAD" &&
+        acceptsGzip(req) &&
+        !responseHeaders["content-encoding"] &&
+        isCompressible(contentType);
+
+      if (!canCompress) {
+        res.writeHead(upstreamResponse.statusCode || 502, responseHeaders);
+        upstreamResponse.pipe(res);
+        return;
+      }
+
+      delete responseHeaders["content-length"];
+      responseHeaders["content-encoding"] = "gzip";
+      responseHeaders.vary = withVaryAcceptEncoding(responseHeaders);
+      res.writeHead(upstreamResponse.statusCode || 502, responseHeaders);
+      upstreamResponse.pipe(createGzip({ level: 6 })).pipe(res);
     },
   );
 
@@ -135,18 +179,32 @@ const server = createServer(async (req, res) => {
   }
 
   const contentType = mimeTypes.get(path.extname(staticFile.candidate).toLowerCase());
-  res.writeHead(200, {
+  const canCompress = req.method !== "HEAD" && acceptsGzip(req) && isCompressible(contentType);
+  const headers = {
     ...(contentType ? { "content-type": contentType } : {}),
-    "content-length": staticFile.metadata.size,
     "cache-control": "no-store",
-  });
+  };
+
+  if (canCompress) {
+    headers["content-encoding"] = "gzip";
+    headers.vary = "Accept-Encoding";
+  } else {
+    headers["content-length"] = staticFile.metadata.size;
+  }
+
+  res.writeHead(200, headers);
 
   if (req.method === "HEAD") {
     res.end();
     return;
   }
 
-  createReadStream(staticFile.candidate).pipe(res);
+  const stream = createReadStream(staticFile.candidate);
+  if (canCompress) {
+    stream.pipe(createGzip({ level: 6 })).pipe(res);
+  } else {
+    stream.pipe(res);
+  }
 });
 
 await new Promise((resolve, reject) => {
