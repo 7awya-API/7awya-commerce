@@ -65,9 +65,7 @@ async function fetchRuns() {
 }
 
 function latestRunByName(runs, name) {
-  return runs
-    .filter((run) => run.name === name)
-    .sort((left, right) => right.id - left.id)[0];
+  return runs.filter((run) => run.name === name).sort((left, right) => right.id - left.id)[0];
 }
 
 while (Date.now() < deadline) {
@@ -90,9 +88,7 @@ while (Date.now() < deadline) {
 
   const failed = workflows.filter(
     (workflow) =>
-      workflow.status === 'completed' &&
-      workflow.conclusion &&
-      workflow.conclusion !== 'success',
+      workflow.status === 'completed' && workflow.conclusion && workflow.conclusion !== 'success',
   );
   if (failed.length) {
     await writeFile(
@@ -109,9 +105,7 @@ while (Date.now() < deadline) {
 
   const green = workflows.every(
     (workflow) =>
-      workflow.present &&
-      workflow.status === 'completed' &&
-      workflow.conclusion === 'success',
+      workflow.present && workflow.status === 'completed' && workflow.conclusion === 'success',
   );
   if (green) {
     const evidence = {
@@ -131,9 +125,7 @@ while (Date.now() < deadline) {
   const pending = workflows
     .filter(
       (workflow) =>
-        !workflow.present ||
-        workflow.status !== 'completed' ||
-        workflow.conclusion !== 'success',
+        !workflow.present || workflow.status !== 'completed' || workflow.conclusion !== 'success',
     )
     .map((workflow) => `${workflow.name}:${workflow.status}`);
   console.log(`GARHY_RELEASE_GATE=WAIT ${pending.join(' | ')}`);
