@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-08-20T10:37:43.056163Z",
+  "projectRef": "mtbnoqqfhpplpgzzgnth",
+  "projectName": "GT-Marketplace",
+  "status": "ACTIVE_HEALTHY",
+  "postgresVersion": "17.6",
+  "sqlReachable": true,
+  "schemaAudit": {
+    "pass": true,
+    "publicApplicationTables": 0,
+    "publicViews": 0,
+    "integrationTables": 5,
+    "integrationAnonUsage": false,
+    "integrationAuthenticatedUsage": false,
+    "integrationServiceRoleOnly": true,
+    "legacyMarketplaceTables": 15,
+    "legacyMarketplaceAnonUsage": false,
+    "legacyMarketplaceAuthenticatedUsage": false,
+    "legacyMarketplaceServiceRoleOnly": true,
+    "legacyMarketplaceForceRls": true,
+    "storageBuckets": 0,
+    "publicSecurityDefinerFunctions": 1,
+    "publicSecurityDefinerFunction": {
+      "name": "gt_marketplace_ingest_webhook",
+      "executableBy": ["service_role"],
+      "fixedSearchPath": "pg_catalog, integration"
+    },
+    "latestMigration": {
+      "version": "20260802161040",
+      "name": "enforce_webhook_idempotency_integrity"
+    },
+    "noProductionMigrationInThisReleaseCandidate": true
+  },
+  "securityAudit": {
+    "pass": true,
+    "securityAdvisorLintCount": 0,
+    "anonOrAuthenticatedUsageOnPrivateSchemas": false,
+    "browserServiceRoleExposure": false,
+    "notes": [
+      "The public schema contains no application tables or views.",
+      "The only public SECURITY DEFINER RPC is service_role-only and uses a fixed search_path.",
+      "Private integration and legacy_marketplace schemas deny USAGE to anon and authenticated roles.",
+      "Supabase Storage has no configured buckets in this project."
+    ]
+  },
+  "performanceAudit": {
+    "pass": true,
+    "blockingFindings": 0,
+    "informationalOnly": true,
+    "note": "Advisor reports unused-index INFO findings in private integration/legacy_marketplace schemas; no indexes were removed during release because low or absent traffic is not proof that they are unnecessary."
+  },
+  "auditMode": "read-only",
+  "dataMutationPerformed": false
+}
