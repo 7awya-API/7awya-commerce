@@ -42,9 +42,6 @@ test("preview caching stays disabled from build through browser and CDN", async 
     read("package.json"),
   ]);
 
-  // Origin policy: all three layers are explicitly told not to cache. Vercel
-  // consumes Vercel-CDN-Cache-Control internally, so it is intentionally not
-  // required to be echoed back to the browser by the runtime verification.
   assert.match(securityHeaders, /headers\.set\("Cache-Control", "no-store"\)/);
   assert.match(securityHeaders, /headers\.set\("CDN-Cache-Control", "no-store"\)/);
   assert.match(securityHeaders, /headers\.set\("Vercel-CDN-Cache-Control", "no-store"\)/);
@@ -81,7 +78,7 @@ test("storefront ignore rules contain no accidental duplicates", async () => {
   assert.deepEqual([...duplicates], [], `duplicate .gitignore rules: ${[...duplicates].join(", ")}`);
 });
 
-test("GARHY project registry exposes only canonical work under garhy.ai", async () => {
+test("GARHY project registry exposes only approved GT, GARHY TECH, and GARHY INVITE work", async () => {
   const [registry, showcase, inventoryRaw] = await Promise.all([
     read("src/lib/platform-projects.ts"),
     read("src/components/home/projects-showcase.tsx"),
@@ -93,18 +90,14 @@ test("GARHY project registry exposes only canonical work under garhy.ai", async 
   assert.equal(inventory.canonicalRepository, "Garhy-tech/gt-marketplace-wordpress");
   assert.equal(inventory.publicUrlPolicy.temporaryProviderAliasesPublic, false);
 
-  for (const slug of [
-    "gt-marketplace",
-    "mostafa-amira-2026",
-    "al-ra3d-tech-buraimi",
-    "garhy-telegram-automation",
-  ]) {
+  for (const slug of ["gt-marketplace", "mostafa-amira-2026", "garhy-telegram-automation"]) {
     assert.match(registry, new RegExp(`slug: ["']${slug}["']`));
   }
 
-  assert.equal((registry.match(/\bslug:\s*"/g) ?? []).length, 4);
+  assert.equal((registry.match(/\bslug:\s*"/g) ?? []).length, 3);
   assert.doesNotMatch(registry, /https?:\/\/[^"']*vercel\.app/i);
   assert.doesNotMatch(showcase, /https?:\/\/[^"']*vercel\.app/i);
+  assert.doesNotMatch(registry, /client-work|building/i);
 
   for (const infrastructureName of [
     "garhy-invite-v2-preview",
