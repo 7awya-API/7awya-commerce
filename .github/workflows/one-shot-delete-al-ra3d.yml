@@ -1,3 +1,4 @@
+# Authorized one-shot cleanup: exact verified Vercel target only; fail closed on identity mismatch.
 name: One-shot delete unknown Al-Ra3d Vercel project
 
 on:
