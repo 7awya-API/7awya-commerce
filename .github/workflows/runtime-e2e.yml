@@ -1,4 +1,4 @@
-# Release-candidate trigger only: runtime E2E logic is intentionally unchanged.
+# Release-candidate trigger: runtime E2E and backup/restore proof run on the same tested SHA.
 name: WordPress runtime E2E
 
 on:
@@ -78,6 +78,32 @@ jobs:
       - name: Run WordPress and GT BOT browser validation
         run: npm run test:e2e
 
+      - name: Prove WordPress database backup and restore path
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wp-env run cli sh -lc '
+            set -eu
+            backup=/tmp/garhy-runtime-backup.sql
+            before_blogname="$(wp option get blogname)"
+            before_siteurl="$(wp option get siteurl)"
+            wp db export "$backup" --add-drop-table
+            test -s "$backup"
+            backup_bytes="$(wc -c < "$backup" | tr -d " ")"
+            backup_sha256="$(sha256sum "$backup" | awk "{print \$1}")"
+            wp db reset --yes
+            wp db import "$backup"
+            after_blogname="$(wp option get blogname)"
+            after_siteurl="$(wp option get siteurl)"
+            test "$before_blogname" = "$after_blogname"
+            test "$before_siteurl" = "$after_siteurl"
+            printf "backup_bytes=%s\nbackup_sha256=%s\nblogname=%s\nsiteurl=%s\nrestore_verified=true\n" \
+              "$backup_bytes" "$backup_sha256" "$after_blogname" "$after_siteurl"
+            rm -f "$backup"
+          ' | tee wordpress-backup-restore-evidence.txt
+          grep -Fq 'restore_verified=true' wordpress-backup-restore-evidence.txt
+          npm run wp:validate
+
       - name: Capture wp-env logs
         if: always()
         continue-on-error: true
@@ -112,6 +138,7 @@ jobs:
             test-results/
             wp-env.log
             wp-debug.log
+            wordpress-backup-restore-evidence.txt
 
       - name: Stop WordPress runtime
         if: always()
