@@ -51,8 +51,7 @@ const dmarc = txt.filter(
 );
 const dkim = records.filter(
   (record) =>
-    record.name.includes('._domainkey.') &&
-    (record.type === 'TXT' || record.type === 'CNAME'),
+    record.name.includes('._domainkey.') && (record.type === 'TXT' || record.type === 'CNAME'),
 );
 
 if (!apex.length) fail('missing-apex-dns');
@@ -83,7 +82,13 @@ const evidence = {
   },
   dns: {
     totalRecords: records.length,
-    apex: apex.map(({ id, type, name, content, proxied }) => ({ id, type, name, content, proxied })),
+    apex: apex.map(({ id, type, name, content, proxied }) => ({
+      id,
+      type,
+      name,
+      content,
+      proxied,
+    })),
     www: www.map(({ id, type, name, content, proxied }) => ({ id, type, name, content, proxied })),
     mxCount: mx.length,
     spfCount: spf.length,
