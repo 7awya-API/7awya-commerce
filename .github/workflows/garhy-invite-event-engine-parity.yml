@@ -163,10 +163,9 @@ jobs:
   isolated-preview:
     needs: app-shell-parity
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
     env:
       VERCEL_ORG_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
-      VERCEL_PROJECT_ID: prj_IGvUFSpbw066ZLUfvIezMdZNIFEy
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       RELEASE_DIR: /tmp/garhy-invite-preview-release
     steps:
@@ -188,11 +187,9 @@ jobs:
             {
               echo '## GARHY INVITE isolated Preview — BLOCKED'
               echo
-              echo 'Required repository secret `VERCEL_TOKEN` is not configured in `Garhy-tech/gt-marketplace-wordpress`.'
-              echo 'Extraction, provenance, and local Chromium parity passed, but Preview deployment is a required Phase 3 gate and therefore fails closed.'
-              echo 'No production deployment, alias, GARHY domain, DNS record, or Supabase state is changed.'
+              echo 'Required repository secret `VERCEL_TOKEN` is not configured.'
+              echo 'Extraction, provenance, and local Chromium parity passed, but isolated Preview is a required gate and therefore fails closed.'
             } >> "$GITHUB_STEP_SUMMARY"
-            echo 'Missing required repository secret VERCEL_TOKEN; isolated Preview cannot be proven.' >&2
             exit 1
           fi
           echo 'ready=true' >> "$GITHUB_OUTPUT"
@@ -205,13 +202,41 @@ jobs:
           node apps/invite/build-release.mjs --output "$RELEASE_DIR"
           node tests/garhy-invite/app-shell-release-parity.mjs --release "$RELEASE_DIR"
 
-      - name: Pull isolated Preview project configuration
+      - name: Create exact ephemeral Vercel Preview project
         if: steps.preflight.outputs.ready == 'true'
+        id: ephemeral
+        shell: bash
+        run: |
+          set -euo pipefail
+          project_name="garhy-invite-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          payload="$(node -e "process.stdout.write(JSON.stringify({name: process.argv[1]}))" "$project_name")"
+          code="$(curl --silent --show-error --output /tmp/garhy-invite-project.json --write-out '%{http_code}' \
+            --request POST \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            --header 'Content-Type: application/json' \
+            --data "$payload" \
+            "https://api.vercel.com/v11/projects?teamId=${VERCEL_ORG_ID}")"
+          test "$code" = '200' || test "$code" = '201' || {
+            echo "Failed to create ephemeral Vercel project: HTTP ${code}" >&2
+            cat /tmp/garhy-invite-project.json >&2 || true
+            exit 1
+          }
+          project_id="$(node -e "const p=require('/tmp/garhy-invite-project.json'); if(!p.id || p.name!==process.argv[1] || p.accountId!==process.argv[2]) process.exit(1); process.stdout.write(p.id)" "$project_name" "$VERCEL_ORG_ID")"
+          echo "project_id=$project_id" >> "$GITHUB_OUTPUT"
+          echo "project_name=$project_name" >> "$GITHUB_OUTPUT"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+          echo "VERCEL_PROJECT_ID=$project_id" >> "$GITHUB_ENV"
+          mkdir -p "$RELEASE_DIR/.vercel"
+          node -e "const fs=require('fs'); fs.writeFileSync(process.argv[1], JSON.stringify({orgId:process.argv[2],projectId:process.argv[3]})+'\n')" \
+            "$RELEASE_DIR/.vercel/project.json" "$VERCEL_ORG_ID" "$project_id"
+
+      - name: Pull ephemeral Preview project configuration
+        if: steps.ephemeral.outputs.created == 'true'
         shell: bash
         run: npx --yes "vercel@${VERCEL_CLI_VERSION}" pull --yes --environment=preview --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN"
 
       - name: Deploy isolated Preview
-        if: steps.preflight.outputs.ready == 'true'
+        if: steps.ephemeral.outputs.created == 'true'
         id: deploy
         shell: bash
         run: |
@@ -221,10 +246,11 @@ jobs:
           printf '%s\n' "$url" > /tmp/garhy-invite-preview-url.txt
 
       - name: Verify protected Preview
-        if: steps.preflight.outputs.ready == 'true'
+        if: steps.ephemeral.outputs.created == 'true'
         shell: bash
         env:
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          EPHEMERAL_PROJECT: ${{ steps.ephemeral.outputs.project_name }}
         run: |
           set -euo pipefail
           QA_TOKEN='GARHYQAROUTETEST0123456789abcdef'
@@ -263,16 +289,42 @@ jobs:
             echo '## GARHY INVITE isolated Preview'
             echo
             echo "Deployment: $PREVIEW_URL"
+            echo "Ephemeral project: $EPHEMERAL_PROJECT"
             echo
             echo '✅ Verified extracted runtime, derived event configuration, flagship HTML, media and token-query entry.'
             echo '✅ Verified deterministic mobile dock active-state runtime and moving underline assets.'
-            echo '✅ Deployment targets only `garhy-invite-v2-preview` and does not use `--prod`.'
+            echo '✅ Preview uses a run-scoped Vercel project and never uses `--prod` or a GARHY customer domain.'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Preview URL record
-        if: steps.preflight.outputs.ready == 'true'
+        if: steps.ephemeral.outputs.created == 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: garhy-invite-preview-${{ github.sha }}
           path: /tmp/garhy-invite-preview-url.txt
           retention-days: 14
+
+      - name: Delete ephemeral Vercel Preview project
+        if: always() && steps.ephemeral.outputs.created == 'true'
+        shell: bash
+        env:
+          EPHEMERAL_PROJECT_ID: ${{ steps.ephemeral.outputs.project_id }}
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --output /tmp/garhy-invite-delete.json --write-out '%{http_code}' \
+            --request DELETE \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects/${EPHEMERAL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}")"
+          test "$code" = '204' || {
+            echo "Failed to delete ephemeral Vercel project ${EPHEMERAL_PROJECT_ID}: HTTP ${code}" >&2
+            cat /tmp/garhy-invite-delete.json >&2 || true
+            exit 1
+          }
+          verify_code="$(curl --silent --show-error --output /tmp/garhy-invite-delete-verify.json --write-out '%{http_code}' \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects/${EPHEMERAL_PROJECT_ID}?teamId=${VERCEL_ORG_ID}")"
+          test "$verify_code" = '404' || {
+            echo "Ephemeral Vercel project deletion did not converge: HTTP ${verify_code}" >&2
+            exit 1
+          }
+          echo 'EPHEMERAL_VERCEL_PROJECT_CLEANUP=PASS'
