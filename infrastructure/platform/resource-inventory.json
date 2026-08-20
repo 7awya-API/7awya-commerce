@@ -15,19 +15,19 @@
       {
         "repository": "Garhy-tech/gt-marketplace-wordpress",
         "role": "GARHY monorepo",
-        "status": "canonical"
+        "status": "canonical-production-source"
       }
     ],
     "migrationSources": [
       {
         "repository": "Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING",
-        "role": "legacy GARHY INVITE source and rollback anchor",
-        "status": "imported-read-only-until-parity-cutover"
+        "role": "legacy GARHY INVITE source and standalone production rollback anchor",
+        "status": "imported-parity-verified-retained-for-rollback"
       },
       {
         "repository": "Garhy-tech/garhy-tech-telegram-n8n",
         "role": "sanitized n8n automation source",
-        "status": "migration-source"
+        "status": "imported-parity-verified-migration-source"
       }
     ]
   },
@@ -39,53 +39,48 @@
         "name": "gt-marketplace",
         "classification": "CANONICAL",
         "role": "canonical unified web platform",
-        "status": "keep"
+        "status": "production-canonical",
+        "domains": [
+          "garhy.ai",
+          "www.garhy.ai"
+        ]
       },
       {
         "id": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
         "name": "mostafa-amira-2026",
         "classification": "ROLLBACK",
-        "role": "legacy production rollback anchor for flagship invite",
-        "status": "keep-until-garhy-domain-parity-and-burn-in",
+        "role": "standalone production rollback anchor for flagship invite",
+        "status": "keep-after-unified-route-cutover-until-explicit-retirement",
         "owner": "GARHY TECH",
-        "purpose": "Production rollback anchor while the unified garhy.ai invite route is validated and burned in.",
+        "purpose": "Rollback anchor while the unified garhy.ai invitation route remains the canonical public experience.",
         "createdAt": "2026-07-26T00:17:19.634Z",
-        "removalCondition": "Unified /invite/mostafa-amira-2026 production parity, data integrity, monitoring burn-in, and explicit rollback-anchor retirement approval are all complete."
+        "removalCondition": "Explicit rollback-anchor retirement approval after continued unified-route stability and data integrity verification."
+      }
+    ],
+    "retiredProjects": [
+      {
+        "id": "prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ",
+        "name": "al-ra3d-tech-buraimi",
+        "status": "permanently-deleted-verified-404"
       },
       {
         "id": "prj_IGvUFSpbw066ZLUfvIezMdZNIFEy",
         "name": "garhy-invite-v2-preview",
-        "classification": "TEMP_QA",
-        "role": "isolated invite preview",
-        "status": "retire-only-after-monorepo-function-parity",
-        "owner": "GARHY TECH",
-        "purpose": "Isolated non-production deployment used to prove the extracted GARHY INVITE shell and assets.",
-        "createdAt": "2026-08-15T07:48:59.173Z",
-        "removalCondition": "Monorepo invite parity, protected Preview, and unified-route QA provide equivalent or stronger coverage."
+        "status": "retired-after-parity-verified-404"
       },
       {
         "id": "prj_adnKGd8EkAyi56OR6yojPpeqvpi3",
         "name": "garhy-invite-rewrite-qa",
-        "classification": "TEMP_QA",
-        "role": "legacy rewrite QA",
-        "status": "retire-only-after-monorepo-function-parity",
-        "owner": "GARHY TECH",
-        "purpose": "Legacy QA project retained only to compare rewrite behavior during consolidation.",
-        "createdAt": "2026-08-15T09:08:50.674Z",
-        "removalCondition": "Rewrite behavior is represented by monorepo tests and no rollback or comparison dependency remains."
+        "status": "retired-after-parity-verified-404"
       },
       {
         "id": "prj_KfL8tBUUxsdIGensMXtfQ7757zQi",
         "name": "garhy-invite-v2-schema-probe",
-        "classification": "TEMP_QA",
-        "role": "legacy schema probe",
-        "status": "retire-only-after-monorepo-function-parity",
-        "owner": "GARHY TECH",
-        "purpose": "Temporary schema-validation deployment retained while the promoted invite event schema is proven in the monorepo.",
-        "createdAt": "2026-08-15T07:47:13.361Z",
-        "removalCondition": "Event schema parity and monorepo schema validation are green on the release SHA."
+        "status": "retired-after-parity-verified-404"
       }
-    ]
+    ],
+    "verifiedActiveProjectCount": 2,
+    "verifiedAt": "2026-08-20T13:33:00Z"
   },
   "supabase": {
     "organizationId": "hqhumwhurfzhiqkgqclw",
@@ -94,19 +89,39 @@
         "id": "mtbnoqqfhpplpgzzgnth",
         "name": "GT-Marketplace",
         "role": "GARHY application data/auth project; WooCommerce remains commerce authority",
-        "status": "inspect-before-data-consolidation"
+        "status": "active-healthy-security-audit-pass"
       },
       {
         "id": "zuvcvsrmrhgybgwkuvfo",
         "name": "Mostafa-Amira-Wedding",
-        "role": "event data migration source and rollback anchor",
-        "status": "keep-until-data-parity-and-burn-in"
+        "role": "event data source and rollback anchor for Mostafa & Amira 2026",
+        "status": "active-healthy-token-rpc-model-reviewed"
       }
     ]
   },
   "cloudflare": {
     "canonicalZone": "garhy.ai",
-    "status": "BLOCKED-account-control-plane-not-connected-in-this-session",
-    "mutationPolicy": "do-not-change-dns-until-canonical-vercel-and-route-parity-are-green"
+    "status": "production-cutover-verified",
+    "controlPlane": "authenticated-release-audit-via-github-actions",
+    "canonicalOrigin": "Vercel project prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
+    "apex": "proxied-to-vercel",
+    "www": "proxied-to-vercel",
+    "sslMode": "full-strict",
+    "alwaysUseHttps": true,
+    "minimumTlsVersion": "1.2",
+    "tls13Enabled": true,
+    "hsts": {
+      "enabled": true,
+      "maxAgeSeconds": 31536000,
+      "includeSubDomains": false,
+      "preload": false
+    },
+    "legacyWorker": {
+      "script": "garhy-marketplace",
+      "status": "permanently-deleted-after-domain-detach-and-burn-in"
+    },
+    "nonWebDnsCanonicalHash": "caae1501c961eb2c3708705e22a5748c466c281dd8de1016e16154a535ba380e",
+    "mutationPolicy": "preserve non-web DNS and reject unreviewed production drift",
+    "verifiedAt": "2026-08-20T13:33:00Z"
   }
 }
