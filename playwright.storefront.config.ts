@@ -28,8 +28,5 @@ export default defineConfig({
           },
         ],
       ]
-    : [
-        ['list'],
-        ['html', { open: 'never', outputFolder: 'storefront-playwright-report' }],
-      ],
+    : [['list'], ['html', { open: 'never', outputFolder: 'storefront-playwright-report' }]],
 });
