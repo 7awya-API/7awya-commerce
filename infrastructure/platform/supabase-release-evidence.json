@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-08-20T10:37:43.056163Z",
+  "checkedAt": "2026-08-20T13:33:00Z",
   "projectRef": "mtbnoqqfhpplpgzzgnth",
   "projectName": "GT-Marketplace",
   "status": "ACTIVE_HEALTHY",
-  "postgresVersion": "17.6",
+  "region": "eu-west-3",
+  "postgresVersion": "17.6.1.155",
   "sqlReachable": true,
   "schemaAudit": {
     "pass": true,
@@ -23,7 +24,9 @@
     "publicSecurityDefinerFunctions": 1,
     "publicSecurityDefinerFunction": {
       "name": "gt_marketplace_ingest_webhook",
-      "executableBy": ["service_role"],
+      "executableBy": [
+        "service_role"
+      ],
       "fixedSearchPath": "pg_catalog, integration"
     },
     "latestMigration": {
@@ -38,6 +41,7 @@
     "anonOrAuthenticatedUsageOnPrivateSchemas": false,
     "browserServiceRoleExposure": false,
     "notes": [
+      "Supabase Security Advisor returned zero findings in the fresh release audit.",
       "The public schema contains no application tables or views.",
       "The only public SECURITY DEFINER RPC is service_role-only and uses a fixed search_path.",
       "Private integration and legacy_marketplace schemas deny USAGE to anon and authenticated roles.",
@@ -48,7 +52,7 @@
     "pass": true,
     "blockingFindings": 0,
     "informationalOnly": true,
-    "note": "Advisor reports unused-index INFO findings in private integration/legacy_marketplace schemas; no indexes were removed during release because low or absent traffic is not proof that they are unnecessary."
+    "note": "Unused-index INFO findings in private integration/legacy_marketplace schemas are non-blocking; no indexes were removed because low traffic is not proof of redundancy."
   },
   "auditMode": "read-only",
   "dataMutationPerformed": false
