@@ -63,7 +63,7 @@ function ProjectCard({ project, language }: { project: PlatformProject; language
   const Icon = PROJECT_ICONS[project.icon];
   const category = projectCopy(CATEGORY_LABELS[project.category], language);
   const status = projectCopy(STATUS_LABELS[project.status], language);
-  const title = projectCopy(project.title, language);
+  const title = projectCopy(project.name, language);
   const description = projectCopy(project.description, language);
   const content = (
     <>
