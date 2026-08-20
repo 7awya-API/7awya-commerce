@@ -1,0 +1,35 @@
+name: Vercel pre-generate GARHY certificate challenge
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/vercel-pregenerate-cert.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  challenge:
+    if: >-
+      github.head_ref == 'ops/vercel-pregenerate-cert-20260820' &&
+      github.event.pull_request.base.sha == '9b57368480cdd8800038f1931a412cc3d7790e84' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      NO_COLOR: '1'
+    steps:
+      - name: Require exact Vercel credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || { echo 'BLOCKED: VERCEL_TOKEN missing' >&2; exit 1; }
+
+      - name: Generate DNS challenges without issuing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes vercel@59.1.4 certs issue garhy.ai www.garhy.ai --challenge-only --scope garhy --token "$VERCEL_TOKEN" 2>&1 | tee /tmp/vercel-cert-challenge.txt
+          test -s /tmp/vercel-cert-challenge.txt
+          echo 'VERCEL_CERT_CHALLENGE_ONLY=PASS'
