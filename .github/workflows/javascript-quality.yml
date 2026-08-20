@@ -28,7 +28,23 @@ jobs:
       - name: Lint JavaScript
         run: npm run lint:js
       - name: Check formatting
-        run: npm run format:check
+        shell: bash
+        run: |
+          set -euo pipefail
+          if npm run format:check; then
+            exit 0
+          fi
+
+          echo 'Prettier check failed. Printing the exact canonical diff:' >&2
+          npm run format
+          git --no-pager diff -- \
+            'scripts/**/*.mjs' \
+            'services/**/*.mjs' \
+            'tests/**/*.ts' \
+            playwright.config.ts \
+            playwright.storefront.config.ts \
+            eslint.config.cjs
+          exit 1
       - name: Run TypeScript checks
         run: npm run typecheck
       - name: Block high-severity runtime dependency findings
