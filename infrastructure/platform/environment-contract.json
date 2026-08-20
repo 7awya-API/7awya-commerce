@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "secretValuesInRepository": false,
+    "publicPrefixMeansBrowserReadable": true,
+    "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
+    "canonicalDomain": "garhy.ai"
+  },
+  "variables": [
+    {
+      "name": "GT_WORDPRESS_ORIGIN",
+      "owner": "storefront-commerce-server",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Canonical WordPress origin used to derive the WooCommerce Store API base.",
+      "environments": ["preview", "production"]
+    },
+    {
+      "name": "GT_WOOCOMMERCE_STORE_API_BASE",
+      "owner": "storefront-commerce-server",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Explicit WooCommerce Store API base; overrides GT_WORDPRESS_ORIGIN derivation.",
+      "environments": ["preview", "production"]
+    },
+    {
+      "name": "VITE_SUPABASE_URL",
+      "owner": "storefront-auth-browser",
+      "visibility": "public-browser-config",
+      "required": false,
+      "purpose": "Public Supabase project URL for browser account/auth features.",
+      "environments": ["preview", "production"]
+    },
+    {
+      "name": "VITE_SUPABASE_PUBLISHABLE_KEY",
+      "owner": "storefront-auth-browser",
+      "visibility": "public-browser-config",
+      "required": false,
+      "purpose": "Supabase publishable browser key; never service_role.",
+      "environments": ["preview", "production"]
+    },
+    {
+      "name": "SUPABASE_URL",
+      "owner": "storefront-auth-server",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Server-side fallback for the public Supabase URL.",
+      "environments": ["preview", "production"]
+    },
+    {
+      "name": "SUPABASE_PUBLISHABLE_KEY",
+      "owner": "storefront-auth-server",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Server-side fallback for the Supabase publishable key; not a service-role secret.",
+      "environments": ["preview", "production"]
+    },
+    {
+      "name": "GT_MARKETPLACE_COPILOT_BRIDGE_URL",
+      "owner": "wordpress-gtbot",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Private bridge endpoint called by WordPress for bounded GT BOT requests.",
+      "environments": ["production"]
+    },
+    {
+      "name": "GT_MARKETPLACE_COPILOT_BRIDGE_SECRET",
+      "owner": "wordpress-gtbot",
+      "visibility": "secret-server-only",
+      "required": false,
+      "purpose": "HMAC secret used by WordPress to sign requests to the GT BOT bridge.",
+      "environments": ["production"]
+    },
+    {
+      "name": "GT_COPILOT_BRIDGE_SECRET",
+      "owner": "gtbot-copilot-bridge",
+      "visibility": "secret-server-only",
+      "required": true,
+      "purpose": "Bridge-side HMAC verifier secret; must correspond to the WordPress signing secret without being copied into browser environments.",
+      "environments": ["production"]
+    },
+    {
+      "name": "COPILOT_GITHUB_TOKEN",
+      "owner": "gtbot-copilot-bridge",
+      "visibility": "secret-server-only",
+      "required": true,
+      "purpose": "GitHub credential used only by the isolated Copilot CLI bridge.",
+      "environments": ["production"]
+    },
+    {
+      "name": "GT_COPILOT_HOST",
+      "owner": "gtbot-copilot-bridge",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Bridge listen host; defaults to loopback.",
+      "environments": ["development", "production"]
+    },
+    {
+      "name": "GT_COPILOT_PORT",
+      "owner": "gtbot-copilot-bridge",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Bridge listen port.",
+      "environments": ["development", "production"]
+    },
+    {
+      "name": "GT_COPILOT_MODEL",
+      "owner": "gtbot-copilot-bridge",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Pinned bridge model selection.",
+      "environments": ["development", "production"]
+    },
+    {
+      "name": "GT_COPILOT_MAX_AI_CREDITS",
+      "owner": "gtbot-copilot-bridge",
+      "visibility": "server-only",
+      "required": false,
+      "purpose": "Server-side bridge credit ceiling; does not replace WordPress per-user/global rate limits.",
+      "environments": ["development", "production"]
+    },
+    {
+      "name": "VERCEL_TOKEN",
+      "owner": "github-actions-preview",
+      "visibility": "secret-ci-only",
+      "required": true,
+      "purpose": "GitHub Actions credential for the isolated Vercel Preview workflow.",
+      "environments": ["ci"]
+    },
+    {
+      "name": "VERCEL_TEAM_ID",
+      "owner": "github-actions-preview",
+      "visibility": "ci-config",
+      "required": true,
+      "purpose": "Canonical GARHY Vercel team identity.",
+      "environments": ["ci"]
+    },
+    {
+      "name": "VERCEL_TEAM_SLUG",
+      "owner": "github-actions-preview",
+      "visibility": "ci-config",
+      "required": true,
+      "purpose": "Canonical GARHY Vercel team slug.",
+      "environments": ["ci"]
+    },
+    {
+      "name": "VERCEL_PROJECT_NAME",
+      "owner": "github-actions-preview",
+      "visibility": "ci-config",
+      "required": true,
+      "purpose": "Canonical Vercel project name for the unified web platform.",
+      "environments": ["ci"]
+    },
+    {
+      "name": "VERCEL_ORG_ID",
+      "owner": "github-actions-preview",
+      "visibility": "ci-config",
+      "required": true,
+      "purpose": "Runtime alias of the canonical GARHY team ID passed to the Vercel CLI.",
+      "environments": ["ci"]
+    },
+    {
+      "name": "ADMIN_USER_IDS",
+      "owner": "telegram-automation-runtime",
+      "visibility": "secret-runtime-only",
+      "required": true,
+      "purpose": "Authorized Telegram administrator identifiers; never committed as real values.",
+      "environments": ["automation"]
+    },
+    {
+      "name": "ADMIN_PRIVATE_CHAT_ID",
+      "owner": "telegram-automation-runtime",
+      "visibility": "secret-runtime-only",
+      "required": true,
+      "purpose": "Private Telegram review/diagnostic destination; placeholder only in source.",
+      "environments": ["automation"]
+    },
+    {
+      "name": "SUPERGROUP_CHAT_ID",
+      "owner": "telegram-automation-runtime",
+      "visibility": "secret-runtime-only",
+      "required": true,
+      "purpose": "Telegram supergroup destination identifier; placeholder only in source.",
+      "environments": ["automation"]
+    }
+  ]
+}
