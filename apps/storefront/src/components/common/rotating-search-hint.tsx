@@ -42,7 +42,7 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
       dir={copy.dir}
       aria-hidden="true"
     >
-      <span className="shrink-0 text-muted-foreground/75">{copy.searchPrefix}&nbsp;</span>
+      <span className="shrink-0 text-muted-foreground">{copy.searchPrefix}&nbsp;</span>
       <span className="relative h-5 min-w-0 flex-1 overflow-hidden">
         <span
           ref={termRef}
