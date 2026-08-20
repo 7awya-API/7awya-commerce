@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
@@ -111,20 +111,44 @@ async function auditEnvironmentContract(contract) {
 
   for (const variable of contract.variables || []) {
     for (const field of ['name', 'owner', 'runtime', 'scope', 'visibility', 'description']) {
-      assert(variable[field] !== undefined && variable[field] !== '', `env ${variable.name || '<unknown>'} missing ${field}`);
+      assert(
+        variable[field] !== undefined && variable[field] !== '',
+        `env ${variable.name || '<unknown>'} missing ${field}`,
+      );
     }
     assert(typeof variable.required === 'boolean', `env ${variable.name} required must be boolean`);
-    assert(allowedScopes.has(variable.scope), `env ${variable.name} uses unknown scope ${variable.scope}`);
-    assert(Array.isArray(variable.environments) && variable.environments.length > 0, `env ${variable.name} missing environments`);
+    assert(
+      allowedScopes.has(variable.scope),
+      `env ${variable.name} uses unknown scope ${variable.scope}`,
+    );
+    assert(
+      Array.isArray(variable.environments) && variable.environments.length > 0,
+      `env ${variable.name} missing environments`,
+    );
 
     if (variable.name.startsWith('VITE_')) {
-      assert(variable.scope === 'browser-public', `browser variable ${variable.name} must use browser-public scope`);
-      assert(variable.visibility !== 'secret', `browser variable ${variable.name} cannot be secret`);
-      assert(!/(SERVICE|SECRET|PRIVATE|TOKEN)/i.test(variable.name), `browser variable name looks secret-bearing: ${variable.name}`);
+      assert(
+        variable.scope === 'browser-public',
+        `browser variable ${variable.name} must use browser-public scope`,
+      );
+      assert(
+        variable.visibility !== 'secret',
+        `browser variable ${variable.name} cannot be secret`,
+      );
+      assert(
+        !/(SERVICE|SECRET|PRIVATE|TOKEN)/i.test(variable.name),
+        `browser variable name looks secret-bearing: ${variable.name}`,
+      );
     }
     if (variable.visibility === 'secret') {
-      assert(SECRET_SCOPES.has(variable.scope), `secret env ${variable.name} uses unsafe scope ${variable.scope}`);
-      assert(!variable.name.startsWith('VITE_'), `secret env ${variable.name} cannot use VITE_ prefix`);
+      assert(
+        SECRET_SCOPES.has(variable.scope),
+        `secret env ${variable.name} uses unsafe scope ${variable.scope}`,
+      );
+      assert(
+        !variable.name.startsWith('VITE_'),
+        `secret env ${variable.name} cannot use VITE_ prefix`,
+      );
     }
   }
 }
@@ -140,15 +164,24 @@ async function auditInventory(inventory) {
   const projects = inventory.vercel?.projects || [];
   uniqueBy(projects, 'id', 'Vercel project id');
   uniqueBy(projects, 'name', 'Vercel project name');
-  assert(projects.filter((project) => project.classification === 'CANONICAL').length === 1, 'Exactly one canonical Vercel project is required');
+  assert(
+    projects.filter((project) => project.classification === 'CANONICAL').length === 1,
+    'Exactly one canonical Vercel project is required',
+  );
 
   for (const project of projects) {
-    assert(ALLOWED_CLASSIFICATIONS.has(project.classification), `Unknown Vercel classification ${project.classification}`);
+    assert(
+      ALLOWED_CLASSIFICATIONS.has(project.classification),
+      `Unknown Vercel classification ${project.classification}`,
+    );
     assert(project.role, `Vercel project ${project.name} missing role`);
     assert(project.status, `Vercel project ${project.name} missing status`);
     if (TEMP_CLASSIFICATIONS.has(project.classification)) {
       for (const field of ['owner', 'purpose', 'createdAt', 'removalCondition']) {
-        assert(project[field], `${project.classification} project ${project.name} missing ${field}`);
+        assert(
+          project[field],
+          `${project.classification} project ${project.name} missing ${field}`,
+        );
       }
     }
   }
@@ -156,8 +189,14 @@ async function auditInventory(inventory) {
   const supabase = inventory.supabase?.projects || [];
   uniqueBy(supabase, 'id', 'Supabase project id');
   uniqueBy(supabase, 'name', 'Supabase project name');
-  assert(supabase.some((project) => project.id === 'mtbnoqqfhpplpgzzgnth'), 'GT-Marketplace Supabase project missing');
-  assert(supabase.some((project) => project.id === 'zuvcvsrmrhgybgwkuvfo'), 'Mostafa-Amira Supabase project missing');
+  assert(
+    supabase.some((project) => project.id === 'mtbnoqqfhpplpgzzgnth'),
+    'GT-Marketplace Supabase project missing',
+  );
+  assert(
+    supabase.some((project) => project.id === 'zuvcvsrmrhgybgwkuvfo'),
+    'Mostafa-Amira Supabase project missing',
+  );
 }
 
 async function fetchJson(url, token, provider) {
@@ -196,7 +235,10 @@ async function auditVercelLive(inventory) {
       fail(`unknown Vercel project ${project.name} (${project.id})`);
       continue;
     }
-    assert(expected.name === project.name, `Vercel identity drift for ${project.id}: ${project.name}`);
+    assert(
+      expected.name === project.name,
+      `Vercel identity drift for ${project.id}: ${project.name}`,
+    );
     if (expected.classification === 'DELETE') {
       fail(`authorized DELETE Vercel project still exists: ${project.name} (${project.id})`);
     }
@@ -216,7 +258,8 @@ async function auditVercelLive(inventory) {
 async function auditCloudflareLive(inventory) {
   const token = process.env.CLOUDFLARE_API_TOKEN;
   if (!token) {
-    if (requireCloudflare || releaseMode) block('CLOUDFLARE_API_TOKEN unavailable for live zone audit');
+    if (requireCloudflare || releaseMode)
+      block('CLOUDFLARE_API_TOKEN unavailable for live zone audit');
     return null;
   }
 
@@ -237,11 +280,17 @@ async function auditCloudflareLive(inventory) {
     return null;
   }
   const matches = zones.result || [];
-  assert(matches.length === 1, `Expected exactly one Cloudflare garhy.ai zone, got ${matches.length}`);
+  assert(
+    matches.length === 1,
+    `Expected exactly one Cloudflare garhy.ai zone, got ${matches.length}`,
+  );
   if (matches.length !== 1) return null;
 
   const zone = matches[0];
-  assert(zone.name === inventory.cloudflare.canonicalZone, `Cloudflare zone mismatch: ${zone.name}`);
+  assert(
+    zone.name === inventory.cloudflare.canonicalZone,
+    `Cloudflare zone mismatch: ${zone.name}`,
+  );
   assert(zone.status === 'active', `Cloudflare zone is not active: ${zone.status}`);
 
   let dns;
@@ -296,7 +345,8 @@ async function emitManifest(inventory, contract, liveVercel, liveCloudflare) {
       liveInventoryCount: liveVercel?.length ?? null,
     },
     database: {
-      migrationVersion: process.env.GARHY_DB_MIGRATION_VERSION || 'no-production-migration-in-this-rc',
+      migrationVersion:
+        process.env.GARHY_DB_MIGRATION_VERSION || 'no-production-migration-in-this-rc',
       supabaseProjectRefs: inventory.supabase.projects.map((project) => project.id),
     },
     versions: {
@@ -316,7 +366,11 @@ async function emitManifest(inventory, contract, liveVercel, liveCloudflare) {
       cloudflareControlPlaneChecked: Boolean(liveCloudflare),
     },
   };
-  await writeFile(path.resolve(ROOT, manifestPath), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  await writeFile(
+    path.resolve(ROOT, manifestPath),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    'utf8',
+  );
   notes.push(`Release manifest written: ${manifestPath}`);
 }
 
