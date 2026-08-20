@@ -22,7 +22,8 @@ export function QuickViewModal({ product, onClose }: { product: Product; onClose
   const titleId = useId();
 
   useEffect(() => {
-    const previousActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousActive =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
