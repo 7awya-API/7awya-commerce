@@ -238,6 +238,10 @@ jobs:
           grep -Eiq '^cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
           grep -Eiq '^cdn-cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
 
+          # Vercel consumes Vercel-CDN-Cache-Control internally and does not
+          # forward it to clients. Cache-Control: no-store also makes a Function
+          # response ineligible for Vercel CDN caching. Require a cache-status
+          # header and fail closed if the protected HTML was served as a HIT.
           grep -Eiq '^x-vercel-cache:[[:space:]]*[^[:space:]]+' /tmp/garhy-platform-home.headers.normalized
           if grep -Eiq '^x-vercel-cache:[[:space:]]*HIT$' /tmp/garhy-platform-home.headers.normalized; then
             echo 'Preview HTML was served from Vercel CDN cache despite no-store policy.' >&2
@@ -301,94 +305,3 @@ jobs:
             /tmp/garhy-platform-project-id.txt
             /tmp/garhy-platform-deployment.json
           retention-days: 14
-
-  retire-exact-al-ra3d:
-    needs: storefront-preview
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.head_ref == 'platform/garhy-unified-monorepo-2026-08' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      TARGET_PROJECT_ID: prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ
-      TARGET_PROJECT_NAME: al-ra3d-tech-buraimi
-      TARGET_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
-    steps:
-      - name: Fail closed without Vercel credential
-        run: test -n "${VERCEL_TOKEN:-}"
-
-      - name: Verify exact target identity and state
-        id: verify
-        shell: bash
-        run: |
-          set -euo pipefail
-          response_file="$(mktemp)"
-          status="$(curl --silent --show-error \
-            --output "$response_file" \
-            --write-out '%{http_code}' \
-            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
-            "https://api.vercel.com/v9/projects/${TARGET_PROJECT_ID}?teamId=${TARGET_TEAM_ID}")"
-
-          if [ "$status" = '404' ]; then
-            echo 'exists=false' >> "$GITHUB_OUTPUT"
-            echo 'Exact Al-Ra3d target is already absent.'
-            exit 0
-          fi
-
-          test "$status" = '200' || {
-            echo "Target verification failed with HTTP ${status}." >&2
-            exit 1
-          }
-
-          TARGET_PROJECT_ID="$TARGET_PROJECT_ID" TARGET_PROJECT_NAME="$TARGET_PROJECT_NAME" TARGET_TEAM_ID="$TARGET_TEAM_ID" \
-            node - "$response_file" <<'NODE'
-          const fs = require('node:fs');
-          const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          const expected = {
-            id: process.env.TARGET_PROJECT_ID,
-            name: process.env.TARGET_PROJECT_NAME,
-            teamId: process.env.TARGET_TEAM_ID,
-          };
-          if (payload.id !== expected.id || payload.name !== expected.name || payload.accountId !== expected.teamId) {
-            console.error('Exact target identity mismatch; refusing destructive operation.');
-            process.exit(1);
-          }
-          console.log(`Verified exact deletion target: ${payload.name} (${payload.id}) in ${payload.accountId}.`);
-NODE
-          echo 'exists=true' >> "$GITHUB_OUTPUT"
-
-      - name: Permanently delete only the verified Al-Ra3d project
-        if: steps.verify.outputs.exists == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          response_file="$(mktemp)"
-          status="$(curl --silent --show-error \
-            --request DELETE \
-            --output "$response_file" \
-            --write-out '%{http_code}' \
-            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
-            "https://api.vercel.com/v9/projects/${TARGET_PROJECT_ID}?teamId=${TARGET_TEAM_ID}")"
-          test "$status" = '204' || {
-            echo "Exact Vercel deletion failed with HTTP ${status}." >&2
-            exit 1
-          }
-          echo "Deleted exact target ${TARGET_PROJECT_NAME} (${TARGET_PROJECT_ID})."
-
-      - name: Require verified absence after cleanup
-        shell: bash
-        run: |
-          set -euo pipefail
-          status="$(curl --silent --show-error \
-            --output /dev/null \
-            --write-out '%{http_code}' \
-            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
-            "https://api.vercel.com/v9/projects/${TARGET_PROJECT_ID}?teamId=${TARGET_TEAM_ID}")"
-          test "$status" = '404' || {
-            echo "Exact target still resolves after cleanup (HTTP ${status})." >&2
-            exit 1
-          }
-          echo 'Verified absence: Al-Ra3d project returns HTTP 404.'
