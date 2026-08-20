@@ -79,12 +79,17 @@ function ProjectCard({ project, language }: { project: PlatformProject; language
       </div>
 
       <div className="mt-5">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-gold">{category}</p>
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-gold">
+          {category}
+        </p>
         <h3 className="mt-2 text-lg font-black tracking-tight">{title}</h3>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-1.5" aria-label={language === "ar" ? "التقنيات" : "Technologies"}>
+      <div
+        className="mt-5 flex flex-wrap gap-1.5"
+        aria-label={language === "ar" ? "التقنيات" : "Technologies"}
+      >
         {project.technologies.slice(0, 4).map((technology) => (
           <span
             key={technology}
