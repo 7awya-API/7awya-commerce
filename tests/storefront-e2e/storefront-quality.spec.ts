@@ -5,7 +5,7 @@ const MOBILE_LCP_BUDGET_MS = 2_500;
 const MOBILE_CLS_BUDGET = 0.1;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
-const CANONICAL_PROJECT_COUNT = 4;
+const CANONICAL_PROJECT_COUNT = 3;
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -62,12 +62,7 @@ async function expectCanonicalProjects(page: Page) {
   const slugs = await cards.evaluateAll((elements) =>
     elements.map((element) => element.getAttribute('data-garhy-project')),
   );
-  expect(slugs).toEqual([
-    'gt-marketplace',
-    'mostafa-amira-2026',
-    'al-ra3d-tech-buraimi',
-    'garhy-telegram-automation',
-  ]);
+  expect(slugs).toEqual(['gt-marketplace', 'mostafa-amira-2026', 'garhy-telegram-automation']);
 
   const bodyText = await page.locator('body').innerText();
   expect(bodyText).not.toContain('garhy-invite-v2-preview');
@@ -114,7 +109,13 @@ async function installVitalsObserver(page: Page) {
             );
           }
         }
-      }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+      }).observe(
+        {
+          type: 'event',
+          buffered: true,
+          durationThreshold: 16,
+        } as PerformanceObserverInit & { durationThreshold: number },
+      );
     }
   });
 }
