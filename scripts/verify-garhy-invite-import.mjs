@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+// Release-candidate trigger only: parity logic is intentionally unchanged.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
