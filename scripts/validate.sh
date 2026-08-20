@@ -12,6 +12,10 @@ required=(
   CODEX_TASKS/00_MASTER_IMPLEMENTATION_PLAN.md
   CODEX_TASKS/01_FOUNDATION.md
   scripts/check-communications-media.php
+  scripts/platform-audit.mjs
+  infrastructure/platform/resource-inventory.json
+  infrastructure/platform/environment-contract.json
+  apps/storefront/src/lib/platform-projects.ts
   wp-content/themes/gt-marketplace-theme/style.css
   wp-content/themes/gt-marketplace-theme/theme.json
   wp-content/themes/gt-marketplace-theme/templates/index.html
@@ -50,7 +54,7 @@ php scripts/check-communications-media.php
 
 php -r '
 $files = array_merge(
-    [".wp-env.json", "package.json", "composer.json", "tsconfig.json"],
+    [".wp-env.json", "package.json", "composer.json", "tsconfig.json", "infrastructure/platform/resource-inventory.json", "infrastructure/platform/environment-contract.json"],
     glob("wp-content/themes/gt-marketplace-theme/*.json"),
     glob("wp-content/themes/gt-marketplace-theme/styles/*.json")
 );
@@ -64,6 +68,11 @@ find wp-content tests scripts -name '*.php' -print0 | xargs -0 -n1 php -l
 
 if command -v node >/dev/null 2>&1; then
   find wp-content -name '*.js' -print0 | xargs -0 -n1 node --check
+  node --check scripts/platform-audit.mjs
+  node scripts/platform-audit.mjs
+else
+  printf 'ERROR: Node.js is required for platform governance audit.\n' >&2
+  exit 1
 fi
 
 if (( structural_only )); then
