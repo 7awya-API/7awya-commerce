@@ -39,9 +39,10 @@ jobs:
     needs: packages
     if: >-
       github.event_name == 'pull_request' &&
-      github.event.pull_request.number == 35 &&
-      github.head_ref == 'platform/garhy-unified-monorepo-2026-08' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.base_ref == 'main' &&
+      startsWith(github.head_ref, 'release/garhy-') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'Garhy-tech'
     runs-on: ubuntu-latest
     environment: Preview
     timeout-minutes: 55
@@ -78,6 +79,70 @@ jobs:
             echo 'BLOCKED: repository or Preview-environment secret CLOUDFLARE_API_TOKEN is missing.' >&2
             exit 1
           }
+
+      - name: Require zero-drift Vercel project inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          inventory='infrastructure/platform/resource-inventory.json'
+          test -s "$inventory"
+
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects?teamId=${GARHY_VERCEL_TEAM_ID}&limit=100" \
+            > /tmp/vercel-projects.json
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const inventory = JSON.parse(fs.readFileSync('infrastructure/platform/resource-inventory.json', 'utf8'));
+          const live = JSON.parse(fs.readFileSync('/tmp/vercel-projects.json', 'utf8'));
+          const expected = (inventory.vercel?.projects || []).map((project) => project.id).sort();
+          const actual = (live.projects || []).map((project) => project.id).sort();
+          if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+            console.error(`BLOCKED: Vercel project inventory drift. expected=${expected.join(',')} actual=${actual.join(',')}`);
+            process.exit(1);
+          }
+          if (expected.length !== 2 || !expected.includes('prj_F4A5JOuIRx8b4wpezcnrayTE03jB') || !expected.includes('prj_7r5uJUxlMQ6odx99vehYHYBIXJC3')) {
+            console.error('BLOCKED: canonical and rollback Vercel project set is not exact.');
+            process.exit(1);
+          }
+          NODE
+
+          for project_id in \
+            prj_F4A5JOuIRx8b4wpezcnrayTE03jB \
+            prj_7r5uJUxlMQ6odx99vehYHYBIXJC3; do
+            curl --fail --silent --show-error \
+              --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+              "https://api.vercel.com/v9/projects/${project_id}?teamId=${GARHY_VERCEL_TEAM_ID}" \
+              > "/tmp/${project_id}.json"
+          done
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const team = 'team_mZ52AwdCUXSmkLKH3YMqqf5U';
+          const canonical = JSON.parse(fs.readFileSync('/tmp/prj_F4A5JOuIRx8b4wpezcnrayTE03jB.json', 'utf8'));
+          const rollback = JSON.parse(fs.readFileSync('/tmp/prj_7r5uJUxlMQ6odx99vehYHYBIXJC3.json', 'utf8'));
+          if (canonical.id !== 'prj_F4A5JOuIRx8b4wpezcnrayTE03jB' || canonical.name !== 'gt-marketplace' || canonical.accountId !== team) process.exit(1);
+          if (rollback.id !== 'prj_7r5uJUxlMQ6odx99vehYHYBIXJC3' || rollback.name !== 'mostafa-amira-2026' || rollback.accountId !== team) process.exit(1);
+          const domains = new Set(canonical.targets?.production?.alias || canonical.domains || []);
+          if (canonical.domains && (!domains.has('garhy.ai') || !domains.has('www.garhy.ai'))) process.exit(1);
+          NODE
+
+          for retired_id in \
+            prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ \
+            prj_IGvUFSpbw066ZLUfvIezMdZNIFEy \
+            prj_adnKGd8EkAyi56OR6yojPpeqvpi3 \
+            prj_KfL8tBUUxsdIGensMXtfQ7757zQi; do
+            code="$(curl --silent --show-error --output /tmp/vercel-retired.json --write-out '%{http_code}' \
+              --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+              "https://api.vercel.com/v9/projects/${retired_id}?teamId=${GARHY_VERCEL_TEAM_ID}")"
+            test "$code" = '404' || {
+              echo "BLOCKED: retired Vercel project still resolves: ${retired_id} HTTP ${code}" >&2
+              cat /tmp/vercel-retired.json >&2 || true
+              exit 1
+            }
+          done
+          echo 'VERCEL_RESOURCE_INVENTORY=PASS'
 
       - name: Require all 12 release workflows green on one source HEAD
         run: >-
@@ -153,31 +218,58 @@ jobs:
           test -s /tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt
           grep -Fq 'restore_verified=true' /tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt
 
-      - name: Require fresh GT-Marketplace Supabase release evidence
+      - name: Require fresh Supabase release evidence for both projects
         shell: bash
         run: |
           set -euo pipefail
           test -s infrastructure/platform/supabase-release-evidence.json || {
-            echo 'BLOCKED: Supabase release evidence is missing.' >&2
+            echo 'BLOCKED: GT-Marketplace Supabase release evidence is missing.' >&2
+            exit 1
+          }
+          test -s infrastructure/platform/invite-supabase-release-evidence.json || {
+            echo 'BLOCKED: GARHY INVITE Supabase release evidence is missing.' >&2
             exit 1
           }
           node <<'NODE'
           const fs = require('node:fs');
-          const evidence = JSON.parse(
-            fs.readFileSync('infrastructure/platform/supabase-release-evidence.json', 'utf8'),
-          );
-          const ageMs = Date.now() - Date.parse(evidence.checkedAt || '');
-          const ok =
-            evidence.projectRef === 'mtbnoqqfhpplpgzzgnth' &&
-            evidence.status === 'ACTIVE_HEALTHY' &&
-            evidence.sqlReachable === true &&
-            evidence.schemaAudit?.pass === true &&
-            evidence.securityAudit?.pass === true &&
-            Number.isFinite(ageMs) &&
-            ageMs >= 0 &&
-            ageMs <= 6 * 60 * 60 * 1000;
-          if (!ok) {
-            console.error('BLOCKED: GT-Marketplace Supabase evidence is not fresh and fully green.');
+          const maxAge = 6 * 60 * 60 * 1000;
+          const fresh = (value) => {
+            const ageMs = Date.now() - Date.parse(value || '');
+            return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= maxAge;
+          };
+          const gt = JSON.parse(fs.readFileSync('infrastructure/platform/supabase-release-evidence.json', 'utf8'));
+          const invite = JSON.parse(fs.readFileSync('infrastructure/platform/invite-supabase-release-evidence.json', 'utf8'));
+          const gtOk =
+            gt.projectRef === 'mtbnoqqfhpplpgzzgnth' &&
+            gt.status === 'ACTIVE_HEALTHY' &&
+            gt.sqlReachable === true &&
+            gt.schemaAudit?.pass === true &&
+            gt.securityAudit?.pass === true &&
+            gt.securityAudit?.securityAdvisorLintCount === 0 &&
+            gt.dataMutationPerformed === false &&
+            fresh(gt.checkedAt);
+          const inviteOk =
+            invite.projectRef === 'zuvcvsrmrhgybgwkuvfo' &&
+            invite.status === 'ACTIVE_HEALTHY' &&
+            invite.sqlReachable === true &&
+            invite.schemaAudit?.pass === true &&
+            invite.rpcAudit?.pass === true &&
+            invite.securityAudit?.pass === true &&
+            invite.securityAudit?.blockingFindings === 0 &&
+            invite.securityAudit?.unexpectedAnonymousSecurityDefinerFunctions === 0 &&
+            invite.schemaAudit?.anonDirectSelect === false &&
+            invite.schemaAudit?.anonDirectInsert === false &&
+            invite.schemaAudit?.anonDirectUpdate === false &&
+            invite.schemaAudit?.authenticatedDirectSelect === false &&
+            invite.schemaAudit?.authenticatedDirectInsert === false &&
+            invite.schemaAudit?.authenticatedDirectUpdate === false &&
+            invite.schemaAudit?.publicSchemaCreateByAnon === false &&
+            invite.schemaAudit?.publicSchemaCreateByAuthenticated === false &&
+            invite.rollbackAnchorPreserved === true &&
+            invite.dataMutationPerformed === false &&
+            fresh(invite.checkedAt);
+          if (!gtOk || !inviteOk) {
+            console.error(`BLOCKED: Supabase release evidence failed. gt=${gtOk} invite=${inviteOk}`);
             process.exit(1);
           }
           NODE
@@ -207,16 +299,11 @@ jobs:
           const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
           const ci = JSON.parse(fs.readFileSync('/tmp/garhy-ci-evidence.json', 'utf8'));
           const cloudflare = JSON.parse(fs.readFileSync('/tmp/garhy-cloudflare-evidence.json', 'utf8'));
-          const supabase = JSON.parse(
-            fs.readFileSync('infrastructure/platform/supabase-release-evidence.json', 'utf8'),
-          );
-          const preview = JSON.parse(
-            fs.readFileSync('/tmp/preview-evidence/garhy-platform-deployment.json', 'utf8'),
-          );
-          const backupRestore = fs.readFileSync(
-            '/tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt',
-            'utf8',
-          );
+          const supabase = JSON.parse(fs.readFileSync('infrastructure/platform/supabase-release-evidence.json', 'utf8'));
+          const inviteSupabase = JSON.parse(fs.readFileSync('infrastructure/platform/invite-supabase-release-evidence.json', 'utf8'));
+          const resourceInventory = JSON.parse(fs.readFileSync('infrastructure/platform/resource-inventory.json', 'utf8'));
+          const preview = JSON.parse(fs.readFileSync('/tmp/preview-evidence/garhy-platform-deployment.json', 'utf8'));
+          const backupRestore = fs.readFileSync('/tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt', 'utf8');
 
           manifest.sourceHeadSha = process.env.GARHY_HEAD_SHA;
           manifest.finalReleaseSha = process.env.GITHUB_SHA;
@@ -225,6 +312,8 @@ jobs:
           manifest.evidence.ci = ci;
           manifest.evidence.cloudflare = cloudflare;
           manifest.evidence.supabase = supabase;
+          manifest.evidence.inviteSupabase = inviteSupabase;
+          manifest.evidence.resourceInventory = resourceInventory;
           manifest.evidence.wordpressBackupRestore = backupRestore;
           manifest.evidence.sameShaVerified =
             manifest.gitSha === process.env.GITHUB_SHA &&
@@ -250,7 +339,9 @@ jobs:
             /tmp/preview-evidence/garhy-platform-deployment.json
             /tmp/preview-evidence/garhy-platform-preview-url.txt
             /tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt
+            infrastructure/platform/resource-inventory.json
             infrastructure/platform/supabase-release-evidence.json
+            infrastructure/platform/invite-supabase-release-evidence.json
 
       - name: Record final release decision
         shell: bash
@@ -265,11 +356,12 @@ jobs:
             echo "Vercel Preview deployment: $GARHY_VERCEL_DEPLOYMENT_ID"
             echo
             echo '✅ 12/12 mandatory workflows passed on one source HEAD.'
+            echo '✅ Vercel active inventory is exactly canonical + rollback anchor; all retired projects are 404.'
             echo '✅ Preview deployment is bound to the exact tested PR merge SHA.'
             echo '✅ WordPress backup/restore proof passed.'
-            echo '✅ GT-Marketplace Supabase evidence is fresh and green.'
+            echo '✅ GT-Marketplace and GARHY INVITE Supabase evidence is fresh and green.'
             echo '✅ Cloudflare DNS/TLS/mail control-plane audit passed.'
-            echo '✅ Release Manifest binds all evidence to the tested SHA.'
+            echo '✅ Release Manifest binds CI, Vercel, Cloudflare, Supabase and resource inventory to the tested SHA.'
             echo
             echo 'PRE_PRODUCTION_RELEASE_GATE=PASS'
           } >> "$GITHUB_STEP_SUMMARY"
