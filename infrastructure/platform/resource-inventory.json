@@ -46,28 +46,44 @@
         "name": "mostafa-amira-2026",
         "classification": "ROLLBACK",
         "role": "legacy production rollback anchor for flagship invite",
-        "status": "keep-until-garhy-domain-parity-and-burn-in"
+        "status": "keep-until-garhy-domain-parity-and-burn-in",
+        "owner": "GARHY TECH",
+        "purpose": "Production rollback anchor while the unified garhy.ai invite route is validated and burned in.",
+        "createdAt": "2026-07-26T00:17:19.634Z",
+        "removalCondition": "Unified /invite/mostafa-amira-2026 production parity, data integrity, monitoring burn-in, and explicit rollback-anchor retirement approval are all complete."
       },
       {
         "id": "prj_IGvUFSpbw066ZLUfvIezMdZNIFEy",
         "name": "garhy-invite-v2-preview",
         "classification": "TEMP_QA",
         "role": "isolated invite preview",
-        "status": "retire-only-after-monorepo-function-parity"
+        "status": "retire-only-after-monorepo-function-parity",
+        "owner": "GARHY TECH",
+        "purpose": "Isolated non-production deployment used to prove the extracted GARHY INVITE shell and assets.",
+        "createdAt": "2026-08-15T07:48:59.173Z",
+        "removalCondition": "Monorepo invite parity, protected Preview, and unified-route QA provide equivalent or stronger coverage."
       },
       {
         "id": "prj_adnKGd8EkAyi56OR6yojPpeqvpi3",
         "name": "garhy-invite-rewrite-qa",
         "classification": "TEMP_QA",
         "role": "legacy rewrite QA",
-        "status": "retire-only-after-monorepo-function-parity"
+        "status": "retire-only-after-monorepo-function-parity",
+        "owner": "GARHY TECH",
+        "purpose": "Legacy QA project retained only to compare rewrite behavior during consolidation.",
+        "createdAt": "2026-08-15T09:08:50.674Z",
+        "removalCondition": "Rewrite behavior is represented by monorepo tests and no rollback or comparison dependency remains."
       },
       {
         "id": "prj_KfL8tBUUxsdIGensMXtfQ7757zQi",
         "name": "garhy-invite-v2-schema-probe",
         "classification": "TEMP_QA",
         "role": "legacy schema probe",
-        "status": "retire-only-after-monorepo-function-parity"
+        "status": "retire-only-after-monorepo-function-parity",
+        "owner": "GARHY TECH",
+        "purpose": "Temporary schema-validation deployment retained while the promoted invite event schema is proven in the monorepo.",
+        "createdAt": "2026-08-15T07:47:13.361Z",
+        "removalCondition": "Event schema parity and monorepo schema validation are green on the release SHA."
       },
       {
         "id": "prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ",
