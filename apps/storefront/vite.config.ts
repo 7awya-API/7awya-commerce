@@ -21,18 +21,20 @@ export default defineConfig(({ command, mode }) => {
     css: { transformer: "lightningcss" },
     build: {
       // Keep Vite's strict warning budget visible. Large chunks are a performance
-      // defect to optimize, never a warning to suppress. Keep the order-sensitive
-      // React/TanStack runtime together in one coarse framework chunk: the prior
-      // entries-aware/maxSize strategy fragmented this graph into micro-chunks and
-      // caused a production hydration runtime error.
+      // defect to optimize, never a warning to suppress. Keep React/TanStack on
+      // Rolldown's automatic chunking and isolate only the animation stack. The
+      // animation group deliberately does not capture React dependencies.
       chunkSizeWarningLimit: 500,
       rolldownOptions: {
+        preserveEntrySignatures: "allow-extension",
         output: {
+          strictExecutionOrder: true,
           codeSplitting: {
             groups: [
               {
-                name: "framework",
-                test: /node_modules[\\/](?:react|react-dom|scheduler|@tanstack)[\\/]/,
+                name: "animation",
+                test: /node_modules[\\/].*(?:framer-motion|motion-dom|motion-utils)[\\/]/,
+                includeDependenciesRecursively: false,
                 priority: 20,
               },
             ],
