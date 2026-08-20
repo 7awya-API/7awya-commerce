@@ -1,0 +1,64 @@
+name: GARHY production cutover final v4
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/garhy-production-cutover-final-v4.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  cutover:
+    if: >-
+      github.head_ref == 'ops/garhy-production-cutover-final-v3-20260820' &&
+      github.event.pull_request.base.sha == '9b57368480cdd8800038f1931a412cc3d7790e84' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      CF_ACCOUNT_ID: 9799451d69b1b9eed3cd14e31d858f51
+      CF_ZONE_ID: 4b4760cde975ae2d078a0b1bd0804df6
+      ZONE: garhy.ai
+      OLD_WORKER: garhy-marketplace
+      VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+      VERCEL_PROJECT_ID: prj_F4A5JOuIRx8b4wpezcnrayTE03jB
+      PROD_DEPLOYMENT_ID: dpl_G8uH1FaoW6Ut6knrFsM4Eus56tKV
+      PROD_MERGE_SHA: 2918077a83531efd13fe78f19e8c398977b4e439
+      APEX_IP_1: 216.198.79.1
+      APEX_IP_2: 64.29.17.1
+      WWW_CNAME: 535f7977a8e0fde3.vercel-dns-017.com
+    steps:
+      - name: Execute final guarded cutover and retire exact old Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}" && test -n "${VERCEL_TOKEN:-}"
+          cat >/tmp/cutover.mjs <<'NODE'
+          import crypto from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          import { setTimeout as sleep } from 'node:timers/promises';
+          const e=process.env, hosts=[e.ZONE,`www.${e.ZONE}`];
+          async function call(base,path,token,opt={}){const r=await fetch(base+path,{...opt,headers:{Authorization:`Bearer ${token}`,...(opt.body?{'Content-Type':'application/json'}:{})}});const text=await r.text();let p=null;if(text){try{p=JSON.parse(text)}catch{p={raw:text}}}if(!r.ok)throw new Error(`${base} ${r.status} ${path} ${JSON.stringify(p)}`);if(base.includes('cloudflare')&&p!==null&&p.success!==true)throw new Error(`Cloudflare unsuccessful ${path} ${JSON.stringify(p)}`);return p??{success:true,result:null}}
+          const cf=(p,o)=>call('https://api.cloudflare.com/client/v4',p,e.CLOUDFLARE_API_TOKEN,o),vc=(p,o)=>call('https://api.vercel.com',p,e.VERCEL_TOKEN,o);
+          const web=r=>hosts.includes(r.name)&&['A','AAAA','CNAME'].includes(r.type),canon=xs=>xs.map(({type,name,content,priority,proxied,ttl})=>({type,name,content,priority:priority??null,proxied:Boolean(proxied),ttl})).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+          const dns=async()=> (await cf(`/zones/${e.CF_ZONE_ID}/dns_records?per_page=500`)).result;
+          let oldSettings={},nonWebHash='',touched=false,committed=false;
+          async function restore(){if(!touched||committed)return;console.error('ROLLBACK_START');try{for(const r of (await dns()).filter(web))if(!r.meta?.read_only)await cf(`/zones/${e.CF_ZONE_ID}/dns_records/${r.id}`,{method:'DELETE'});for(const [id,value] of Object.entries(oldSettings))await cf(`/zones/${e.CF_ZONE_ID}/settings/${id}`,{method:'PATCH',body:JSON.stringify({value})});const cur=(await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/domains`)).result;for(const h of hosts)if(!cur.some(x=>x.hostname===h))await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/domains`,{method:'PUT',body:JSON.stringify({hostname:h,service:e.OLD_WORKER,zone_id:e.CF_ZONE_ID,zone_name:e.ZONE})});console.error('ROLLBACK_COMPLETE')}catch(err){console.error(`ROLLBACK_FAILED ${err.message}`)}}
+          function tls(){for(const ip of [e.APEX_IP_1,e.APEX_IP_2,'76.76.21.21'])try{const a=execFileSync('curl',['-sS','--max-time','20','--resolve',`${e.ZONE}:443:${ip}`,'-o','/dev/null','-w','%{http_code}',`https://${e.ZONE}/`],{encoding:'utf8'}).trim(),w=execFileSync('curl',['-sS','--max-time','20','--resolve',`www.${e.ZONE}:443:${ip}`,'-o','/dev/null','-w','%{http_code} %{redirect_url}',`https://www.${e.ZONE}/`],{encoding:'utf8'}).trim();if(a==='200'&&/^(301|302|307|308) https:\/\/garhy\.ai\/?/.test(w)){console.log(`VERCEL_TLS=PASS ip=${ip}`);return true}}catch{}return false}
+          async function smoke(n,d){const routes=['/','/catalog','/search','/cart','/account','/work','/work/gt-marketplace','/work/mostafa-amira-2026','/invite','/invite/mostafa-amira-2026'];for(let round=1;round<=n;round++){for(const route of routes){const r=await fetch(`https://${e.ZONE}${route}`,{redirect:'follow'});if(r.status<200||r.status>=400)throw new Error(`smoke ${route}=${r.status}`);if(!r.headers.get('cf-ray'))throw new Error(`route ${route} bypasses Cloudflare`);if(/noindex|nofollow|noarchive/i.test(r.headers.get('x-robots-tag')||''))throw new Error(`production robots ${route}`);await r.arrayBuffer()}const w=await fetch(`https://www.${e.ZONE}/`,{redirect:'manual'});if(![301,302,307,308].includes(w.status)||!String(w.headers.get('location')).startsWith(`https://${e.ZONE}`))throw new Error(`www redirect=${w.status}`);console.log(`BURN_IN_ROUND=${round}/${n}`);if(round<n)await sleep(d)}}
+          try{
+            const raw=await vc(`/v13/deployments/${e.PROD_DEPLOYMENT_ID}?teamId=${encodeURIComponent(e.VERCEL_TEAM_ID)}`),dep=raw.deployment??raw;if((dep.id??dep.uid)!==e.PROD_DEPLOYMENT_ID||dep.readyState!=='READY'||dep.target!=='production'||dep.meta?.githubCommitSha!==e.PROD_MERGE_SHA||dep.meta?.originalDeploymentId!=='dpl_6qemjuoqzBbn3abHxZBJMgctEf1a')throw new Error('Production deployment provenance mismatch');if(!tls())throw new Error('Vercel TLS precheck failed');
+            const before=await dns();nonWebHash=hash(canon(before.filter(r=>!web(r))));const mx=before.filter(r=>r.type==='MX'),txt=before.filter(r=>r.type==='TXT');if(!mx.length||!txt.some(r=>r.name===e.ZONE&&String(r.content).toLowerCase().includes('v=spf1'))||!txt.some(r=>r.name===`_dmarc.${e.ZONE}`&&String(r.content).toLowerCase().includes('v=dmarc1'))||!before.some(r=>r.name.includes('._domainkey.')&&['TXT','CNAME'].includes(r.type)))throw new Error('Mail baseline incomplete');
+            const settings=new Map((await cf(`/zones/${e.CF_ZONE_ID}/settings`)).result.map(x=>[x.id,x.value]));oldSettings={ssl:settings.get('ssl'),always_use_https:settings.get('always_use_https'),min_tls_version:settings.get('min_tls_version'),security_header:settings.get('security_header')};if(settings.get('tls_1_3')!=='on')throw new Error('TLS 1.3 off');
+            const wd=(await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/domains`)).result.filter(x=>hosts.includes(x.hostname));if(wd.length!==2||!wd.every(x=>x.zone_id===e.CF_ZONE_ID&&x.service===e.OLD_WORKER))throw new Error(`Worker baseline mismatch ${JSON.stringify(wd)}`);const scripts=(await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/scripts`)).result??[];if(!scripts.some(x=>x.id===e.OLD_WORKER))throw new Error('Exact old Worker missing before authorized retirement');console.log(`CUTOVER_PRECHECK=PASS worker=${e.OLD_WORKER} nonWebHash=${nonWebHash}`);
+            touched=true;for(const x of wd)await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/domains/${x.id}`,{method:'DELETE'});for(let i=0;i<30;i++){if(!(await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/domains`)).result.some(x=>hosts.includes(x.hostname)))break;if(i===29)throw new Error('Worker detach did not converge');await sleep(2000)}for(let i=0;i<30;i++){if(!(await dns()).some(r=>web(r)&&r.meta?.read_only))break;if(i===29)throw new Error('Managed DNS did not disappear');await sleep(2000)}
+            for(const r of (await dns()).filter(web)){if(r.meta?.read_only)throw new Error('Read-only web record remains');await cf(`/zones/${e.CF_ZONE_ID}/dns_records/${r.id}`,{method:'DELETE'})}const created=[];for(const ip of [e.APEX_IP_1,e.APEX_IP_2])created.push((await cf(`/zones/${e.CF_ZONE_ID}/dns_records`,{method:'POST',body:JSON.stringify({type:'A',name:e.ZONE,content:ip,ttl:60,proxied:false,comment:'Canonical Vercel production origin'})})).result);created.push((await cf(`/zones/${e.CF_ZONE_ID}/dns_records`,{method:'POST',body:JSON.stringify({type:'CNAME',name:`www.${e.ZONE}`,content:e.WWW_CNAME,ttl:60,proxied:false,comment:'Canonical Vercel production origin'})})).result);
+            let ok=false;for(let i=0;i<60;i++){const cs=await Promise.all(hosts.map(h=>vc(`/v6/domains/${encodeURIComponent(h)}/config?projectIdOrName=${encodeURIComponent(e.VERCEL_PROJECT_ID)}&teamId=${encodeURIComponent(e.VERCEL_TEAM_ID)}`)));if(cs.every(x=>x.misconfigured===false)){ok=true;break}await sleep(5000)}if(!ok||!tls())throw new Error('Vercel DNS/TLS convergence failed');for(const r of created)await cf(`/zones/${e.CF_ZONE_ID}/dns_records/${r.id}`,{method:'PATCH',body:JSON.stringify({proxied:true})});await cf(`/zones/${e.CF_ZONE_ID}/settings/ssl`,{method:'PATCH',body:JSON.stringify({value:'strict'})});await cf(`/zones/${e.CF_ZONE_ID}/settings/always_use_https`,{method:'PATCH',body:JSON.stringify({value:'on'})});await cf(`/zones/${e.CF_ZONE_ID}/settings/min_tls_version`,{method:'PATCH',body:JSON.stringify({value:'1.2'})});await sleep(70000);await smoke(20,15000);
+            await cf(`/zones/${e.CF_ZONE_ID}/settings/security_header`,{method:'PATCH',body:JSON.stringify({value:{strict_transport_security:{enabled:true,max_age:31536000,include_subdomains:false,preload:false,nosniff:true}}})});const after=await dns(),afterHash=hash(canon(after.filter(r=>!web(r))));if(afterHash!==nonWebHash)throw new Error(`Non-web DNS drift ${nonWebHash}->${afterHash}`);const post=new Map((await cf(`/zones/${e.CF_ZONE_ID}/settings`)).result.map(x=>[x.id,x.value]));if(post.get('ssl')!=='strict'||post.get('always_use_https')!=='on'||!['1.2','1.3'].includes(post.get('min_tls_version'))||post.get('tls_1_3')!=='on')throw new Error('TLS postcondition failed');const hsts=post.get('security_header')?.strict_transport_security;if(!hsts?.enabled||Number(hsts.max_age)<31536000)throw new Error('HSTS failed');const owned=(await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/domains`)).result.filter(x=>x.service===e.OLD_WORKER);if(owned.length)throw new Error(`Old Worker still owns custom domains ${JSON.stringify(owned)}`);
+            committed=true;await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/scripts/${encodeURIComponent(e.OLD_WORKER)}`,{method:'DELETE'});const left=(await cf(`/accounts/${e.CF_ACCOUNT_ID}/workers/scripts`)).result??[];if(left.some(x=>x.id===e.OLD_WORKER))throw new Error('Old Worker deletion did not converge');console.log(`OLD_WORKER_DELETED=${e.OLD_WORKER}`);await smoke(5,5000);const finalHash=hash(canon((await dns()).filter(r=>!web(r))));if(finalHash!==nonWebHash)throw new Error(`Post-delete DNS drift ${nonWebHash}->${finalHash}`);console.log(`GARHY_FINAL_CUTOVER=PASS worker_deleted=${e.OLD_WORKER} burn_in=20 post_delete_smoke=5 nonWebHash=${finalHash} deployment=${e.PROD_DEPLOYMENT_ID}`)
+          }catch(err){console.error(`GARHY_FINAL_CUTOVER=FAIL ${err.stack||err.message}`);await restore();process.exitCode=1}
+          NODE
+          node /tmp/cutover.mjs
