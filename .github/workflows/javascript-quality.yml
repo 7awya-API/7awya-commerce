@@ -35,14 +35,15 @@ jobs:
             exit 0
           fi
 
-          echo 'Prettier check failed. Printing canonical release-script output:' >&2
+          echo 'Prettier check failed. Printing the exact canonical diff:' >&2
           npm run format
-          echo '--- CLOUDFLARE_CANONICAL_BEGIN ---'
-          cat scripts/cloudflare-release-audit.mjs
-          echo '--- CLOUDFLARE_CANONICAL_END ---'
-          echo '--- RELEASE_GATE_CANONICAL_BEGIN ---'
-          cat scripts/release-gate.mjs
-          echo '--- RELEASE_GATE_CANONICAL_END ---'
+          git --no-pager diff -- \
+            'scripts/**/*.mjs' \
+            'services/**/*.mjs' \
+            'tests/**/*.ts' \
+            playwright.config.ts \
+            playwright.storefront.config.ts \
+            eslint.config.cjs
           exit 1
       - name: Run TypeScript checks
         run: npm run typecheck
