@@ -1,5 +1,5 @@
-export type PlatformProjectCategory = "commerce" | "invitation" | "client-work" | "automation";
-export type PlatformProjectIcon = "store" | "heart" | "building" | "bot";
+export type PlatformProjectCategory = "commerce" | "invitation" | "automation";
+export type PlatformProjectIcon = "store" | "heart" | "bot";
 export type PlatformProjectStatus = "live" | "ready" | "internal";
 
 export interface LocalizedProjectCopy {
@@ -23,6 +23,7 @@ export interface PlatformProject {
  * Canonical public project registry for garhy.ai.
  *
  * Rules:
+ * - Only GARHY TECH / GT-owned projects and GARHY INVITE experiences belong here.
  * - Same-origin canonical paths only. Do not expose temporary Vercel aliases here.
  * - Infrastructure/QA projects are not portfolio projects and must not be added.
  * - No fake customer, usage, revenue, rating, or delivery claims.
@@ -56,19 +57,6 @@ export const PLATFORM_PROJECTS: readonly PlatformProject[] = [
     canonicalPath: "/work/mostafa-amira-2026",
     experiencePath: "/invite/mostafa-amira-2026",
     technologies: ["GARHY INVITE", "Supabase", "Vercel", "Playwright"],
-  },
-  {
-    slug: "al-ra3d-tech-buraimi",
-    category: "client-work",
-    icon: "building",
-    status: "live",
-    title: { ar: "الرائد تك البريمي", en: "Al-Ra3d Tech Buraimi" },
-    description: {
-      ar: "مشروع ويب منفصل ضمن أعمال GARHY TECH، وسيتم تقديمه تحت مساحة الأعمال الموحدة في garhy.ai.",
-      en: "A GARHY TECH web project being consolidated under the unified garhy.ai work surface.",
-    },
-    canonicalPath: "/work/al-ra3d-tech-buraimi",
-    technologies: ["Web", "Vercel"],
   },
   {
     slug: "garhy-telegram-automation",
