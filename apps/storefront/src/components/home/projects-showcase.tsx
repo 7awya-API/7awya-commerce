@@ -1,4 +1,4 @@
-import { Bot, Building2, Heart, Store, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bot, Heart, Store } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import {
   PLATFORM_PROJECTS,
@@ -10,14 +10,12 @@ import {
 const PROJECT_ICONS: Record<PlatformProjectIcon, typeof Store> = {
   store: Store,
   heart: Heart,
-  building: Building2,
   bot: Bot,
 };
 
 const CATEGORY_LABELS = {
   commerce: { ar: "تجارة إلكترونية", en: "Commerce" },
   invitation: { ar: "دعوات وتجارب", en: "Invitations & experiences" },
-  "client-work": { ar: "أعمال العملاء", en: "Client work" },
   automation: { ar: "أتمتة", en: "Automation" },
 } as const;
 
@@ -42,16 +40,16 @@ export function ProjectsShowcase() {
             {lang === "ar" ? "GARHY TECH · أعمالنا" : "GARHY TECH · Our work"}
           </p>
           <h2 id="garhy-work-title" className="mt-3 text-2xl font-black tracking-tight sm:text-4xl">
-            {lang === "ar" ? "مشاريع متعددة، منصة واحدة." : "Multiple projects. One platform."}
+            {lang === "ar" ? "منصة واحدة لمشاريع GARHY." : "One platform for GARHY projects."}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
             {lang === "ar"
-              ? "كل مشروع له مساحة واضحة داخل garhy.ai، مع مصدر واحد للحقيقة في GARHY monorepo وبدون خلط مشاريع الاختبار والبنية التحتية مع أعمال المستخدمين."
-              : "Every project gets a clear surface under garhy.ai, backed by one GARHY monorepo source of truth without mixing QA infrastructure with customer-facing work."}
+              ? "نعرض فقط مشاريع GT وGARHY TECH وتجارب GARHY INVITE المعتمدة داخل garhy.ai، مع مصدر واحد للحقيقة في GARHY monorepo."
+              : "Only approved GT, GARHY TECH, and GARHY INVITE projects are exposed under garhy.ai, backed by one GARHY monorepo source of truth."}
           </p>
         </div>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {PLATFORM_PROJECTS.map((project) => (
             <ProjectCard key={project.slug} project={project} language={lang} />
           ))}
