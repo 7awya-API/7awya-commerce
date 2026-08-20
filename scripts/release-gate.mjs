@@ -90,7 +90,9 @@ while (Date.now() < deadline) {
 
   const failed = workflows.filter(
     (workflow) =>
-      workflow.status === 'completed' && workflow.conclusion && workflow.conclusion !== 'success',
+      workflow.status === 'completed' &&
+      workflow.conclusion &&
+      workflow.conclusion !== 'success',
   );
   if (failed.length) {
     await writeFile(
@@ -99,12 +101,17 @@ while (Date.now() < deadline) {
       'utf8',
     );
     throw new Error(
-      `GARHY_RELEASE_GATE_FAILED:${failed.map((workflow) => `${workflow.name}=${workflow.conclusion}`).join(',')}`,
+      `GARHY_RELEASE_GATE_FAILED:${failed
+        .map((workflow) => `${workflow.name}=${workflow.conclusion}`)
+        .join(',')}`,
     );
   }
 
   const green = workflows.every(
-    (workflow) => workflow.present && workflow.status === 'completed' && workflow.conclusion === 'success',
+    (workflow) =>
+      workflow.present &&
+      workflow.status === 'completed' &&
+      workflow.conclusion === 'success',
   );
   if (green) {
     const evidence = {
@@ -124,7 +131,9 @@ while (Date.now() < deadline) {
   const pending = workflows
     .filter(
       (workflow) =>
-        !workflow.present || workflow.status !== 'completed' || workflow.conclusion !== 'success',
+        !workflow.present ||
+        workflow.status !== 'completed' ||
+        workflow.conclusion !== 'success',
     )
     .map((workflow) => `${workflow.name}:${workflow.status}`);
   console.log(`GARHY_RELEASE_GATE=WAIT ${pending.join(' | ')}`);
