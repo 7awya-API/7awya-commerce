@@ -99,7 +99,9 @@ async function assertDomains(projectId) {
   );
   const forbidden = garhyDomains.filter((domain) => !allowedGarhyDomains.has(domain));
   if (forbidden.length) {
-    throw new Error(`Unapproved GARHY domain attached to canonical project: ${forbidden.join(', ')}`);
+    throw new Error(
+      `Unapproved GARHY domain attached to canonical project: ${forbidden.join(', ')}`,
+    );
   }
   console.log(
     JSON.stringify({
