@@ -84,13 +84,6 @@
         "purpose": "Temporary schema-validation deployment retained while the promoted invite event schema is proven in the monorepo.",
         "createdAt": "2026-08-15T07:47:13.361Z",
         "removalCondition": "Event schema parity and monorepo schema validation are green on the release SHA."
-      },
-      {
-        "id": "prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ",
-        "name": "al-ra3d-tech-buraimi",
-        "classification": "DELETE",
-        "role": "confirmed unwanted resource; exact identity verified before deletion",
-        "status": "delete-authorized-pending-verification"
       }
     ]
   },
