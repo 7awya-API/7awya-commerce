@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "canonicalDomain": "garhy.ai",
   "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
   "publicUrlPolicy": {
@@ -37,32 +37,44 @@
       {
         "id": "prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
         "name": "gt-marketplace",
-        "role": "canonical web platform Preview/runtime candidate",
+        "classification": "CANONICAL",
+        "role": "canonical unified web platform",
         "status": "keep"
       },
       {
         "id": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
         "name": "mostafa-amira-2026",
+        "classification": "ROLLBACK",
         "role": "legacy production rollback anchor for flagship invite",
-        "status": "keep-until-garhy-domain-parity"
+        "status": "keep-until-garhy-domain-parity-and-burn-in"
       },
       {
         "id": "prj_IGvUFSpbw066ZLUfvIezMdZNIFEy",
         "name": "garhy-invite-v2-preview",
-        "role": "isolated invite Preview",
-        "status": "temporary-qa"
+        "classification": "TEMP_QA",
+        "role": "isolated invite preview",
+        "status": "retire-only-after-monorepo-function-parity"
       },
       {
         "id": "prj_adnKGd8EkAyi56OR6yojPpeqvpi3",
         "name": "garhy-invite-rewrite-qa",
+        "classification": "TEMP_QA",
         "role": "legacy rewrite QA",
-        "status": "retire-after-evidence"
+        "status": "retire-only-after-monorepo-function-parity"
       },
       {
         "id": "prj_KfL8tBUUxsdIGensMXtfQ7757zQi",
         "name": "garhy-invite-v2-schema-probe",
+        "classification": "TEMP_QA",
         "role": "legacy schema probe",
-        "status": "retire-after-evidence"
+        "status": "retire-only-after-monorepo-function-parity"
+      },
+      {
+        "id": "prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ",
+        "name": "al-ra3d-tech-buraimi",
+        "classification": "DELETE",
+        "role": "confirmed unwanted resource; exact identity verified before deletion",
+        "status": "delete-authorized-pending-verification"
       }
     ]
   },
@@ -72,20 +84,20 @@
       {
         "id": "mtbnoqqfhpplpgzzgnth",
         "name": "GT-Marketplace",
-        "role": "candidate canonical GARHY application data/auth project",
+        "role": "GARHY application data/auth project; WooCommerce remains commerce authority",
         "status": "inspect-before-data-consolidation"
       },
       {
         "id": "zuvcvsrmrhgybgwkuvfo",
         "name": "Mostafa-Amira-Wedding",
         "role": "event data migration source and rollback anchor",
-        "status": "keep-until-data-parity"
+        "status": "keep-until-data-parity-and-burn-in"
       }
     ]
   },
   "cloudflare": {
     "canonicalZone": "garhy.ai",
-    "status": "account-control-plane-not-connected-in-this-session",
+    "status": "BLOCKED-account-control-plane-not-connected-in-this-session",
     "mutationPolicy": "do-not-change-dns-until-canonical-vercel-and-route-parity-are-green"
   }
 }
