@@ -114,3 +114,31 @@ test("GARHY project registry exposes only canonical work under garhy.ai", async 
     assert.doesNotMatch(registry, new RegExp(`slug: ["']${infrastructureName}["']`));
   }
 });
+
+test("GARHY environment contract has one owner per key and no service-role browser path", async () => {
+  const raw = await read("../../infrastructure/platform/environment-contract.json");
+  const contract = JSON.parse(raw);
+  const variables = contract.variables ?? [];
+  const names = variables.map((entry) => entry.name);
+
+  assert.equal(contract.policy.canonicalDomain, "garhy.ai");
+  assert.equal(contract.policy.secretValuesInRepository, false);
+  assert.equal(new Set(names).size, names.length, "environment variable names must be unique");
+  assert.equal(
+    variables.some((entry) => /service[_-]?role/i.test(entry.name)),
+    false,
+    "service-role credentials must not be part of the platform environment contract",
+  );
+
+  for (const entry of variables) {
+    assert.ok(entry.owner, `${entry.name} must have exactly one explicit owner`);
+    assert.ok(entry.visibility, `${entry.name} must declare visibility`);
+    if (entry.name.startsWith("VITE_")) {
+      assert.equal(
+        entry.visibility,
+        "public-browser-config",
+        `${entry.name} must be explicitly classified as browser-readable`,
+      );
+    }
+  }
+});
