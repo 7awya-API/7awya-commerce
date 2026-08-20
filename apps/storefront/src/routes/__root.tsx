@@ -84,10 +84,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           content:
             "GT Marketplace by GARHY TECH is a bilingual storefront powered by WordPress and WooCommerce, designed for a fast and professional shopping experience.",
         },
-        // The storefront is still in a non-production/pre-launch checkpoint. Keep the
-        // document directive aligned with Preview response headers until an explicit
-        // production go-live authorizes indexing.
-        { name: "robots", content: "noindex, nofollow, noarchive" },
+        // The canonical document is production-indexable. Preview deployments remain
+        // fail-closed through host-scoped X-Robots-Tag and no-store response headers
+        // in apps/storefront/vercel.json, so the same tested artifact can be promoted
+        // without rebuilding or mutating application metadata after approval.
+        { name: "robots", content: "index, follow" },
         {
           property: "og:title",
           content: "GT Marketplace by GARHY TECH",
