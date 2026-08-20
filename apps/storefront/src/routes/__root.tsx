@@ -135,7 +135,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
+    // The deterministic first commerce market is Saudi Arabia. Match the SSR
+    // document language/direction to the same ar-SA state used by i18n so the
+    // first paint does not lay out LTR and then move the entire page during hydration.
+    <html lang="ar-SA" dir="rtl" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
