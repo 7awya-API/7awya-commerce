@@ -4,7 +4,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
 
 export function SiteFooter() {
-  const { t, locale } = useLanguage();
+  const { t, locale, lang } = useLanguage();
   const copy = getMarketExperience(locale);
   const year = new Date().getFullYear();
 
@@ -57,6 +57,7 @@ export function SiteFooter() {
               href="https://wa.me/201222339088"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={lang === "ar" ? "مراسلة دعم العملاء" : "Customer support messaging"}
               className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-white"
               dir="ltr"
             >
