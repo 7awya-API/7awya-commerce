@@ -43,7 +43,7 @@
       "owner": "storefront-auth-browser",
       "runtime": "storefront-browser",
       "scope": "browser-public",
-      "visibility": "public",
+      "visibility": "public-browser-config",
       "required": false,
       "description": "Public Supabase project URL for browser account/auth features.",
       "environments": ["preview", "production"]
@@ -53,7 +53,7 @@
       "owner": "storefront-auth-browser",
       "runtime": "storefront-browser",
       "scope": "browser-public",
-      "visibility": "public",
+      "visibility": "public-browser-config",
       "required": false,
       "description": "Supabase publishable browser key; never service_role.",
       "environments": ["preview", "production"]
