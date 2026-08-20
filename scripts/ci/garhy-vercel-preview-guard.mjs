@@ -3,6 +3,7 @@
 const token = process.env.VERCEL_TOKEN;
 const teamId = process.env.VERCEL_TEAM_ID;
 const projectName = process.env.VERCEL_PROJECT_NAME || 'gt-marketplace';
+const allowedGarhyDomains = new Set(['garhy.ai', 'www.garhy.ai']);
 
 if (!token) throw new Error('VERCEL_TOKEN is required.');
 if (!teamId) throw new Error('VERCEL_TEAM_ID is required.');
@@ -93,13 +94,22 @@ async function assertDomains(projectId) {
   const domains = (result.data?.domains || []).map((domain) =>
     String(domain?.name || '').toLowerCase(),
   );
-  const forbidden = domains.filter((domain) => domain === 'garhy.ai' || domain === 'www.garhy.ai');
+  const garhyDomains = domains.filter(
+    (domain) => domain === 'garhy.ai' || domain.endsWith('.garhy.ai'),
+  );
+  const forbidden = garhyDomains.filter((domain) => !allowedGarhyDomains.has(domain));
   if (forbidden.length) {
-    throw new Error(
-      `Customer-facing GARHY domain is attached during Preview: ${forbidden.join(', ')}`,
-    );
+    throw new Error(`Unapproved GARHY domain attached to canonical project: ${forbidden.join(', ')}`);
   }
-  console.log(JSON.stringify({ ok: true, projectId, domains }));
+  console.log(
+    JSON.stringify({
+      ok: true,
+      projectId,
+      domains,
+      allowedGarhyDomains: [...allowedGarhyDomains],
+      attachedCanonicalDomains: garhyDomains,
+    }),
+  );
 }
 
 async function getDeployment(idOrUrl) {
