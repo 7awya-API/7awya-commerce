@@ -1,15 +1,81 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from "@playwright/test";
 
 const requiredWidths = [1440, 1024, 768, 430, 390, 320] as const;
 const MOBILE_LCP_BUDGET_MS = 2_500;
 const MOBILE_CLS_BUDGET = 0.1;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
+const CANONICAL_PROJECT_COUNT = 4;
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
-    window.localStorage.setItem('rwgh.country.v1', JSON.stringify(code));
+    window.localStorage.setItem("rwgh.country.v1", JSON.stringify(code));
   }, countryCode);
+}
+
+function watchClientRuntime(page: Page) {
+  const issues: string[] = [];
+
+  page.on("response", (response) => {
+    const url = response.url();
+    if (url.includes("/assets/") && response.status() >= 400) {
+      issues.push(`${response.status()} ${url}`);
+    }
+  });
+
+  page.on("pageerror", (error) => {
+    issues.push(`pageerror: ${error.message}`);
+  });
+
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    const text = message.text();
+    if (
+      text.includes("Failed to load resource") ||
+      text.includes("Refused to apply style") ||
+      text.includes("Loading module")
+    ) {
+      issues.push(`console: ${text}`);
+    }
+  });
+
+  return issues;
+}
+
+async function expectHealthyClientRuntime(page: Page, issues: string[]) {
+  await page.waitForTimeout(250);
+  expect(issues).toEqual([]);
+
+  const toggle = page.locator("[data-garhy-marquee-toggle]");
+  await expect(toggle).toBeVisible();
+  const before = await toggle.getAttribute("aria-pressed");
+  await toggle.click();
+  await expect(toggle).not.toHaveAttribute("aria-pressed", before ?? "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", before ?? "false");
+}
+
+async function expectCanonicalProjects(page: Page) {
+  const cards = page.locator("[data-garhy-project]");
+  await expect(cards).toHaveCount(CANONICAL_PROJECT_COUNT);
+
+  const slugs = await cards.evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("data-garhy-project")),
+  );
+  expect(slugs).toEqual([
+    "gt-marketplace",
+    "mostafa-amira-2026",
+    "al-ra3d-tech-buraimi",
+    "garhy-telegram-automation",
+  ]);
+
+  const bodyText = await page.locator("body").innerText();
+  expect(bodyText).not.toContain("garhy-invite-v2-preview");
+  expect(bodyText).not.toContain("garhy-invite-rewrite-qa");
+  expect(bodyText).not.toContain("garhy-invite-v2-schema-probe");
+
+  const providerLinks = await page.locator('a[href*="vercel.app"]').count();
+  expect(providerLinks).toBe(0);
 }
 
 async function installVitalsObserver(page: Page) {
@@ -18,15 +84,15 @@ async function installVitalsObserver(page: Page) {
     const state = window as typeof window & { __garhyVitals?: GarhyVitals };
     state.__garhyVitals = { lcp: 0, cls: 0, interaction: 0 };
 
-    if (PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint')) {
+    if (PerformanceObserver.supportedEntryTypes.includes("largest-contentful-paint")) {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           state.__garhyVitals!.lcp = Math.max(state.__garhyVitals!.lcp, entry.startTime);
         }
-      }).observe({ type: 'largest-contentful-paint', buffered: true });
+      }).observe({ type: "largest-contentful-paint", buffered: true });
     }
 
-    if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) {
+    if (PerformanceObserver.supportedEntryTypes.includes("layout-shift")) {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           const shift = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
@@ -34,10 +100,10 @@ async function installVitalsObserver(page: Page) {
             state.__garhyVitals!.cls += shift.value ?? 0;
           }
         }
-      }).observe({ type: 'layout-shift', buffered: true });
+      }).observe({ type: "layout-shift", buffered: true });
     }
 
-    if (PerformanceObserver.supportedEntryTypes.includes('event')) {
+    if (PerformanceObserver.supportedEntryTypes.includes("event")) {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           const event = entry as PerformanceEntry & { duration: number; interactionId?: number };
@@ -48,7 +114,7 @@ async function installVitalsObserver(page: Page) {
             );
           }
         }
-      }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+      }).observe({ type: "event", buffered: true, durationThreshold: 16 });
     }
   });
 }
@@ -65,8 +131,8 @@ async function expectNoHorizontalPageOverflow(page: Page) {
 }
 
 async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
-  const viewport = page.locator('[data-garhy-marquee-viewport]');
-  const track = page.locator('[data-garhy-launch-marquee]');
+  const viewport = page.locator("[data-garhy-marquee-viewport]");
+  const track = page.locator("[data-garhy-launch-marquee]");
   await expect(viewport).toBeVisible();
   await expect(track).toBeVisible();
 
@@ -74,10 +140,11 @@ async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
   await page.waitForTimeout(500);
   const secondTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   expect(secondTransform).not.toBe(firstTransform);
+  expect(secondTransform).not.toBe("none");
 
   const adjacency = await page.evaluate(() => {
     const groups = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-garhy-marquee-group]'),
+      document.querySelectorAll<HTMLElement>("[data-garhy-marquee-group]"),
     ).map((element) => element.getBoundingClientRect());
     if (groups.length < 3) {
       return { count: groups.length, gaps: [Number.POSITIVE_INFINITY] };
@@ -96,10 +163,10 @@ async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
   while (Date.now() < deadline) {
     const hasVisibleContent = await page.evaluate(() => {
       const viewportElement = document.querySelector<HTMLElement>(
-        '[data-garhy-marquee-viewport]',
+        "[data-garhy-marquee-viewport]",
       );
       const groups = Array.from(
-        document.querySelectorAll<HTMLElement>('[data-garhy-marquee-group]'),
+        document.querySelectorAll<HTMLElement>("[data-garhy-marquee-group]"),
       );
       if (!viewportElement || groups.length === 0) return false;
 
@@ -115,13 +182,13 @@ async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
 }
 
 async function expectMarqueePauseResume(page: Page) {
-  const track = page.locator('[data-garhy-launch-marquee]');
-  const toggle = page.locator('[data-garhy-marquee-toggle]');
+  const track = page.locator("[data-garhy-launch-marquee]");
+  const toggle = page.locator("[data-garhy-marquee-toggle]");
   await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
   await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await page.waitForTimeout(150);
   const pausedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   await page.waitForTimeout(500);
@@ -131,26 +198,29 @@ async function expectMarqueePauseResume(page: Page) {
   expect(stillPausedTransform).toBe(pausedTransform);
 
   await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await page.waitForTimeout(500);
   const resumedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   expect(resumedTransform).not.toBe(stillPausedTransform);
 }
 
-test('Arabic RTL storefront keeps continuous marquee and opposite floating actions', async ({
+test("Arabic RTL storefront hydrates, keeps a continuous marquee, and exposes canonical work", async ({
   page,
 }) => {
-  await selectStoredMarket(page, 'SA');
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, "SA");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto("/");
 
-  await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
+  await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("rtl");
+  await expectHealthyClientRuntime(page, runtimeIssues);
+  await expectCanonicalProjects(page);
   await expectNoHorizontalPageOverflow(page);
   await expectMarqueeNeverBlank(page);
   await expectMarqueePauseResume(page);
 
-  const bot = page.locator('[data-gt-bot-float]');
-  const whatsapp = page.getByRole('link', { name: 'WhatsApp' });
+  const bot = page.locator("[data-gt-bot-float]");
+  const whatsapp = page.getByRole("link", { name: "WhatsApp" });
   await expect(bot).toBeVisible();
   await expect(whatsapp).toBeVisible();
 
@@ -159,37 +229,43 @@ test('Arabic RTL storefront keeps continuous marquee and opposite floating actio
   expect(whatsappBox).not.toBeNull();
   expect(botBox!.x).toBeGreaterThan(whatsappBox!.x);
 
-  await page.getByRole('button', { name: /فتح GT BOT|Open GT BOT/ }).click();
-  await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeHidden();
+  await page.getByRole("button", { name: /فتح GT BOT|Open GT BOT/ }).click();
+  await expect(page.getByRole("dialog", { name: "GT BOT" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "GT BOT" })).toBeHidden();
 });
 
-test('LTR storefront keeps continuous marquee and opposite floating actions', async ({ page }) => {
-  await selectStoredMarket(page, 'GB');
+test("LTR storefront hydrates and keeps continuous marquee with opposite floating actions", async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, "GB");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto("/");
 
-  await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('ltr');
+  await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("ltr");
+  await expectHealthyClientRuntime(page, runtimeIssues);
   await expectNoHorizontalPageOverflow(page);
   await expectMarqueeNeverBlank(page, 4_000);
 
-  const bot = page.locator('[data-gt-bot-float]');
-  const whatsapp = page.getByRole('link', { name: 'WhatsApp' });
+  const bot = page.locator("[data-gt-bot-float]");
+  const whatsapp = page.getByRole("link", { name: "WhatsApp" });
   const [botBox, whatsappBox] = await Promise.all([bot.boundingBox(), whatsapp.boundingBox()]);
   expect(botBox).not.toBeNull();
   expect(whatsappBox).not.toBeNull();
   expect(botBox!.x).toBeLessThan(whatsappBox!.x);
 });
 
-test('reduced-motion preference stops non-essential marquee movement', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await selectStoredMarket(page, 'SA');
+test("reduced-motion preference stops non-essential marquee movement", async ({ page }) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await selectStoredMarket(page, "SA");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
+  await page.goto("/");
+  await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("rtl");
+  expect(runtimeIssues).toEqual([]);
 
-  const track = page.locator('[data-garhy-launch-marquee]');
+  const track = page.locator("[data-garhy-launch-marquee]");
   await expect(track).toBeVisible();
   await page.waitForTimeout(200);
   const firstTransform = await track.evaluate((element) => getComputedStyle(element).transform);
@@ -198,37 +274,39 @@ test('reduced-motion preference stops non-essential marquee movement', async ({ 
   expect(secondTransform).toBe(firstTransform);
 });
 
-test('mobile performance stays inside release budgets under throttling', async ({ page }) => {
-  await selectStoredMarket(page, 'SA');
+test("mobile performance stays inside release budgets under throttling", async ({ page }) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, "SA");
   await installVitalsObserver(page);
   await page.setViewportSize({ width: 390, height: 844 });
 
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Network.enable');
-  await cdp.send('Network.emulateNetworkConditions', {
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", {
     offline: false,
     latency: 150,
     downloadThroughput: 200_000,
     uploadThroughput: 100_000,
-    connectionType: 'cellular4g',
+    connectionType: "cellular4g",
   });
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
 
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
-  await expect(page.locator('[data-garhy-marquee-toggle]')).toBeVisible();
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("rtl");
+  await expect(page.locator("[data-garhy-marquee-toggle]")).toBeVisible();
   await page.waitForTimeout(1_200);
+  expect(runtimeIssues).toEqual([]);
 
-  await page.locator('[data-garhy-marquee-toggle]').click();
+  await page.locator("[data-garhy-marquee-toggle]").click();
   await page.waitForTimeout(500);
 
   const snapshot = await page.evaluate(() => {
     const state = window as typeof window & {
       __garhyVitals?: { lcp: number; cls: number; interaction: number };
     };
-    const scripts = performance
-      .getEntriesByType('resource')
-      .filter((entry) => entry.initiatorType === 'script') as PerformanceResourceTiming[];
+    const scripts = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter(
+      (entry) => entry.initiatorType === "script",
+    );
     return {
       lcp: state.__garhyVitals?.lcp ?? Number.POSITIVE_INFINITY,
       cls: state.__garhyVitals?.cls ?? Number.POSITIVE_INFINITY,
@@ -241,7 +319,7 @@ test('mobile performance stays inside release budgets under throttling', async (
     };
   });
 
-  console.info('GARHY mobile performance snapshot', JSON.stringify(snapshot, null, 2));
+  console.info("GARHY mobile performance snapshot", JSON.stringify(snapshot, null, 2));
   expect(snapshot.lcp).toBeLessThanOrEqual(MOBILE_LCP_BUDGET_MS);
   expect(snapshot.cls).toBeLessThanOrEqual(MOBILE_CLS_BUDGET);
   expect(snapshot.interaction).toBeLessThanOrEqual(MOBILE_INTERACTION_BUDGET_MS);
@@ -250,15 +328,17 @@ test('mobile performance stays inside release budgets under throttling', async (
 
 for (const width of requiredWidths) {
   test(`storefront has no horizontal overflow at ${width}px`, async ({ page }) => {
-    await selectStoredMarket(page, 'SA');
+    const runtimeIssues = watchClientRuntime(page);
+    await selectStoredMarket(page, "SA");
     await page.setViewportSize({ width, height: width <= 430 ? 844 : 900 });
-    await page.goto('/');
-    await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
+    await page.goto("/");
+    await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("rtl");
+    expect(runtimeIssues).toEqual([]);
     await expectNoHorizontalPageOverflow(page);
-    await expect(page.locator('[data-garhy-marquee-viewport]')).toBeVisible();
-    await expect(page.locator('[data-garhy-marquee-toggle]')).toBeVisible();
-    await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
+    await expect(page.locator("[data-garhy-marquee-viewport]")).toBeVisible();
+    await expect(page.locator("[data-garhy-marquee-toggle]")).toBeVisible();
+    await expect(page.locator("[data-gt-bot-float]")).toBeVisible();
+    await expect(page.getByRole("link", { name: "WhatsApp" })).toBeVisible();
     await page.screenshot({
       path: `storefront-test-results/home-rtl-${width}.png`,
       fullPage: true,
