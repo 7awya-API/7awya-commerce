@@ -20,6 +20,8 @@
     "test:e2e": "playwright test",
     "test:e2e:homepage": "playwright test tests/e2e/smoke.spec.ts",
     "validate": "bash scripts/validate.sh",
+    "platform:audit": "node scripts/platform-audit.mjs",
+    "platform:audit:release": "node scripts/platform-audit.mjs --release --require-vercel-live --require-cloudflare-live",
     "security:check": "bash scripts/check-secrets.sh && composer audit --locked && npm audit --omit=dev --audit-level=high && npm audit --include=dev --audit-level=critical",
     "domain:check": "bash scripts/check-domain.sh",
     "package": "bash scripts/package-release.sh",
