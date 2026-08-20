@@ -21,10 +21,24 @@ export default defineConfig(({ command, mode }) => {
     css: { transformer: "lightningcss" },
     build: {
       // Keep Vite's strict warning budget visible. Large chunks are a performance
-      // defect to optimize, never a warning to suppress. Do not force vendor
-      // boundaries here: Rolldown must preserve the framework dependency graph,
-      // while browser CI budgets the JavaScript actually fetched by the route.
+      // defect to optimize, never a warning to suppress. Keep the order-sensitive
+      // React/TanStack runtime together in one coarse framework chunk: the prior
+      // entries-aware/maxSize strategy fragmented this graph into micro-chunks and
+      // caused a production hydration runtime error.
       chunkSizeWarningLimit: 500,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: "framework",
+                test: /node_modules[\\/](?:react|react-dom|scheduler|@tanstack)[\\/]/,
+                priority: 20,
+              },
+            ],
+          },
+        },
+      },
     },
     resolve: {
       alias: {
