@@ -70,7 +70,7 @@ jobs:
             process.exit(1);
           }
           console.log(`Verified exact target ${payload.name} (${payload.id}) in ${payload.accountId}.`);
-NODE
+          NODE
 
           delete_status="$(curl --silent --show-error --request DELETE --output /tmp/al-ra3d-delete.json \
             --write-out '%{http_code}' --header "Authorization: Bearer ${VERCEL_TOKEN}" \
