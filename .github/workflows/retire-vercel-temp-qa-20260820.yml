@@ -1,0 +1,95 @@
+name: GARHY retire exact Vercel temporary QA projects
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/retire-vercel-temp-qa-20260820.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  retire:
+    if: >-
+      github.head_ref == 'ops/retire-vercel-temp-qa-20260820' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      SELF_BRANCH: ops/retire-vercel-temp-qa-20260820
+      TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+      CANONICAL_ID: prj_F4A5JOuIRx8b4wpezcnrayTE03jB
+      ROLLBACK_ID: prj_7r5uJUxlMQ6odx99vehYHYBIXJC3
+    steps:
+      - name: Delete only exact retired Vercel QA projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}"
+          cat >/tmp/retire-vercel.mjs <<'NODE'
+          const e = process.env;
+          const targets = [
+            ['prj_IGvUFSpbw066ZLUfvIezMdZNIFEy','garhy-invite-v2-preview'],
+            ['prj_adnKGd8EkAyi56OR6yojPpeqvpi3','garhy-invite-rewrite-qa'],
+            ['prj_KfL8tBUUxsdIGensMXtfQ7757zQi','garhy-invite-v2-schema-probe'],
+          ];
+          async function vercel(path, init = {}, allow404 = false) {
+            const r = await fetch(`https://api.vercel.com${path}`, {
+              ...init,
+              headers: { Authorization: `Bearer ${e.VERCEL_TOKEN}`, ...(init.headers || {}) },
+            });
+            const text = await r.text();
+            let body = null;
+            if (text) { try { body = JSON.parse(text); } catch { body = text; } }
+            if (allow404 && r.status === 404) return { status: 404, body };
+            if (!r.ok) throw new Error(`${init.method || 'GET'} ${path} -> ${r.status}: ${JSON.stringify(body)}`);
+            return { status: r.status, body };
+          }
+          async function project(id) {
+            const r = await vercel(`/v9/projects/${encodeURIComponent(id)}?teamId=${encodeURIComponent(e.TEAM_ID)}`);
+            return r.body;
+          }
+          const canonical = await project(e.CANONICAL_ID);
+          if (canonical.id !== e.CANONICAL_ID || canonical.name !== 'gt-marketplace' || canonical.accountId !== e.TEAM_ID) throw new Error('canonical project identity mismatch');
+          const rollback = await project(e.ROLLBACK_ID);
+          if (rollback.id !== e.ROLLBACK_ID || rollback.name !== 'mostafa-amira-2026' || rollback.accountId !== e.TEAM_ID) throw new Error('rollback project identity mismatch');
+
+          for (const [id, name] of targets) {
+            const p = await project(id);
+            if (p.id !== id || p.name !== name || p.accountId !== e.TEAM_ID) throw new Error(`target identity mismatch ${id}`);
+            const domains = Array.isArray(p.alias) ? p.alias : (Array.isArray(p.domains) ? p.domains : []);
+            if (domains.some(d => /(^|\.)garhy\.ai$/i.test(String(d)))) throw new Error(`target unexpectedly owns GARHY customer domain: ${name}`);
+            console.log(`VERIFIED_TARGET=${name}:${id}`);
+          }
+
+          for (const [id, name] of targets) {
+            const r = await vercel(`/v9/projects/${encodeURIComponent(id)}?teamId=${encodeURIComponent(e.TEAM_ID)}`, { method: 'DELETE' });
+            if (![200, 204].includes(r.status)) throw new Error(`unexpected delete status ${name}: ${r.status}`);
+            const post = await vercel(`/v9/projects/${encodeURIComponent(id)}?teamId=${encodeURIComponent(e.TEAM_ID)}`, {}, true);
+            if (post.status !== 404) throw new Error(`deletion did not converge: ${name}`);
+            console.log(`DELETED_PROJECT=${name}:${id}`);
+          }
+
+          const canonicalPost = await project(e.CANONICAL_ID);
+          const rollbackPost = await project(e.ROLLBACK_ID);
+          if (canonicalPost.id !== e.CANONICAL_ID || rollbackPost.id !== e.ROLLBACK_ID) throw new Error('protected projects missing after cleanup');
+          console.log('PROTECTED_PROJECTS=PASS');
+          console.log(`DELETED_COUNT=${targets.length}`);
+          NODE
+          node /tmp/retire-vercel.mjs
+
+          cat >/tmp/self-delete.mjs <<'NODE'
+          const e = process.env;
+          const ref = e.SELF_BRANCH.split('/').map(encodeURIComponent).join('/');
+          const r = await fetch(`https://api.github.com/repos/${e.REPOSITORY}/git/refs/heads/${ref}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${e.GH_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+          });
+          if (!r.ok) throw new Error(`self-delete failed ${r.status}: ${await r.text()}`);
+          console.log(`SELF_DELETED=${e.SELF_BRANCH}`);
+          NODE
+          node /tmp/self-delete.mjs
