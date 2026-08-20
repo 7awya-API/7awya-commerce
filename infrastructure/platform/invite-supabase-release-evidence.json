@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-08-20T13:33:00Z",
+  "projectRef": "zuvcvsrmrhgybgwkuvfo",
+  "projectName": "Mostafa-Amira-Wedding",
+  "status": "ACTIVE_HEALTHY",
+  "region": "eu-central-1",
+  "postgresVersion": "17.6.1.147",
+  "sqlReachable": true,
+  "schemaAudit": {
+    "pass": true,
+    "publicTablesReviewed": [
+      "events",
+      "guests",
+      "invitations",
+      "rsvps",
+      "guest_passes",
+      "event_analytics"
+    ],
+    "rlsEnabledOnReviewedTables": true,
+    "anonDirectSelect": false,
+    "anonDirectInsert": false,
+    "anonDirectUpdate": false,
+    "authenticatedDirectSelect": false,
+    "authenticatedDirectInsert": false,
+    "authenticatedDirectUpdate": false,
+    "publicSchemaCreateByPublicRole": false,
+    "publicSchemaCreateByAnon": false,
+    "publicSchemaCreateByAuthenticated": false,
+    "storageBuckets": 0
+  },
+  "rpcAudit": {
+    "pass": true,
+    "model": "intentional anonymous token-scoped SECURITY DEFINER RPC boundary",
+    "reviewedFunctions": [
+      "get_public_event(text)",
+      "resolve_invitation(text)",
+      "submit_invitation_rsvp(text,text,integer,text,text)",
+      "track_invitation_event(text,text,text,jsonb)"
+    ],
+    "fixedSearchPath": "public, pg_temp",
+    "publicSchemaCreateRevoked": true,
+    "controls": [
+      "Invitation tokens are length-bounded before lookup.",
+      "Invitation tokens are compared by SHA-256 hash and require active, non-expired invitations.",
+      "Published event state is required before public event or invitation data is returned.",
+      "RSVP attendance, locale, guest count and message size are bounded.",
+      "Analytics event names are allowlisted and properties are size-bounded.",
+      "Direct table access remains denied to anon and authenticated roles."
+    ]
+  },
+  "securityAudit": {
+    "pass": true,
+    "blockingFindings": 0,
+    "advisorFindingsReviewed": true,
+    "advisorContext": "RLS-with-no-policy INFO findings are intentional deny-by-default table boundaries. SECURITY DEFINER WARN findings correspond exactly to the reviewed public invitation RPC contract and are accepted by design because direct table access and schema CREATE remain denied and RPC inputs are token-scoped and bounded.",
+    "unexpectedAnonymousSecurityDefinerFunctions": 0,
+    "browserServiceRoleExposure": false
+  },
+  "auditMode": "read-only",
+  "dataMutationPerformed": false,
+  "rollbackAnchorPreserved": true
+}
