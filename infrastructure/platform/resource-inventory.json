@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "canonicalDomain": "garhy.ai",
+  "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
+  "publicUrlPolicy": {
+    "platform": "https://garhy.ai",
+    "commerce": "https://garhy.ai/catalog",
+    "work": "https://garhy.ai/work/<project-slug>",
+    "invite": "https://garhy.ai/invite/<event-slug>",
+    "automation": "https://garhy.ai/work/<automation-slug>",
+    "temporaryProviderAliasesPublic": false
+  },
+  "github": {
+    "canonical": [
+      {
+        "repository": "Garhy-tech/gt-marketplace-wordpress",
+        "role": "GARHY monorepo",
+        "status": "canonical"
+      }
+    ],
+    "migrationSources": [
+      {
+        "repository": "Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING",
+        "role": "legacy GARHY INVITE source and rollback anchor",
+        "status": "imported-read-only-until-parity-cutover"
+      },
+      {
+        "repository": "Garhy-tech/garhy-tech-telegram-n8n",
+        "role": "sanitized n8n automation source",
+        "status": "migration-source"
+      }
+    ]
+  },
+  "vercel": {
+    "teamId": "team_mZ52AwdCUXSmkLKH3YMqqf5U",
+    "projects": [
+      {
+        "id": "prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
+        "name": "gt-marketplace",
+        "role": "canonical web platform Preview/runtime candidate",
+        "status": "keep"
+      },
+      {
+        "id": "prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ",
+        "name": "al-ra3d-tech-buraimi",
+        "role": "legacy standalone client-work runtime",
+        "status": "recover-source-before-consolidation"
+      },
+      {
+        "id": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
+        "name": "mostafa-amira-2026",
+        "role": "legacy production rollback anchor for flagship invite",
+        "status": "keep-until-garhy-domain-parity"
+      },
+      {
+        "id": "prj_IGvUFSpbw066ZLUfvIezMdZNIFEy",
+        "name": "garhy-invite-v2-preview",
+        "role": "isolated invite Preview",
+        "status": "temporary-qa"
+      },
+      {
+        "id": "prj_adnKGd8EkAyi56OR6yojPpeqvpi3",
+        "name": "garhy-invite-rewrite-qa",
+        "role": "legacy rewrite QA",
+        "status": "retire-after-evidence"
+      },
+      {
+        "id": "prj_KfL8tBUUxsdIGensMXtfQ7757zQi",
+        "name": "garhy-invite-v2-schema-probe",
+        "role": "legacy schema probe",
+        "status": "retire-after-evidence"
+      }
+    ]
+  },
+  "supabase": {
+    "organizationId": "hqhumwhurfzhiqkgqclw",
+    "projects": [
+      {
+        "id": "mtbnoqqfhpplpgzzgnth",
+        "name": "GT-Marketplace",
+        "role": "candidate canonical GARHY application data/auth project",
+        "status": "inspect-before-data-consolidation"
+      },
+      {
+        "id": "zuvcvsrmrhgybgwkuvfo",
+        "name": "Mostafa-Amira-Wedding",
+        "role": "event data migration source and rollback anchor",
+        "status": "keep-until-data-parity"
+      }
+    ]
+  },
+  "cloudflare": {
+    "canonicalZone": "garhy.ai",
+    "status": "account-control-plane-not-connected-in-this-session",
+    "mutationPolicy": "do-not-change-dns-until-canonical-vercel-and-route-parity-are-green"
+  }
+}
