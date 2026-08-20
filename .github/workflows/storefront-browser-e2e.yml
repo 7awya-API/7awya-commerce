@@ -53,13 +53,13 @@ jobs:
             exit 1
           fi
 
-      - name: Start production Preview locally
+      - name: Start production-like storefront locally
         shell: bash
         run: |
           set -euo pipefail
           (
             cd apps/storefront
-            pnpm exec vite preview --host 127.0.0.1 --port 4173 > ../../storefront-server.log 2>&1
+            HOST=127.0.0.1 PORT=4173 node scripts/serve-built-e2e.mjs > ../../storefront-server.log 2>&1
           ) &
           echo $! > /tmp/storefront-server.pid
 
@@ -71,7 +71,7 @@ jobs:
           done
 
           if [ ! -s /tmp/storefront-home.html ]; then
-            echo 'Storefront production Preview did not become ready.' >&2
+            echo 'Storefront production-like harness did not become ready.' >&2
             cat storefront-server.log >&2 || true
             exit 1
           fi
