@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "organizationId": "hqhumwhurfzhiqkgqclw",
+  "canonicalPolicy": {
+    "oneSourceRepository": "Garhy-tech/gt-marketplace-wordpress",
+    "commerceAuthority": "WordPress/WooCommerce",
+    "parallelSupabaseCommerceCrudAllowed": false,
+    "destructiveMigrationBeforeParity": false,
+    "serviceRoleInBrowserAllowed": false,
+    "rlsRequiredForBrowserExposedTables": true
+  },
+  "projects": [
+    {
+      "id": "mtbnoqqfhpplpgzzgnth",
+      "name": "GT-Marketplace",
+      "targetRole": "canonical GARHY application/auth data plane",
+      "currentState": "inspection-blocked-connection-timeout",
+      "writePolicy": "blocked-until-schema-and-advisors-are-readable",
+      "migrationTarget": true
+    },
+    {
+      "id": "zuvcvsrmrhgybgwkuvfo",
+      "name": "Mostafa-Amira-Wedding",
+      "targetRole": "legacy event-data source and rollback anchor",
+      "currentState": "readable",
+      "writePolicy": "no-destructive-change-before-target-parity",
+      "migrationTarget": false,
+      "aggregateRowCountsAtAudit": {
+        "events": 1,
+        "wedding_rsvps": 1,
+        "guests": 0,
+        "invitations": 0,
+        "rsvps": 0,
+        "guest_passes": 0,
+        "event_analytics": 0
+      },
+      "publicRpcSurface": [
+        "get_public_event",
+        "resolve_invitation",
+        "submit_invitation_rsvp",
+        "track_invitation_event"
+      ],
+      "securityReview": {
+        "status": "intentional-token-api-requires-explicit-contract",
+        "notes": [
+          "Current public RPCs use SECURITY DEFINER and are therefore treated as a security boundary, not ordinary helper functions.",
+          "Observed functions use fixed search_path and token/event validation; grants must not be changed blindly because they provide the public invitation API.",
+          "Any consolidated replacement must preserve least privilege, input allowlisting, hashed token/pass semantics, expiry/event-window checks, and fixed search_path."
+        ]
+      },
+      "performanceDebt": [
+        {
+          "table": "guests",
+          "column": "event_id",
+          "issue": "foreign-key access path has no dedicated index in the audited source"
+        },
+        {
+          "table": "event_analytics",
+          "column": "invitation_id",
+          "issue": "foreign-key access path has no dedicated index in the audited source"
+        }
+      ]
+    }
+  ],
+  "consolidationGate": [
+    "GT-Marketplace project is queryable and its schema, RLS, auth configuration and advisors are inventoried",
+    "event schema is introduced additively under an explicit ownership boundary",
+    "row-count and schema parity are proven before any source cleanup",
+    "public RPC behavioral parity is tested with positive and negative token cases",
+    "RLS and function grants pass security advisors or have documented intentional exceptions",
+    "rollback export/state is recorded before domain/runtime cutover",
+    "legacy Mostafa-Amira project remains available until the observation window closes"
+  ]
+}
