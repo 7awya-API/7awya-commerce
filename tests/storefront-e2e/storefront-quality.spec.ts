@@ -302,9 +302,9 @@ test('mobile performance stays inside release budgets under throttling', async (
     const state = window as typeof window & {
       __garhyVitals?: { lcp: number; cls: number; interaction: number };
     };
-    const scripts = (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter(
-      (entry) => entry.initiatorType === 'script',
-    );
+    const scripts = (
+      performance.getEntriesByType('resource') as PerformanceResourceTiming[]
+    ).filter((entry) => entry.initiatorType === 'script');
     return {
       lcp: state.__garhyVitals?.lcp ?? Number.POSITIVE_INFINITY,
       cls: state.__garhyVitals?.cls ?? Number.POSITIVE_INFINITY,
