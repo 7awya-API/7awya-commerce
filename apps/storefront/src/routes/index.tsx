@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PackageSearch } from "lucide-react";
 
 import { Categories } from "@/components/home/categories";
@@ -63,7 +63,7 @@ function MobileCatalogEmptyState() {
 
   return (
     <section className="bg-[#f4f6f9] px-3 pb-24 pt-1 md:hidden" data-reference-mobile-empty-catalog>
-      <div className="flex min-h-[76px] items-center gap-2.5 rounded-[20px] border border-blue-100 bg-white p-3 shadow-[0_14px_36px_-32px_rgba(23,105,224,.75)]">
+      <div className="flex min-h-[72px] items-center gap-3 rounded-[20px] border border-blue-100 bg-white p-3 shadow-[0_14px_36px_-32px_rgba(23,105,224,.75)]">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-[#1769e0]">
           <PackageSearch className="h-4.5 w-4.5" aria-hidden />
         </span>
@@ -75,12 +75,6 @@ function MobileCatalogEmptyState() {
             {arabic ? "لا نعرض بيانات تجريبية." : "We do not show demo inventory."}
           </p>
         </div>
-        <Link
-          to="/catalog"
-          className="inline-flex min-h-8 shrink-0 items-center justify-center rounded-full bg-[#1769e0] px-3 text-[9px] font-black text-white shadow-[0_8px_20px_-12px_rgba(23,105,224,.95)] transition-transform active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
-        >
-          {arabic ? "الكتالوج" : "Catalog"}
-        </Link>
       </div>
     </section>
   );
