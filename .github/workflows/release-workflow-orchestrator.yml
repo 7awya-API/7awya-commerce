@@ -1,0 +1,121 @@
+name: GARHY release workflow orchestrator
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-workflow-orchestrator-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dispatch-missing-release-checks:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'release/garhy-') &&
+      github.event.pull_request.user.login == 'Garhy-tech'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GARHY_REPOSITORY: ${{ github.repository }}
+      GARHY_HEAD_REF: ${{ github.head_ref }}
+      GARHY_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+    steps:
+      - name: Dispatch missing path-filtered checks on exact source HEAD
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const required = [
+            ['GARHY INVITE import parity', 'garhy-invite-import-parity.yml'],
+            ['GARHY INVITE extraction parity', 'garhy-invite-event-engine-parity.yml'],
+            ['GARHY Telegram automation parity', 'telegram-automation-parity.yml'],
+            ['WordPress runtime E2E', 'runtime-e2e.yml'],
+          ];
+
+          const token = process.env.GITHUB_TOKEN;
+          const repository = process.env.GARHY_REPOSITORY;
+          const headRef = process.env.GARHY_HEAD_REF;
+          const headSha = process.env.GARHY_HEAD_SHA;
+          if (!token || !repository || !headRef || !headSha) {
+            throw new Error('GARHY_RELEASE_ORCHESTRATOR_ENV_INCOMPLETE');
+          }
+
+          const headers = {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+          };
+
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+          async function fetchRuns() {
+            const response = await fetch(
+              `https://api.github.com/repos/${repository}/actions/runs?per_page=100`,
+              { headers },
+            );
+            if (!response.ok) {
+              throw new Error(`GARHY_RELEASE_ORCHESTRATOR_RUNS_HTTP_${response.status}`);
+            }
+            const payload = await response.json();
+            return (payload.workflow_runs || []).filter(
+              (run) =>
+                run.head_sha === headSha &&
+                (run.event === 'pull_request' || run.event === 'workflow_dispatch'),
+            );
+          }
+
+          function latestRunByName(runs, name) {
+            return runs
+              .filter((run) => run.name === name)
+              .sort((left, right) => right.id - left.id)[0];
+          }
+
+          let runs = await fetchRuns();
+          for (const [name, workflowFile] of required) {
+            let run = latestRunByName(runs, name);
+            if (run) {
+              console.log(
+                `RELEASE_ORCHESTRATOR=PRESENT ${name} run=${run.id} event=${run.event} status=${run.status}`,
+              );
+              continue;
+            }
+
+            const response = await fetch(
+              `https://api.github.com/repos/${repository}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`,
+              {
+                method: 'POST',
+                headers: { ...headers, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ref: headRef }),
+              },
+            );
+            if (response.status !== 204) {
+              const body = await response.text();
+              throw new Error(
+                `GARHY_RELEASE_ORCHESTRATOR_DISPATCH_FAILED:${workflowFile}:HTTP_${response.status}:${body}`,
+              );
+            }
+
+            for (let attempt = 1; attempt <= 20; attempt += 1) {
+              await sleep(1000);
+              runs = await fetchRuns();
+              run = latestRunByName(runs, name);
+              if (run) break;
+            }
+            if (!run) {
+              throw new Error(`GARHY_RELEASE_ORCHESTRATOR_RUN_NOT_VISIBLE:${workflowFile}`);
+            }
+            console.log(
+              `RELEASE_ORCHESTRATOR=DISPATCHED ${name} run=${run.id} event=${run.event} status=${run.status} via=${workflowFile}`,
+            );
+          }
+          NODE

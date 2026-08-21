@@ -45,7 +45,7 @@ if (!Number.isFinite(pollSeconds) || pollSeconds < 5) {
 }
 
 const deadline = Date.now() + timeoutMinutes * 60_000;
-const apiUrl = `https://api.github.com/repos/${repository}/actions/runs?event=pull_request&per_page=100`;
+const apiUrl = `https://api.github.com/repos/${repository}/actions/runs?per_page=100`;
 
 async function fetchRuns() {
   const response = await fetch(apiUrl, {
@@ -60,12 +60,21 @@ async function fetchRuns() {
   }
   const payload = await response.json();
   return (payload.workflow_runs || []).filter(
-    (run) => run.head_sha === headSha && run.event === 'pull_request',
+    (run) =>
+      run.head_sha === headSha &&
+      (run.event === 'pull_request' || run.event === 'workflow_dispatch'),
   );
 }
 
 function latestRunByName(runs, name) {
-  return runs.filter((run) => run.name === name).sort((left, right) => right.id - left.id)[0];
+  const matching = runs.filter((run) => run.name === name);
+  const pullRequestRun = matching
+    .filter((run) => run.event === 'pull_request')
+    .sort((left, right) => right.id - left.id)[0];
+  if (pullRequestRun) return pullRequestRun;
+  return matching
+    .filter((run) => run.event === 'workflow_dispatch')
+    .sort((left, right) => right.id - left.id)[0];
 }
 
 while (Date.now() < deadline) {
@@ -77,6 +86,7 @@ while (Date.now() < deadline) {
       present: Boolean(run),
       runId: run?.id ?? null,
       runAttempt: run?.run_attempt ?? null,
+      event: run?.event ?? null,
       status: run?.status ?? 'missing',
       conclusion: run?.conclusion ?? null,
       headSha: run?.head_sha ?? null,
@@ -98,7 +108,10 @@ while (Date.now() < deadline) {
     );
     throw new Error(
       `GARHY_RELEASE_GATE_FAILED:${failed
-        .map((workflow) => `${workflow.name}=${workflow.conclusion}`)
+        .map(
+          (workflow) =>
+            `${workflow.name}=${workflow.conclusion}:run=${workflow.runId}:event=${workflow.event}:url=${workflow.htmlUrl}`,
+        )
         .join(',')}`,
     );
   }
@@ -127,7 +140,10 @@ while (Date.now() < deadline) {
       (workflow) =>
         !workflow.present || workflow.status !== 'completed' || workflow.conclusion !== 'success',
     )
-    .map((workflow) => `${workflow.name}:${workflow.status}`);
+    .map(
+      (workflow) =>
+        `${workflow.name}:${workflow.status}:run=${workflow.runId ?? 'none'}:event=${workflow.event ?? 'none'}`,
+    );
   console.log(`GARHY_RELEASE_GATE=WAIT ${pending.join(' | ')}`);
   await sleep(pollSeconds * 1000);
 }

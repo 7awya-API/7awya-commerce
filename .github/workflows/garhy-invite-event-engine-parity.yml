@@ -255,35 +255,80 @@ jobs:
           set -euo pipefail
           QA_TOKEN='GARHYQAROUTETEST0123456789abcdef'
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl / --deployment "$PREVIEW_URL" > /tmp/garhy-root.html
-          grep -Fq 'data-garhy-invite' /tmp/garhy-root.html
-          grep -Fq 'A GARHY INVITE Experience' /tmp/garhy-root.html
-          grep -Fq 'data-garhy-enhancement="mobile-dock"' /tmp/garhy-root.html
+          fetch_text() {
+            local path="$1"
+            local output="$2"
+            shift 2
+            local attempt expected ok
+            for attempt in 1 2 3 4 5 6; do
+              if npx --yes "vercel@${VERCEL_CLI_VERSION}" curl "$path" --deployment "$PREVIEW_URL" > "$output" 2>/tmp/garhy-vercel-curl.err; then
+                ok=1
+                for expected in "$@"; do
+                  if ! grep -Fq -- "$expected" "$output"; then
+                    ok=0
+                    break
+                  fi
+                done
+                if [ "$ok" -eq 1 ]; then
+                  return 0
+                fi
+              fi
+              echo "Preview edge not ready for ${path} (attempt ${attempt}/6); retrying..." >&2
+              sleep $((attempt * 2))
+            done
+            echo "Protected Preview verification failed for ${path}." >&2
+            cat /tmp/garhy-vercel-curl.err >&2 || true
+            head -c 512 "$output" >&2 || true
+            echo >&2
+            return 1
+          }
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /app-v2/event.json --deployment "$PREVIEW_URL" > /tmp/garhy-event.json
-          grep -Fq '"slug": "mostafa-amira-2026"' /tmp/garhy-event.json
-          grep -Fq '"$schema": "../schemas/invite-event.schema.json"' /tmp/garhy-event.json
+          fetch_bytes() {
+            local path="$1"
+            local output="$2"
+            local minimum="$3"
+            local attempt size
+            for attempt in 1 2 3 4 5 6; do
+              if npx --yes "vercel@${VERCEL_CLI_VERSION}" curl "$path" --deployment "$PREVIEW_URL" > "$output" 2>/tmp/garhy-vercel-curl.err; then
+                size="$(wc -c < "$output" | tr -d ' ')"
+                if [ "$size" -gt "$minimum" ]; then
+                  return 0
+                fi
+              fi
+              echo "Preview edge asset not ready for ${path} (attempt ${attempt}/6); retrying..." >&2
+              sleep $((attempt * 2))
+            done
+            echo "Protected Preview asset verification failed for ${path}." >&2
+            cat /tmp/garhy-vercel-curl.err >&2 || true
+            return 1
+          }
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /platform/runtime/core.js --deployment "$PREVIEW_URL" > /tmp/garhy-core.js
-          grep -Fq 'GarhyInviteCore' /tmp/garhy-core.js
-          grep -Fq "params.get('invite')" /tmp/garhy-core.js
+          fetch_text / /tmp/garhy-root.html \
+            'data-garhy-invite' \
+            'A GARHY INVITE Experience' \
+            'data-garhy-enhancement="mobile-dock"'
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/garhy-invite/mobile-dock.js --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.js
-          grep -Fq "aria-current', 'location'" /tmp/garhy-mobile-dock.js
-          grep -Fq -- '--dock-active-x' /tmp/garhy-mobile-dock.js
+          fetch_text /app-v2/event.json /tmp/garhy-event.json \
+            '"slug": "mostafa-amira-2026"' \
+            '"$schema": "../schemas/invite-event.schema.json"'
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/garhy-invite/mobile-dock.css --deployment "$PREVIEW_URL" > /tmp/garhy-mobile-dock.css
-          grep -Fq -- '--dock-line-x' /tmp/garhy-mobile-dock.css
-          grep -Fq '320ms var(--ease)' /tmp/garhy-mobile-dock.css
+          fetch_text /platform/runtime/core.js /tmp/garhy-core.js \
+            'GarhyInviteCore' \
+            "params.get('invite')"
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl "/?invite=${QA_TOKEN}" --deployment "$PREVIEW_URL" > /tmp/garhy-personal.html
-          grep -Fq 'data-garhy-invite' /tmp/garhy-personal.html
+          fetch_text /assets/garhy-invite/mobile-dock.js /tmp/garhy-mobile-dock.js \
+            "aria-current', 'location'" \
+            '--dock-active-x'
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/v2/images/hero/hero-wedding-story.jpg --deployment "$PREVIEW_URL" > /tmp/garhy-hero.jpg
-          test "$(wc -c < /tmp/garhy-hero.jpg)" -gt 10000
+          fetch_text /assets/garhy-invite/mobile-dock.css /tmp/garhy-mobile-dock.css \
+            '--dock-line-x' \
+            '320ms var(--ease)'
 
-          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /assets/v2/audio/daweta-zewace.mp3 --deployment "$PREVIEW_URL" > /tmp/garhy-audio.mp3
-          test "$(wc -c < /tmp/garhy-audio.mp3)" -gt 10000
+          fetch_text "/?invite=${QA_TOKEN}" /tmp/garhy-personal.html \
+            'data-garhy-invite'
+
+          fetch_bytes /assets/v2/images/hero/hero-wedding-story.jpg /tmp/garhy-hero.jpg 10000
+          fetch_bytes /assets/v2/audio/daweta-zewace.mp3 /tmp/garhy-audio.mp3 10000
 
           {
             echo '## GARHY INVITE isolated Preview'
@@ -293,6 +338,7 @@ jobs:
             echo
             echo '✅ Verified extracted runtime, derived event configuration, flagship HTML, media and token-query entry.'
             echo '✅ Verified deterministic mobile dock active-state runtime and moving underline assets.'
+            echo '✅ Protected Preview verification tolerates only bounded edge propagation delay; all content assertions remain fail-closed.'
             echo '✅ Preview uses a run-scoped Vercel project and never uses `--prod` or a GARHY customer domain.'
           } >> "$GITHUB_STEP_SUMMARY"
 
