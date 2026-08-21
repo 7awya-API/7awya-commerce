@@ -242,9 +242,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                   animate={{ opacity: 1, x: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, x: arabic ? 18 : -18 }}
                   transition={
-                    reducedMotion
-                      ? { duration: 0 }
-                      : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+                    reducedMotion ? { duration: 0 } : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
                   }
                   className={`relative min-h-[166px] overflow-hidden bg-gradient-to-br ${slide.surface} px-4 py-4 text-white`}
                 >
@@ -302,11 +300,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
             onClick={() => goToSlide(activeSlide - 1)}
             className="absolute start-2 top-1/2 z-20 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/18 text-white backdrop-blur-md"
           >
-            {arabic ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" />
-            )}
+            {arabic ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
           <button
             type="button"
@@ -314,11 +308,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
             onClick={() => goToSlide(activeSlide + 1)}
             className="absolute end-2 top-1/2 z-20 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/18 text-white backdrop-blur-md"
           >
-            {arabic ? (
-              <ChevronLeft className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
+            {arabic ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
           </button>
 
           <div
@@ -381,11 +371,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 {content}
               </Link>
             ) : (
-              <Link
-                key={en}
-                to="/catalog"
-                className="w-[62px] shrink-0 snap-start text-center"
-              >
+              <Link key={en} to="/catalog" className="w-[62px] shrink-0 snap-start text-center">
                 {content}
               </Link>
             );
@@ -406,9 +392,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.4 }}
                 transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.28, delay: index * 0.035 }
+                  reducedMotion ? { duration: 0 } : { duration: 0.28, delay: index * 0.035 }
                 }
                 className={index === 0 ? "col-span-2" : ""}
               >
