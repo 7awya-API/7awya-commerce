@@ -148,6 +148,13 @@ jobs:
             echo 'ℹ️ This review tunnel is temporary and automatically closes with the workflow runner.'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Publish direct Preview URL
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: garhy-direct-preview-url-${{ github.sha }}
+          path: /tmp/garhy-direct-preview-url.txt
+          retention-days: 1
+
       - name: Keep direct Preview available for review
         env:
           PREVIEW_URL: ${{ steps.tunnel.outputs.url }}
