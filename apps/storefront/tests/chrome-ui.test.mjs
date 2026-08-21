@@ -12,6 +12,7 @@ async function source(relativePath) {
 test("GARHY launch chrome keeps seamless, market-native UX contracts", async () => {
   const [
     announcement,
+    countrySwitcher,
     gtBot,
     whatsapp,
     rootRoute,
@@ -34,6 +35,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     megaMenu,
   ] = await Promise.all([
     source("components/common/announcement-marquee.tsx"),
+    source("components/commerce/country-switcher.tsx"),
     source("components/common/gt-bot-float.tsx"),
     source("components/common/whatsapp-float.tsx"),
     source("routes/__root.tsx"),
@@ -74,15 +76,27 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
     /offset = \(offset \+ \(elapsedMs \/ 1000\) \* MARQUEE_SPEED_PX_PER_SECOND\) % distance/,
   );
   assert.match(announcement, /translate3d\(-\$\{offset\}px, 0, 0\)/);
+  assert.match(announcement, /const MARQUEE_SPEED_PX_PER_SECOND = 20/);
   assert.match(announcement, /MARQUEE_MAX_FRAME_DELTA_MS/);
   assert.match(announcement, /document\.addEventListener\("visibilitychange", resetFrameClock\)/);
   assert.match(announcement, /prefers-reduced-motion: reduce/);
-  assert.match(announcement, /data-garhy-marquee-toggle/);
-  assert.match(announcement, /aria-pressed=\{paused\}/);
+  assert.doesNotMatch(announcement, /data-garhy-marquee-toggle/);
+  assert.doesNotMatch(announcement, /aria-pressed=\{paused\}/);
+  assert.doesNotMatch(announcement, /▶|Ⅱ/);
   assert.match(announcement, /gap-0/);
   assert.doesNotMatch(announcement, /@keyframes garhy-launch-marquee/);
   assert.doesNotMatch(announcement, /animation:\s*`?garhy-launch-marquee/);
   assert.doesNotMatch(marketExperience, /Math\.random|shuffle\s*\(/);
+
+  assert.match(countrySwitcher, /role="dialog"/);
+  assert.match(countrySwitcher, /fixed inset-0 z-\[90\] bg-black\/55/);
+  assert.match(countrySwitcher, /fixed inset-x-2 bottom-2 top-2 z-\[100\]/);
+  assert.match(countrySwitcher, /sm:absolute/);
+  assert.match(countrySwitcher, /bg-background shadow-2xl/);
+  assert.match(countrySwitcher, /Intl\.Collator/);
+  assert.match(countrySwitcher, /\.sort\(\(left, right\) =>/);
+  assert.match(countrySwitcher, /document\.body\.style\.overflow = "hidden"/);
+  assert.doesNotMatch(countrySwitcher, /glass-popover/);
 
   assert.match(gtBot, /data-gt-bot-float/);
   assert.match(gtBot, /start-4/);
@@ -177,6 +191,7 @@ test("GARHY launch chrome keeps seamless, market-native UX contracts", async () 
 
   const combined = [
     announcement,
+    countrySwitcher,
     gtBot,
     whatsapp,
     languageToggle,
