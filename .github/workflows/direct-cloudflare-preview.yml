@@ -7,13 +7,17 @@ on:
     paths:
       - 'apps/storefront/**'
       - '.github/workflows/direct-cloudflare-preview.yml'
+  pull_request:
+    paths:
+      - 'apps/storefront/**'
+      - '.github/workflows/direct-cloudflare-preview.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: garhy-direct-review-preview
+  group: garhy-direct-review-preview-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
