@@ -320,7 +320,9 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                   <p id="garhy-market-selector-title" className="text-sm font-extrabold">
                     {ui.title}
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{ui.subtitle}</p>
+                  <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
+                    {ui.subtitle}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -373,13 +375,17 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                                   {candidate.flag}
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-sm font-extrabold">{localizedName}</span>
+                                  <span className="block truncate text-sm font-extrabold">
+                                    {localizedName}
+                                  </span>
                                   <span className="mt-0.5 block text-[10px] text-muted-foreground">
                                     {candidate.currency} · {candidate.symbol}
                                   </span>
                                 </span>
                                 <span className="grid h-6 w-6 shrink-0 place-items-center">
-                                  {active ? <Check className="h-4 w-4 text-brand" aria-hidden /> : null}
+                                  {active ? (
+                                    <Check className="h-4 w-4 text-brand" aria-hidden />
+                                  ) : null}
                                 </span>
                               </button>
                             </li>
