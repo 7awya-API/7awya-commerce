@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
 
-const MARQUEE_SPEED_PX_PER_SECOND = 48;
+const MARQUEE_SPEED_PX_PER_SECOND = 20;
 const MARQUEE_MAX_FRAME_DELTA_MS = 80;
 const MARQUEE_SEPARATOR = "   •   ";
 const MARQUEE_BIDI_END = "\u2069";
@@ -40,12 +40,6 @@ export function AnnouncementMarquee() {
   const { locale } = useLanguage();
   const copy = getMarketExperience(locale);
   const trackRef = useRef<HTMLDivElement>(null);
-  const pausedRef = useRef(false);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -78,7 +72,7 @@ export function AnnouncementMarquee() {
       const elapsedMs = Math.min(time - lastFrameTime, MARQUEE_MAX_FRAME_DELTA_MS);
       lastFrameTime = time;
 
-      if (!pausedRef.current && !reducedMotion.matches && distance > 0 && elapsedMs > 0) {
+      if (!reducedMotion.matches && distance > 0 && elapsedMs > 0) {
         offset = (offset + (elapsedMs / 1000) * MARQUEE_SPEED_PX_PER_SECOND) % distance;
         renderOffset();
       }
@@ -109,14 +103,6 @@ export function AnnouncementMarquee() {
     };
   }, [locale]);
 
-  const motionLabel = paused
-    ? copy.dir === "rtl"
-      ? "استئناف شريط الإعلانات"
-      : "Resume announcements"
-    : copy.dir === "rtl"
-      ? "إيقاف شريط الإعلانات مؤقتًا"
-      : "Pause announcements";
-
   return (
     <div
       className="border-b border-white/10 bg-neutral-950 text-white"
@@ -145,17 +131,6 @@ export function AnnouncementMarquee() {
             <MarqueeGroup messages={copy.marqueeMessages} dir={copy.dir} hidden />
           </div>
         </div>
-
-        <button
-          type="button"
-          data-garhy-marquee-toggle
-          aria-label={motionLabel}
-          aria-pressed={paused}
-          onClick={() => setPaused((value) => !value)}
-          className="relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-[11px] font-black text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60"
-        >
-          <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
-        </button>
       </div>
     </div>
   );
