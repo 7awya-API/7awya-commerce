@@ -21,12 +21,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
-type CategoryTile = readonly [
-  slug: string,
-  ar: string,
-  en: string,
-  Icon: LucideIcon,
-];
+type CategoryTile = readonly [slug: string, ar: string, en: string, Icon: LucideIcon];
 
 type CategoryRow = readonly [ar: string, en: string, slug?: string];
 
@@ -157,7 +152,11 @@ export function MobileReferenceCategories() {
           transition={
             reducedMotion
               ? { duration: 0 }
-              : { duration: 0.3, delay: Math.min(groupIndex * 0.03, 0.12), ease: [0.22, 1, 0.36, 1] }
+              : {
+                  duration: 0.3,
+                  delay: Math.min(groupIndex * 0.03, 0.12),
+                  ease: [0.22, 1, 0.36, 1],
+                }
           }
           className="border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5"
         >
@@ -197,7 +196,10 @@ export function MobileReferenceCategories() {
                   <span
                     className={`relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-blue-100/80 bg-gradient-to-br ${group.accent} text-[#1769e0] shadow-[0_12px_30px_-26px_rgba(23,105,224,.85)] transition-shadow group-active:shadow-none`}
                   >
-                    <span className="absolute inset-[7px] rounded-xl border border-white/90 bg-white/65" aria-hidden />
+                    <span
+                      className="absolute inset-[7px] rounded-xl border border-white/90 bg-white/65"
+                      aria-hidden
+                    />
                     <Icon className="relative z-10 h-7 w-7" strokeWidth={1.8} aria-hidden />
                     <span className="absolute bottom-1.5 end-1.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-white/95 text-[#1769e0] shadow-sm">
                       <DirectionIcon className="h-3 w-3" aria-hidden />
@@ -228,7 +230,10 @@ export function MobileReferenceCategories() {
                   <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-neutral-700">
                     {arabic ? ar : en}
                   </span>
-                  <DirectionIcon className="h-3 w-3 shrink-0 text-neutral-500 transition-transform group-active:translate-x-0.5" aria-hidden />
+                  <DirectionIcon
+                    className="h-3 w-3 shrink-0 text-neutral-500 transition-transform group-active:translate-x-0.5"
+                    aria-hidden
+                  />
                 </Link>
               );
             })}
