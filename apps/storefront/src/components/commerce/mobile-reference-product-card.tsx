@@ -1,4 +1,6 @@
-import { Heart, ImageIcon, Plus, Star } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Check, Heart, ImageIcon, Plus, Star, Truck, Zap } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useCart, useCountry, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
@@ -17,28 +19,50 @@ export function MobileReferenceProductCard({
   const wishlist = useWishlist();
   const mapped = toProduct(product, lang);
   const wished = wishlist.has(mapped.id);
+  const [added, setAdded] = useState(false);
+  const feedbackTimer = useRef<number | null>(null);
   const discount =
     mapped.compareAt && mapped.compareAt > mapped.price
       ? Math.round(((mapped.compareAt - mapped.price) / mapped.compareAt) * 100)
       : 0;
 
+  useEffect(
+    () => () => {
+      if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    },
+    [],
+  );
+
+  const addToCart = () => {
+    cart.add(mapped, 1);
+    setAdded(true);
+    if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = window.setTimeout(() => setAdded(false), 900);
+  };
+
   return (
     <article
       data-reference-product-card
+      data-added={added ? "true" : "false"}
       className={cn(
-        "relative min-w-0 overflow-hidden bg-white text-neutral-950",
+        "relative min-w-0 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-950 shadow-[0_10px_28px_-24px_rgba(23,105,224,.55)] transition-[transform,box-shadow,border-color] duration-200 active:scale-[.985]",
         compact ? "w-[142px]" : "w-[154px]",
       )}
     >
-      <div className="relative overflow-hidden rounded-xl bg-[#f7f7f7]">
-        <div className="aspect-[.9] w-full">
+      <div className="relative overflow-hidden bg-[linear-gradient(145deg,#fbfdff,#f2f7ff)]">
+        <Link
+          to="/product/$slug"
+          params={{ slug: mapped.slug }}
+          aria-label={mapped.title}
+          className="block aspect-[.9] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1769e0]/40"
+        >
           {mapped.image ? (
             <img
               src={mapped.image}
               alt={mapped.title}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-contain p-1.5"
+              className="h-full w-full object-contain p-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none active:scale-[1.025]"
               onError={(event) => {
                 event.currentTarget.style.display = "none";
               }}
@@ -48,10 +72,15 @@ export function MobileReferenceProductCard({
               <ImageIcon className="h-8 w-8" />
             </div>
           )}
-        </div>
+        </Link>
+
+        <div
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,transparent_30%,rgba(255,255,255,.72)_50%,transparent_70%)] opacity-0 transition-opacity duration-300 active:opacity-100"
+          aria-hidden
+        />
 
         {mapped.badge && (
-          <span className="absolute start-1.5 top-1.5 rounded bg-[#075f4d] px-1.5 py-0.5 text-[8px] font-extrabold text-white">
+          <span className="absolute start-1.5 top-1.5 rounded-full bg-[#1769e0] px-2 py-0.5 text-[8px] font-extrabold text-white shadow-sm">
             {lang === "ar" ? "اختيار مميز" : "Featured"}
           </span>
         )}
@@ -61,27 +90,47 @@ export function MobileReferenceProductCard({
           aria-label={lang === "ar" ? "المفضلة" : "Wishlist"}
           aria-pressed={wished}
           onClick={() => wishlist.toggle(mapped)}
-          className="absolute end-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-white/95 text-neutral-700 shadow-sm"
+          className={cn(
+            "absolute end-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full border border-white/70 bg-white/95 shadow-sm backdrop-blur transition-[transform,color] active:scale-90",
+            wished ? "text-[#e94284]" : "text-neutral-700",
+          )}
         >
-          <Heart className="h-3.5 w-3.5" fill={wished ? "currentColor" : "none"} />
+          <Heart className="h-3.5 w-3.5" fill={wished ? "currentColor" : "none"} aria-hidden />
         </button>
 
         <button
           type="button"
-          aria-label={lang === "ar" ? "أضف إلى السلة" : "Add to cart"}
-          onClick={() => {
-            cart.add(mapped, 1);
-          }}
-          className="absolute bottom-1.5 start-1.5 grid h-8 w-8 place-items-center rounded-lg border border-neutral-200 bg-white text-neutral-950 shadow-sm active:scale-95"
+          aria-label={
+            added
+              ? lang === "ar"
+                ? "تمت الإضافة إلى السلة"
+                : "Added to cart"
+              : lang === "ar"
+                ? "أضف إلى السلة"
+                : "Add to cart"
+          }
+          onClick={addToCart}
+          className={cn(
+            "absolute bottom-1.5 start-1.5 grid h-8 w-8 place-items-center rounded-lg border shadow-sm transition-[transform,background-color,color,border-color] active:scale-90",
+            added
+              ? "border-[#1769e0] bg-[#1769e0] text-white"
+              : "border-neutral-200 bg-white text-neutral-950",
+          )}
         >
-          <Plus className="h-4 w-4" />
+          {added ? <Check className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
         </button>
       </div>
 
-      <div className="px-0.5 pb-2 pt-1.5">
-        <h3 className="line-clamp-2 min-h-8 text-[10px] font-medium leading-4 text-neutral-800">
-          {mapped.title || (lang === "ar" ? "منتج GARHY TECH" : "GARHY TECH product")}
-        </h3>
+      <div className="px-2 pb-2.5 pt-2">
+        <Link
+          to="/product/$slug"
+          params={{ slug: mapped.slug }}
+          className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+        >
+          <h3 className="line-clamp-2 min-h-8 text-[10px] font-semibold leading-4 text-neutral-800">
+            {mapped.title || (lang === "ar" ? "منتج GARHY TECH" : "GARHY TECH product")}
+          </h3>
+        </Link>
 
         <div className="mt-1 flex flex-wrap items-baseline gap-1">
           <strong className="text-[13px] font-black">{format(mapped.price)}</strong>
@@ -91,22 +140,35 @@ export function MobileReferenceProductCard({
             </span>
           ) : null}
           {discount > 0 ? (
-            <span className="text-[8px] font-extrabold text-emerald-600">{discount}%</span>
+            <span className="rounded-full bg-blue-50 px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
+              -{discount}%
+            </span>
           ) : null}
         </div>
 
         {(mapped.rating ?? 0) > 0 ? (
           <div className="mt-1 flex items-center gap-1 text-[8px] text-neutral-500">
             <span className="font-bold text-neutral-700">{mapped.rating?.toFixed(1)}</span>
-            <Star className="h-2.5 w-2.5 fill-emerald-600 text-emerald-600" />
+            <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" aria-hidden />
             {mapped.reviews ? <span>({mapped.reviews})</span> : null}
           </div>
         ) : null}
 
         {mapped.fastDelivery || mapped.freeShipping ? (
-          <span className="mt-1.5 inline-flex rounded-sm bg-[#ffed00] px-1.5 py-0.5 text-[8px] font-black text-neutral-950">
-            {lang === "ar" ? "إكسبرس" : "EXPRESS"}
-          </span>
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {mapped.fastDelivery ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
+                <Zap className="h-2.5 w-2.5" aria-hidden />
+                {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
+              </span>
+            ) : null}
+            {mapped.freeShipping ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]">
+                <Truck className="h-2.5 w-2.5" aria-hidden />
+                {lang === "ar" ? "شحن مجاني" : "Free shipping"}
+              </span>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </article>
