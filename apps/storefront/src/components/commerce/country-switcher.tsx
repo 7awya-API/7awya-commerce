@@ -5,7 +5,7 @@ import { Check, ChevronDown, CircleDollarSign, Globe2, RefreshCw, X } from "luci
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
-import { COUNTRIES, MARKET_GROUPS } from "@/lib/commerce/markets";
+import { COUNTRIES, MARKET_GROUPS, type Country } from "@/lib/commerce/markets";
 import { cn } from "@/lib/utils";
 
 function marketSelectorCopy(locale: string) {
@@ -45,6 +45,18 @@ function marketSelectorCopy(locale: string) {
         europe: "Europe",
         asia: "Asia",
       };
+}
+
+function sortMarketCountries(
+  countries: Country[],
+  collator: Intl.Collator,
+  displayNames: Intl.DisplayNames | null,
+) {
+  return [...countries].sort((left, right) => {
+    const leftName = displayNames?.of(left.code) || left.name;
+    const rightName = displayNames?.of(right.code) || right.name;
+    return collator.compare(leftName, rightName);
+  });
 }
 
 export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
@@ -100,11 +112,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
     () =>
       MARKET_GROUPS.map((group) => ({
         ...group,
-        countries: COUNTRIES.filter((candidate) => candidate.group === group.id).sort((left, right) =>
-          collator.compare(
-            displayNames?.of(left.code) || left.name,
-            displayNames?.of(right.code) || right.name,
-          ),
+        countries: sortMarketCountries(
+          COUNTRIES.filter((candidate) => candidate.group === group.id),
+          collator,
+          displayNames,
         ),
       })).filter((group) => group.countries.length > 0),
     [collator, displayNames],
