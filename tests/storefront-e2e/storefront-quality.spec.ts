@@ -218,7 +218,10 @@ test('mobile market selector exposes exactly the seven approved GCC plus Egypt m
 
   const selector = page.locator('[data-garhy-market-selector]');
   await expect(selector).toBeVisible();
-  await expect(selector).toHaveAttribute('data-market-count', String(CANONICAL_MARKET_CODES.length));
+  await expect(selector).toHaveAttribute(
+    'data-market-count',
+    String(CANONICAL_MARKET_CODES.length),
+  );
   await expect(selector.locator('[data-market-code]')).toHaveCount(CANONICAL_MARKET_CODES.length);
   for (const code of CANONICAL_MARKET_CODES) {
     await expect(selector.locator(`[data-market-code="${code}"]`)).toHaveCount(1);
