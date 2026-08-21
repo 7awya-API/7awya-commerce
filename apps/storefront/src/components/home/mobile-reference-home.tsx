@@ -79,7 +79,12 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         <h2 className="mb-2 text-[15px] font-black text-neutral-950">
           {arabic ? "عروض لك" : "Offers for you"}
         </h2>
-        <div className="no-scrollbar flex snap-x gap-2 overflow-x-auto">
+        <div
+          className="no-scrollbar flex snap-x gap-2 overflow-x-auto"
+          role="region"
+          aria-label={arabic ? "عروض قابلة للتمرير أفقيًا" : "Horizontally scrollable offers"}
+          tabIndex={0}
+        >
           {OFFER_TILES.map(([ar, en], index) => (
             <div
               key={en}

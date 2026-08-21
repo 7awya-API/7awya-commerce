@@ -1,10 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+async function openMobileAuth(page) {
+  await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+}
+
 test('selected phone country shows only flag and dial code while the menu keeps country names', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/auth');
+  await openMobileAuth(page);
 
   const tabs = page.getByRole('tab');
   await expect(tabs).toHaveCount(3);
@@ -28,17 +34,18 @@ test('selected phone country shows only flag and dial code while the menu keeps 
   expect(selectedDisplayText).not.toMatch(/Oman|عُمان/);
 });
 
-test('storefront market trigger shows only flag and currency symbol while the market list keeps names', async ({
+test('visible mobile market trigger shows only flag and currency while the seven-market list keeps names', async ({
   page,
 }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('rwgh.country.v1', JSON.stringify('SA'));
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/auth');
 
-  const trigger = page.locator('[data-garhy-market-trigger]').first();
+  const trigger = page.locator('[data-garhy-market-trigger]:visible');
   const value = trigger.locator('[data-garhy-market-value]');
+  await expect(trigger).toHaveCount(1);
   await expect(trigger).toBeVisible();
   await expect(value).toHaveText('ر.س');
 
@@ -48,6 +55,7 @@ test('storefront market trigger shows only flag and currency symbol while the ma
   await trigger.click();
   const selector = page.locator('[data-garhy-market-selector]');
   await expect(selector).toBeVisible();
+  await expect(selector).toHaveAttribute('data-market-count', '7');
 
   const saMarket = selector.locator('[data-market-code="SA"]');
   await expect(saMarket).toHaveCount(1);

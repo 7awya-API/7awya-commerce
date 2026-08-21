@@ -39,10 +39,16 @@ for (const route of criticalRoutes) {
   });
 }
 
-test('axe has no serious or critical violations on the LTR home surface', async ({ page }) => {
-  await selectStoredMarket(page, 'GB');
-  await page.setViewportSize({ width: 390, height: 844 });
+test('axe has no serious or critical violations on the explicit LTR home surface', async ({ page }) => {
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/');
+
+  const languageToggle = page.getByRole('button', {
+    name: 'Switch the storefront to English',
+  });
+  await expect(languageToggle).toBeVisible();
+  await languageToggle.click();
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('ltr');
 
   const results = await new AxeBuilder({ page }).analyze();

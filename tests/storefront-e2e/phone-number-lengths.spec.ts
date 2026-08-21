@@ -1,12 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-test('phone input enforces country-specific local digit limits', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/auth');
-
+async function openRegistration(page) {
+  await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
   const tabs = page.getByRole('tab');
   await expect(tabs).toHaveCount(3);
   await tabs.nth(2).click();
+}
+
+test('phone input enforces the seven supported market digit limits', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/auth');
+  await openRegistration(page);
 
   const country = page.locator('#r-phone-country');
   const input = page.locator('#r-phone');
@@ -14,6 +18,12 @@ test('phone input enforces country-specific local digit limits', async ({ page }
 
   await expect(country).toBeVisible();
   await expect(input).toBeVisible();
+  await expect(country.locator('option')).toHaveCount(7);
+
+  for (const iso2 of ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH']) {
+    await expect(country.locator(`option[value="${iso2}"]`)).toHaveCount(1);
+  }
+  await expect(country.locator('option[value="DE"]')).toHaveCount(0);
 
   await country.selectOption('EG');
   await expect(country).toHaveValue('EG');
@@ -40,8 +50,9 @@ test('phone input enforces country-specific local digit limits', async ({ page }
   await input.fill('921234567890');
   await expect(input).toHaveValue('92123456');
 
-  await country.selectOption('DE');
-  await expect(input).toHaveAttribute('maxlength', '12');
-  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '11,12');
-  await expect(input).toHaveAttribute('placeholder', 'XXXXXXXXXXXX');
+  await country.selectOption('SA');
+  await expect(country).toHaveValue('SA');
+  await expect(display).toContainText('+966');
+  await expect(input).toHaveAttribute('maxlength', '10');
+  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '10');
 });

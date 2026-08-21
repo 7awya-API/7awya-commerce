@@ -106,6 +106,15 @@
   border: 1px solid color-mix(in oklab, var(--brand) 15%, transparent);
 }
 
+/* Mobile guest account text must keep WCAG AA contrast on the light cards. */
+[data-reference-account-guest] .text-neutral-500 {
+  color: #404040;
+}
+
+[data-reference-account-guest] .text-neutral-400 {
+  color: #525252;
+}
+
 @keyframes gt-product-ticker {
   from {
     transform: translateX(0);
