@@ -115,6 +115,11 @@
   color: #525252;
 }
 
+/* Small GARHY labels on the mobile home must remain WCAG AA compliant. */
+[data-reference-mobile-home] .text-neutral-400 {
+  color: #525252;
+}
+
 @keyframes gt-product-ticker {
   from {
     transform: translateX(0);
