@@ -68,12 +68,20 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(results, /Filters|فلترة/);
 
   assert.match(productCard, /data-reference-product-card/);
+  assert.match(productCard, /data-added/);
   assert.match(productCard, /toProduct\(product, lang\)/);
   assert.match(productCard, /cart\.add\(mapped, 1\)/);
   assert.match(productCard, /mapped\.compareAt && mapped\.compareAt > mapped\.price/);
+  assert.match(productCard, /mapped\.fastDelivery/);
+  assert.match(productCard, /mapped\.freeShipping/);
+  assert.doesNotMatch(productCard, /EXPRESS|إكسبرس/);
+
   assert.match(rail, /useReducedMotion/);
-  assert.match(rail, /duration: 22/);
-  assert.match(rail, /repeat: Infinity/);
+  assert.match(rail, /overflow-x-auto/);
+  assert.match(rail, /snap-mandatory/);
+  assert.match(rail, /touch-pan-x/);
+  assert.match(rail, /whileInView/);
+  assert.doesNotMatch(rail, /repeat: Infinity/);
 
   assert.match(cart, /<MobileReferenceEmptyCart products=\{referenceProducts\} \/>/);
   assert.match(cart, /getHomePageData/);
@@ -110,6 +118,11 @@ test("Hana owns the single floating support entry point and embeds Oman WhatsApp
   ]);
 
   assert.match(gtBot, /data-gt-bot-float/);
+  assert.match(gtBot, /data-gt-bot-dragging/);
+  assert.match(gtBot, /const POSITION_STORAGE_KEY = "gt\.hana\.position\.v1"/);
+  assert.match(gtBot, /const HOLD_TO_DRAG_MS = 380/);
+  assert.match(gtBot, /setPointerCapture/);
+  assert.match(gtBot, /clampPoint/);
   assert.match(gtBot, /const OMAN_WHATSAPP = "96872805156"/);
   assert.match(gtBot, /data-gt-bot-whatsapp/);
   assert.match(gtBot, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
