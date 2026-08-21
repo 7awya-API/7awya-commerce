@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
 
+const OMAN_PHONE_DISPLAY = "+968 7280 5156";
+const OMAN_PHONE_URI = "+96872805156";
+
 export function SiteFooter() {
-  const { t, locale, lang } = useLanguage();
+  const { t, locale } = useLanguage();
   const copy = getMarketExperience(locale);
   const year = new Date().getFullYear();
 
@@ -12,23 +15,19 @@ export function SiteFooter() {
     <footer className="mt-16 bg-neutral-950 text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-3"
-            aria-label="GARHY TECH GT Marketplace"
-          >
+          <Link to="/" className="inline-flex items-center gap-3" aria-label="GARHY TECH GT Marketplace">
             <img
-              src="/assets/garhy-tech-logo.webp"
-              alt="GARHY TECH GT"
-              width={128}
-              height={128}
+              src="/assets/gt-developer-mark.webp"
+              alt="GT Developer"
+              width={160}
+              height={160}
               className="h-12 w-12 rounded-full object-cover shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_6px_22px_rgba(20,80,180,0.18)]"
               loading="lazy"
               decoding="async"
             />
             <span>
               <span className="block font-display text-lg font-black tracking-[-0.03em] text-white">
-                GARHY <span className="text-amber-300">TECH</span>
+                GARHY <span className="text-blue-300">TECH</span>
               </span>
               <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-white/65">
                 GT Marketplace
@@ -41,27 +40,17 @@ export function SiteFooter() {
           <div className="mt-6 grid gap-2.5 text-sm sm:max-w-md sm:grid-cols-2">
             <a
               href="mailto:hello@garhy.ai"
-              className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-amber-300"
+              className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-blue-300"
               dir="ltr"
             >
-              <Mail className="h-4 w-4 text-amber-300" aria-hidden /> hello@garhy.ai
+              <Mail className="h-4 w-4 text-blue-300" aria-hidden /> hello@garhy.ai
             </a>
             <a
-              href="tel:+201222339088"
-              className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-amber-300"
+              href={`tel:${OMAN_PHONE_URI}`}
+              className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-blue-300"
               dir="ltr"
             >
-              <Phone className="h-4 w-4 text-amber-300" aria-hidden /> +201222339088
-            </a>
-            <a
-              href="https://wa.me/201222339088"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={lang === "ar" ? "مراسلة دعم العملاء" : "Customer support messaging"}
-              className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-white"
-              dir="ltr"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+              <Phone className="h-4 w-4 text-blue-300" aria-hidden /> {OMAN_PHONE_DISPLAY}
             </a>
           </div>
         </div>
@@ -99,9 +88,7 @@ export function SiteFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-amber-300">
-        {title}
-      </h4>
+      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-300">{title}</h4>
       <div className="flex flex-col gap-3">{children}</div>
     </div>
   );

@@ -6,65 +6,43 @@ import test from "node:test";
 const srcRoot = path.resolve("src");
 const read = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
-test("market selector renders the complete canonical market catalogue", async () => {
+const supportedMarkets = ["SA", "AE", "EG", "KW", "QA", "OM", "BH"];
+
+test("market selector exposes only the seven approved GCC and Egypt markets", async () => {
   const [markets, selector] = await Promise.all([
     read("lib/commerce/markets.ts"),
     read("components/commerce/country-switcher.tsx"),
   ]);
 
   const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
-  assert.equal(marketCodes.length, 17, "canonical market catalogue must contain all 17 markets");
-  assert.equal(new Set(marketCodes).size, 17, "market codes must be unique");
+  assert.deepEqual(marketCodes, supportedMarkets, "commerce market order must match the approved mobile selector");
+  assert.equal(new Set(marketCodes).size, supportedMarkets.length, "market codes must be unique");
 
-  for (const code of [
-    "SA",
-    "AE",
-    "OM",
-    "KW",
-    "QA",
-    "BH",
-    "MA",
-    "DZ",
-    "TN",
-    "JO",
-    "DE",
-    "FR",
-    "IT",
-    "GB",
-    "CN",
-    "JP",
-    "MY",
-  ]) {
-    assert.ok(marketCodes.includes(code), `missing required market ${code}`);
-  }
-
-  assert.match(selector, /COUNTRIES, MARKET_GROUPS/);
-  assert.match(selector, /COUNTRIES\.filter\(\(candidate\) => candidate\.group === group\.id\)/);
+  assert.match(selector, /COUNTRIES\.map\(\(candidate\) =>/);
   assert.match(selector, /data-market-count=\{COUNTRIES\.length\}/);
   assert.match(selector, /data-garhy-market-list/);
-  assert.match(selector, /overflow-y-scroll/);
-  assert.doesNotMatch(selector, /const \{[\s\S]{0,120}\bcountries,/);
+  assert.match(selector, /fixed inset-x-0 bottom-0 z-\[100\]/);
+  assert.match(selector, /document\.body\.style\.overflow = "hidden"/);
+  assert.doesNotMatch(selector, /MARKET_GROUPS/);
 });
 
-test("auth uses a professional international dial-code selector for sign-in and registration", async () => {
+test("auth phone selector is restricted to the same seven supported commerce markets", async () => {
   const [auth, dialCodes] = await Promise.all([
     read("routes/auth.tsx"),
     read("lib/commerce/phone-country-codes.ts"),
   ]);
 
   const isoCodes = [...dialCodes.matchAll(/iso2:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
-  assert.ok(isoCodes.length >= 30, "expected a broad global phone-country list");
+  assert.deepEqual(isoCodes, supportedMarkets, "auth dial-code selector must match storefront markets exactly");
 
   for (const marker of [
     'dialCode: "+966"',
     'dialCode: "+971"',
-    'dialCode: "+968"',
     'dialCode: "+20"',
-    'dialCode: "+44"',
-    'dialCode: "+1"',
-    'dialCode: "+86"',
-    'dialCode: "+81"',
-    'dialCode: "+91"',
+    'dialCode: "+965"',
+    'dialCode: "+974"',
+    'dialCode: "+968"',
+    'dialCode: "+973"',
   ]) {
     assert.match(dialCodes, new RegExp(marker.replace(/[+]/g, "\\+")));
   }

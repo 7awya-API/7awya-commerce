@@ -6,27 +6,20 @@ import test from "node:test";
 const root = path.resolve("src");
 const read = (file) => readFile(path.join(root, file), "utf8");
 
-test("GARHY market selector covers requested countries and local currencies", async () => {
+test("GARHY market selector contains only GCC and Egypt with their display currencies", async () => {
   const markets = await read("lib/commerce/markets.ts");
   const required = [
     ["SA", "SAR", "ر.س"],
     ["AE", "AED", "د.إ"],
-    ["OM", "OMR", "ر.ع"],
+    ["EG", "EGP", "ج.م"],
     ["KW", "KWD", "د.ك"],
     ["QA", "QAR", "ر.ق"],
+    ["OM", "OMR", "ر.ع"],
     ["BH", "BHD", "د.ب"],
-    ["MA", "MAD", "د.م."],
-    ["DE", "EUR", "€"],
-    ["FR", "EUR", "€"],
-    ["IT", "EUR", "€"],
-    ["GB", "GBP", "£"],
-    ["CN", "CNY", "¥"],
-    ["JP", "JPY", "¥"],
-    ["MY", "MYR", "RM"],
-    ["DZ", "DZD", "د.ج"],
-    ["TN", "TND", "د.ت"],
-    ["JO", "JOD", "د.ا"],
   ];
+
+  const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
+  assert.deepEqual(marketCodes, required.map(([code]) => code));
 
   for (const [code, currency, symbol] of required) {
     assert.match(markets, new RegExp(`code: "${code}"`));
@@ -35,11 +28,11 @@ test("GARHY market selector covers requested countries and local currencies", as
   }
 
   assert.match(markets, /دول الخليج/);
-  assert.match(markets, /الشرق الأوسط وشمال أفريقيا/);
+  assert.match(markets, /nameAr: "مصر"/);
   assert.match(markets, /Calculated at checkout/);
 });
 
-test("currency display conversion is automatic, cached and fail-safe", async () => {
+test("currency display conversion remains automatic, cached and fail-safe", async () => {
   const [fx, context, switcher, header] = await Promise.all([
     read("lib/api/fx.functions.ts"),
     read("contexts/commerce-context.tsx"),
@@ -58,9 +51,10 @@ test("currency display conversion is automatic, cached and fail-safe", async () 
   assert.match(context, /FX_CLIENT_CACHE_MAX_AGE_MS/);
   assert.match(context, /"unavailable"/);
 
-  assert.match(switcher, /MARKET_GROUPS/);
-  assert.match(switcher, /candidate\.symbol/);
+  assert.match(switcher, /COUNTRIES\.map/);
+  assert.match(switcher, /candidate\.currency/);
   assert.match(switcher, /ExchangeRate-API/);
   assert.match(switcher, /multi-currency settlement/);
+  assert.doesNotMatch(switcher, /MARKET_GROUPS/);
   assert.match(header, /<CountrySwitcher compact \/>/);
 });

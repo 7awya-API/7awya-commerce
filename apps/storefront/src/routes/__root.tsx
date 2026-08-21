@@ -12,7 +12,6 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { GTBotFloat } from "@/components/common/gt-bot-float";
-import { WhatsAppFloat } from "@/components/common/whatsapp-float";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
@@ -80,17 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { name: "theme-color", content: "#1267f3" },
+        { name: "theme-color", content: "#1769e0" },
         { title: "GARHY TECH | GT Marketplace — تقنية تُلهم. جودة تُوثق." },
         {
           name: "description",
           content:
             "GARHY TECH GT Marketplace منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
         },
-        // The canonical document is production-indexable. Preview deployments remain
-        // fail-closed through host-scoped X-Robots-Tag and no-store response headers
-        // in apps/storefront/vercel.json, so the same tested artifact can be promoted
-        // without rebuilding or mutating application metadata after approval.
         { name: "robots", content: "index, follow" },
         { property: "og:title", content: "GARHY TECH — GT Marketplace" },
         {
@@ -123,7 +118,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "icon", type: "image/webp", href: "/assets/garhy-tech-logo.webp" },
         {
           rel: "preload",
-          href: "/assets/garhy-tech-logo.webp",
+          href: "/assets/gt-developer-mark.webp",
           as: "image",
           type: "image/webp",
         },
@@ -154,9 +149,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    // The deterministic first commerce market is Saudi Arabia. Match the SSR
-    // document language/direction to the same ar-SA state used by i18n so the
-    // first paint does not lay out LTR and then move the entire page during hydration.
     <html lang="ar-SA" dir="rtl" suppressHydrationWarning>
       <head>
         <HeadContent />
@@ -176,7 +168,6 @@ function RootComponent() {
       <AppProviders>
         <Outlet />
         <GTBotFloat />
-        <WhatsAppFloat />
         <MobileBottomNav />
       </AppProviders>
     </QueryClientProvider>

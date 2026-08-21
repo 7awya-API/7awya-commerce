@@ -23,7 +23,7 @@ function gt_marketplace_communications_social_channels(): array {
         array(
             'icon'  => 'whatsapp',
             'label' => 'WhatsApp',
-            'url'   => 'https://wa.me/201222339088',
+            'url'   => 'https://wa.me/96872805156',
         ),
         array(
             'icon'  => 'instagram',
