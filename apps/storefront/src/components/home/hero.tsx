@@ -59,7 +59,7 @@ export function Hero() {
                   {arabic ? "ابدأ التسوق" : "Start shopping"}
                 </Link>
                 <Link
-                  to="/categories"
+                  to="/catalog"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm font-black text-white backdrop-blur-sm transition-colors hover:bg-white/16"
                 >
                   {arabic ? "عرض الأقسام" : "Browse categories"}
@@ -68,10 +68,10 @@ export function Hero() {
               </div>
 
               <div className="mt-7 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
-                {QUICK_LINKS.map(({ ar, en, Icon }, index) => (
+                {QUICK_LINKS.map(({ ar, en, Icon }) => (
                   <Link
                     key={en}
-                    to={index === QUICK_LINKS.length - 1 ? "/categories" : "/catalog"}
+                    to="/catalog"
                     className="group flex min-h-16 items-center gap-3 rounded-2xl border border-white/12 bg-white/8 px-3 backdrop-blur-sm transition-colors hover:bg-white/14"
                   >
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white">
@@ -106,7 +106,7 @@ export function Hero() {
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <Link
-            to="/categories"
+            to="/catalog"
             className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-blue-100 bg-[linear-gradient(145deg,#f8fbff,#e7f1ff)] p-5 shadow-[0_18px_45px_-38px_rgba(23,105,224,.8)]"
           >
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#1769e0] text-white shadow-sm">
