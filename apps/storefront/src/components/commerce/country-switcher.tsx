@@ -42,12 +42,7 @@ function marketSelectorCopy(locale: string) {
 }
 
 export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
-  const {
-    country,
-    setCountry,
-    displayCurrencyCode,
-    fxStatus,
-  } = useCountry();
+  const { country, setCountry, displayCurrencyCode, fxStatus } = useCountry();
   const { locale } = useLanguage();
   const copy = marketSelectorCopy(locale);
   const [open, setOpen] = useState(false);
