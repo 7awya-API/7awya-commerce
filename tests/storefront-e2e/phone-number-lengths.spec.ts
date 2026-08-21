@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-async function openRegistration(page) {
+async function openRegistration(page: Page) {
   await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
   const tabs = page.getByRole('tab');
   await expect(tabs).toHaveCount(3);
