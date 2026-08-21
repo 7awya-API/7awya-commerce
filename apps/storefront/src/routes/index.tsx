@@ -63,23 +63,23 @@ function MobileCatalogEmptyState() {
 
   return (
     <section className="bg-[#f4f6f9] px-3 pb-24 pt-1 md:hidden" data-reference-mobile-empty-catalog>
-      <div className="rounded-[22px] border border-blue-100 bg-white px-5 py-5 text-center shadow-[0_16px_40px_-34px_rgba(23,105,224,.7)]">
-        <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-[#1769e0]">
-          <PackageSearch className="h-5 w-5" aria-hidden />
+      <div className="flex min-h-[76px] items-center gap-2.5 rounded-[20px] border border-blue-100 bg-white p-3 shadow-[0_14px_36px_-32px_rgba(23,105,224,.75)]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-[#1769e0]">
+          <PackageSearch className="h-4.5 w-4.5" aria-hidden />
         </span>
-        <h2 className="mt-3 text-[14px] font-black text-neutral-950">
-          {arabic ? "المنتجات ستظهر هنا عند توفرها" : "Products will appear here when available"}
-        </h2>
-        <p className="mx-auto mt-1 max-w-[290px] text-[10px] font-medium leading-5 text-neutral-600">
-          {arabic
-            ? "لا نعرض بيانات تجريبية. افتح الكتالوج للاطلاع على الأقسام والمنتجات المتاحة فعليًا."
-            : "We do not show demo inventory. Open the catalog to browse categories and products that are actually available."}
-        </p>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[11px] font-black leading-4 text-neutral-950">
+            {arabic ? "لا توجد منتجات متاحة حاليًا" : "No products available right now"}
+          </h2>
+          <p className="mt-0.5 text-[8px] font-semibold leading-3.5 text-neutral-600">
+            {arabic ? "لا نعرض بيانات تجريبية." : "We do not show demo inventory."}
+          </p>
+        </div>
         <Link
           to="/catalog"
-          className="mt-3 inline-flex min-h-9 items-center justify-center rounded-full bg-[#1769e0] px-5 text-[10px] font-black text-white shadow-[0_10px_24px_-14px_rgba(23,105,224,.95)] transition-transform active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+          className="inline-flex min-h-8 shrink-0 items-center justify-center rounded-full bg-[#1769e0] px-3 text-[9px] font-black text-white shadow-[0_8px_20px_-12px_rgba(23,105,224,.95)] transition-transform active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
         >
-          {arabic ? "فتح الكتالوج" : "Open catalog"}
+          {arabic ? "الكتالوج" : "Catalog"}
         </Link>
       </div>
     </section>
