@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "canonicalDomain": "garhy.ai",
-  "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
+  "canonicalRepository": "garhy-tech-hq/gt-marketplace-wordpress",
   "publicUrlPolicy": {
     "platform": "https://garhy.ai",
     "commerce": "https://garhy.ai/catalog",
@@ -13,7 +13,7 @@
   "github": {
     "canonical": [
       {
-        "repository": "Garhy-tech/gt-marketplace-wordpress",
+        "repository": "garhy-tech-hq/gt-marketplace-wordpress",
         "role": "GARHY monorepo",
         "status": "canonical-production-source"
       }
