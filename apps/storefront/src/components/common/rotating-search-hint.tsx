@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/hooks/use-language";
-import {
-  getMarketExperience,
-  MARKET_CATEGORY_KEYS,
-} from "@/lib/commerce/market-experience";
+import { getMarketExperience, MARKET_CATEGORY_KEYS } from "@/lib/commerce/market-experience";
 
 const ROTATION_INTERVAL_MS = 1000;
 
