@@ -20,6 +20,9 @@ function marketSelectorCopy(locale: string) {
         currentCurrency: "عملة العرض",
         refreshing: "جارٍ تحديث سعر الصرف...",
         unavailable: "تعذر تحديث سعر الصرف مؤقتًا",
+        disclaimer:
+          "تحويل السعر للعرض فقط، وتظل التسوية النهائية وفق عملة متجر WooCommerce حتى تفعيل multi-currency settlement.",
+        fxData: "ExchangeRate-API",
         gulf: "دول الخليج",
         mena: "الشرق الأوسط وشمال أفريقيا",
         europe: "أوروبا",
@@ -34,6 +37,9 @@ function marketSelectorCopy(locale: string) {
         currentCurrency: "Display currency",
         refreshing: "Refreshing exchange rate...",
         unavailable: "Exchange rate is temporarily unavailable",
+        disclaimer:
+          "Price conversion is for display only; final settlement remains in the WooCommerce store currency until multi-currency settlement is enabled.",
+        fxData: "ExchangeRate-API",
         gulf: "Gulf",
         mena: "Middle East & North Africa",
         europe: "Europe",
@@ -94,12 +100,11 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
     () =>
       MARKET_GROUPS.map((group) => ({
         ...group,
-        countries: COUNTRIES.filter((candidate) => candidate.group === group.id).sort(
-          (left, right) =>
-            collator.compare(
-              displayNames?.of(left.code) || left.name,
-              displayNames?.of(right.code) || right.name,
-            ),
+        countries: COUNTRIES.filter((candidate) => candidate.group === group.id).sort((left, right) =>
+          collator.compare(
+            displayNames?.of(left.code) || left.name,
+            displayNames?.of(right.code) || right.name,
+          ),
         ),
       })).filter((group) => group.countries.length > 0),
     [collator, displayNames],
@@ -165,7 +170,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.99 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
-              className="fixed inset-x-3 bottom-3 top-3 z-[100] flex flex-col overflow-hidden rounded-[1.75rem] border border-hairline bg-background shadow-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:end-0 sm:top-full sm:z-[70] sm:mt-2 sm:h-auto sm:max-h-[min(76vh,40rem)] sm:w-[25rem] sm:rounded-2xl"
+              className="fixed inset-x-2 bottom-2 top-2 z-[100] flex flex-col overflow-hidden rounded-[1.75rem] border border-hairline bg-background shadow-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:end-0 sm:top-full sm:z-[70] sm:mt-2 sm:h-auto sm:max-h-[min(76vh,40rem)] sm:w-[25rem] sm:rounded-2xl"
               role="dialog"
               aria-modal="true"
               aria-labelledby="garhy-market-selector-title"
@@ -272,6 +277,17 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                         ? copy.unavailable
                         : `${copy.currentCurrency}: ${displayCurrencyCode || country.currency}`}
                   </span>
+                </div>
+                <div className="mt-1 hidden sm:block">
+                  <p>{copy.disclaimer}</p>
+                  <a
+                    href="https://www.exchangerate-api.com"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="mt-1 inline-flex font-semibold text-foreground/70 underline decoration-hairline underline-offset-2 hover:text-foreground"
+                  >
+                    {copy.fxData}
+                  </a>
                 </div>
               </div>
             </motion.div>
