@@ -239,7 +239,9 @@ function AuthPage() {
             </span>
 
             <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">
-              {lang === "ar" ? "حسابك هو مركز تجربتك في GARHY TECH" : "Your GARHY TECH experience starts here"}
+              {lang === "ar"
+                ? "حسابك هو مركز تجربتك في GARHY TECH"
+                : "Your GARHY TECH experience starts here"}
             </h1>
             <p className="mx-auto mt-2 max-w-[315px] text-[10px] font-medium leading-5 text-neutral-600">
               {lang === "ar"
