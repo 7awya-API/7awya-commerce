@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { Mail, Phone, UserPlus, Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ChevronDown, Loader2, Mail, Phone, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/common/logo";
 import { LanguageToggle } from "@/components/common/language-toggle";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -11,17 +10,112 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-language";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  DEFAULT_PHONE_COUNTRY,
+  PHONE_COUNTRY_CODES,
+  type PhoneCountryCode,
+} from "@/lib/commerce/phone-country-codes";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Sign in — GARHY«GT»TECH" }] }),
   component: AuthPage,
 });
 
+function normalizeInternationalPhone(country: PhoneCountryCode, localNumber: string): string {
+  const nationalDigits = localNumber.replace(/\D/g, "").replace(/^0+/, "");
+  return `${country.dialCode}${nationalDigits}`;
+}
+
+function isValidInternationalPhone(value: string): boolean {
+  return /^\+[1-9]\d{6,14}$/.test(value);
+}
+
+function PhoneNumberField({
+  id,
+  countryIso,
+  onCountryChange,
+  localNumber,
+  onLocalNumberChange,
+  disabled = false,
+  required = true,
+}: {
+  id: string;
+  countryIso: string;
+  onCountryChange: (iso2: string) => void;
+  localNumber: string;
+  onLocalNumberChange: (value: string) => void;
+  disabled?: boolean;
+  required?: boolean;
+}) {
+  const { lang } = useLanguage();
+  const country =
+    PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY;
+  const countryLabel = lang === "ar" ? "مفتاح الدولة" : "Country code";
+  const numberLabel = lang === "ar" ? "رقم الهاتف" : "Phone number";
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-input bg-background shadow-sm transition-within focus-within:border-gold/55 focus-within:ring-2 focus-within:ring-gold/15">
+      <div className="flex min-h-11 items-stretch">
+        <div className="relative shrink-0 border-e border-input bg-surface/65">
+          <label className="sr-only" htmlFor={`${id}-country`}>
+            {countryLabel}
+          </label>
+          <select
+            id={`${id}-country`}
+            value={country.iso2}
+            onChange={(event) => onCountryChange(event.target.value)}
+            disabled={disabled}
+            aria-label={countryLabel}
+            className="h-full w-[8.75rem] cursor-pointer appearance-none bg-transparent ps-3 pe-8 text-sm font-extrabold outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            dir="ltr"
+          >
+            {PHONE_COUNTRY_CODES.map((candidate) => (
+              <option key={candidate.iso2} value={candidate.iso2}>
+                {candidate.flag} {candidate.dialCode} · {lang === "ar" ? candidate.nameAr : candidate.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+        </div>
+
+        <div className="relative min-w-0 flex-1">
+          <label className="sr-only" htmlFor={id}>
+            {numberLabel}
+          </label>
+          <span
+            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-muted-foreground"
+            dir="ltr"
+          >
+            {country.dialCode}
+          </span>
+          <input
+            id={id}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            value={localNumber}
+            onChange={(event) => onLocalNumberChange(event.target.value)}
+            disabled={disabled}
+            required={required}
+            placeholder="5XXXXXXXX"
+            aria-label={numberLabel}
+            className="h-11 w-full bg-transparent ps-[4.5rem] pe-3 text-start text-sm font-semibold outline-none placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60"
+            dir="ltr"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AuthPage() {
   const { t } = useLanguage();
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      {/* Brand panel */}
       <div className="relative hidden flex-col justify-between border-e border-hairline bg-surface p-10 lg:flex">
         <Logo />
         <div className="max-w-md">
@@ -36,7 +130,6 @@ function AuthPage() {
         </p>
       </div>
 
-      {/* Form panel */}
       <div className="relative flex flex-col">
         <div className="flex items-center justify-between p-4 lg:hidden">
           <Logo />
@@ -94,8 +187,8 @@ function EmailSignIn() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
@@ -113,7 +206,7 @@ function EmailSignIn() {
           type="email"
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
           required
         />
       </div>
@@ -124,7 +217,7 @@ function EmailSignIn() {
           type="password"
           autoComplete="current-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(event) => setPassword(event.target.value)}
           required
         />
       </div>
@@ -137,15 +230,24 @@ function EmailSignIn() {
 }
 
 function PhoneSignIn() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
-  const [phone, setPhone] = useState("");
+  const [countryIso, setCountryIso] = useState(DEFAULT_PHONE_COUNTRY.iso2);
+  const [localPhone, setLocalPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const country = useMemo(
+    () => PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY,
+    [countryIso],
+  );
+  const phone = normalizeInternationalPhone(country, localPhone);
 
-  const sendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const sendOtp = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!isValidInternationalPhone(phone)) {
+      return toast.error(lang === "ar" ? "أدخل رقم هاتف صحيحًا" : "Enter a valid phone number");
+    }
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({ phone });
     setLoading(false);
@@ -154,8 +256,8 @@ function PhoneSignIn() {
     toast.success("OTP sent");
   };
 
-  const verify = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const verify = async (event: React.FormEvent) => {
+    event.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: "sms" });
     setLoading(false);
@@ -168,14 +270,12 @@ function PhoneSignIn() {
     <form onSubmit={sent ? verify : sendOtp} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="phone">{t("auth.phone")}</Label>
-        <Input
+        <PhoneNumberField
           id="phone"
-          type="tel"
-          autoComplete="tel"
-          placeholder="+9665XXXXXXXX"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          required
+          countryIso={countryIso}
+          onCountryChange={setCountryIso}
+          localNumber={localPhone}
+          onLocalNumberChange={setLocalPhone}
           disabled={sent}
         />
       </div>
@@ -187,7 +287,7 @@ function PhoneSignIn() {
             inputMode="numeric"
             autoComplete="one-time-code"
             value={otp}
-            onChange={(e) => setOtp(e.target.value)}
+            onChange={(event) => setOtp(event.target.value)}
             required
           />
         </div>
@@ -201,21 +301,37 @@ function PhoneSignIn() {
 }
 
 function Register() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [countryIso, setCountryIso] = useState(DEFAULT_PHONE_COUNTRY.iso2);
+  const [localPhone, setLocalPhone] = useState("");
   const [loading, setLoading] = useState(false);
+  const country = useMemo(
+    () => PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY,
+    [countryIso],
+  );
+  const phone = normalizeInternationalPhone(country, localPhone);
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!isValidInternationalPhone(phone)) {
+      return toast.error(lang === "ar" ? "أدخل رقم هاتف صحيحًا" : "Enter a valid phone number");
+    }
+
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-        data: { full_name: name },
+        data: {
+          full_name: name,
+          phone,
+          phone_country: country.iso2,
+          phone_dial_code: country.dialCode,
+        },
       },
     });
     setLoading(false);
@@ -231,7 +347,7 @@ function Register() {
           id="name"
           autoComplete="name"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(event) => setName(event.target.value)}
           required
         />
       </div>
@@ -242,9 +358,24 @@ function Register() {
           type="email"
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
           required
         />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="r-phone">{t("auth.phone")}</Label>
+        <PhoneNumberField
+          id="r-phone"
+          countryIso={countryIso}
+          onCountryChange={setCountryIso}
+          localNumber={localPhone}
+          onLocalNumberChange={setLocalPhone}
+        />
+        <p className="text-[11px] leading-4 text-muted-foreground">
+          {lang === "ar"
+            ? "اختر مفتاح الدولة ثم اكتب الرقم المحلي بدون الحاجة لكتابة المفتاح يدويًا."
+            : "Choose the country code, then enter the local number without typing the prefix manually."}
+        </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor="r-password">{t("auth.password")}</Label>
@@ -253,7 +384,7 @@ function Register() {
           type="password"
           autoComplete="new-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(event) => setPassword(event.target.value)}
           required
           minLength={6}
         />
