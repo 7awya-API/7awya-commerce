@@ -228,7 +228,9 @@ test('LTR storefront hydrates and keeps continuous marquee with opposite floatin
   expect(botBox!.x).toBeLessThan(whatsappBox!.x);
 });
 
-test('mobile market selector exposes all 17 canonical countries after hydration', async ({ page }) => {
+test('mobile market selector exposes all 17 canonical countries after hydration', async ({
+  page,
+}) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -253,7 +255,9 @@ test('mobile market selector exposes all 17 canonical countries after hydration'
   await expect(selector).toBeHidden();
 });
 
-test('registration exposes a broad international phone-code selector after hydration', async ({ page }) => {
+test('registration exposes a broad international phone-code selector after hydration', async ({
+  page,
+}) => {
   const runtimeIssues = watchClientRuntime(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/auth');
