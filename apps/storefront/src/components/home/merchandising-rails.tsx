@@ -47,13 +47,14 @@ export function MerchandisingRails({
     { key: "new", ar: "وصل حديثًا", en: "New arrivals", products: newArrivals },
     { key: "recommended", ar: "مختارة لك", en: "Selected for you", products: recommended },
     { key: "trending", ar: "الأعلى تقييمًا", en: "Top rated", products: trending },
-  ].filter((rail) => rail.products.length > 0);
+  ];
+  const visibleRails = rails.filter((rail) => rail.products.length > 0);
 
-  if (!rails.length) return null;
+  if (!visibleRails.length) return null;
 
   return (
     <section data-merchandising-rails className="space-y-7 py-4 sm:space-y-9 sm:py-6">
-      {rails.map((rail) => (
+      {visibleRails.map((rail) => (
         <div key={rail.key} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div
             className={
