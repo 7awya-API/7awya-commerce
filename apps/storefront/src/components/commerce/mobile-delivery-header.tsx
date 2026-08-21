@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, LocateFixed, MapPin, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { RotatingSearchHint } from "@/components/common/rotating-search-hint";
 import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -79,12 +80,11 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
         <button
           type="button"
           onClick={onSearch}
-          className="flex h-11 w-full items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 text-start shadow-sm"
+          className="flex h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-start shadow-[0_6px_18px_-16px_rgba(23,105,224,.65)] transition-colors active:border-blue-200"
+          aria-label={arabic ? "فتح البحث" : "Open search"}
         >
           <Search className="h-4 w-4 shrink-0 text-neutral-700" aria-hidden />
-          <span className="truncate text-[12px] font-medium text-neutral-500">
-            {arabic ? "ما الذي تبحث عنه؟" : "What are you looking for?"}
-          </span>
+          <RotatingSearchHint className="min-w-0 flex-1 text-[12px]" />
         </button>
       </div>
 
