@@ -57,42 +57,42 @@ function PhoneNumberField({
   return (
     <div className="overflow-hidden rounded-xl border border-input bg-background shadow-sm transition-within focus-within:border-gold/55 focus-within:ring-2 focus-within:ring-gold/15">
       <div className="flex min-h-11 items-stretch">
-        <div className="relative shrink-0 border-e border-input bg-surface/65">
+        <div className="relative w-[6.75rem] shrink-0 border-e border-input bg-surface/65">
           <label className="sr-only" htmlFor={`${id}-country`}>
             {countryLabel}
           </label>
+          <span
+            data-phone-country-display
+            className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 pe-5 text-sm font-extrabold"
+            dir="ltr"
+            aria-hidden
+          >
+            <span className="text-base leading-none">{country.flag}</span>
+            <span>{country.dialCode}</span>
+            <ChevronDown className="absolute end-2 h-3.5 w-3.5 text-muted-foreground" />
+          </span>
           <select
             id={`${id}-country`}
             value={country.iso2}
             onChange={(event) => onCountryChange(event.target.value)}
             disabled={disabled}
             aria-label={countryLabel}
-            className="h-full w-[8.75rem] cursor-pointer appearance-none bg-transparent ps-3 pe-8 text-sm font-extrabold outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
             dir="ltr"
           >
             {PHONE_COUNTRY_CODES.map((candidate) => (
               <option key={candidate.iso2} value={candidate.iso2}>
-                {candidate.flag} {candidate.dialCode} ·{" "}
-                {lang === "ar" ? candidate.nameAr : candidate.name}
+                {candidate.flag} {lang === "ar" ? candidate.nameAr : candidate.name} ·{" "}
+                {candidate.dialCode}
               </option>
             ))}
           </select>
-          <ChevronDown
-            className="pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
         </div>
 
         <div className="relative min-w-0 flex-1">
           <label className="sr-only" htmlFor={id}>
             {numberLabel}
           </label>
-          <span
-            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-muted-foreground"
-            dir="ltr"
-          >
-            {country.dialCode}
-          </span>
           <input
             id={id}
             type="tel"
@@ -104,7 +104,7 @@ function PhoneNumberField({
             required={required}
             placeholder="5XXXXXXXX"
             aria-label={numberLabel}
-            className="h-11 w-full bg-transparent ps-[4.5rem] pe-3 text-start text-sm font-semibold outline-none placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-11 w-full bg-transparent px-3 text-start text-sm font-semibold outline-none placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60"
             dir="ltr"
           />
         </div>
