@@ -21,7 +21,12 @@ const QUICK_CATEGORIES: Array<{
   en: string;
   Icon: LucideIcon;
 }> = [
-  { slug: "mobiles-accessories", ar: "الجوالات والإكسسوارات", en: "Mobiles & accessories", Icon: Smartphone },
+  {
+    slug: "mobiles-accessories",
+    ar: "الجوالات والإكسسوارات",
+    en: "Mobiles & accessories",
+    Icon: Smartphone,
+  },
   { slug: "electronics", ar: "الإلكترونيات", en: "Electronics", Icon: MonitorSmartphone },
   { slug: "beauty", ar: "الجمال", en: "Beauty", Icon: Sparkles },
   { slug: null, ar: "العروض", en: "Offers", Icon: BadgePercent },
@@ -104,7 +109,9 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 GARHY TECH · GT MARKETPLACE
               </span>
               <h1 className="mt-3 text-[21px] font-black leading-[1.28] text-neutral-950">
-                {arabic ? "تقنية تُلهم. تجربة تسوق أوضح." : "Technology that inspires. Shopping made clearer."}
+                {arabic
+                  ? "تقنية تُلهم. تجربة تسوق أوضح."
+                  : "Technology that inspires. Shopping made clearer."}
               </h1>
               <p className="mt-2 max-w-[210px] text-[10px] font-medium leading-5 text-neutral-600">
                 {arabic
@@ -123,9 +130,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
               aria-hidden
               animate={reducedMotion ? undefined : { y: [0, -4, 0], rotate: [0, 1, 0] }}
               transition={
-                reducedMotion
-                  ? undefined
-                  : { duration: 5.5, repeat: Infinity, ease: "easeInOut" }
+                reducedMotion ? undefined : { duration: 5.5, repeat: Infinity, ease: "easeInOut" }
               }
               className="relative grid h-[122px] place-items-center"
             >
@@ -199,7 +204,9 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 {arabic ? "اكتشف من الكتالوج" : "Discover the catalog"}
               </h2>
               <p className="mt-0.5 text-[9px] font-medium text-neutral-500">
-                {arabic ? "محتوى مرتبط بالمنتجات المتاحة حاليًا" : "Content linked to currently available catalog data"}
+                {arabic
+                  ? "محتوى مرتبط بالمنتجات المتاحة حاليًا"
+                  : "Content linked to currently available catalog data"}
               </p>
             </div>
           </div>
@@ -282,11 +289,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         products={data.newArrivals}
       />
       <div className="h-2 bg-[#f4f6f9]" />
-      <MobileReferenceRail
-        titleAr="مختارات السعر"
-        titleEn="Price picks"
-        products={data.trending}
-      />
+      <MobileReferenceRail titleAr="رائج الآن" titleEn="Trending now" products={data.trending} />
     </div>
   );
 }
