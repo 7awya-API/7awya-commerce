@@ -42,7 +42,13 @@ export function MerchandisingRails({
   );
 
   const rails: Rail[] = [
-    { key: "offers", ar: "عروض متاحة الآن", en: "Live offers", products: discounted, accent: "pink" },
+    {
+      key: "offers",
+      ar: "عروض متاحة الآن",
+      en: "Live offers",
+      products: discounted,
+      accent: "pink",
+    },
     { key: "best", ar: "الأكثر مبيعًا", en: "Best sellers", products: bestSellers },
     { key: "new", ar: "وصل حديثًا", en: "New arrivals", products: newArrivals },
     { key: "recommended", ar: "مختارة لك", en: "Selected for you", products: recommended },

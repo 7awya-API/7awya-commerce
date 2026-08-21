@@ -102,7 +102,10 @@ export function GTBotFloat() {
                 />
               </span>
               <div className="min-w-0">
-                <strong id="gt-bot-storefront-title" className="block text-sm font-black text-pink-600">
+                <strong
+                  id="gt-bot-storefront-title"
+                  className="block text-sm font-black text-pink-600"
+                >
                   Hana AI
                 </strong>
                 <span className="block truncate text-[11px] font-bold text-foreground/65">
@@ -212,7 +215,10 @@ export function GTBotFloat() {
         className="group relative flex items-center gap-2 rounded-full border border-pink-200 bg-white/95 p-1.5 pe-3 text-foreground shadow-[0_14px_42px_-16px_rgba(226,62,132,.55)] backdrop-blur-md transition-all hover:scale-105 hover:border-pink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/50"
       >
         <span className="relative h-11 w-11 overflow-hidden rounded-full border border-pink-200 bg-pink-50">
-          <span className="absolute inset-0 animate-ping rounded-full bg-pink-300/10" aria-hidden="true" />
+          <span
+            className="absolute inset-0 animate-ping rounded-full bg-pink-300/10"
+            aria-hidden="true"
+          />
           <img
             src="/assets/hana-ai.webp"
             alt=""

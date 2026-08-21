@@ -31,12 +31,14 @@ const BADGE_META = {
 
 function uniqueImages(primary: string, gallery: string[] | undefined): string[] {
   const seen = new Set<string>();
-  return [primary, ...(gallery ?? [])].filter((value) => {
-    const normalized = value?.trim();
-    if (!normalized || seen.has(normalized)) return false;
-    seen.add(normalized);
-    return true;
-  }).slice(0, 6);
+  return [primary, ...(gallery ?? [])]
+    .filter((value) => {
+      const normalized = value?.trim();
+      if (!normalized || seen.has(normalized)) return false;
+      seen.add(normalized);
+      return true;
+    })
+    .slice(0, 6);
 }
 
 export function ProductCard({
@@ -170,7 +172,10 @@ export function ProductCard({
               >
                 <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
               </button>
-              <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1" aria-hidden>
+              <div
+                className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1"
+                aria-hidden
+              >
                 {images.slice(0, 6).map((source, index) => (
                   <span
                     key={`${source}-${index}`}
@@ -259,7 +264,11 @@ export function ProductCard({
           <div className="overflow-hidden border-t border-conversion/15 bg-conversion-soft/70 py-1.5 text-[10px] font-bold text-conversion">
             <div className="gt-product-ticker-track flex w-max items-center gap-5 whitespace-nowrap px-3">
               {[0, 1].map((copyIndex) => (
-                <span key={copyIndex} className="flex items-center gap-5" aria-hidden={copyIndex === 1}>
+                <span
+                  key={copyIndex}
+                  className="flex items-center gap-5"
+                  aria-hidden={copyIndex === 1}
+                >
                   {tickerItems.map((item) => (
                     <span key={`${copyIndex}-${item}`} className="inline-flex items-center gap-1.5">
                       <Sparkles className="h-3 w-3" aria-hidden />

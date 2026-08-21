@@ -124,7 +124,9 @@ export function Hero() {
                   <span className="grid h-8 w-8 place-items-center rounded-xl border border-brand/15 bg-brand/5 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
-                  <span className="mt-3 text-xs font-extrabold text-foreground">{arabic ? ar : en}</span>
+                  <span className="mt-3 text-xs font-extrabold text-foreground">
+                    {arabic ? ar : en}
+                  </span>
                 </Link>
               ))}
             </div>
@@ -147,7 +149,9 @@ export function Hero() {
                 data-hana-hero-entry
                 className="group flex min-h-14 items-center gap-3 rounded-2xl border border-pink-200 bg-pink-50/90 px-3 text-start shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/50"
                 onClick={() => {
-                  document.querySelector<HTMLButtonElement>("[aria-controls='gt-bot-storefront-dialog']")?.click();
+                  document
+                    .querySelector<HTMLButtonElement>("[aria-controls='gt-bot-storefront-dialog']")
+                    ?.click();
                 }}
               >
                 <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-pink-200 bg-white">
