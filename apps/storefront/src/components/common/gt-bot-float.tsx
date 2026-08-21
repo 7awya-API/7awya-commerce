@@ -148,15 +148,24 @@ export function GTBotFloat() {
             </div>
 
             <div className="grid grid-cols-4 gap-1.5">
-              <Link to="/search" className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold">
+              <Link
+                to="/search"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold"
+              >
                 <Search className="h-4 w-4 text-[#1769e0]" aria-hidden />
                 {arabic ? "البحث" : "Search"}
               </Link>
-              <Link to="/cart" className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold">
+              <Link
+                to="/cart"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold"
+              >
                 <ShoppingBag className="h-4 w-4 text-[#1769e0]" aria-hidden />
                 {arabic ? "السلة" : "Cart"}
               </Link>
-              <Link to="/account" className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold">
+              <Link
+                to="/account"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold"
+              >
                 <UserRound className="h-4 w-4 text-[#1769e0]" aria-hidden />
                 {arabic ? "حسابي" : "Account"}
               </Link>

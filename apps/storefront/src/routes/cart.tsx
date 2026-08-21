@@ -190,7 +190,9 @@ function CartPage() {
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
                       <motion.div
-                        className={remaining === 0 ? "h-full bg-conversion" : "h-full gradient-brand"}
+                        className={
+                          remaining === 0 ? "h-full bg-conversion" : "h-full gradient-brand"
+                        }
                         initial={false}
                         animate={{ width: `${progress}%` }}
                         transition={{ type: "spring", stiffness: 220, damping: 28 }}

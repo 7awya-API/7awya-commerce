@@ -131,7 +131,8 @@ function PhoneNumberField({
           >
             {PHONE_COUNTRY_CODES.map((candidate) => (
               <option key={candidate.iso2} value={candidate.iso2}>
-                {candidate.flag} {lang === "ar" ? candidate.nameAr : candidate.name} · {candidate.dialCode}
+                {candidate.flag} {lang === "ar" ? candidate.nameAr : candidate.name} ·{" "}
+                {candidate.dialCode}
               </option>
             ))}
           </select>
@@ -208,7 +209,9 @@ function AuthPage() {
             <ImageIcon className="h-7 w-7" />
           </div>
           <h1 className="mt-4 text-[19px] font-black">
-            {lang === "ar" ? "أكثر من ملايين المنتجات من علامات عالمية" : "Millions of products from global brands"}
+            {lang === "ar"
+              ? "أكثر من ملايين المنتجات من علامات عالمية"
+              : "Millions of products from global brands"}
           </h1>
           <p className="mt-1 text-[11px] text-white/80">
             {lang === "ar" ? "تواصل مع عالم جديد كل يوم" : "Discover something new every day"}
@@ -226,7 +229,9 @@ function AuthPage() {
 
           <div className="rounded-xl bg-white p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-neutral-700">{lang === "ar" ? "اللغة" : "Language"}</span>
+              <span className="text-[11px] font-bold text-neutral-700">
+                {lang === "ar" ? "اللغة" : "Language"}
+              </span>
               <div className="flex rounded-full bg-neutral-100 p-0.5">
                 <button
                   type="button"
@@ -246,19 +251,25 @@ function AuthPage() {
             </div>
 
             <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-3">
-              <span className="text-[11px] font-bold text-neutral-700">{lang === "ar" ? "البلد" : "Country"}</span>
+              <span className="text-[11px] font-bold text-neutral-700">
+                {lang === "ar" ? "البلد" : "Country"}
+              </span>
               <CountrySwitcher compact />
             </div>
           </div>
 
           <div className="rounded-xl bg-white p-4 text-center">
-            <p className="text-[10px] font-bold text-neutral-500">{lang === "ar" ? "السياسات" : "Policies"}</p>
+            <p className="text-[10px] font-bold text-neutral-500">
+              {lang === "ar" ? "السياسات" : "Policies"}
+            </p>
             <div className="mt-4 flex justify-center gap-5 text-neutral-400">
               <Instagram className="h-4 w-4" />
               <Linkedin className="h-4 w-4" />
               <Facebook className="h-4 w-4" />
             </div>
-            <p className="mt-4 text-[8px] text-neutral-400">© 2026 GARHY TECH. All rights reserved.</p>
+            <p className="mt-4 text-[8px] text-neutral-400">
+              © 2026 GARHY TECH. All rights reserved.
+            </p>
           </div>
         </div>
       </div>
@@ -285,7 +296,9 @@ function AuthPage() {
               </button>
             </div>
             <div className="mx-auto mt-16 w-full max-w-md">
-              <h2 className="text-center text-2xl font-black">{lang === "ar" ? "هلا! لنبدأ" : "Hello! Let's start"}</h2>
+              <h2 className="text-center text-2xl font-black">
+                {lang === "ar" ? "هلا! لنبدأ" : "Hello! Let's start"}
+              </h2>
               <p className="mt-2 text-center text-sm text-neutral-500">{t("auth.subtitle")}</p>
               <div className="mt-8">
                 <AuthTabs />
@@ -299,8 +312,12 @@ function AuthPage() {
         <div className="relative flex flex-col justify-between border-e border-hairline bg-surface p-10">
           <Logo />
           <div className="max-w-md">
-            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">GARHY«GT»TECH</p>
-            <p className="mt-4 font-display text-4xl font-semibold leading-tight">{t("brand.tagline")}</p>
+            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">
+              GARHY«GT»TECH
+            </p>
+            <p className="mt-4 font-display text-4xl font-semibold leading-tight">
+              {t("brand.tagline")}
+            </p>
             <div className="mt-4 h-px w-12 bg-gold" />
           </div>
           <p className="text-xs text-muted-foreground" suppressHydrationWarning>
@@ -350,11 +367,25 @@ function EmailSignIn() {
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="email">{t("auth.email")}</Label>
-        <Input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">{t("auth.password")}</Label>
-        <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+        <Input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
       </div>
       <Button type="submit" className="w-full" disabled={loading}>
         {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
@@ -373,7 +404,9 @@ function PhoneSignIn() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const country = useMemo(
-    () => PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY,
+    () =>
+      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) ||
+      DEFAULT_PHONE_COUNTRY,
     [countryIso],
   );
   const phone = normalizeInternationalPhone(country, localPhone);
@@ -417,7 +450,14 @@ function PhoneSignIn() {
       {sent ? (
         <div className="space-y-2">
           <Label htmlFor="otp">{t("auth.otp")}</Label>
-          <Input id="otp" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(event) => setOtp(event.target.value)} required />
+          <Input
+            id="otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={otp}
+            onChange={(event) => setOtp(event.target.value)}
+            required
+          />
         </div>
       ) : null}
       <Button type="submit" className="w-full" disabled={loading}>
@@ -437,7 +477,9 @@ function Register() {
   const [localPhone, setLocalPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const country = useMemo(
-    () => PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY,
+    () =>
+      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) ||
+      DEFAULT_PHONE_COUNTRY,
     [countryIso],
   );
   const phone = normalizeInternationalPhone(country, localPhone);
@@ -471,11 +513,24 @@ function Register() {
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="name">{t("auth.name")}</Label>
-        <Input id="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required />
+        <Input
+          id="name"
+          autoComplete="name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="r-email">{t("auth.email")}</Label>
-        <Input id="r-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <Input
+          id="r-email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="r-phone">{t("auth.phone")}</Label>
@@ -494,7 +549,15 @@ function Register() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="r-password">{t("auth.password")}</Label>
-        <Input id="r-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={6} />
+        <Input
+          id="r-password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+          minLength={6}
+        />
       </div>
       <Button type="submit" className="w-full" disabled={loading}>
         {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}

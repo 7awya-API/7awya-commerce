@@ -28,7 +28,10 @@ export function MobileReferenceRail({
     <section className="bg-white py-3" data-reference-commerce-rail>
       <div className="mb-2.5 flex items-center justify-between px-3">
         <h2 className="text-[15px] font-black text-neutral-950">{arabic ? titleAr : titleEn}</h2>
-        <Link to="/catalog" className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#1769e0]">
+        <Link
+          to="/catalog"
+          className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#1769e0]"
+        >
           {arabic ? "عرض الكل" : "View all"}
           <Arrow className="h-3 w-3" aria-hidden />
         </Link>

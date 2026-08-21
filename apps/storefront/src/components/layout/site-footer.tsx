@@ -15,7 +15,11 @@ export function SiteFooter() {
     <footer className="mt-16 bg-neutral-950 text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
-          <Link to="/" className="inline-flex items-center gap-3" aria-label="GARHY TECH GT Marketplace">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-3"
+            aria-label="GARHY TECH GT Marketplace"
+          >
             <img
               src="/assets/gt-developer-mark.webp"
               alt="GT Developer"
@@ -88,7 +92,9 @@ export function SiteFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-300">{title}</h4>
+      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-300">
+        {title}
+      </h4>
       <div className="flex flex-col gap-3">{children}</div>
     </div>
   );

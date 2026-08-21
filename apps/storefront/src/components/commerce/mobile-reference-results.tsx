@@ -1,12 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowDownUp,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { ArrowDownUp, Check, ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useLanguage } from "@/hooks/use-language";
@@ -69,16 +62,20 @@ export function MobileReferenceResults({
               onClick={() => setFilterOpen(true)}
               className="shrink-0 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-[9px] font-bold text-neutral-700"
             >
-              {arabic ? label : label === "العروض" ? "Offers" : label === "الفئة" ? "Category" : "Brands"}
+              {arabic
+                ? label
+                : label === "العروض"
+                  ? "Offers"
+                  : label === "الفئة"
+                    ? "Category"
+                    : "Brands"}
             </button>
           ))}
         </div>
       </div>
 
       <section className="px-3 py-3">
-        <h1 className="text-[15px] font-black text-neutral-950">
-          {category.replace(/-/g, " ")}
-        </h1>
+        <h1 className="text-[15px] font-black text-neutral-950">{category.replace(/-/g, " ")}</h1>
         <p className="mt-1 text-[10px] text-neutral-500">
           {arabic ? `${products.length} منتج` : `${products.length} products`}
         </p>
@@ -200,7 +197,9 @@ export function MobileReferenceResults({
             >
               <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-neutral-300" />
               <div className="flex items-center justify-between px-4 py-4">
-                <strong className="text-base font-black">{arabic ? "ترتيب النتائج" : "Sort results"}</strong>
+                <strong className="text-base font-black">
+                  {arabic ? "ترتيب النتائج" : "Sort results"}
+                </strong>
                 <button type="button" onClick={() => setSortOpen(false)}>
                   <X className="h-5 w-5" />
                 </button>

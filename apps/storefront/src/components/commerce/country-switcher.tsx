@@ -82,7 +82,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
           compact ? "h-9 gap-1.5 px-2" : "h-10 gap-2 px-3",
         )}
       >
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface text-base leading-none" aria-hidden>
+        <span
+          className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface text-base leading-none"
+          aria-hidden
+        >
           {country.flag}
         </span>
         <span
@@ -92,7 +95,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         >
           {country.symbol}
         </span>
-        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+        <ChevronDown
+          className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
       </button>
 
       <AnimatePresence>
@@ -121,7 +127,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
               aria-modal="true"
               aria-labelledby="garhy-market-selector-title"
             >
-              <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-neutral-300 sm:hidden" aria-hidden />
+              <div
+                className="mx-auto mt-2 h-1 w-10 rounded-full bg-neutral-300 sm:hidden"
+                aria-hidden
+              />
               <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3.5">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-50 text-[#1769e0]">
                   <Globe2 className="h-4 w-4" aria-hidden />
@@ -159,7 +168,9 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                         <span
                           className={cn(
                             "grid h-5 w-5 shrink-0 place-items-center rounded-full border",
-                            active ? "border-[#1769e0] bg-[#1769e0] text-white" : "border-neutral-400",
+                            active
+                              ? "border-[#1769e0] bg-[#1769e0] text-white"
+                              : "border-neutral-400",
                           )}
                           aria-hidden
                         >
@@ -197,7 +208,12 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                 </div>
                 <div className="mt-1 hidden sm:block">
                   <p>{copy.disclaimer}</p>
-                  <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex font-semibold underline underline-offset-2">
+                  <a
+                    href="https://www.exchangerate-api.com"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="mt-1 inline-flex font-semibold underline underline-offset-2"
+                  >
                     {copy.fxData}
                   </a>
                 </div>

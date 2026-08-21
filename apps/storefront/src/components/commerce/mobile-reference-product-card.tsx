@@ -86,7 +86,9 @@ export function MobileReferenceProductCard({
         <div className="mt-1 flex flex-wrap items-baseline gap-1">
           <strong className="text-[13px] font-black">{format(mapped.price)}</strong>
           {mapped.compareAt && mapped.compareAt > mapped.price ? (
-            <span className="text-[8px] text-neutral-400 line-through">{format(mapped.compareAt)}</span>
+            <span className="text-[8px] text-neutral-400 line-through">
+              {format(mapped.compareAt)}
+            </span>
           ) : null}
           {discount > 0 ? (
             <span className="text-[8px] font-extrabold text-emerald-600">{discount}%</span>
