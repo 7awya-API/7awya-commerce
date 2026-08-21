@@ -31,8 +31,14 @@ export function Hero() {
     <section className="mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8" data-brand-hero>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,.75fr)]">
         <div className="relative min-h-[350px] overflow-hidden rounded-[28px] bg-[linear-gradient(125deg,#07152f_0%,#0a2f70_52%,#1769e0_100%)] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,105,224,.9)] lg:p-9">
-          <span className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-cyan-300/18 blur-3xl" aria-hidden />
-          <span className="pointer-events-none absolute -bottom-28 -start-16 h-72 w-72 rounded-full bg-white/8 blur-3xl" aria-hidden />
+          <span
+            className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-cyan-300/18 blur-3xl"
+            aria-hidden
+          />
+          <span
+            className="pointer-events-none absolute -bottom-28 -start-16 h-72 w-72 rounded-full bg-white/8 blur-3xl"
+            aria-hidden
+          />
 
           <div className="relative z-10 grid min-h-[300px] items-center gap-8 lg:grid-cols-[1fr_300px]">
             <div>
@@ -42,7 +48,9 @@ export function Hero() {
               </span>
 
               <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[54px]">
-                {arabic ? "متجر أسرع. أقسام أوضح. تسوق أبسط." : "A faster store. Clearer categories. Simpler shopping."}
+                {arabic
+                  ? "متجر أسرع. أقسام أوضح. تسوق أبسط."
+                  : "A faster store. Clearer categories. Simpler shopping."}
               </h1>
               <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-white/72 sm:text-base">
                 {arabic
@@ -86,7 +94,11 @@ export function Hero() {
             <motion.div
               aria-hidden
               animate={reducedMotion ? undefined : { y: [0, -7, 0], rotate: [0, 1.2, 0] }}
-              transition={reducedMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: "easeInOut" }}
+              transition={
+                reducedMotion
+                  ? undefined
+                  : { duration: 6.2, repeat: Infinity, ease: "easeInOut" }
+              }
               className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
             >
               <span className="absolute inset-5 rounded-full border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
@@ -117,7 +129,10 @@ export function Hero() {
             </strong>
             <span className="mt-2 flex items-center gap-1 text-xs font-bold text-[#1769e0]">
               {arabic ? "استكشف الأقسام" : "Explore categories"}
-              <Arrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden />
+              <Arrow
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                aria-hidden
+              />
             </span>
           </Link>
 
@@ -133,7 +148,10 @@ export function Hero() {
             </strong>
             <span className="mt-2 flex items-center gap-1 text-xs font-bold text-[#d13f85]">
               {arabic ? "فتح الحساب" : "Open account"}
-              <Arrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden />
+              <Arrow
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                aria-hidden
+              />
             </span>
           </Link>
         </div>
