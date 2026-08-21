@@ -1,13 +1,26 @@
 export type MarketGroupId = "gulf" | "mena";
 
+// Keep the internal locale resource type broad so legacy translation resources can remain
+// buildable. The selectable commerce markets are restricted independently by COUNTRIES below.
 export type MarketLocale =
   | "ar-SA"
   | "ar-AE"
   | "ar-EG"
+  | "ar-OM"
   | "ar-KW"
   | "ar-QA"
-  | "ar-OM"
-  | "ar-BH";
+  | "ar-BH"
+  | "ar-MA"
+  | "ar-DZ"
+  | "ar-TN"
+  | "ar-JO"
+  | "de-DE"
+  | "fr-FR"
+  | "it-IT"
+  | "en-GB"
+  | "zh-CN"
+  | "ja-JP"
+  | "ms-MY";
 
 export type Country = {
   code: string;
