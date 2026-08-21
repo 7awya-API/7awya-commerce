@@ -95,9 +95,7 @@ export function Hero() {
               aria-hidden
               animate={reducedMotion ? undefined : { y: [0, -7, 0], rotate: [0, 1.2, 0] }}
               transition={
-                reducedMotion
-                  ? undefined
-                  : { duration: 6.2, repeat: Infinity, ease: "easeInOut" }
+                reducedMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: "easeInOut" }
               }
               className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
             >
