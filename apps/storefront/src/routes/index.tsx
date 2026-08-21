@@ -62,10 +62,7 @@ function MobileCatalogEmptyState() {
   const arabic = lang === "ar";
 
   return (
-    <section
-      className="bg-[#f4f6f9] px-3 pb-24 pt-1 md:hidden"
-      data-reference-mobile-empty-catalog
-    >
+    <section className="bg-[#f4f6f9] px-3 pb-24 pt-1 md:hidden" data-reference-mobile-empty-catalog>
       <div className="rounded-[22px] border border-blue-100 bg-white px-5 py-5 text-center shadow-[0_16px_40px_-34px_rgba(23,105,224,.7)]">
         <span className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-blue-100 bg-blue-50 text-[#1769e0]">
           <PackageSearch className="h-5 w-5" aria-hidden />
