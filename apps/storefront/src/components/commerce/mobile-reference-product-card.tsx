@@ -117,7 +117,11 @@ export function MobileReferenceProductCard({
               : "border-neutral-200 bg-white text-neutral-950",
           )}
         >
-          {added ? <Check className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
+          {added ? (
+            <Check className="h-4 w-4" aria-hidden />
+          ) : (
+            <Plus className="h-4 w-4" aria-hidden />
+          )}
         </button>
       </div>
 

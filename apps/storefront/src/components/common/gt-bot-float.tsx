@@ -88,9 +88,7 @@ export function GTBotFloat() {
       const button = buttonRef.current;
       if (!button) return;
       const rect = button.getBoundingClientRect();
-      setPosition((current) =>
-        current ? clampPoint(current, rect.width, rect.height) : current,
-      );
+      setPosition((current) => (current ? clampPoint(current, rect.width, rect.height) : current));
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -259,11 +257,7 @@ export function GTBotFloat() {
     if (drag.timer !== null) window.clearTimeout(drag.timer);
 
     if (drag.activated) {
-      const finalPoint = clampPoint(
-        { x: drag.latestX, y: drag.latestY },
-        drag.width,
-        drag.height,
-      );
+      const finalPoint = clampPoint({ x: drag.latestX, y: drag.latestY }, drag.width, drag.height);
       setPosition(finalPoint);
       try {
         window.localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(finalPoint));
