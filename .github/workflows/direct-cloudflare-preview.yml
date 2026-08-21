@@ -1,12 +1,6 @@
 name: GARHY TECH direct review Preview
 
 on:
-  push:
-    branches:
-      - security/codeql-hardening-20260821
-    paths:
-      - 'apps/storefront/**'
-      - '.github/workflows/direct-cloudflare-preview.yml'
   pull_request:
     paths:
       - 'apps/storefront/**'
@@ -58,10 +52,25 @@ jobs:
             sleep $((attempt * 5))
           done
 
+      - name: Verify GARHY brand and social assets
+        working-directory: apps/storefront
+        shell: bash
+        run: |
+          set -euo pipefail
+          for asset in \
+            public/assets/og-garhy-tech.jpg \
+            public/assets/app-cover.webp \
+            public/assets/hana-ai.webp \
+            public/assets/gt-hero-emblem.webp \
+            public/manifest.webmanifest; do
+            test -s "$asset"
+          done
+
       - name: Verify and build exact review source
         working-directory: apps/storefront
         run: |
           pnpm run typecheck
+          pnpm run lint
           pnpm run test
           pnpm run build
 
@@ -85,13 +94,16 @@ jobs:
             sleep 1
           done
 
-          grep -Fq 'GT Marketplace' /tmp/garhy-direct-home.html
+          grep -Fq 'GARHY TECH' /tmp/garhy-direct-home.html
+          grep -Fq 'og-garhy-tech.jpg' /tmp/garhy-direct-home.html
+          grep -Fq 'summary_large_image' /tmp/garhy-direct-home.html
+          grep -Fq 'manifest.webmanifest' /tmp/garhy-direct-home.html
 
       - name: Install pinned Cloudflare Tunnel client
         shell: bash
         run: |
           set -euo pipefail
-          version='2026.8.0'
+          version='2026.7.3'
           url="https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-linux-amd64"
           curl --fail --location --silent --show-error "$url" -o /tmp/cloudflared
           chmod 0755 /tmp/cloudflared
@@ -122,17 +134,27 @@ jobs:
           echo "url=$preview_url" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$preview_url" > /tmp/garhy-direct-preview-url.txt
 
-          for route in / /auth; do
+          for route in \
+            / \
+            /auth \
+            /manifest.webmanifest \
+            /assets/og-garhy-tech.jpg \
+            /assets/app-cover.webp \
+            /assets/hana-ai.webp \
+            /assets/gt-hero-emblem.webp; do
             success='false'
             for attempt in $(seq 1 30); do
-              status="$(curl --silent --show-error --output /tmp/garhy-direct-route.html --write-out '%{http_code}' "${preview_url}${route}" || true)"
+              status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${preview_url}${route}" || true)"
               if [ "$status" = '200' ]; then
                 success='true'
                 break
               fi
               sleep 1
             done
-            test "$success" = 'true'
+            if [ "$success" != 'true' ]; then
+              echo "Preview route failed: $route" >&2
+              exit 1
+            fi
           done
 
           {
@@ -143,7 +165,8 @@ jobs:
             echo "Source SHA: $GITHUB_SHA"
             echo
             echo '✅ Direct Cloudflare Quick Tunnel — no Vercel login or share cookie required.'
-            echo '✅ Home and /auth returned HTTP 200 through the public edge.'
+            echo '✅ Home, /auth, PWA manifest and GARHY social/Hana assets returned HTTP 200 through the public edge.'
+            echo '✅ Social metadata is present in rendered HTML.'
             echo '✅ VERCEL_ENV=preview keeps noindex/noarchive/no-store response policy active.'
             echo 'ℹ️ This review tunnel is temporary and automatically closes with the workflow runner.'
           } >> "$GITHUB_STEP_SUMMARY"

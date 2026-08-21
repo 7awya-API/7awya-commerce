@@ -1,4 +1,4 @@
-// Release-candidate marker: no storefront behavior change.
+// Release-candidate marker: metadata and visual identity are promotion-safe.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   HeadContent,
@@ -18,12 +18,14 @@ import { AppProviders } from "@/components/providers";
 
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
 const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
+const canonicalOrigin = "https://garhy.ai";
+const socialImage = `${canonicalOrigin}/assets/og-garhy-tech.jpg`;
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-gold">404</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-brand">404</p>
         <h1 className="mt-4 font-display text-4xl font-black">Page not found</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           الصفحة التي تبحث عنها غير متاحة حاليًا. The page you're looking for doesn't exist.
@@ -72,47 +74,62 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: ({ matches }) => {
     const pathname = matches[matches.length - 1]?.pathname;
-    const canonicalHref = pathname === rebrandingPath ? rebrandingCanonical : "https://garhy.ai";
+    const canonicalHref = pathname === rebrandingPath ? rebrandingCanonical : canonicalOrigin;
 
     return {
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: "GT Marketplace by GARHY TECH | WordPress + WooCommerce Store" },
+        { name: "theme-color", content: "#1267f3" },
+        { title: "GARHY TECH | GT Marketplace — تقنية تُلهم. جودة تُوثق." },
         {
           name: "description",
           content:
-            "GT Marketplace by GARHY TECH is a bilingual storefront powered by WordPress and WooCommerce, designed for a fast and professional shopping experience.",
+            "GARHY TECH GT Marketplace منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
         },
         // The canonical document is production-indexable. Preview deployments remain
         // fail-closed through host-scoped X-Robots-Tag and no-store response headers
         // in apps/storefront/vercel.json, so the same tested artifact can be promoted
         // without rebuilding or mutating application metadata after approval.
         { name: "robots", content: "index, follow" },
-        {
-          property: "og:title",
-          content: "GT Marketplace by GARHY TECH",
-        },
+        { property: "og:title", content: "GARHY TECH — GT Marketplace" },
         {
           property: "og:description",
-          content:
-            "A modern bilingual marketplace storefront powered by WordPress and WooCommerce.",
+          content: "تقنية تُلهم. جودة تُوثق. منصة ذكية للتسوق والتقنية والخدمات الرقمية.",
         },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "GT Marketplace by GARHY TECH" },
-        { name: "twitter:card", content: "summary" },
-        { name: "twitter:title", content: "GT Marketplace by GARHY TECH" },
+        { property: "og:site_name", content: "GARHY TECH" },
+        { property: "og:locale", content: "ar_SA" },
+        { property: "og:url", content: canonicalHref },
+        { property: "og:image", content: socialImage },
+        { property: "og:image:secure_url", content: socialImage },
+        { property: "og:image:type", content: "image/jpeg" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "GARHY TECH — GT Marketplace" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: "GARHY TECH — GT Marketplace" },
         {
           name: "twitter:description",
-          content: "A modern bilingual marketplace powered by WordPress and WooCommerce.",
+          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY TECH.",
         },
+        { name: "twitter:image", content: socialImage },
+        { name: "twitter:image:alt", content: "GARHY TECH — GT Marketplace" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
+        { rel: "manifest", href: "/manifest.webmanifest" },
+        { rel: "icon", type: "image/webp", href: "/assets/garhy-tech-logo.webp" },
         {
           rel: "preload",
           href: "/assets/garhy-tech-logo.webp",
+          as: "image",
+          type: "image/webp",
+        },
+        {
+          rel: "preload",
+          href: "/assets/gt-hero-emblem.webp",
           as: "image",
           type: "image/webp",
         },

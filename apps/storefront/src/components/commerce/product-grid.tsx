@@ -5,7 +5,7 @@ import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
 export function EmptyProductSlot() {
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-sm"
+      className="overflow-hidden rounded-[22px] border border-hairline bg-card shadow-sm"
       aria-hidden
     >
       <div className="aspect-square border-b border-hairline bg-surface" />
@@ -39,6 +39,7 @@ export function ProductGrid({
             <ProductCard
               key={product.id}
               product={toProduct(product, lang)}
+              gallery={product.gallery_urls}
               priority={index < priorityCount}
             />
           ))

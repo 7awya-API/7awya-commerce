@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bot, LockKeyhole, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { LockKeyhole, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
@@ -85,19 +85,31 @@ export function GTBotFloat() {
           role="dialog"
           aria-modal="false"
           aria-labelledby="gt-bot-storefront-title"
-          className="absolute bottom-[calc(100%+12px)] start-0 w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-3xl border border-hairline bg-background shadow-[0_24px_80px_-24px_rgba(0,0,0,0.55)]"
+          className="absolute bottom-[calc(100%+12px)] start-0 w-[min(370px,calc(100vw-32px))] overflow-hidden rounded-[28px] border border-brand/15 bg-background shadow-[0_28px_90px_-30px_rgba(17,70,180,0.48)]"
         >
-          <header className="flex items-center justify-between gap-3 border-b border-hairline bg-neutral-950 px-4 py-3 text-white">
+          <header className="relative flex items-center justify-between gap-3 overflow-hidden border-b border-pink-200/60 bg-[linear-gradient(135deg,rgba(250,253,255,.98),rgba(255,244,250,.98))] px-4 py-3.5">
+            <div className="pointer-events-none absolute -end-10 -top-12 h-28 w-28 rounded-full bg-pink-300/20 blur-2xl" />
             <div className="flex min-w-0 items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-300 text-neutral-950 shadow-[0_0_24px_rgba(252,211,77,0.2)]">
-                <Bot className="h-5 w-5" aria-hidden="true" />
+              <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-pink-200 bg-white shadow-[0_7px_24px_-12px_rgba(242,70,142,.65)]">
+                <img
+                  src="/assets/hana-ai.webp"
+                  alt="Hana AI"
+                  width={512}
+                  height={512}
+                  className="h-full w-full object-contain"
+                  loading="eager"
+                  decoding="async"
+                />
               </span>
               <div className="min-w-0">
-                <strong id="gt-bot-storefront-title" className="block text-sm font-black">
-                  GT BOT
+                <strong id="gt-bot-storefront-title" className="block text-sm font-black text-pink-600">
+                  Hana AI
                 </strong>
-                <span className="block truncate text-[11px] font-semibold text-white/60">
-                  {arabic ? "مساعد GT Marketplace" : "GT Marketplace assistant"}
+                <span className="block truncate text-[11px] font-bold text-foreground/65">
+                  {arabic ? "مساعدتك الذكية من GARHY TECH" : "Your GARHY TECH smart assistant"}
+                </span>
+                <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.14em] text-brand/70">
+                  GT BOT · COMMERCE SCOPE
                 </span>
               </div>
             </div>
@@ -105,16 +117,16 @@ export function GTBotFloat() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={arabic ? "إغلاق GT BOT" : "Close GT BOT"}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-hairline bg-white/80 text-foreground/60 transition-colors hover:border-pink-200 hover:text-pink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/60"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
 
           <div className="space-y-4 p-4" dir={arabic ? "rtl" : "ltr"}>
-            <div className="rounded-2xl border border-amber-300/20 bg-amber-300/[0.06] p-4">
+            <div className="rounded-2xl border border-brand/15 bg-brand/5 p-4">
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-amber-300/15 text-amber-500">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
                   <LockKeyhole className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -157,23 +169,23 @@ export function GTBotFloat() {
             <div className="grid grid-cols-3 gap-2">
               <Link
                 to="/search"
-                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-2 text-center text-[11px] font-bold transition-colors hover:border-amber-300/35 hover:bg-amber-300/[0.04]"
+                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-2 text-center text-[11px] font-bold transition-colors hover:border-brand/30 hover:bg-brand/5"
               >
-                <Search className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                <Search className="h-4 w-4 text-brand" aria-hidden="true" />
                 {arabic ? "البحث" : "Search"}
               </Link>
               <Link
                 to="/cart"
-                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-2 text-center text-[11px] font-bold transition-colors hover:border-amber-300/35 hover:bg-amber-300/[0.04]"
+                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-2 text-center text-[11px] font-bold transition-colors hover:border-brand/30 hover:bg-brand/5"
               >
-                <ShoppingBag className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                <ShoppingBag className="h-4 w-4 text-brand" aria-hidden="true" />
                 {arabic ? "السلة" : "Cart"}
               </Link>
               <Link
                 to="/account"
-                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-2 text-center text-[11px] font-bold transition-colors hover:border-amber-300/35 hover:bg-amber-300/[0.04]"
+                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-2 text-center text-[11px] font-bold transition-colors hover:border-brand/30 hover:bg-brand/5"
               >
-                <UserRound className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                <UserRound className="h-4 w-4 text-brand" aria-hidden="true" />
                 {arabic ? "حسابي" : "Account"}
               </Link>
             </div>
@@ -182,7 +194,7 @@ export function GTBotFloat() {
               <Link
                 to="/auth"
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 w-full items-center justify-center rounded-xl bg-neutral-950 px-4 text-sm font-extrabold text-white transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/50"
+                className="flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-extrabold text-white shadow-[0_10px_28px_-14px_rgba(22,91,255,.6)] transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
                 {arabic ? "تسجيل الدخول / إنشاء حساب" : "Sign in / Create account"}
               </Link>
@@ -197,16 +209,26 @@ export function GTBotFloat() {
         aria-expanded={open}
         aria-label={arabic ? "فتح GT BOT" : "Open GT BOT"}
         onClick={() => setOpen((value) => !value)}
-        className="group flex items-center gap-2 rounded-full border border-amber-300/35 bg-neutral-950 px-4 py-3 text-white shadow-[0_12px_40px_-8px_rgba(0,0,0,0.55)] backdrop-blur-md transition-all hover:scale-105 hover:border-amber-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/50"
+        className="group relative flex items-center gap-2 rounded-full border border-pink-200 bg-white/95 p-1.5 pe-3 text-foreground shadow-[0_14px_42px_-16px_rgba(226,62,132,.55)] backdrop-blur-md transition-all hover:scale-105 hover:border-pink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300/50"
       >
-        <span className="relative grid h-6 w-6 place-items-center">
-          <span
-            className="absolute inset-0 animate-ping rounded-full bg-amber-300/20"
-            aria-hidden="true"
+        <span className="relative h-11 w-11 overflow-hidden rounded-full border border-pink-200 bg-pink-50">
+          <span className="absolute inset-0 animate-ping rounded-full bg-pink-300/10" aria-hidden="true" />
+          <img
+            src="/assets/hana-ai.webp"
+            alt=""
+            width={512}
+            height={512}
+            className="relative h-full w-full object-contain"
+            loading="eager"
+            decoding="async"
           />
-          <Bot className="relative h-5 w-5 text-amber-300" aria-hidden="true" />
         </span>
-        <span className="hidden text-sm font-extrabold sm:inline">GT BOT</span>
+        <span className="hidden text-start sm:block">
+          <strong className="block text-xs font-black text-pink-600">Hana AI</strong>
+          <span className="block text-[10px] font-semibold text-muted-foreground">
+            {arabic ? "مساعدتك الذكية" : "Smart assistant"}
+          </span>
+        </span>
       </button>
     </div>
   );

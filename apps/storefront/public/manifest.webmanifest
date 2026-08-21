@@ -1,0 +1,21 @@
+{
+  "name": "GARHY TECH — GT Marketplace",
+  "short_name": "GARHY TECH",
+  "description": "تقنية تُلهم. جودة تُوثق. منصة GARHY TECH للتسوق والتقنية والخدمات الرقمية.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7faff",
+  "theme_color": "#1267f3",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/assets/app-cover.webp",
+      "sizes": "640x640",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
