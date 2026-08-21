@@ -230,24 +230,63 @@ jobs:
             --show-error \
             --dump-header /tmp/garhy-platform-home.headers \
             --output /tmp/garhy-platform-home.html
-          grep -Fq 'GT Marketplace by GARHY TECH' /tmp/garhy-platform-home.html
-          grep -Fq '<meta name="robots" content="index, follow"' /tmp/garhy-platform-home.html
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('/tmp/garhy-platform-home.html', 'utf8');
+          if (!html.includes('GT Marketplace by GARHY TECH')) {
+            throw new Error('Preview home is missing the canonical GARHY TECH title.');
+          }
+          const robotsMeta = (html.match(/<meta\b[^>]*>/gi) || []).find((tag) =>
+            /\bname=["']robots["']/i.test(tag),
+          );
+          if (!robotsMeta || !/\bcontent=["']index,\s*follow["']/i.test(robotsMeta)) {
+            throw new Error(`Canonical robots meta is missing or unexpected: ${robotsMeta || 'not found'}`);
+          }
+          NODE
 
           tr -d '\r' < /tmp/garhy-platform-home.headers > /tmp/garhy-platform-home.headers.normalized
-          grep -Eiq '^x-robots-tag:[[:space:]]*noindex,[[:space:]]*nofollow,[[:space:]]*noarchive$' /tmp/garhy-platform-home.headers.normalized
-          grep -Eiq '^cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
-          grep -Eiq '^cdn-cache-control:[[:space:]]*no-store$' /tmp/garhy-platform-home.headers.normalized
+
+          header_value() {
+            local name="$1"
+            awk -v wanted="$name" '
+              BEGIN { IGNORECASE=1 }
+              index(tolower($0), tolower(wanted) ":") == 1 {
+                sub(/^[^:]+:[[:space:]]*/, "", $0)
+                print
+                exit
+              }
+            ' /tmp/garhy-platform-home.headers.normalized
+          }
+
+          fail_headers() {
+            echo "Preview header verification failed: $1" >&2
+            grep -Ei '^(x-robots-tag|cache-control|cdn-cache-control|x-vercel-cache):' \
+              /tmp/garhy-platform-home.headers.normalized >&2 || true
+            exit 1
+          }
+
+          robots_header="$(header_value 'x-robots-tag' | tr '[:upper:]' '[:lower:]')"
+          for token in noindex nofollow noarchive; do
+            printf '%s\n' "$robots_header" | grep -Eiq "(^|[[:space:],])${token}([[:space:],]|$)" || \
+              fail_headers "x-robots-tag is missing ${token}"
+          done
+
+          cache_control="$(header_value 'cache-control' | tr '[:upper:]' '[:lower:]')"
+          printf '%s\n' "$cache_control" | grep -Eiq '(^|[[:space:],])no-store([[:space:],]|$)' || \
+            fail_headers 'cache-control is missing no-store'
+
+          cdn_cache_control="$(header_value 'cdn-cache-control' | tr '[:upper:]' '[:lower:]')"
+          printf '%s\n' "$cdn_cache_control" | grep -Eiq '(^|[[:space:],])no-store([[:space:],]|$)' || \
+            fail_headers 'cdn-cache-control is missing no-store'
 
           # Vercel consumes Vercel-CDN-Cache-Control internally and does not
-          # forward it to clients. Cache-Control: no-store also makes a Function
-          # response ineligible for Vercel CDN caching. Require a cache-status
-          # header and fail closed if the protected HTML was served as a HIT.
-          grep -Eiq '^x-vercel-cache:[[:space:]]*[^[:space:]]+' /tmp/garhy-platform-home.headers.normalized
-          if grep -Eiq '^x-vercel-cache:[[:space:]]*HIT$' /tmp/garhy-platform-home.headers.normalized; then
-            echo 'Preview HTML was served from Vercel CDN cache despite no-store policy.' >&2
-            cat /tmp/garhy-platform-home.headers.normalized >&2
-            exit 1
-          fi
+          # forward it to clients. Cache-Control containing no-store makes the
+          # Function response ineligible for Vercel CDN caching. Require a live
+          # cache-status header and fail closed if protected HTML is ever a HIT.
+          vercel_cache="$(header_value 'x-vercel-cache' | tr '[:lower:]' '[:upper:]')"
+          test -n "$vercel_cache" || fail_headers 'x-vercel-cache is missing'
+          test "$vercel_cache" != 'HIT' || fail_headers 'protected Preview HTML was served as HIT'
 
           for route in \
             /catalog \
