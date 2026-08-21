@@ -15,7 +15,6 @@ permissions:
   actions: read
   contents: read
   packages: read
-  security-events: write
 
 concurrency:
   group: codeql-${{ github.workflow }}-${{ github.ref }}
@@ -46,7 +45,84 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
           queries: security-extended
 
-      - name: Perform CodeQL analysis
+      - name: Perform CodeQL analysis without paid GitHub Code Scanning upload
         uses: github/codeql-action/analyze@v4
         with:
           category: '/language:${{ matrix.language }}'
+          output: codeql-results
+          upload: never
+          upload-database: false
+
+      - name: Upload CodeQL SARIF evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: codeql-sarif-${{ matrix.language }}-${{ github.sha }}
+          retention-days: 30
+          if-no-files-found: error
+          path: codeql-results/*.sarif
+
+      - name: Enforce free CodeQL high-severity gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const dir = 'codeql-results';
+          const files = fs.readdirSync(dir).filter((file) => file.endsWith('.sarif'));
+          if (files.length === 0) {
+            console.error('BLOCKED: CodeQL did not produce a SARIF result.');
+            process.exit(1);
+          }
+
+          let total = 0;
+          const blocking = [];
+
+          for (const file of files) {
+            const sarif = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+            for (const run of sarif.runs || []) {
+              const rules = run.tool?.driver?.rules || [];
+              const ruleById = new Map(rules.map((rule) => [rule.id, rule]));
+
+              for (const result of run.results || []) {
+                total += 1;
+                const rule = ruleById.get(result.ruleId) || rules[result.ruleIndex] || {};
+                const rawSecuritySeverity =
+                  rule.properties?.['security-severity'] ??
+                  result.properties?.['security-severity'];
+                const securitySeverity = Number(rawSecuritySeverity);
+                const level = String(result.level || 'warning').toLowerCase();
+                const isBlocking =
+                  level === 'error' ||
+                  (Number.isFinite(securitySeverity) && securitySeverity >= 7.0);
+
+                if (isBlocking) {
+                  blocking.push({
+                    ruleId: result.ruleId || rule.id || 'unknown',
+                    level,
+                    securitySeverity: Number.isFinite(securitySeverity) ? securitySeverity : null,
+                    message: result.message?.text || 'CodeQL finding',
+                  });
+                }
+              }
+            }
+          }
+
+          console.log(`CODEQL_FINDINGS_TOTAL=${total}`);
+          console.log(`CODEQL_BLOCKING_HIGH_OR_ERROR=${blocking.length}`);
+
+          if (blocking.length > 0) {
+            console.error('BLOCKED: CodeQL found high-severity (security-severity >= 7.0) or error-level findings.');
+            for (const finding of blocking.slice(0, 20)) {
+              console.error(JSON.stringify(finding));
+            }
+            if (blocking.length > 20) {
+              console.error(`...and ${blocking.length - 20} additional blocking findings.`);
+            }
+            process.exit(1);
+          }
+
+          console.log('CODEQL_FREE_GATE=PASS');
+          NODE
