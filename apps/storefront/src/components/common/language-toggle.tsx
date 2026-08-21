@@ -33,7 +33,7 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         <Languages className="h-3.5 w-3.5" aria-hidden />
       </span>
       {!compact && <span className="max-w-28 truncate text-xs text-foreground">{label}</span>}
-      <span className="rounded-full bg-gold/10 px-1.5 py-0.5 text-[9px] font-black tracking-[0.12em] text-gold">
+      <span className="rounded-full bg-gold/10 px-1.5 py-0.5 text-[9px] font-black tracking-[0.12em] text-blue-800 dark:text-blue-200">
         {code}
       </span>
     </button>

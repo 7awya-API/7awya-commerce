@@ -84,7 +84,7 @@ export function GTBotFloat() {
           id="gt-bot-storefront-dialog"
           role="dialog"
           aria-modal="false"
-          aria-labelledby="gt-bot-storefront-title"
+          aria-label="GT BOT"
           className="absolute bottom-[calc(100%+12px)] start-0 w-[min(370px,calc(100vw-32px))] overflow-hidden rounded-[28px] border border-brand/15 bg-background shadow-[0_28px_90px_-30px_rgba(17,70,180,0.48)]"
         >
           <header className="relative flex items-center justify-between gap-3 overflow-hidden border-b border-pink-200/60 bg-[linear-gradient(135deg,rgba(250,253,255,.98),rgba(255,244,250,.98))] px-4 py-3.5">

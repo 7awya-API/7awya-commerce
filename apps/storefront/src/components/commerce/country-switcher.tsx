@@ -151,7 +151,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         </span>
         <span
           data-garhy-market-value
-          className="inline-flex min-w-8 items-center justify-center rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-extrabold text-gold"
+          className="inline-flex min-w-8 items-center justify-center rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-extrabold text-blue-800 dark:text-blue-200"
           dir="ltr"
         >
           {country.symbol}
@@ -197,7 +197,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     <p id="garhy-market-selector-title" className="text-sm font-extrabold">
                       {copy.title}
                     </p>
-                    <span className="rounded-full bg-gold/10 px-2 py-0.5 text-[9px] font-extrabold text-gold">
+                    <span className="rounded-full bg-gold/10 px-2 py-0.5 text-[9px] font-extrabold text-blue-800 dark:text-blue-200">
                       {copy.count}
                     </span>
                   </div>

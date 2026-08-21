@@ -125,7 +125,7 @@ export function MarketplaceUniverse() {
               </span>
 
               {manufacturing && (
-                <span className="absolute end-3 top-3 rounded-full border border-gold/25 bg-gold/10 px-2 py-0.5 text-[8px] font-black tracking-[0.13em] text-gold">
+                <span className="absolute end-3 top-3 rounded-full border border-gold/25 bg-gold/10 px-2 py-0.5 text-[8px] font-black tracking-[0.13em] text-blue-800 dark:text-blue-200">
                   {copy.universe.manufacturingBadge}
                 </span>
               )}
