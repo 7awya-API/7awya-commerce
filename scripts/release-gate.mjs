@@ -108,7 +108,10 @@ while (Date.now() < deadline) {
     );
     throw new Error(
       `GARHY_RELEASE_GATE_FAILED:${failed
-        .map((workflow) => `${workflow.name}=${workflow.conclusion}`)
+        .map(
+          (workflow) =>
+            `${workflow.name}=${workflow.conclusion}:run=${workflow.runId}:event=${workflow.event}:url=${workflow.htmlUrl}`,
+        )
         .join(',')}`,
     );
   }
@@ -137,7 +140,10 @@ while (Date.now() < deadline) {
       (workflow) =>
         !workflow.present || workflow.status !== 'completed' || workflow.conclusion !== 'success',
     )
-    .map((workflow) => `${workflow.name}:${workflow.status}`);
+    .map(
+      (workflow) =>
+        `${workflow.name}:${workflow.status}:run=${workflow.runId ?? 'none'}:event=${workflow.event ?? 'none'}`,
+    );
   console.log(`GARHY_RELEASE_GATE=WAIT ${pending.join(' | ')}`);
   await sleep(pollSeconds * 1000);
 }
