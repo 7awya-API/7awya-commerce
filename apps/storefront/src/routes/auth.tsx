@@ -22,13 +22,37 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+function phoneDigits(value: string): string {
+  return value.replace(/\D/g, "");
+}
+
+function maxLocalPhoneDigits(country: PhoneCountryCode): number {
+  return Math.max(...country.localNumberLengths);
+}
+
 function normalizeInternationalPhone(country: PhoneCountryCode, localNumber: string): string {
-  const nationalDigits = localNumber.replace(/\D/g, "").replace(/^0+/, "");
+  let nationalDigits = phoneDigits(localNumber);
+  if (country.stripLeadingZero && nationalDigits.startsWith("0")) {
+    nationalDigits = nationalDigits.slice(1);
+  }
   return `${country.dialCode}${nationalDigits}`;
+}
+
+function isValidLocalPhone(country: PhoneCountryCode, localNumber: string): boolean {
+  const digits = phoneDigits(localNumber);
+  return country.localNumberLengths.includes(digits.length);
 }
 
 function isValidInternationalPhone(value: string): boolean {
   return /^\+[1-9]\d{6,14}$/.test(value);
+}
+
+function phoneLengthError(country: PhoneCountryCode, lang: string): string {
+  const lengths = country.localNumberLengths.join(lang === "ar" ? " أو " : " or ");
+  const name = lang === "ar" ? country.nameAr : country.name;
+  return lang === "ar"
+    ? `رقم الهاتف في ${name} يجب أن يتكون من ${lengths} رقمًا.`
+    : `The phone number for ${name} must contain ${lengths} digits.`;
 }
 
 function PhoneNumberField({
@@ -51,8 +75,20 @@ function PhoneNumberField({
   const { lang } = useLanguage();
   const country =
     PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY;
+  const maxDigits = maxLocalPhoneDigits(country);
   const countryLabel = lang === "ar" ? "مفتاح الدولة" : "Country code";
   const numberLabel = lang === "ar" ? "رقم الهاتف" : "Phone number";
+
+  const changeCountry = (iso2: string) => {
+    const nextCountry =
+      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === iso2) || DEFAULT_PHONE_COUNTRY;
+    onCountryChange(nextCountry.iso2);
+    onLocalNumberChange(phoneDigits(localNumber).slice(0, maxLocalPhoneDigits(nextCountry)));
+  };
+
+  const changeNumber = (value: string) => {
+    onLocalNumberChange(phoneDigits(value).slice(0, maxDigits));
+  };
 
   return (
     <div className="overflow-hidden rounded-xl border border-input bg-background shadow-sm transition-within focus-within:border-gold/55 focus-within:ring-2 focus-within:ring-gold/15">
@@ -74,7 +110,7 @@ function PhoneNumberField({
           <select
             id={`${id}-country`}
             value={country.iso2}
-            onChange={(event) => onCountryChange(event.target.value)}
+            onChange={(event) => changeCountry(event.target.value)}
             disabled={disabled}
             aria-label={countryLabel}
             className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
@@ -96,14 +132,18 @@ function PhoneNumberField({
           <input
             id={id}
             type="tel"
-            inputMode="tel"
+            inputMode="numeric"
             autoComplete="tel-national"
             value={localNumber}
-            onChange={(event) => onLocalNumberChange(event.target.value)}
+            onChange={(event) => changeNumber(event.target.value)}
             disabled={disabled}
             required={required}
-            placeholder="5XXXXXXXX"
+            maxLength={maxDigits}
+            pattern="[0-9]*"
+            placeholder={"X".repeat(maxDigits)}
             aria-label={numberLabel}
+            data-phone-max-digits={maxDigits}
+            data-phone-allowed-lengths={country.localNumberLengths.join(",")}
             className="h-11 w-full bg-transparent px-3 text-start text-sm font-semibold outline-none placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60"
             dir="ltr"
           />
@@ -248,8 +288,8 @@ function PhoneSignIn() {
 
   const sendOtp = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValidInternationalPhone(phone)) {
-      return toast.error(lang === "ar" ? "أدخل رقم هاتف صحيحًا" : "Enter a valid phone number");
+    if (!isValidLocalPhone(country, localPhone) || !isValidInternationalPhone(phone)) {
+      return toast.error(phoneLengthError(country, lang));
     }
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({ phone });
@@ -321,8 +361,8 @@ function Register() {
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValidInternationalPhone(phone)) {
-      return toast.error(lang === "ar" ? "أدخل رقم هاتف صحيحًا" : "Enter a valid phone number");
+    if (!isValidLocalPhone(country, localPhone) || !isValidInternationalPhone(phone)) {
+      return toast.error(phoneLengthError(country, lang));
     }
 
     setLoading(true);
@@ -378,8 +418,8 @@ function Register() {
         />
         <p className="text-[11px] leading-4 text-muted-foreground">
           {lang === "ar"
-            ? "اختر مفتاح الدولة ثم اكتب الرقم المحلي بدون الحاجة لكتابة المفتاح يدويًا."
-            : "Choose the country code, then enter the local number without typing the prefix manually."}
+            ? "اختر مفتاح الدولة ثم اكتب الرقم المحلي؛ عدد الخانات والحد الأقصى يتغيران تلقائيًا حسب الدولة."
+            : "Choose the country code and enter the local number; the allowed length and maximum update automatically by country."}
         </p>
       </div>
       <div className="space-y-2">
