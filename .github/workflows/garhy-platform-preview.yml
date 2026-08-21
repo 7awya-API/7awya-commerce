@@ -234,8 +234,10 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('/tmp/garhy-platform-home.html', 'utf8');
-          if (!html.includes('GT Marketplace by GARHY TECH')) {
-            throw new Error('Preview home is missing the canonical GARHY TECH title.');
+          const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+          const title = titleMatch?.[1].replace(/\s+/g, ' ').trim() ?? '';
+          if (!title.includes('GARHY TECH') || !title.includes('GT Marketplace')) {
+            throw new Error(`Preview home title is not canonical GARHY TECH marketplace metadata: ${title || 'not found'}`);
           }
           const robotsMeta = (html.match(/<meta\b[^>]*>/gi) || []).find((tag) =>
             /\bname=["']robots["']/i.test(tag),
