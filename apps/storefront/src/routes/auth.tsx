@@ -3,12 +3,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   Facebook,
-  ImageIcon,
   Instagram,
   Linkedin,
   Loader2,
   Mail,
   Phone,
+  ShieldCheck,
+  Sparkles,
   UserPlus,
   X,
 } from "lucide-react";
@@ -203,71 +204,133 @@ function AuthPage() {
 
   return (
     <div className="min-h-screen">
-      <div className="min-h-screen bg-[#f4f4f4] pb-24 lg:hidden" data-reference-account-guest>
-        <div className="bg-[#1f5fd5] px-4 pb-6 pt-5 text-center text-white">
-          <div className="mx-auto grid h-24 w-40 place-items-center rounded-xl border border-dashed border-white/35 bg-white/10 text-white/70">
-            <ImageIcon className="h-7 w-7" />
+      <div className="min-h-screen bg-[#f3f6fa] pb-24 lg:hidden" data-reference-account-guest>
+        <section className="relative isolate overflow-hidden border-b border-blue-100 bg-[linear-gradient(145deg,#ffffff_0%,#eef5ff_55%,#f9fbff_100%)] px-4 pb-6 pt-5 text-center">
+          <div
+            className="pointer-events-none absolute -end-14 -top-20 h-48 w-48 rounded-full bg-[#1769e0]/12 blur-3xl"
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute -bottom-20 -start-12 h-40 w-40 rounded-full bg-pink-300/12 blur-3xl"
+            aria-hidden
+          />
+
+          <div className="relative z-10">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
+            >
+              <img
+                src="/assets/gt-developer-mark.webp"
+                alt="GARHY TECH GT"
+                width={512}
+                height={512}
+                loading="eager"
+                decoding="async"
+                className="h-[94px] w-[94px] object-contain"
+              />
+            </motion.div>
+
+            <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
+              <Sparkles className="h-3 w-3" aria-hidden />
+              GARHY TECH · GT MARKETPLACE
+            </span>
+
+            <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">
+              {lang === "ar" ? "حسابك هو مركز تجربتك في GARHY TECH" : "Your GARHY TECH experience starts here"}
+            </h1>
+            <p className="mx-auto mt-2 max-w-[315px] text-[10px] font-medium leading-5 text-neutral-600">
+              {lang === "ar"
+                ? "سجّل الدخول للوصول إلى طلباتك، المفضلة، العناوين وإعدادات حسابك من مكان واحد."
+                : "Sign in to access orders, wishlist, addresses and account settings in one place."}
+            </p>
+
+            <div className="mt-4 flex items-center justify-center gap-2 text-[9px] font-bold text-neutral-700">
+              <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">
+                <ShieldCheck className="h-3 w-3 text-[#1769e0]" aria-hidden />
+                {lang === "ar" ? "حساب موحد" : "One account"}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">
+                <Sparkles className="h-3 w-3 text-[#1769e0]" aria-hidden />
+                {lang === "ar" ? "Hana AI" : "Hana AI"}
+              </span>
+            </div>
           </div>
-          <h1 className="mt-4 text-[19px] font-black">
-            {lang === "ar"
-              ? "أكثر من ملايين المنتجات من علامات عالمية"
-              : "Millions of products from global brands"}
-          </h1>
-          <p className="mt-1 text-[11px] text-white/80">
-            {lang === "ar" ? "تواصل مع عالم جديد كل يوم" : "Discover something new every day"}
-          </p>
-        </div>
+        </section>
 
         <div className="space-y-3 px-3 py-3">
-          <button
+          <motion.button
             type="button"
             onClick={() => setMobileAuthOpen(true)}
-            className="h-12 w-full rounded-md bg-neutral-950 text-sm font-black text-white"
+            whileTap={{ scale: 0.985 }}
+            className="relative h-12 w-full overflow-hidden rounded-xl bg-[#1769e0] text-sm font-black text-white shadow-[0_14px_28px_-18px_rgba(23,105,224,.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
           >
-            {lang === "ar" ? "تسجيل الدخول / إنشاء حساب" : "Login / Sign up"}
-          </button>
+            <span className="relative z-10">
+              {lang === "ar" ? "تسجيل الدخول / إنشاء حساب" : "Login / Sign up"}
+            </span>
+          </motion.button>
 
-          <div className="rounded-xl bg-white p-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-neutral-700">
-                {lang === "ar" ? "اللغة" : "Language"}
-              </span>
+          <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_12px_28px_-26px_rgba(23,105,224,.65)]">
+            <div className="flex min-h-14 items-center justify-between px-3.5">
+              <div>
+                <span className="block text-[11px] font-black text-neutral-800">
+                  {lang === "ar" ? "اللغة" : "Language"}
+                </span>
+                <span className="mt-0.5 block text-[8px] font-medium text-neutral-500">
+                  {lang === "ar" ? "لغة واجهة المتجر" : "Storefront language"}
+                </span>
+              </div>
               <div className="flex rounded-full bg-neutral-100 p-0.5">
                 <button
                   type="button"
                   onClick={() => void setLang("ar")}
-                  className={`rounded-full px-3 py-1 text-[9px] font-bold ${lang === "ar" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-500"}`}
+                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "ar" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
                 >
                   العربية
                 </button>
                 <button
                   type="button"
                   onClick={() => void setLang("en")}
-                  className={`rounded-full px-3 py-1 text-[9px] font-bold ${lang === "en" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-500"}`}
+                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "en" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
                 >
                   English
                 </button>
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-3">
-              <span className="text-[11px] font-bold text-neutral-700">
-                {lang === "ar" ? "البلد" : "Country"}
-              </span>
+            <div className="flex min-h-14 items-center justify-between border-t border-neutral-100 px-3.5">
+              <div>
+                <span className="block text-[11px] font-black text-neutral-800">
+                  {lang === "ar" ? "البلد" : "Country"}
+                </span>
+                <span className="mt-0.5 block text-[8px] font-medium text-neutral-500">
+                  {lang === "ar" ? "السوق والعملة" : "Market and currency"}
+                </span>
+              </div>
               <CountrySwitcher compact />
             </div>
           </div>
 
-          <div className="rounded-xl bg-white p-4 text-center">
-            <p className="text-[10px] font-bold text-neutral-500">
-              {lang === "ar" ? "السياسات" : "Policies"}
+          <div className="rounded-2xl border border-neutral-200 bg-white p-4 text-center shadow-[0_12px_28px_-28px_rgba(23,105,224,.55)]">
+            <div className="flex items-center justify-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#1769e0]" aria-hidden />
+              <p className="text-[10px] font-black text-neutral-700">
+                {lang === "ar" ? "GARHY TECH" : "GARHY TECH"}
+              </p>
+            </div>
+            <p className="mx-auto mt-1.5 max-w-[280px] text-[9px] font-medium leading-4 text-neutral-500">
+              {lang === "ar"
+                ? "إدارة الحساب والدخول والتفضيلات من واجهة واحدة متناسقة."
+                : "Manage sign-in, account and preferences from one consistent interface."}
             </p>
-            <div className="mt-4 flex justify-center gap-5 text-neutral-400">
+            <div className="mt-4 flex justify-center gap-5 text-neutral-500" aria-hidden>
               <Instagram className="h-4 w-4" />
               <Linkedin className="h-4 w-4" />
               <Facebook className="h-4 w-4" />
             </div>
-            <p className="mt-4 text-[8px] text-neutral-400">
+            <p className="mt-4 text-[8px] font-medium text-neutral-500">
               © 2026 GARHY TECH. All rights reserved.
             </p>
           </div>
@@ -280,27 +343,42 @@ function AuthPage() {
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-0 z-[130] overflow-y-auto bg-white px-4 pb-24 pt-4 lg:hidden"
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[130] overflow-y-auto bg-[linear-gradient(180deg,#f7faff_0%,#ffffff_24%)] px-4 pb-24 pt-4 lg:hidden"
             role="dialog"
             aria-modal="true"
+            aria-label={lang === "ar" ? "تسجيل الدخول أو إنشاء حساب" : "Login or create account"}
           >
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.08em] text-[#1769e0]">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                GARHY TECH
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileAuthOpen(false)}
                 aria-label={lang === "ar" ? "إغلاق" : "Close"}
-                className="grid h-9 w-9 place-items-center rounded-full bg-neutral-100"
+                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white shadow-sm"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="mx-auto mt-16 w-full max-w-md">
-              <h2 className="text-center text-2xl font-black">
-                {lang === "ar" ? "هلا! لنبدأ" : "Hello! Let's start"}
+            <div className="mx-auto mt-8 w-full max-w-md">
+              <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-full border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
+                <img
+                  src="/assets/gt-developer-mark.webp"
+                  alt=""
+                  width={512}
+                  height={512}
+                  decoding="async"
+                  className="h-[64px] w-[64px] object-contain"
+                />
+              </div>
+              <h2 className="mt-4 text-center text-2xl font-black text-neutral-950">
+                {lang === "ar" ? "أهلًا بك" : "Welcome"}
               </h2>
-              <p className="mt-2 text-center text-sm text-neutral-500">{t("auth.subtitle")}</p>
-              <div className="mt-8">
+              <p className="mt-2 text-center text-sm text-neutral-600">{t("auth.subtitle")}</p>
+              <div className="mt-8 rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_18px_40px_-34px_rgba(23,105,224,.75)]">
                 <AuthTabs />
               </div>
             </div>
