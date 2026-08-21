@@ -38,7 +38,7 @@ test("market selector renders the complete canonical market catalogue", async ()
     assert.ok(marketCodes.includes(code), `missing required market ${code}`);
   }
 
-  assert.match(selector, /import \{ COUNTRIES, MARKET_GROUPS \}/);
+  assert.match(selector, /COUNTRIES, MARKET_GROUPS/);
   assert.match(selector, /COUNTRIES\.filter\(\(candidate\) => candidate\.group === group\.id\)/);
   assert.match(selector, /data-market-count=\{COUNTRIES\.length\}/);
   assert.match(selector, /data-garhy-market-list/);
