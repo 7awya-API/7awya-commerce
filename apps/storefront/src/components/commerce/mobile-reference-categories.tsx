@@ -1,124 +1,239 @@
 import { Link } from "@tanstack/react-router";
-import { ImageIcon } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Baby,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  Gamepad2,
+  Headphones,
+  HeartPulse,
+  Home,
+  MonitorSmartphone,
+  Shirt,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Watch,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
-const GROUPS = [
+type CategoryTile = readonly [
+  slug: string,
+  ar: string,
+  en: string,
+  Icon: LucideIcon,
+];
+
+type CategoryRow = readonly [ar: string, en: string, slug?: string];
+
+type CategoryGroup = {
+  titleAr: string;
+  titleEn: string;
+  accent: string;
+  tiles: readonly CategoryTile[];
+  rows: readonly CategoryRow[];
+};
+
+const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الإلكترونيات",
     titleEn: "Electronics",
+    accent: "from-blue-50 to-cyan-50",
     tiles: [
-      ["mobiles-accessories", "الجوالات والإكسسوارات", "Mobiles & accessories"],
-      ["electronics", "الإلكترونيات", "Electronics"],
-      ["gaming", "أساسيات ألعاب الفيديو", "Gaming"],
+      ["mobiles-accessories", "الجوالات والإكسسوارات", "Mobiles & accessories", Smartphone],
+      ["electronics", "الإلكترونيات", "Electronics", MonitorSmartphone],
+      ["gaming", "أساسيات ألعاب الفيديو", "Gaming", Gamepad2],
     ],
     rows: [
-      ["الكاميرات", "Cameras"],
-      ["أفضل مبيعًا", "Best sellers"],
-      ["السماعات", "Audio"],
-      ["ملحقات جديدة", "New accessories"],
+      ["الكاميرات", "Cameras", "cameras"],
+      ["السماعات", "Audio", "audio"],
+      ["الساعات والأجهزة الذكية", "Watches & wearables", "wearables"],
+      ["العدد والإكسسوارات", "Tools & accessories", "tools"],
     ],
   },
   {
     titleAr: "الجمال والعناية",
     titleEn: "Beauty & care",
+    accent: "from-pink-50 to-rose-50",
     tiles: [
-      ["beauty", "الجمال", "Beauty"],
-      ["personal-care", "العناية الشخصية", "Personal care"],
-      ["fragrance", "العطور", "Fragrance"],
+      ["beauty", "الجمال", "Beauty", Sparkles],
+      ["personal-care", "العناية الشخصية", "Personal care", HeartPulse],
+      ["fragrance", "العطور", "Fragrance", Sparkles],
     ],
     rows: [
-      ["المكياج", "Makeup"],
-      ["العناية بالبشرة", "Skin care"],
-      ["العناية بالصحة", "Health care"],
-      ["العناية بالشعر", "Hair care"],
-      ["التغذية الرياضية", "Sports nutrition"],
+      ["المكياج", "Makeup", "beauty"],
+      ["العناية بالبشرة", "Skin care", "personal-care"],
+      ["العناية بالصحة", "Health care", "personal-care"],
+      ["العناية بالشعر", "Hair care", "personal-care"],
     ],
   },
   {
     titleAr: "الأزياء",
     titleEn: "Fashion",
+    accent: "from-violet-50 to-fuchsia-50",
     tiles: [
-      ["men-fashion", "الأزياء الرجالية", "Men fashion"],
-      ["women-fashion", "الأزياء النسائية", "Women fashion"],
-      ["kids-fashion", "أزياء الأطفال", "Kids fashion"],
+      ["men-fashion", "الأزياء الرجالية", "Men fashion", Shirt],
+      ["women-fashion", "الأزياء النسائية", "Women fashion", ShoppingBag],
+      ["kids-fashion", "أزياء الأطفال", "Kids fashion", Baby],
     ],
     rows: [
-      ["البناطيل", "Pants"],
-      ["الملابس الرياضية", "Sportswear"],
-      ["التيشيرتات", "T-shirts"],
-      ["الشنط والإكسسوارات", "Bags & accessories"],
-      ["الأحذية", "Shoes"],
+      ["الملابس", "Apparel", "fashion"],
+      ["الأحذية والشنط", "Shoes & bags", "shoes"],
+      ["الساعات والإكسسوارات", "Watches & accessories", "watches"],
+      ["تصنيع الملابس حسب الطلب", "Made-to-order apparel", "apparel-manufacturing"],
     ],
   },
   {
     titleAr: "البيت والمطبخ",
     titleEn: "Home & kitchen",
+    accent: "from-emerald-50 to-cyan-50",
     tiles: [
-      ["home-kitchen", "البيت والمطبخ", "Home & kitchen"],
-      ["baby", "معدات البيبي", "Baby gear"],
-      ["baby-care", "العناية بالبيبي", "Baby care"],
+      ["home-kitchen", "البيت والمطبخ", "Home & kitchen", Home],
+      ["baby", "معدات البيبي", "Baby gear", Baby],
+      ["baby-care", "العناية بالبيبي", "Baby care", HeartPulse],
     ],
     rows: [
-      ["مستلزمات المنزل", "Home essentials"],
-      ["أدوات التنظيف والعناية", "Cleaning tools"],
-      ["المستلزمات الطبية", "Medical essentials"],
-      ["شوف الكل", "View all"],
+      ["مستلزمات المنزل", "Home essentials", "home"],
+      ["الأجهزة المنزلية", "Home appliances", "appliances"],
+      ["المطبخ والأجهزة الصغيرة", "Kitchen & small appliances", "kitchen"],
+      ["العدد والأدوات", "Tools & hardware", "tools"],
     ],
   },
   {
     titleAr: "الرياضة والألعاب",
     titleEn: "Sports & games",
+    accent: "from-amber-50 to-orange-50",
     tiles: [
-      ["sports", "الرياضة والأنشطة الخارجية", "Sports & outdoors"],
-      ["toys", "الألعاب", "Toys"],
-      ["watches", "الساعات", "Watches"],
+      ["sports", "الرياضة والأنشطة الخارجية", "Sports & outdoors", Dumbbell],
+      ["toys", "الألعاب", "Toys", Gamepad2],
+      ["watches", "الساعات", "Watches", Watch],
     ],
     rows: [
-      ["النظارات", "Eyewear"],
-      ["ألعاب الأطفال", "Kids toys"],
-      ["متجر الجمال", "Beauty store"],
-      ["شوف الكل", "View all"],
+      ["الألعاب والهوايات", "Toys & hobbies", "toys"],
+      ["الكاميرات والتصوير", "Cameras & imaging", "cameras"],
+      ["الصوتيات والسماعات", "Audio & headphones", "audio"],
+      ["السيارات والإكسسوارات", "Automotive & accessories", "automotive"],
     ],
   },
-] as const;
+];
+
+const ROW_ICONS: LucideIcon[] = [Camera, Headphones, Watch, Wrench];
 
 export function MobileReferenceCategories() {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
+  const reducedMotion = useReducedMotion();
+  const DirectionIcon = arabic ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="bg-white pb-24 md:hidden" data-reference-mobile-categories>
+    <div className="bg-[#f3f6fa] pb-24 md:hidden" data-reference-mobile-categories>
+      <div className="border-b border-blue-100 bg-white px-3 pb-3 pt-2">
+        <div className="overflow-hidden rounded-[22px] border border-blue-100 bg-[linear-gradient(135deg,#fbfdff_0%,#eef5ff_58%,#ffffff_100%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(23,105,224,.8)]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
+            <Sparkles className="h-3 w-3" aria-hidden />
+            GARHY TECH
+          </span>
+          <h1 className="mt-2 text-[20px] font-black leading-7 text-neutral-950">
+            {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
+          </h1>
+          <p className="mt-1 max-w-[300px] text-[10px] font-medium leading-5 text-neutral-600">
+            {arabic
+              ? "تصفح أقسام المتجر بسرعة، ثم انتقل مباشرة إلى المنتجات المتاحة داخل كل قسم."
+              : "Browse the store quickly, then jump straight into the products available in each category."}
+          </p>
+        </div>
+      </div>
+
       {GROUPS.map((group, groupIndex) => (
-        <section key={group.titleEn} className="border-b-[7px] border-[#f4f4f4] px-3 py-3">
-          <h2 className="mb-2.5 text-[14px] font-black text-neutral-950">
-            {arabic ? group.titleAr : group.titleEn}
-          </h2>
-
-          <div className="grid grid-cols-3 gap-2">
-            {group.tiles.map(([slug, ar, en]) => (
-              <Link key={slug} to="/catalog/$category" params={{ category: slug }}>
-                <span className="grid aspect-[.92] place-items-center rounded-xl bg-[#f6f6f8] text-neutral-300">
-                  <ImageIcon className="h-7 w-7" aria-hidden />
-                </span>
-                <span className="mt-1.5 block text-center text-[9px] font-bold leading-3 text-neutral-800">
-                  {arabic ? ar : en}
-                </span>
-              </Link>
-            ))}
+        <motion.section
+          key={group.titleEn}
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { duration: 0.3, delay: Math.min(groupIndex * 0.03, 0.12), ease: [0.22, 1, 0.36, 1] }
+          }
+          className="border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5"
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-black text-neutral-950">
+                {arabic ? group.titleAr : group.titleEn}
+              </h2>
+              <span className="mt-0.5 block text-[9px] font-semibold text-neutral-600">
+                {arabic ? "اختيارات سريعة" : "Quick access"}
+              </span>
+            </div>
+            <span className="rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-[8px] font-black text-[#1769e0]">
+              GT
+            </span>
           </div>
 
-          <div className="mt-3 space-y-1.5">
-            {group.rows.map(([ar, en], rowIndex) => (
-              <Link
-                key={`${groupIndex}-${rowIndex}-${en}`}
-                to="/catalog"
-                className="flex min-h-10 items-center justify-center rounded-sm bg-[#f2f2f2] px-3 text-center text-[10px] font-semibold text-neutral-700 active:bg-neutral-200"
+          <div className="grid grid-cols-3 gap-2.5">
+            {group.tiles.map(([slug, ar, en, Icon], tileIndex) => (
+              <motion.div
+                key={slug}
+                initial={reducedMotion ? false : { opacity: 0, scale: 0.97 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={
+                  reducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.24, delay: tileIndex * 0.04, ease: [0.22, 1, 0.36, 1] }
+                }
+                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
               >
-                {arabic ? ar : en}
-              </Link>
+                <Link
+                  to="/catalog/$category"
+                  params={{ category: slug }}
+                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                >
+                  <span
+                    className={`relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-blue-100/80 bg-gradient-to-br ${group.accent} text-[#1769e0] shadow-[0_12px_30px_-26px_rgba(23,105,224,.85)] transition-shadow group-active:shadow-none`}
+                  >
+                    <span className="absolute inset-[7px] rounded-xl border border-white/90 bg-white/65" aria-hidden />
+                    <Icon className="relative z-10 h-7 w-7" strokeWidth={1.8} aria-hidden />
+                    <span className="absolute bottom-1.5 end-1.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-white/95 text-[#1769e0] shadow-sm">
+                      <DirectionIcon className="h-3 w-3" aria-hidden />
+                    </span>
+                  </span>
+                  <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-neutral-800">
+                    {arabic ? ar : en}
+                  </span>
+                </Link>
+              </motion.div>
             ))}
           </div>
-        </section>
+
+          <div className="mt-3 grid grid-cols-2 gap-1.5">
+            {group.rows.map(([ar, en, slug], rowIndex) => {
+              const RowIcon = ROW_ICONS[rowIndex % ROW_ICONS.length];
+              const target = slug || group.tiles[0][0];
+              return (
+                <Link
+                  key={`${groupIndex}-${rowIndex}-${en}`}
+                  to="/catalog/$category"
+                  params={{ category: target }}
+                  className="group flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-[#fafbfc] px-2.5 text-start transition-all active:scale-[.985] active:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#1769e0] shadow-sm">
+                    <RowIcon className="h-3.5 w-3.5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-neutral-700">
+                    {arabic ? ar : en}
+                  </span>
+                  <DirectionIcon className="h-3 w-3 shrink-0 text-neutral-500 transition-transform group-active:translate-x-0.5" aria-hidden />
+                </Link>
+              );
+            })}
+          </div>
+        </motion.section>
       ))}
     </div>
   );
