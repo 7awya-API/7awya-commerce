@@ -6,6 +6,8 @@ const MOBILE_CLS_BUDGET = 0.1;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
 const CANONICAL_PROJECT_COUNT = 3;
+const CANONICAL_MARKET_COUNT = 17;
+const GLOBAL_PHONE_CODE_MINIMUM = 30;
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -46,13 +48,9 @@ async function expectHealthyClientRuntime(page: Page, issues: string[]) {
   await page.waitForTimeout(250);
   expect(issues).toEqual([]);
 
-  const toggle = page.locator('[data-garhy-marquee-toggle]');
-  await expect(toggle).toBeVisible();
-  const before = await toggle.getAttribute('aria-pressed');
-  await toggle.click();
-  await expect(toggle).not.toHaveAttribute('aria-pressed', before ?? 'false');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', before ?? 'false');
+  await expect(page.locator('[data-garhy-marquee-viewport]')).toBeVisible();
+  await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
+  await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
 }
 
 async function expectCanonicalProjects(page: Page) {
@@ -134,6 +132,7 @@ async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
   const track = page.locator('[data-garhy-launch-marquee]');
   await expect(viewport).toBeVisible();
   await expect(track).toBeVisible();
+  await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
 
   const firstTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   await page.waitForTimeout(500);
@@ -178,29 +177,6 @@ async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
   }
 }
 
-async function expectMarqueePauseResume(page: Page) {
-  const track = page.locator('[data-garhy-launch-marquee]');
-  const toggle = page.locator('[data-garhy-marquee-toggle]');
-  await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(150);
-  const pausedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
-  await page.waitForTimeout(500);
-  const stillPausedTransform = await track.evaluate(
-    (element) => getComputedStyle(element).transform,
-  );
-  expect(stillPausedTransform).toBe(pausedTransform);
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await page.waitForTimeout(500);
-  const resumedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
-  expect(resumedTransform).not.toBe(stillPausedTransform);
-}
-
 test('Arabic RTL storefront hydrates, keeps a continuous marquee, and exposes canonical work', async ({
   page,
 }) => {
@@ -214,7 +190,6 @@ test('Arabic RTL storefront hydrates, keeps a continuous marquee, and exposes ca
   await expectCanonicalProjects(page);
   await expectNoHorizontalPageOverflow(page);
   await expectMarqueeNeverBlank(page);
-  await expectMarqueePauseResume(page);
 
   const bot = page.locator('[data-gt-bot-float]');
   const whatsapp = page.getByRole('link', { name: 'WhatsApp' });
@@ -253,6 +228,57 @@ test('LTR storefront hydrates and keeps continuous marquee with opposite floatin
   expect(botBox!.x).toBeLessThan(whatsappBox!.x);
 });
 
+test('mobile market selector exposes all 17 canonical countries after hydration', async ({ page }) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
+
+  const trigger = page.getByRole('button', { name: 'اختر الدولة وعملة عرض الأسعار' }).first();
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+
+  const selector = page.locator('[data-garhy-market-selector]');
+  await expect(selector).toBeVisible();
+  await expect(selector).toHaveAttribute('data-market-count', String(CANONICAL_MARKET_COUNT));
+  await expect(selector.locator('[data-market-code]')).toHaveCount(CANONICAL_MARKET_COUNT);
+
+  for (const code of ['SA', 'AE', 'OM', 'KW', 'QA', 'BH', 'JO', 'DE', 'GB', 'CN', 'JP', 'MY']) {
+    await expect(selector.locator(`[data-market-code="${code}"]`)).toHaveCount(1);
+  }
+
+  expect(runtimeIssues).toEqual([]);
+  await selector.getByRole('button', { name: 'إغلاق' }).click();
+  await expect(selector).toBeHidden();
+});
+
+test('registration exposes a broad international phone-code selector after hydration', async ({ page }) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/auth');
+
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveCount(3);
+  await tabs.nth(2).click();
+
+  const phoneCountry = page.locator('#r-phone-country');
+  const phoneInput = page.locator('#r-phone');
+  await expect(phoneCountry).toBeVisible();
+  await expect(phoneInput).toBeVisible();
+
+  const options = phoneCountry.locator('option');
+  expect(await options.count()).toBeGreaterThanOrEqual(GLOBAL_PHONE_CODE_MINIMUM);
+  const optionText = await options.allTextContents();
+  for (const dialCode of ['+966', '+971', '+968', '+20', '+44', '+1', '+86', '+81', '+91']) {
+    expect(optionText.some((text) => text.includes(dialCode))).toBe(true);
+  }
+
+  await phoneCountry.selectOption('OM');
+  await expect(phoneCountry).toHaveValue('OM');
+  expect(runtimeIssues).toEqual([]);
+});
+
 test('reduced-motion preference stops non-essential marquee movement', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -264,6 +290,7 @@ test('reduced-motion preference stops non-essential marquee movement', async ({ 
 
   const track = page.locator('[data-garhy-launch-marquee]');
   await expect(track).toBeVisible();
+  await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
   await page.waitForTimeout(200);
   const firstTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   await page.waitForTimeout(700);
@@ -290,12 +317,11 @@ test('mobile performance stays inside release budgets under throttling', async (
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
-  await expect(page.locator('[data-garhy-marquee-toggle]')).toBeVisible();
+  await expect(page.locator('[data-garhy-marquee-viewport]')).toBeVisible();
+  await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
+  await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
   await page.waitForTimeout(1_200);
   expect(runtimeIssues).toEqual([]);
-
-  await page.locator('[data-garhy-marquee-toggle]').click();
-  await page.waitForTimeout(500);
 
   const snapshot = await page.evaluate(() => {
     const state = window as typeof window & {
@@ -333,7 +359,8 @@ for (const width of requiredWidths) {
     expect(runtimeIssues).toEqual([]);
     await expectNoHorizontalPageOverflow(page);
     await expect(page.locator('[data-garhy-marquee-viewport]')).toBeVisible();
-    await expect(page.locator('[data-garhy-marquee-toggle]')).toBeVisible();
+    await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
+    await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
     await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
     await expect(page.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
     await page.screenshot({
