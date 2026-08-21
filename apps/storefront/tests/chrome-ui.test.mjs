@@ -57,15 +57,24 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(bottomNav, /badge: cart\.count/);
 
   assert.match(mobileHome, /data-reference-mobile-home/);
+  assert.match(mobileHome, /HERO_SLIDES/);
+  assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
-  assert.match(mobileHome, /discoveryTiles/);
-  assert.match(mobileHome, /\/assets\/gt-hero-emblem\.webp/);
+  assert.match(mobileHome, /AnimatePresence/);
+  assert.match(mobileHome, /setInterval/);
+  assert.match(mobileHome, /5200/);
+  assert.match(mobileHome, /onTouchStart/);
+  assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
+  assert.match(mobileHome, /data-home-banner-media-slot/);
+  assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
+  assert.match(mobileHome, /We do not show demo inventory/);
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
   assert.match(mobileHome, /useReducedMotion/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
+  assert.doesNotMatch(mobileHome, /discoveryTiles/);
   assert.match(mobileHome, /MobileReferenceRail/);
   assert.match(categories, /data-reference-mobile-categories/);
   assert.match(results, /data-reference-mobile-results/);
