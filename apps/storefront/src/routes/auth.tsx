@@ -72,7 +72,8 @@ function PhoneNumberField({
           >
             {PHONE_COUNTRY_CODES.map((candidate) => (
               <option key={candidate.iso2} value={candidate.iso2}>
-                {candidate.flag} {candidate.dialCode} · {lang === "ar" ? candidate.nameAr : candidate.name}
+                {candidate.flag} {candidate.dialCode} ·{" "}
+                {lang === "ar" ? candidate.nameAr : candidate.name}
               </option>
             ))}
           </select>
@@ -238,7 +239,9 @@ function PhoneSignIn() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const country = useMemo(
-    () => PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY,
+    () =>
+      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) ||
+      DEFAULT_PHONE_COUNTRY,
     [countryIso],
   );
   const phone = normalizeInternationalPhone(country, localPhone);
@@ -309,7 +312,9 @@ function Register() {
   const [localPhone, setLocalPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const country = useMemo(
-    () => PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY,
+    () =>
+      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) ||
+      DEFAULT_PHONE_COUNTRY,
     [countryIso],
   );
   const phone = normalizeInternationalPhone(country, localPhone);
