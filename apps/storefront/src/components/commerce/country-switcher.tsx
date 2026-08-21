@@ -121,7 +121,6 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
     [collator, displayNames],
   );
 
-  const currentName = displayNames?.of(country.code) || country.name;
   const groupLabel = (id: string, fallback: string) => {
     if (id === "gulf") return copy.gulf;
     if (id === "mena") return copy.mena;
@@ -138,6 +137,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={copy.label}
+        data-garhy-market-trigger
         className={cn(
           "group inline-flex items-center rounded-full border border-hairline bg-background/95 font-semibold shadow-sm backdrop-blur transition-all hover:-translate-y-px hover:border-gold/45 hover:bg-surface hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/35",
           compact ? "h-9 gap-1.5 px-2" : "h-10 gap-2 px-3",
@@ -149,10 +149,12 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         >
           {country.flag}
         </span>
-        {!compact && <span className="max-w-28 truncate text-xs">{currentName}</span>}
-        <span className="inline-flex items-center gap-1 rounded-full bg-gold/10 px-1.5 py-0.5 text-[10px] font-extrabold text-gold">
-          <span>{country.symbol}</span>
-          <span className="hidden sm:inline">{country.currency}</span>
+        <span
+          data-garhy-market-value
+          className="inline-flex min-w-8 items-center justify-center rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-extrabold text-gold"
+          dir="ltr"
+        >
+          {country.symbol}
         </span>
         <ChevronDown
           className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
