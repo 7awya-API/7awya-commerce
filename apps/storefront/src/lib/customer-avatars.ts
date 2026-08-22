@@ -1,10 +1,5 @@
 export type CustomerAvatarId =
-  | "gt-orbit"
-  | "gt-nova"
-  | "gt-pulse"
-  | "gt-cyber"
-  | "gt-lumen"
-  | "hana-ai";
+  "gt-orbit" | "gt-nova" | "gt-pulse" | "gt-cyber" | "gt-lumen" | "hana-ai";
 
 export type CustomerAvatar = {
   id: CustomerAvatarId;
