@@ -93,15 +93,13 @@ function WalletPage() {
           <div>
             <div className="flex items-center gap-2 text-blue-100">
               <WalletCards className="h-4 w-4" aria-hidden />
-              <span className="text-[10px] font-black uppercase tracking-[0.16em]">
-                GT BALANCE
-              </span>
+              <span className="text-[10px] font-black uppercase tracking-[0.16em]">GT BALANCE</span>
             </div>
             <p className="mt-3 text-[11px] font-semibold text-blue-100/80">
               {arabic ? "الرصيد المتاح" : "Available balance"}
             </p>
             <p className="mt-1 font-display text-3xl font-black" dir="ltr" data-wallet-balance>
-              {loading ? "…" : formatted ?? "—"}
+              {loading ? "…" : (formatted ?? "—")}
             </p>
             <p className="mt-2 max-w-lg text-[11px] leading-5 text-blue-100/80">
               {enabled
@@ -169,7 +167,10 @@ function WalletPage() {
           </div>
 
           {message ? (
-            <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" role="status">
+            <p
+              className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+              role="status"
+            >
               {message}
             </p>
           ) : null}
