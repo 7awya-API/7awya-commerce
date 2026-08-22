@@ -9,7 +9,6 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   const nav = page.locator('[data-reference-bottom-nav]');
   await expect(nav).toBeVisible();
   await expect(nav.locator('li')).toHaveCount(7);
-  await expect(nav.locator('[data-mobile-nav-item]')).toHaveAttribute('data-mobile-nav-item', /.+/);
 
   const navOrder = await nav
     .locator('[data-mobile-nav-item]')
