@@ -1,7 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Plus, WalletCards } from "lucide-react";
 import { useEffect, useState } from "react";
-import { fetchGtBalance, formatMinorBalance, type GtBalanceSnapshot } from "@/lib/commerce/gt-balance";
+import {
+  fetchGtBalance,
+  formatMinorBalance,
+  type GtBalanceSnapshot,
+} from "@/lib/commerce/gt-balance";
 import { useLanguage } from "@/hooks/use-language";
 
 const INITIAL: GtBalanceSnapshot = {
