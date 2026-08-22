@@ -1,0 +1,154 @@
+/*
+ * GARHY Night surface contract.
+ *
+ * The reference mobile storefront predates the tokenized appearance system and
+ * intentionally keeps a few light-mode utility classes for Day/Sunset. This
+ * layer is scoped to Night only so those reference surfaces inherit the same
+ * semantic background, card, border and text tokens as the rest of the app.
+ */
+html[data-gt-appearance="night"] [data-reference-mobile-home],
+html[data-gt-appearance="night"] [data-reference-mobile-categories] {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-mobile-home] > section,
+html[data-gt-appearance="night"] [data-reference-commerce-rail],
+html[data-gt-appearance="night"] [data-reference-mobile-categories] > div:first-child,
+html[data-gt-appearance="night"] [data-reference-mobile-categories] > section {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--card-foreground) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-mobile-home] [data-arrowless-card] {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--card-foreground) !important;
+}
+
+html[data-gt-appearance="night"]
+  [data-reference-mobile-home]
+  > section:nth-of-type(2)
+  a
+  > span:first-child {
+  background: linear-gradient(145deg, var(--surface-elevated), var(--surface)) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-mobile-home] [class*="bg-[#f3f4f6]"],
+html[data-gt-appearance="night"] [data-reference-mobile-home] [class*="bg-[#f8fafc]"] {
+  background-color: var(--background) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-product-card] {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--card-foreground) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-product-card] > div:first-child {
+  background: var(--surface) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-product-card] button {
+  background-color: color-mix(in oklab, var(--card) 94%, transparent) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-product-card] [class*="bg-blue-50"],
+html[data-gt-appearance="night"] [data-reference-product-card] [class*="bg-[#edf3ff]"],
+html[data-gt-appearance="night"] [data-reference-product-card] [class*="bg-[#eef9ff]"] {
+  background-color: var(--brand-soft) !important;
+  color: var(--brand) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-mobile-categories] > div:first-child > div {
+  background: linear-gradient(135deg, #101b34 0%, #132749 58%, #101827 100%) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-gt-appearance="night"]
+  [data-reference-mobile-categories]
+  > div:first-child
+  > div
+  > span {
+  background-color: var(--surface-elevated) !important;
+}
+
+html[data-gt-appearance="night"]
+  [data-reference-mobile-categories]
+  > section
+  > div:nth-of-type(2)
+  a
+  > span:first-child {
+  background: linear-gradient(145deg, var(--surface-elevated), var(--surface)) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-gt-appearance="night"]
+  [data-reference-mobile-categories]
+  > section
+  > div:last-child
+  a[data-arrowless-card] {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+html[data-gt-appearance="night"]
+  [data-reference-mobile-categories]
+  > section
+  > div:last-child
+  a[data-arrowless-card]
+  > span:first-child {
+  background-color: var(--card) !important;
+  color: var(--brand) !important;
+}
+
+html[data-gt-appearance="night"]
+  :is(
+    [data-reference-mobile-home],
+    [data-reference-mobile-categories],
+    [data-reference-product-card]
+  )
+  :is(
+    [class*="text-neutral-950"],
+    [class*="text-neutral-800"],
+    [class*="text-neutral-750"],
+    [class*="text-neutral-700"]
+  ) {
+  color: var(--foreground) !important;
+}
+
+html[data-gt-appearance="night"]
+  :is(
+    [data-reference-mobile-home],
+    [data-reference-mobile-categories],
+    [data-reference-product-card]
+  )
+  :is(
+    [class*="text-neutral-600"],
+    [class*="text-neutral-500"],
+    [class*="text-neutral-400"],
+    [class*="text-neutral-300"]
+  ) {
+  color: var(--muted-foreground) !important;
+}
+
+html[data-gt-appearance="night"] [data-global-smart-search-trigger] {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--card-foreground) !important;
+}
+
+html[data-gt-appearance="night"] [data-appearance-toggle] {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--card-foreground) !important;
+}
+
+html[data-gt-appearance="night"] [data-brand-side-card] {
+  background-color: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--card-foreground) !important;
+}
