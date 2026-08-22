@@ -96,16 +96,17 @@ export function Hero() {
               }
               className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
             >
-              <span className="absolute inset-5 rounded-full border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
+              <span className="absolute inset-5 rounded-[32px] border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
               <img
-                src="/assets/gt-hero-emblem.webp"
+                src="/assets/garhy-primary-brand.webp"
                 alt=""
-                width={768}
-                height={768}
+                width={256}
+                height={256}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className="relative z-10 h-[230px] w-[230px] rounded-full object-cover shadow-[0_22px_60px_-28px_rgba(0,0,0,.8)]"
+                data-primary-brand-image
+                className="relative z-10 h-[230px] w-[230px] rounded-[28px] object-contain shadow-[0_22px_60px_-28px_rgba(0,0,0,.8)]"
               />
             </motion.div>
           </div>
@@ -115,12 +116,13 @@ export function Hero() {
           <Link
             to="/catalog"
             data-arrowless-card
-            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-blue-100 bg-[linear-gradient(145deg,#f8fbff,#e7f1ff)] p-5 shadow-[0_18px_45px_-38px_rgba(23,105,224,.8)]"
+            data-brand-side-card
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(23,105,224,.8)]"
           >
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#1769e0] text-white shadow-sm">
               <Grid3X3 className="h-5 w-5" aria-hidden />
             </span>
-            <strong className="mt-5 block text-xl font-black text-neutral-950">
+            <strong className="mt-5 block text-xl font-black text-card-foreground">
               {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
             </strong>
             <span className="mt-2 flex items-center text-xs font-bold text-[#1769e0]">
@@ -131,12 +133,13 @@ export function Hero() {
           <Link
             to="/auth"
             data-arrowless-card
-            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-pink-100 bg-[linear-gradient(145deg,#fffafd,#fff0f7)] p-5 shadow-[0_18px_45px_-38px_rgba(209,63,133,.55)]"
+            data-brand-side-card
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(209,63,133,.55)]"
           >
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#d13f85] text-white shadow-sm">
               <Store className="h-5 w-5" aria-hidden />
             </span>
-            <strong className="mt-5 block text-xl font-black text-neutral-950">
+            <strong className="mt-5 block text-xl font-black text-card-foreground">
               {arabic ? "حسابك وطلباتك" : "Your account and orders"}
             </strong>
             <span className="mt-2 flex items-center text-xs font-bold text-[#d13f85]">
