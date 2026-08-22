@@ -250,7 +250,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
       <AnimatePresence>
         {open ? (
           <motion.div
-            data-garhy-market-selector
+            data-garhy-market-selector-desktop
             data-market-count={COUNTRIES.length}
             initial={{ opacity: 0, y: 10, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
