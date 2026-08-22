@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana AI floating control supports long-press drag and persists its safe viewport position', async ({
+test('Hana AI desktop floating control supports long-press drag and persists its safe viewport position', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/');
 
   const bot = page.locator('[data-gt-bot-float]');
@@ -19,7 +19,7 @@ test('Hana AI floating control supports long-press drag and persists its safe vi
   await page.mouse.down();
   await page.waitForTimeout(450);
   await expect(bot).toHaveAttribute('data-gt-bot-dragging', 'true');
-  await page.mouse.move(82, 238, { steps: 6 });
+  await page.mouse.move(170, 260, { steps: 6 });
   await page.mouse.up();
   await expect(bot).toHaveAttribute('data-gt-bot-dragging', 'false');
 
@@ -30,8 +30,8 @@ test('Hana AI floating control supports long-press drag and persists its safe vi
   expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(40);
   expect(after.x).toBeGreaterThanOrEqual(7);
   expect(after.y).toBeGreaterThanOrEqual(7);
-  expect(after.x + after.width).toBeLessThanOrEqual(383);
-  expect(after.y + after.height).toBeLessThanOrEqual(837);
+  expect(after.x + after.width).toBeLessThanOrEqual(1017);
+  expect(after.y + after.height).toBeLessThanOrEqual(893);
   await expect(page.getByRole('dialog', { name: 'GT BOT' })).toHaveCount(0);
 
   const stored = await page.evaluate(() => {
@@ -59,6 +59,6 @@ test('Hana AI floating control supports long-press drag and persists its safe vi
   if (!dialogBox) throw new Error('GT BOT dialog has no bounding box');
   expect(dialogBox.x).toBeGreaterThanOrEqual(11);
   expect(dialogBox.y).toBeGreaterThanOrEqual(11);
-  expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(379);
-  expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(833);
+  expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(1013);
+  expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(889);
 });
