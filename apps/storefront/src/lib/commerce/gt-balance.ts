@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { isGtBalanceMarketCurrency } from "@/lib/commerce/gt-balance-policy";
 
 export type GtBalanceSnapshot = {
@@ -22,8 +22,13 @@ const API_BASE = (import.meta.env.VITE_GT_BALANCE_API_URL as string | undefined)
 );
 
 async function accessToken() {
-  const { data } = await supabase.auth.getSession();
-  return data.session?.access_token ?? null;
+  if (!isSupabaseConfigured()) return null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function unavailable(): GtBalanceSnapshot {
