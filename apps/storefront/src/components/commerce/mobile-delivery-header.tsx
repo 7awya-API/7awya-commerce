@@ -1,7 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, LocateFixed, MapPin, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { LanguageToggle } from "@/components/common/language-toggle";
 import { RotatingSearchHint } from "@/components/common/rotating-search-hint";
+import { CountrySwitcher } from "@/components/commerce/country-switcher";
+import { GtBalanceChip } from "@/components/commerce/gt-balance-chip";
 import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -58,33 +61,38 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
 
   return (
     <>
-      <div className="bg-white px-3 pb-2 pt-2 md:hidden" data-reference-mobile-header>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mb-2 flex min-h-8 items-center gap-1.5 text-start text-neutral-900"
-          aria-label={arabic ? "اختر موقع التوصيل" : "Choose delivery location"}
-        >
-          <MapPin className="h-4 w-4 fill-neutral-900 text-neutral-900" aria-hidden />
-          <span className="min-w-0">
-            <strong className="flex items-center gap-0.5 text-[11px] font-black leading-3">
-              {label}
-              <ChevronDown className="h-3 w-3" aria-hidden />
-            </strong>
-            <span className="block max-w-[220px] truncate text-[9px] text-neutral-500">
-              {country.nameAr}
-            </span>
-          </span>
-        </button>
+      <div
+        className="bg-white/96 px-3 pb-2 pt-2 shadow-[0_8px_24px_-22px_rgba(15,23,42,.55)] backdrop-blur-xl md:hidden"
+        data-reference-mobile-header
+        data-global-commerce-header
+      >
+        <div className="mb-2 flex min-w-0 items-center gap-1.5">
+          <CountrySwitcher compact />
+          <LanguageToggle compact />
+          <GtBalanceChip compact />
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="ms-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-800 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            aria-label={arabic ? "اختر موقع التوصيل" : "Choose delivery location"}
+            title={`${label} · ${arabic ? country.nameAr : country.name}`}
+          >
+            <MapPin className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
 
         <button
           type="button"
           onClick={onSearch}
-          className="flex h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-start shadow-[0_6px_18px_-16px_rgba(23,105,224,.65)] transition-colors active:border-blue-200"
-          aria-label={arabic ? "فتح البحث" : "Open search"}
+          className="flex h-11 w-full items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-start shadow-[0_8px_22px_-18px_rgba(23,105,224,.72)] transition-[border-color,box-shadow,transform] active:scale-[.995] active:border-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/25"
+          aria-label={arabic ? "فتح البحث الذكي" : "Open smart search"}
+          data-global-smart-search-trigger
         >
           <Search className="h-4 w-4 shrink-0 text-neutral-700" aria-hidden />
           <RotatingSearchHint className="min-w-0 flex-1 text-[12px]" />
+          <span className="rounded-full bg-blue-50 px-2 py-1 text-[8px] font-black text-[#1769e0]">
+            {arabic ? "بحث ذكي" : "SMART"}
+          </span>
         </button>
       </div>
 
@@ -153,7 +161,9 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 fill-neutral-950" />
                   <div>
                     <strong className="block text-sm font-black">{label}</strong>
-                    <span className="text-[10px] text-neutral-500">{country.nameAr}</span>
+                    <span className="text-[10px] text-neutral-500">
+                      {arabic ? country.nameAr : country.name}
+                    </span>
                   </div>
                 </div>
                 <button
