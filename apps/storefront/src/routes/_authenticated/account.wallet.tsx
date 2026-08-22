@@ -249,7 +249,10 @@ function WalletPage() {
           ) : null}
         </div>
 
-        <div className="rounded-3xl border border-hairline bg-card p-5 sm:p-6" data-wallet-withdrawal>
+        <div
+          className="rounded-3xl border border-hairline bg-card p-5 sm:p-6"
+          data-wallet-withdrawal
+        >
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[#1769e0]">
