@@ -89,7 +89,12 @@ export function SiteHeader() {
             </Link>
 
             <Link to="/account/notifications" className="hidden xl:inline-flex">
-              <Button variant="ghost" size="icon" aria-label="Notifications" className="rounded-full">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Notifications"
+                className="rounded-full"
+              >
                 <Bell className="h-4 w-4" />
               </Button>
             </Link>
