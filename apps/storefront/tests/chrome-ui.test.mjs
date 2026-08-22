@@ -52,7 +52,11 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
-  assert.match(bottomNav, /grid-cols-5/);
+  assert.match(bottomNav, /grid-cols-6/);
+  assert.match(bottomNav, /data-hana-nav-trigger/);
+  assert.match(bottomNav, /\/assets\/hana-ai-nav\.svg/);
+  assert.match(bottomNav, /المساعدة الذكية Hana AI/);
+  assert.match(bottomNav, /document\.querySelector<HTMLButtonElement>\("\[data-gt-bot-float\] > button"\)/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
 
@@ -125,12 +129,13 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
 
-test("Hana owns the single floating support entry point and embeds Oman WhatsApp", async () => {
-  const [gtBot, rootRoute, footer, logo] = await Promise.all([
+test("Hana owns the integrated mobile navigation and secure GT BOT support entry points", async () => {
+  const [gtBot, rootRoute, footer, logo, brandCss] = await Promise.all([
     source("components/common/gt-bot-float.tsx"),
     source("routes/__root.tsx"),
     source("components/layout/site-footer.tsx"),
     source("components/common/logo.tsx"),
+    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
   ]);
 
   assert.match(gtBot, /data-gt-bot-float/);
@@ -145,6 +150,11 @@ test("Hana owns the single floating support entry point and embeds Oman WhatsApp
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
+
+  assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
+  assert.match(brandCss, /\[data-hana-nav-portrait\]/);
+  assert.match(brandCss, /@media \(max-width: 767px\)/);
+  assert.match(brandCss, /pointer-events: none !important/);
 
   assert.match(rootRoute, /<GTBotFloat \/>/);
   assert.doesNotMatch(rootRoute, /WhatsAppFloat/);
