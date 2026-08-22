@@ -1,6 +1,6 @@
 import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { resolveCustomerAvatar, type CustomerAvatarId } from "@/lib/customer-avatars";
 
 export function CustomerAvatar({
@@ -20,22 +20,39 @@ export function CustomerAvatar({
       return;
     }
 
-    let active = true;
-    void supabase.auth.getUser().then(({ data }) => {
-      if (!active) return;
-      const candidate = resolveCustomerAvatar(data.user?.user_metadata?.gt_avatar_id);
-      setResolvedId(candidate?.id ?? null);
-    });
+    if (!isSupabaseConfigured()) {
+      setResolvedId(null);
+      return;
+    }
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      const candidate = resolveCustomerAvatar(session?.user.user_metadata?.gt_avatar_id);
-      setResolvedId(candidate?.id ?? null);
-    });
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+
+    void supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (!active) return;
+        const candidate = resolveCustomerAvatar(data.user?.user_metadata?.gt_avatar_id);
+        setResolvedId(candidate?.id ?? null);
+      })
+      .catch(() => {
+        if (active) setResolvedId(null);
+      });
+
+    try {
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!active) return;
+        const candidate = resolveCustomerAvatar(session?.user.user_metadata?.gt_avatar_id);
+        setResolvedId(candidate?.id ?? null);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    } catch {
+      setResolvedId(null);
+    }
 
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, [avatarId]);
 
