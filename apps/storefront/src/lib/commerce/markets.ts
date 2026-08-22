@@ -1,7 +1,7 @@
 export type MarketGroupId = "gulf" | "mena" | "global";
 
-// The storefront UI remains Arabic/English while each market keeps a native
-// Intl locale for currency/number formatting.
+// The union intentionally preserves every locale already supported by i18n and
+// market-experience, even when a locale is not currently a selectable market.
 export type MarketLocale =
   | "ar-SA"
   | "ar-AE"
@@ -13,7 +13,14 @@ export type MarketLocale =
   | "ar-MA"
   | "ar-DZ"
   | "ar-TN"
-  | "en-GB";
+  | "ar-JO"
+  | "de-DE"
+  | "fr-FR"
+  | "it-IT"
+  | "en-GB"
+  | "zh-CN"
+  | "ja-JP"
+  | "ms-MY";
 
 export type Country = {
   code: string;
