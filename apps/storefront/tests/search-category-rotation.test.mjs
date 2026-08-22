@@ -6,7 +6,7 @@ import test from "node:test";
 const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
-test("search bar keeps the prefix fixed and rotates every marketplace category each second", async () => {
+test("search bar keeps the prefix fixed and types every real marketplace category", async () => {
   const [hint, mobileHeader, siteHeader, experience] = await Promise.all([
     source("components/common/rotating-search-hint.tsx"),
     source("components/commerce/mobile-delivery-header.tsx"),
@@ -14,13 +14,29 @@ test("search bar keeps the prefix fixed and rotates every marketplace category e
     source("lib/commerce/market-experience.ts"),
   ]);
 
-  assert.match(hint, /const ROTATION_INTERVAL_MS = 1000/);
+  assert.match(hint, /const TYPE_INTERVAL_MS = 72/);
+  assert.match(hint, /const DELETE_INTERVAL_MS = 36/);
+  assert.match(hint, /const HOLD_INTERVAL_MS = 1250/);
+  assert.match(hint, /const NEXT_CATEGORY_GAP_MS = 180/);
   assert.match(hint, /MARKET_CATEGORY_KEYS\.map\(\(key\) => copy\.universe\.labels\[key\]\)/);
+  assert.match(hint, /Array\.from\(activeCategory\)/);
+  assert.match(hint, /data-search-animation="typewriter"/);
   assert.match(hint, /data-search-category-count=\{MARKET_CATEGORY_KEYS\.length\}/);
-  assert.match(hint, /data-search-rotation-ms=\{ROTATION_INTERVAL_MS\}/);
+  assert.match(hint, /data-search-type-ms=\{TYPE_INTERVAL_MS\}/);
+  assert.match(hint, /data-search-delete-ms=\{DELETE_INTERVAL_MS\}/);
+  assert.match(hint, /data-search-hold-ms=\{HOLD_INTERVAL_MS\}/);
+  assert.match(hint, /data-search-phase=\{phase\}/);
+  assert.match(hint, /data-search-prefix/);
+  assert.match(hint, /data-search-typed-category/);
+  assert.match(hint, /data-search-typewriter-caret/);
   assert.match(hint, /\{copy\.searchPrefix\}/);
+  assert.match(hint, /items-center/);
+  assert.match(hint, /text-\[#1769e0\]/);
+  assert.doesNotMatch(hint, /ROTATION_INTERVAL_MS/);
+  assert.doesNotMatch(hint, /element\.animate/);
+  assert.doesNotMatch(hint, /translateY/);
+  assert.doesNotMatch(hint, /blur\(2px\)/);
   assert.doesNotMatch(hint, /copy\.searchTerms/);
-  assert.doesNotMatch(hint, /2200/);
 
   assert.match(mobileHeader, /<RotatingSearchHint className="min-w-0 flex-1 text-\[12px\]" \/>/);
   assert.match(siteHeader, /<RotatingSearchHint className="ms-3 min-w-0 flex-1" \/>/);
@@ -31,7 +47,7 @@ test("search bar keeps the prefix fixed and rotates every marketplace category e
   const keyBlock = experience.match(
     /export const MARKET_CATEGORY_KEYS: MarketCategoryKey\[\] = \[([\s\S]*?)\];/,
   );
-  assert.ok(keyBlock, "MARKET_CATEGORY_KEYS must remain the canonical category rotation source");
+  assert.ok(keyBlock, "MARKET_CATEGORY_KEYS must remain the canonical typewriter source");
   const keys = [...keyBlock[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(keys.length, 28, "all 28 canonical marketplace categories must rotate");
+  assert.equal(keys.length, 28, "all 28 canonical marketplace categories must be typed");
 });
