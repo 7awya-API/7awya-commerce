@@ -2,295 +2,52 @@ name: JavaScript and TypeScript quality
 
 on:
   push:
-    branches:
-      - fix/market-selector-20260822
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: javascript-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  garhy-brand-night-maintenance:
+  javascript:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Check out exact PR branch
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: fix/market-selector-20260822
-          fetch-depth: 0
-      - name: Detect one-shot trigger
-        id: guard
-        shell: bash
-        run: |
-          if [ -f .github/.garhy-brand-maintenance-trigger ]; then
-            echo 'run=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'run=false' >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.guard.outputs.run == 'true'
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: package-lock.json
       - name: Install locked dependencies
-        if: steps.guard.outputs.run == 'true'
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Migrate brand image and complete Night surfaces
-        if: steps.guard.outputs.run == 'true'
+      - name: Lint JavaScript
+        run: npm run lint:js
+      - name: Check formatting
         shell: bash
         run: |
           set -euo pipefail
-          test -s apps/storefront/public/assets/garhy-primary-brand.webp
-          python - <<'PY'
-          from pathlib import Path
-
-          def replace_required(path: str, replacements: list[tuple[str, str]]) -> None:
-              file = Path(path)
-              text = file.read_text()
-              for old, new in replacements:
-                  if old not in text:
-                      raise SystemExit(f'Expected contract not found in {path}: {old}')
-                  text = text.replace(old, new)
-              file.write_text(text)
-
-          old_assets = (
-              'app-cover.webp',
-              'garhy-tech-logo.webp',
-              'gt-developer-mark.webp',
-              'gt-hero-emblem.webp',
-              'og-garhy-tech.jpg',
-          )
-          for file in Path('.').rglob('*'):
-              if not file.is_file() or '.git' in file.parts or 'node_modules' in file.parts:
-                  continue
-              try:
-                  text = file.read_text()
-              except (UnicodeDecodeError, OSError):
-                  continue
-              updated = text
-              for old in old_assets:
-                  updated = updated.replace(f'/assets/{old}', '/assets/garhy-primary-brand.webp')
-              if updated != text:
-                  file.write_text(updated)
-
-          replace_required(
-              'apps/storefront/src/components/common/logo.tsx',
-              [
-                  ('alt="GT Developer"', 'alt="GARHY TECH"'),
-                  ('className="h-11 w-11 shrink-0 rounded-full object-cover shadow-', 'data-primary-brand-image\n        className="h-11 w-11 shrink-0 rounded-xl object-contain shadow-'),
-              ],
-          )
-          replace_required(
-              'apps/storefront/src/components/home/hero.tsx',
-              [
-                  ('decoding="async"\n                className="relative z-10 h-[230px] w-[230px] rounded-full object-cover shadow-', 'decoding="async"\n                data-primary-brand-image\n                className="relative z-10 h-[230px] w-[230px] rounded-[28px] object-contain shadow-'),
-                  ('className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-blue-100 bg-[linear-gradient(145deg,#f8fbff,#e7f1ff)] p-5 shadow-', 'className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-'),
-                  ('className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-pink-100 bg-[linear-gradient(145deg,#fffafd,#fff0f7)] p-5 shadow-', 'className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-'),
-                  ('text-xl font-black text-neutral-950', 'text-xl font-black text-card-foreground'),
-              ],
-          )
-          replace_required(
-              'apps/storefront/src/components/layout/site-header.tsx',
-              [
-                  ('border border-blue-100 bg-white px-4 text-start text-sm', 'border border-border bg-card px-4 text-start text-sm text-card-foreground'),
-                  ('h-4 w-4 shrink-0 text-neutral-700', 'h-4 w-4 shrink-0 text-muted-foreground'),
-              ],
-          )
-          replace_required(
-              'apps/storefront/src/components/home/mobile-reference-home.tsx',
-              [
-                  ('bg-[#f3f4f6] pb-3 md:hidden', 'bg-background pb-3 text-foreground md:hidden'),
-                  ('bg-white px-3 pb-3 pt-2', 'bg-card px-3 pb-3 pt-2 text-card-foreground'),
-                  ('border-y border-neutral-100 bg-white py-3', 'border-y border-border bg-card py-3'),
-                  ('text-[14px] font-black text-neutral-950', 'text-[14px] font-black text-card-foreground'),
-                  ('text-[8px] font-bold leading-3 text-neutral-750', 'text-[8px] font-bold leading-3 text-muted-foreground'),
-                  ('bg-[#f3f4f6] px-3 py-3', 'bg-background px-3 py-3'),
-                  ('border border-white bg-white p-3', 'border border-border bg-card p-3'),
-                  ('text-[11px] font-black text-neutral-950', 'text-[11px] font-black text-card-foreground'),
-                  ('text-[8px] font-medium leading-4 text-neutral-600', 'text-[8px] font-medium leading-4 text-muted-foreground'),
-                  ('h-2 bg-[#f3f4f6]', 'h-2 bg-background'),
-                  ('section className="bg-white px-3 pb-3 pt-1"', 'section className="bg-card px-3 pb-3 pt-1"'),
-                  ('border border-neutral-100 bg-[#f8fafc]', 'border border-border bg-surface'),
-              ],
-          )
-          replace_required(
-              'apps/storefront/src/components/commerce/mobile-reference-rail.tsx',
-              [
-                  ('section className="bg-white py-3"', 'section className="bg-card py-3"'),
-                  ('text-[15px] font-black text-neutral-950', 'text-[15px] font-black text-card-foreground'),
-                  ('text-[9px] font-semibold text-neutral-400', 'text-[9px] font-semibold text-muted-foreground'),
-              ],
-          )
-          replace_required(
-              'apps/storefront/src/components/commerce/mobile-reference-product-card.tsx',
-              [
-                  ('border border-neutral-200/80 bg-white text-neutral-950', 'border border-border bg-card text-card-foreground'),
-                  ('relative overflow-hidden bg-[linear-gradient(145deg,#fbfdff,#f2f7ff)]', 'relative overflow-hidden bg-surface'),
-                  ('border border-white/70 bg-white/95 shadow-sm backdrop-blur', 'border border-border bg-card/95 shadow-sm backdrop-blur'),
-                  ('wished ? "text-[#e94284]" : "text-neutral-700"', 'wished ? "text-[#e94284]" : "text-muted-foreground"'),
-                  ('border-neutral-200 bg-white text-neutral-950', 'border-border bg-card text-card-foreground'),
-                  ('text-[10px] font-semibold leading-4 text-neutral-800', 'text-[10px] font-semibold leading-4 text-card-foreground'),
-                  ('text-[8px] text-neutral-400 line-through', 'text-[8px] text-muted-foreground line-through'),
-                  ('text-[8px] text-neutral-500', 'text-[8px] text-muted-foreground'),
-                  ('font-bold text-neutral-700', 'font-bold text-card-foreground'),
-                  ('rounded-full bg-blue-50 px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]', 'rounded-full bg-brand-soft px-1.5 py-0.5 text-[8px] font-extrabold text-brand'),
-                  ('rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]', 'rounded-full bg-brand-soft px-1.5 py-0.5 text-[8px] font-extrabold text-brand'),
-                  ('rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]', 'rounded-full bg-cyan-accent/15 px-1.5 py-0.5 text-[8px] font-extrabold text-cyan-accent'),
-              ],
-          )
-          replace_required(
-              'apps/storefront/src/components/commerce/mobile-reference-categories.tsx',
-              [
-                  ('accent: "from-blue-50 to-cyan-50"', 'accent: "from-blue-50 to-cyan-50 dark:from-blue-950/55 dark:to-cyan-950/35"'),
-                  ('accent: "from-pink-50 to-rose-50"', 'accent: "from-pink-50 to-rose-50 dark:from-pink-950/45 dark:to-rose-950/35"'),
-                  ('accent: "from-violet-50 to-fuchsia-50"', 'accent: "from-violet-50 to-fuchsia-50 dark:from-violet-950/50 dark:to-fuchsia-950/30"'),
-                  ('accent: "from-emerald-50 to-cyan-50"', 'accent: "from-emerald-50 to-cyan-50 dark:from-emerald-950/45 dark:to-cyan-950/30"'),
-                  ('accent: "from-amber-50 to-orange-50"', 'accent: "from-amber-50 to-orange-50 dark:from-amber-950/45 dark:to-orange-950/30"'),
-                  ('bg-[#f3f6fa] pb-24 md:hidden', 'bg-background pb-24 text-foreground md:hidden'),
-                  ('border-b border-blue-100 bg-white px-3 pb-3 pt-2', 'border-b border-border bg-card px-3 pb-3 pt-2'),
-                  ('bg-[linear-gradient(135deg,#fbfdff_0%,#eef5ff_58%,#ffffff_100%)]', 'bg-[linear-gradient(135deg,#fbfdff_0%,#eef5ff_58%,#ffffff_100%)] dark:bg-[linear-gradient(135deg,#101b34_0%,#132749_58%,#101827_100%)]'),
-                  ('rounded-full bg-white px-2.5', 'rounded-full bg-card px-2.5'),
-                  ('text-[20px] font-black leading-7 text-neutral-950', 'text-[20px] font-black leading-7 text-card-foreground'),
-                  ('text-[10px] font-medium leading-5 text-neutral-600', 'text-[10px] font-medium leading-5 text-muted-foreground'),
-                  ('border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5', 'border-b-[7px] border-background bg-card px-3 py-3.5'),
-                  ('text-[15px] font-black text-neutral-950', 'text-[15px] font-black text-card-foreground'),
-                  ('text-[9px] font-semibold text-neutral-600', 'text-[9px] font-semibold text-muted-foreground'),
-                  ('border border-white/90 bg-white/65', 'border border-border/80 bg-card/75'),
-                  ('text-center text-[9px] font-bold leading-3 text-neutral-800', 'text-center text-[9px] font-bold leading-3 text-card-foreground'),
-                  ('border border-neutral-200 bg-[#fafbfc]', 'border border-border bg-surface'),
-                  ('active:bg-blue-50', 'active:bg-brand-soft'),
-                  ('rounded-lg bg-white text-[#1769e0]', 'rounded-lg bg-card text-brand'),
-                  ('text-[9px] font-bold leading-3 text-neutral-700', 'text-[9px] font-bold leading-3 text-card-foreground'),
-              ],
-          )
-
-          Path('tests/storefront-e2e/night-brand-regression.spec.ts').write_text(r'''import { expect, test, type Locator, type Page } from '@playwright/test';
-
-const OLD_BRAND_ASSETS = [
-  'app-cover.webp',
-  'garhy-tech-logo.webp',
-  'gt-developer-mark.webp',
-  'gt-hero-emblem.webp',
-  'og-garhy-tech.jpg',
-] as const;
-
-async function selectStoredMarket(page: Page) {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('rwgh.country.v1', JSON.stringify('SA'));
-  });
-}
-
-async function switchToNight(page: Page) {
-  const toggle = page.locator('[data-appearance-toggle]:visible').first();
-  await expect(toggle).toBeVisible();
-  await toggle.click();
-  await toggle.click();
-  await expect.poll(() => page.locator('html').getAttribute('data-gt-appearance')).toBe('night');
-  await expect(page.locator('html')).toHaveClass(/dark/);
-}
-
-async function expectDarkSurface(locator: Locator) {
-  const color = await locator.evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(color).not.toBe('rgb(255, 255, 255)');
-  expect(color).not.toBe('rgba(255, 255, 255, 1)');
-}
-
-test('Night mode keeps the mobile marketplace structurally dark and readable', async ({ page }) => {
-  await selectStoredMarket(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await switchToNight(page);
-
-  const home = page.locator('[data-reference-mobile-home]');
-  await expect(home).toBeVisible();
-  await expectDarkSurface(home);
-
-  const visibleSections = home.locator('section:visible');
-  const count = await visibleSections.count();
-  expect(count).toBeGreaterThanOrEqual(3);
-  for (let index = 0; index < Math.min(count, 6); index += 1) {
-    await expectDarkSurface(visibleSections.nth(index));
-  }
-
-  const categoryTitle = home.getByRole('heading', { name: /تسوق حسب القسم|Shop by category/ });
-  await expect(categoryTitle).toBeVisible();
-  const textColor = await categoryTitle.evaluate((element) => getComputedStyle(element).color);
-  expect(textColor).not.toBe('rgb(23, 23, 23)');
-
-  await page.screenshot({ path: 'storefront-test-results/night-brand-390.png', fullPage: true });
-});
-
-test('the compressed GARHY emblem is the only general storefront brand image', async ({ page }) => {
-  await selectStoredMarket(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await switchToNight(page);
-
-  const brandImages = page.locator('img[data-primary-brand-image]:visible');
-  await expect(brandImages).toHaveCount(2);
-  for (let index = 0; index < 2; index += 1) {
-    await expect(brandImages.nth(index)).toHaveAttribute('src', '/assets/garhy-primary-brand.webp');
-    const dimensions = await brandImages.nth(index).evaluate((image) => {
-      const element = image as HTMLImageElement;
-      return { naturalWidth: element.naturalWidth, naturalHeight: element.naturalHeight };
-    });
-    expect(dimensions.naturalWidth).toBeGreaterThan(0);
-    expect(dimensions.naturalHeight).toBeGreaterThan(0);
-  }
-
-  const allSources = await page.locator('img').evaluateAll((images) =>
-    images.map((image) => (image as HTMLImageElement).getAttribute('src') || ''),
-  );
-  for (const oldAsset of OLD_BRAND_ASSETS) {
-    expect(allSources.some((source) => source.includes(oldAsset))).toBe(false);
-  }
-
-  await page.screenshot({ path: 'storefront-test-results/night-brand-desktop-1440.png', fullPage: true });
-});
-''')
-          PY
-
-          git rm -f \
-            apps/storefront/public/assets/app-cover.webp \
-            apps/storefront/public/assets/garhy-tech-logo.webp \
-            apps/storefront/public/assets/gt-developer-mark.webp \
-            apps/storefront/public/assets/gt-hero-emblem.webp \
-            apps/storefront/public/assets/og-garhy-tech.jpg \
-            .github/.garhy-brand-maintenance-trigger
-
-          if git grep -nE 'app-cover\.webp|garhy-tech-logo\.webp|gt-developer-mark\.webp|gt-hero-emblem\.webp|og-garhy-tech\.jpg' -- ':!tests/storefront-e2e/night-brand-regression.spec.ts'; then
-            echo 'Old GARHY brand asset reference remains.' >&2
-            exit 1
+          if npm run format:check; then
+            exit 0
           fi
 
-          npx prettier --write \
-            apps/storefront/src/components/common/logo.tsx \
-            apps/storefront/src/components/home/hero.tsx \
-            apps/storefront/src/components/layout/site-header.tsx \
-            apps/storefront/src/components/home/mobile-reference-home.tsx \
-            apps/storefront/src/components/commerce/mobile-reference-rail.tsx \
-            apps/storefront/src/components/commerce/mobile-reference-product-card.tsx \
-            apps/storefront/src/components/commerce/mobile-reference-categories.tsx \
-            tests/storefront-e2e/night-brand-regression.spec.ts
-          git diff --check
-      - name: Verify source contracts
-        if: steps.guard.outputs.run == 'true'
-        run: |
-          set -euo pipefail
-          npm run lint:js
-          npm run typecheck
-          cd apps/storefront
-          corepack enable
-          pnpm install --frozen-lockfile
-          pnpm run typecheck
-      - name: Commit migration to PR branch
-        if: steps.guard.outputs.run == 'true'
-        run: |
-          set -euo pipefail
-          git config user.name 'GARHY TECH CI'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -m 'feat(storefront): unify primary brand image and finish Night mode'
-          git push origin HEAD:fix/market-selector-20260822
+          echo 'Prettier check failed. Printing the exact canonical diff:' >&2
+          npm run format
+          git --no-pager diff -- \
+            'scripts/**/*.mjs' \
+            'services/**/*.mjs' \
+            'tests/**/*.ts' \
+            playwright.config.ts \
+            playwright.storefront.config.ts \
+            eslint.config.cjs
+          exit 1
+      - name: Run TypeScript checks
+        run: npm run typecheck
+      - name: Block high-severity runtime dependency findings
+        run: npm audit --omit=dev --audit-level=high
+      - name: Block critical development-tool findings
+        run: npm audit --include=dev --audit-level=critical
