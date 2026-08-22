@@ -8,21 +8,30 @@ const read = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8"
 
 const supportedMarkets = ["SA", "AE", "EG", "KW", "QA", "OM", "BH"];
 
-test("market selector exposes only the seven approved GCC and Egypt markets", async () => {
+test("market selector exposes all seven approved GCC and Egypt markets in a portal-backed mobile sheet", async () => {
   const [markets, selector] = await Promise.all([
     read("lib/commerce/markets.ts"),
     read("components/commerce/country-switcher.tsx"),
   ]);
 
   const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
-  assert.deepEqual(marketCodes, supportedMarkets, "commerce market order must match the approved mobile selector");
+  assert.deepEqual(
+    marketCodes,
+    supportedMarkets,
+    "commerce market order must match the approved mobile selector",
+  );
   assert.equal(new Set(marketCodes).size, supportedMarkets.length, "market codes must be unique");
 
   assert.match(selector, /COUNTRIES\.map\(\(candidate\) =>/);
   assert.match(selector, /data-market-count=\{COUNTRIES\.length\}/);
   assert.match(selector, /data-garhy-market-list/);
-  assert.match(selector, /fixed inset-x-0 bottom-0 z-\[100\]/);
+  assert.match(selector, /data-market-layout=\{mobile \? "mobile-grid" : "desktop-list"\}/);
+  assert.match(selector, /createPortal\(/);
+  assert.match(selector, /data-garhy-market-mobile-shell/);
+  assert.match(selector, /fixed inset-0 z-\[250\]/);
+  assert.match(selector, /grid-cols-2/);
   assert.match(selector, /document\.body\.style\.overflow = "hidden"/);
+  assert.match(selector, /candidate\.code} · \{candidate\.currency/);
   assert.doesNotMatch(selector, /MARKET_GROUPS/);
 });
 
