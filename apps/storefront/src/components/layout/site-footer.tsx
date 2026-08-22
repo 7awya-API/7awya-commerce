@@ -21,11 +21,12 @@ export function SiteFooter() {
             aria-label="GARHY TECH GT Marketplace"
           >
             <img
-              src="/assets/gt-developer-mark.webp"
-              alt="GT Developer"
-              width={160}
-              height={160}
-              className="h-12 w-12 rounded-full object-cover shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_6px_22px_rgba(20,80,180,0.18)]"
+              src="/assets/garhy-primary-brand.webp"
+              alt="GARHY TECH"
+              width={256}
+              height={256}
+              data-primary-brand-image
+              className="h-12 w-12 rounded-xl object-contain shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_6px_22px_rgba(20,80,180,0.18)]"
               loading="lazy"
               decoding="async"
             />
