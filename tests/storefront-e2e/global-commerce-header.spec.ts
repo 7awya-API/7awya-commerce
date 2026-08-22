@@ -9,12 +9,12 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto('/');
 
-    const header = page.locator('[data-global-commerce-header]').first();
+    const header = page.locator('[data-global-commerce-header]:visible').first();
     await expect(header).toBeVisible();
-    await expect(page.locator('[data-global-smart-search-trigger]').first()).toBeVisible();
-    await expect(page.locator('[data-garhy-market-trigger]').first()).toBeVisible();
-    await expect(page.locator('[data-global-language-toggle]').first()).toBeVisible();
-    await expect(page.locator('[data-gt-balance-chip]').first()).toBeVisible();
+    await expect(page.locator('[data-global-smart-search-trigger]:visible').first()).toBeVisible();
+    await expect(page.locator('[data-garhy-market-trigger]:visible').first()).toBeVisible();
+    await expect(page.locator('[data-global-language-toggle]:visible').first()).toBeVisible();
+    await expect(page.locator('[data-gt-balance-chip]:visible').first()).toBeVisible();
 
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1,
@@ -27,7 +27,7 @@ test('GT Balance stays fail-closed without a configured ledger API', async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  const balance = page.locator('[data-gt-balance-chip]').first();
+  const balance = page.locator('[data-gt-balance-chip]:visible').first();
   await expect(balance).toBeVisible();
   await expect(balance).not.toContainText(/OMR\s+\d|AED\s+\d|SAR\s+\d|EGP\s+\d/i);
 });
