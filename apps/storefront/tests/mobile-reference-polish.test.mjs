@@ -7,9 +7,10 @@ const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
 test("mobile account, categories and empty catalog use intentional GARHY surfaces", async () => {
-  const [auth, categories, homeRoute] = await Promise.all([
+  const [auth, categories, mobileHome, homeRoute] = await Promise.all([
     source("routes/auth.tsx"),
     source("components/commerce/mobile-reference-categories.tsx"),
+    source("components/home/mobile-reference-home.tsx"),
     source("routes/index.tsx"),
   ]);
 
@@ -24,8 +25,9 @@ test("mobile account, categories and empty catalog use intentional GARHY surface
   assert.doesNotMatch(categories, /ImageIcon/);
   assert.match(categories, /useReducedMotion/);
 
-  assert.match(homeRoute, /data-reference-mobile-empty-catalog/);
-  assert.match(homeRoute, /We do not show demo inventory/);
+  assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
+  assert.match(mobileHome, /We do not show demo inventory/);
+  assert.match(mobileHome, /min-h-\[58px\]/);
   assert.match(homeRoute, /bg-background md:min-h-screen/);
   assert.doesNotMatch(homeRoute, /min-h-screen bg-background/);
 });
