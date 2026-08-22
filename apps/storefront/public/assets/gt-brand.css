@@ -259,10 +259,96 @@ html[dir="rtl"] .gt-product-ticker-track {
   }
 }
 
+/* Hana AI — integrated mobile navigation focal action. */
+@keyframes gt-hana-nav-glow {
+  0%, 100% {
+    filter: drop-shadow(0 5px 10px rgba(74, 37, 126, 0.18));
+  }
+  50% {
+    filter: drop-shadow(0 7px 14px rgba(209, 63, 133, 0.32));
+  }
+}
+
+[data-hana-nav-trigger] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-hana-nav-portrait] {
+  isolation: isolate;
+  overflow: visible;
+  border: 1px solid rgba(23, 105, 224, 0.18);
+  background:
+    radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.98), rgba(245, 240, 255, 0.96) 62%, rgba(226, 235, 249, 0.95));
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.98),
+    0 0 0 5px rgba(23, 105, 224, 0.10),
+    0 0 0 7px rgba(209, 63, 133, 0.055),
+    0 12px 22px -13px rgba(91, 44, 131, 0.72);
+  animation: gt-hana-nav-glow 3.4s ease-in-out infinite;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+[data-hana-nav-portrait]::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 205deg,
+    rgba(23, 105, 224, 0.42),
+    rgba(209, 63, 133, 0.56),
+    rgba(122, 72, 183, 0.46),
+    rgba(23, 105, 224, 0.42)
+  );
+  opacity: 0.22;
+  filter: blur(5px);
+}
+
+[data-hana-nav-trigger]:active [data-hana-nav-portrait] {
+  transform: translateY(1px) scale(0.95);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.98),
+    0 0 0 5px rgba(23, 105, 224, 0.14),
+    0 8px 18px -12px rgba(91, 44, 131, 0.62);
+}
+
+/* On mobile, Hana lives in the six-item bottom navigation. Keep the legacy
+   trigger as an invisible programmatic anchor so the existing secure GT BOT
+   panel and auth/WhatsApp logic remain unchanged. */
+@media (max-width: 767px) {
+  [data-gt-bot-float] {
+    left: auto !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: calc(env(safe-area-inset-bottom) + 86px) !important;
+  }
+
+  [data-gt-bot-float] > button {
+    width: 1px !important;
+    min-width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  [data-gt-bot-float] > button::before,
+  [data-gt-bot-float] > button > span {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-gt-bot-float] > button,
   [data-gt-bot-float] > button:hover,
-  [data-gt-bot-float][data-gt-bot-dragging="true"] > button {
+  [data-gt-bot-float][data-gt-bot-dragging="true"] > button,
+  [data-hana-nav-portrait] {
+    animation: none;
     transition: none;
   }
 }
