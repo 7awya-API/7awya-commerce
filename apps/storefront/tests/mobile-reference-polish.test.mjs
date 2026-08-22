@@ -14,7 +14,7 @@ test("mobile account, categories and empty catalog use intentional GARHY surface
     source("routes/index.tsx"),
   ]);
 
-  assert.match(auth, /\/assets\/gt-developer-mark\.webp/);
+  assert.match(auth, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(auth, /data-reference-account-guest/);
   assert.doesNotMatch(auth, /ImageIcon/);
   assert.doesNotMatch(auth, /Millions of products from global brands/);
