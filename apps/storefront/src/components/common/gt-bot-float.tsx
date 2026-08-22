@@ -10,7 +10,7 @@ import {
 
 import { useLanguage } from "@/hooks/use-language";
 
-const OMAN_WHATSAPP = "96872805156";
+const OMAN_WHATSAPP = "96876642688";
 const SUPPORT_MESSAGE =
   "مرحبًا GARHY TECH، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GT Marketplace.";
 const POSITION_STORAGE_KEY = "gt.hana.position.v1";
