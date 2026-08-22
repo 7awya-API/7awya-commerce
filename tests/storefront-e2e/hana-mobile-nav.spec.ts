@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana AI is a standout sixth mobile navigation action and opens GT BOT safely', async ({ page }) => {
+test('Hana AI is a standout sixth mobile navigation action and opens GT BOT safely', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
