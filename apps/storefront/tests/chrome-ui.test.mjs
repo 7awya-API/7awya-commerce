@@ -57,7 +57,13 @@ test("mobile commerce chrome follows the approved reference flows without copyin
 
   assert.match(countrySwitcher, /data-market-count=\{COUNTRIES\.length\}/);
   assert.match(countrySwitcher, /COUNTRIES\.map\(\(candidate\) =>/);
-  assert.match(countrySwitcher, /fixed inset-x-0 bottom-0 z-\[100\]/);
+  assert.match(countrySwitcher, /createPortal\(/);
+  assert.match(countrySwitcher, /data-garhy-market-mobile-shell/);
+  assert.match(countrySwitcher, /fixed inset-0 z-\[250\]/);
+  assert.match(
+    countrySwitcher,
+    /data-market-layout=\{mobile \? "mobile-grid" : "desktop-list"\}/,
+  );
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
