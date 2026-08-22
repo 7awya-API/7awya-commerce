@@ -7,20 +7,58 @@ import test from "node:test";
 const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
-test("mobile commerce chrome follows the approved reference flows without copying third-party branding", async () => {
+const CANONICAL_MARKET_CODES = [
+  "SA",
+  "AE",
+  "EG",
+  "KW",
+  "QA",
+  "OM",
+  "BH",
+  "MA",
+  "DZ",
+  "TN",
+  "TR",
+  "IT",
+  "FR",
+  "GB",
+  "SE",
+  "CZ",
+  "CH",
+  "CA",
+  "US",
+  "CN",
+  "JP",
+  "KR",
+  "MY",
+  "TW",
+];
+
+const CARD_ARROW_ICON = /\b(?:ChevronLeft|ChevronRight|ArrowLeft|ArrowRight|ArrowUpLeft|ArrowUpRight|ArrowDownLeft|ArrowDownRight)\b/;
+
+test("mobile commerce chrome follows the approved marketplace flows without copying third-party branding", async () => {
   const [
     header,
     deliveryHeader,
     countrySwitcher,
     bottomNav,
     mobileHome,
-    categories,
+    mobileCategories,
     results,
-    productCard,
+    mobileProductCard,
     rail,
     cart,
     auth,
     markets,
+    phoneCodes,
+    desktopProductCard,
+    desktopHero,
+    desktopCategories,
+    merchandisingRails,
+    projectsShowcase,
+    marketplaceUniverse,
+    themeToggle,
+    providers,
   ] = await Promise.all([
     source("components/layout/site-header.tsx"),
     source("components/commerce/mobile-delivery-header.tsx"),
@@ -34,6 +72,15 @@ test("mobile commerce chrome follows the approved reference flows without copyin
     source("routes/cart.tsx"),
     source("routes/auth.tsx"),
     source("lib/commerce/markets.ts"),
+    source("lib/commerce/phone-country-codes.ts"),
+    source("components/commerce/product-card.tsx"),
+    source("components/home/hero.tsx"),
+    source("components/home/categories.tsx"),
+    source("components/home/merchandising-rails.tsx"),
+    source("components/home/projects-showcase.tsx"),
+    source("components/home/marketplace-universe.tsx"),
+    source("components/common/theme-toggle.tsx"),
+    source("components/providers.tsx"),
   ]);
 
   assert.match(header, /<MobileDeliveryHeader onSearch=\{\(\) => setSearchOpen\(true\)\} \/>/);
@@ -51,9 +98,16 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(deliveryHeader, /<CountrySwitcher compact \/>/);
   assert.match(deliveryHeader, /<LanguageToggle compact \/>/);
   assert.match(deliveryHeader, /<GtBalanceChip compact \/>/);
+  assert.match(deliveryHeader, /<ThemeToggle compact \/>/);
   assert.match(deliveryHeader, /navigator\.geolocation\.getCurrentPosition/);
+  assert.match(deliveryHeader, /enableHighAccuracy: true/);
+  assert.match(deliveryHeader, /createPortal\(picker, document\.body\)/);
+  assert.match(deliveryHeader, /data-delivery-location-trigger/);
+  assert.match(deliveryHeader, /data-use-current-location/);
+  assert.match(deliveryHeader, /data-selected-delivery-location/);
+  assert.match(deliveryHeader, /data-confirm-delivery-location/);
   assert.match(deliveryHeader, /gt-delivery-location/);
-  assert.match(deliveryHeader, /Confirm location|تأكيد الموقع/);
+  assert.doesNotMatch(deliveryHeader, /backgroundImage:/);
 
   assert.match(countrySwitcher, /data-market-count=\{COUNTRIES\.length\}/);
   assert.match(countrySwitcher, /COUNTRIES\.map\(\(candidate\) =>/);
@@ -75,7 +129,10 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(bottomNav, /data-whatsapp-nav-trigger/);
   assert.match(bottomNav, /const OMAN_WHATSAPP = "96876642688"/);
   assert.match(bottomNav, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
-  assert.match(bottomNav, /document\.querySelector<HTMLButtonElement>\("\[data-gt-bot-float\] > button"\)/);
+  assert.match(
+    bottomNav,
+    /document\.querySelector<HTMLButtonElement>\("\[data-gt-bot-float\] > button"\)/,
+  );
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
 
@@ -85,7 +142,9 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(mobileHome, /QUICK_CATEGORIES/);
   assert.match(mobileHome, /AnimatePresence/);
   assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /5200/);
+  assert.match(mobileHome, /1000/);
+  assert.match(mobileHome, /data-auto-advance-ms="1000"/);
+  assert.match(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
   assert.match(mobileHome, /data-home-banner-media-slot/);
@@ -95,25 +154,30 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
   assert.match(mobileHome, /useReducedMotion/);
+  assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
   assert.doesNotMatch(mobileHome, /discoveryTiles/);
   assert.match(mobileHome, /MobileReferenceRail/);
-  assert.match(categories, /data-reference-mobile-categories/);
+
+  assert.match(mobileCategories, /data-reference-mobile-categories/);
   assert.match(results, /data-reference-mobile-results/);
   assert.match(results, /grid-cols-3/);
   assert.match(results, /fixed inset-x-3 bottom-\[78px\]/);
   assert.match(results, /Sort results|ترتيب النتائج/);
   assert.match(results, /Filters|فلترة/);
 
-  assert.match(productCard, /data-reference-product-card/);
-  assert.match(productCard, /data-added/);
-  assert.match(productCard, /toProduct\(product, lang\)/);
-  assert.match(productCard, /cart\.add\(mapped, 1\)/);
-  assert.match(productCard, /mapped\.compareAt && mapped\.compareAt > mapped\.price/);
-  assert.match(productCard, /mapped\.fastDelivery/);
-  assert.match(productCard, /mapped\.freeShipping/);
-  assert.doesNotMatch(productCard, /EXPRESS|إكسبرس/);
+  assert.match(mobileProductCard, /data-reference-product-card/);
+  assert.match(mobileProductCard, /data-added/);
+  assert.match(mobileProductCard, /toProduct\(product, lang\)/);
+  assert.match(mobileProductCard, /cart\.add\(mapped, 1\)/);
+  assert.match(mobileProductCard, /mapped\.compareAt && mapped\.compareAt > mapped\.price/);
+  assert.match(mobileProductCard, /mapped\.fastDelivery/);
+  assert.match(mobileProductCard, /mapped\.freeShipping/);
+  assert.doesNotMatch(mobileProductCard, /EXPRESS|إكسبرس/);
+
+  assert.match(desktopProductCard, /data-product-gallery-dots/);
+  assert.doesNotMatch(desktopProductCard, /Previous image|Next image|الصورة السابقة|الصورة التالية/);
 
   assert.match(rail, /useReducedMotion/);
   assert.match(rail, /overflow-x-auto/);
@@ -129,7 +193,38 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(auth, /<AuthTabs \/>/);
 
   const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
-  assert.deepEqual(marketCodes, ["SA", "AE", "EG", "KW", "QA", "OM", "BH"]);
+  assert.deepEqual(marketCodes, CANONICAL_MARKET_CODES);
+  const phoneMarketCodes = [...phoneCodes.matchAll(/iso2:\s*"([A-Z]{2})"/g)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(phoneMarketCodes, CANONICAL_MARKET_CODES);
+  assert.equal(marketCodes.filter((code) => code === "GB").length, 1);
+  assert.match(markets, /United Kingdom \(England\)/);
+  assert.match(markets, /South Korea/);
+
+  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
+  assert.match(themeToggle, /data-appearance-toggle/);
+  assert.match(themeToggle, /data-appearance-mode/);
+  assert.match(themeToggle, /Sunset/);
+  assert.match(providers, /APPEARANCE_TOKENS/);
+  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(providers, /root\.dataset\.gtAppearance = mode/);
+  assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+
+  const arrowlessCardSources = [
+    mobileHome,
+    mobileCategories,
+    mobileProductCard,
+    desktopProductCard,
+    desktopHero,
+    desktopCategories,
+    merchandisingRails,
+    projectsShowcase,
+    marketplaceUniverse,
+  ];
+  for (const cardSource of arrowlessCardSources) {
+    assert.doesNotMatch(cardSource, CARD_ARROW_ICON);
+  }
 
   const combined = [
     header,
@@ -137,13 +232,22 @@ test("mobile commerce chrome follows the approved reference flows without copyin
     countrySwitcher,
     bottomNav,
     mobileHome,
-    categories,
+    mobileCategories,
     results,
-    productCard,
+    mobileProductCard,
     rail,
     cart,
     auth,
     markets,
+    phoneCodes,
+    desktopProductCard,
+    desktopHero,
+    desktopCategories,
+    merchandisingRails,
+    projectsShowcase,
+    marketplaceUniverse,
+    themeToggle,
+    providers,
   ].join("\n");
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
