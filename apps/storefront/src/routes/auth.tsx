@@ -223,12 +223,13 @@ function AuthPage() {
               className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
             >
               <img
-                src="/assets/gt-developer-mark.webp"
+                src="/assets/garhy-primary-brand.webp"
                 alt="GARHY TECH GT"
-                width={512}
-                height={512}
+                width={256}
+                height={256}
                 loading="eager"
                 decoding="async"
+                data-primary-brand-image
                 className="h-[94px] w-[94px] object-contain"
               />
             </motion.div>
@@ -366,13 +367,14 @@ function AuthPage() {
               </button>
             </div>
             <div className="mx-auto mt-8 w-full max-w-md">
-              <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-full border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
+              <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
                 <img
-                  src="/assets/gt-developer-mark.webp"
+                  src="/assets/garhy-primary-brand.webp"
                   alt=""
-                  width={512}
-                  height={512}
+                  width={256}
+                  height={256}
                   decoding="async"
+                  data-primary-brand-image
                   className="h-[64px] w-[64px] object-contain"
                 />
               </div>
