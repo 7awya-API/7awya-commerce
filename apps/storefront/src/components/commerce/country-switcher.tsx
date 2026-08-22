@@ -138,7 +138,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     <span className="block text-[12px] font-black leading-5 text-neutral-950">
                       {arabic ? candidate.nameAr : candidate.name}
                     </span>
-                    <span className="mt-0.5 block text-[10px] font-bold tracking-[0.08em] text-neutral-500" dir="ltr">
+                    <span
+                      className="mt-0.5 block text-[10px] font-bold tracking-[0.08em] text-neutral-500"
+                      dir="ltr"
+                    >
                       {candidate.code} · {candidate.currency}
                     </span>
                   </div>
@@ -163,7 +166,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     <span className="block text-[13px] font-bold">
                       {arabic ? candidate.nameAr : candidate.name}
                     </span>
-                    <span className="block text-[9px] font-semibold tracking-[0.08em] text-neutral-400" dir="ltr">
+                    <span
+                      className="block text-[9px] font-semibold tracking-[0.08em] text-neutral-400"
+                      dir="ltr"
+                    >
                       {candidate.code}
                     </span>
                   </span>
@@ -233,7 +239,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
           {country.currency}
         </span>
         <ChevronDown
-          className={cn("h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform", open && "rotate-180")}
+          className={cn(
+            "h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform",
+            open && "rotate-180",
+          )}
           aria-hidden
         />
       </button>
@@ -311,13 +320,19 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     aria-modal="true"
                     aria-labelledby="garhy-market-selector-title-mobile"
                   >
-                    <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-neutral-300" aria-hidden />
+                    <div
+                      className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-neutral-300"
+                      aria-hidden
+                    />
                     <div className="flex items-center gap-3 px-4 pb-3 pt-3">
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-50 to-white text-[#1769e0] shadow-sm ring-1 ring-blue-100">
                         <Globe2 className="h-5 w-5" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p id="garhy-market-selector-title-mobile" className="text-[15px] font-black">
+                        <p
+                          id="garhy-market-selector-title-mobile"
+                          className="text-[15px] font-black"
+                        >
                           {copy.title}
                         </p>
                         <p className="mt-0.5 text-[10px] leading-4 text-neutral-500">
