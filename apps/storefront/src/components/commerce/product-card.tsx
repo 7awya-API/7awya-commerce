@@ -2,8 +2,6 @@
 
 import { Link } from "@tanstack/react-router";
 import {
-  ChevronLeft,
-  ChevronRight,
   Eye,
   Flame,
   Heart,
@@ -81,11 +79,6 @@ export function ProductCard({
     setOpen(true);
   };
 
-  const changeImage = (delta: number) => {
-    if (!hasGallery) return;
-    setActiveImage((current) => (current + delta + images.length) % images.length);
-  };
-
   const isWished = wish.has(product.id);
   const Badge = product.badge ? BADGE_META[product.badge] : null;
   const badgeLabel = product.badge
@@ -99,7 +92,10 @@ export function ProductCard({
 
   return (
     <>
-      <article className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(22,84,210,.42)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(22,84,210,.38)] focus-within:border-brand/30 focus-within:shadow-elevated">
+      <article
+        data-arrowless-card
+        className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(22,84,210,.42)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(22,84,210,.38)] focus-within:border-brand/30 focus-within:shadow-elevated"
+      >
         <div className="relative aspect-square overflow-hidden border-b border-hairline bg-[linear-gradient(145deg,rgba(248,251,255,.98),rgba(238,245,255,.9))] dark:bg-surface">
           <Link
             to="/product/$slug"
@@ -128,12 +124,7 @@ export function ProductCard({
                 </span>
               )}
               {Badge && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-sm",
-                    Badge.tone,
-                  )}
-                >
+                <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-sm", Badge.tone)}>
                   <Badge.Icon className="h-3 w-3" aria-hidden />
                   {badgeLabel}
                 </span>
@@ -154,40 +145,27 @@ export function ProductCard({
             <Heart className="h-4 w-4" fill={isWished ? "currentColor" : "none"} aria-hidden />
           </button>
 
-          {hasGallery && (
-            <>
-              <button
-                type="button"
-                onClick={() => changeImage(-1)}
-                aria-label={arabic ? "الصورة السابقة" : "Previous image"}
-                className="absolute start-2 top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-hairline bg-background/90 text-foreground/70 opacity-100 shadow-sm backdrop-blur transition hover:text-brand sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-              >
-                <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => changeImage(1)}
-                aria-label={arabic ? "الصورة التالية" : "Next image"}
-                className="absolute end-2 top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-hairline bg-background/90 text-foreground/70 opacity-100 shadow-sm backdrop-blur transition hover:text-brand sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-              >
-                <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-              </button>
-              <div
-                className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1"
-                aria-hidden
-              >
-                {images.slice(0, 6).map((source, index) => (
-                  <span
-                    key={`${source}-${index}`}
-                    className={cn(
-                      "h-1.5 rounded-full transition-all",
-                      index === activeImage ? "w-4 bg-brand" : "w-1.5 bg-foreground/25",
-                    )}
-                  />
-                ))}
-              </div>
-            </>
-          )}
+          {hasGallery ? (
+            <div
+              className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1.5"
+              aria-label={arabic ? "صور المنتج" : "Product images"}
+              data-product-gallery-dots
+            >
+              {images.map((source, index) => (
+                <button
+                  key={`${source}-${index}`}
+                  type="button"
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`${arabic ? "صورة" : "Image"} ${index + 1}`}
+                  aria-current={index === activeImage ? "true" : undefined}
+                  className={cn(
+                    "h-2 rounded-full bg-background/85 shadow-sm ring-1 ring-foreground/10 transition-[width,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                    index === activeImage ? "w-5 bg-brand" : "w-2",
+                  )}
+                />
+              ))}
+            </div>
+          ) : null}
 
           <button
             ref={btnRef}
@@ -219,9 +197,7 @@ export function ProductCard({
           className="block flex-1 space-y-2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 sm:p-4"
         >
           {product.brand && (
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              {product.brand}
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{product.brand}</p>
           )}
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{product.title}</h3>
 
@@ -234,13 +210,9 @@ export function ProductCard({
           )}
 
           <div className="flex items-baseline gap-2 pt-1">
-            <span className="font-display text-base font-extrabold text-foreground">
-              {format(product.price)}
-            </span>
+            <span className="font-display text-base font-extrabold text-foreground">{format(product.price)}</span>
             {product.compareAt && product.compareAt > product.price && (
-              <span className="text-[11px] text-muted-foreground line-through">
-                {format(product.compareAt)}
-              </span>
+              <span className="text-[11px] text-muted-foreground line-through">{format(product.compareAt)}</span>
             )}
           </div>
 
@@ -264,11 +236,7 @@ export function ProductCard({
           <div className="overflow-hidden border-t border-conversion/15 bg-conversion-soft/70 py-1.5 text-[10px] font-bold text-conversion">
             <div className="gt-product-ticker-track flex w-max items-center gap-5 whitespace-nowrap px-3">
               {[0, 1].map((copyIndex) => (
-                <span
-                  key={copyIndex}
-                  className="flex items-center gap-5"
-                  aria-hidden={copyIndex === 1}
-                >
+                <span key={copyIndex} className="flex items-center gap-5" aria-hidden={copyIndex === 1}>
                   {tickerItems.map((item) => (
                     <span key={`${copyIndex}-${item}`} className="inline-flex items-center gap-1.5">
                       <Sparkles className="h-3 w-3" aria-hidden />
