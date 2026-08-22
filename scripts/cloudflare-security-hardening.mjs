@@ -8,7 +8,8 @@ const token = process.env.CLOUDFLARE_API_TOKEN;
 const zoneName = process.env.GARHY_CLOUDFLARE_ZONE || 'garhy.ai';
 const apply = process.argv.includes('--apply');
 const evidenceArg = process.argv.find((value) => value.startsWith('--evidence='));
-const evidencePath = evidenceArg?.slice('--evidence='.length) || '/tmp/garhy-cloudflare-waf-evidence.json';
+const evidencePath =
+  evidenceArg?.slice('--evidence='.length) || '/tmp/garhy-cloudflare-waf-evidence.json';
 
 if (!token) throw new Error('GARHY_CLOUDFLARE_TOKEN_MISSING');
 
@@ -78,10 +79,9 @@ if (zones.length !== 1 || zones[0].name !== zoneName || zones[0].status !== 'act
 }
 const zone = zones[0];
 
-let entrypoint = await cloudflare(
-  `/zones/${zone.id}/rulesets/phases/${PHASE}/entrypoint`,
-  { allow404: true },
-);
+let entrypoint = await cloudflare(`/zones/${zone.id}/rulesets/phases/${PHASE}/entrypoint`, {
+  allow404: true,
+});
 
 if (!entrypoint && apply) {
   entrypoint = await cloudflare(`/zones/${zone.id}/rulesets`, {
@@ -171,7 +171,11 @@ const evidence = {
   intendedRuleCount: MANAGED_RULES.length,
   managedRules: MANAGED_RULES,
   liveManagedRules: liveRules.filter((rule) => rule.ref?.startsWith('garhy_')),
-  plannedChanges: changes.map(({ type, id, desired }) => ({ type, id: id || null, ref: desired.ref })),
+  plannedChanges: changes.map(({ type, id, desired }) => ({
+    type,
+    id: id || null,
+    ref: desired.ref,
+  })),
   verified: entrypoint !== null && conflicts.length === 0,
   dnsMutationPerformed: false,
   botFightModeMutationPerformed: false,

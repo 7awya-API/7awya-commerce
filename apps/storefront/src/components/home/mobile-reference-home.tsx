@@ -126,7 +126,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
     if (reducedMotion) return undefined;
     const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-    }, 1000);
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [reducedMotion]);
 
@@ -224,7 +224,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           }}
           onTouchEnd={handleTouchEnd}
           data-home-auto-hero
-          data-auto-advance-ms="1000"
+          data-auto-advance-ms="5000"
         >
           <AnimatePresence mode="wait" initial={false}>
             {HERO_SLIDES.map((slide, index) => {

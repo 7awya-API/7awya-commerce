@@ -316,7 +316,7 @@ test('registration exposes all canonical phone-code markets', async ({ page }) =
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile homepage hero is arrowless and advances automatically every second', async ({
+test('mobile homepage hero is arrowless and advances automatically every five seconds', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
@@ -326,7 +326,7 @@ test('mobile homepage hero is arrowless and advances automatically every second'
 
   const hero = page.locator('[data-home-auto-hero]');
   await expect(hero).toBeVisible();
-  await expect(hero).toHaveAttribute('data-auto-advance-ms', '1000');
+  await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');
   await expect(
     page.getByRole('button', { name: /Previous banner|Next banner|العرض السابق|العرض التالي/ }),
   ).toHaveCount(0);
@@ -334,9 +334,59 @@ test('mobile homepage hero is arrowless and advances automatically every second'
   const currentDot = hero.locator('button[aria-current="true"]');
   await expect(currentDot).toHaveCount(1);
   const before = await currentDot.getAttribute('aria-label');
-  await page.waitForTimeout(1_250);
+  await page.waitForTimeout(5_250);
   const after = await hero.locator('button[aria-current="true"]').getAttribute('aria-label');
   expect(after).not.toBe(before);
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('mobile search keeps the fixed Arabic prefix and types real categories in the vertical center', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const trigger = page.locator('[data-global-smart-search-trigger]:visible');
+  const hint = trigger.locator('[data-search-animation="typewriter"]');
+  const prefix = hint.locator('[data-search-prefix]');
+  const term = hint.locator('[data-search-typed-category]');
+
+  await expect(trigger).toHaveCount(1);
+  await expect(hint).toBeVisible();
+  await expect(prefix).toHaveText('ابحث عن');
+  await expect(hint).toHaveAttribute('data-search-category-count', '28');
+  await expect(hint).toHaveAttribute('data-search-type-ms', '72');
+  await expect(hint).toHaveAttribute('data-search-delete-ms', '36');
+
+  await expect
+    .poll(async () => {
+      const phase = await hint.getAttribute('data-search-phase');
+      const length = Number(await term.getAttribute('data-typed-length'));
+      return phase === 'typing' && length >= 1 && length <= 3;
+    })
+    .toBe(true);
+
+  const beforeLength = Number(await term.getAttribute('data-typed-length'));
+  await page.waitForTimeout(250);
+  const afterLength = Number(await term.getAttribute('data-typed-length'));
+  expect(afterLength).toBeGreaterThan(beforeLength);
+
+  const typedColor = await term.evaluate((element) => getComputedStyle(element).color);
+  expect(typedColor).toBe('rgb(23, 105, 224)');
+
+  const centers = await Promise.all([trigger.boundingBox(), hint.boundingBox()]);
+  expect(centers[0]).not.toBeNull();
+  expect(centers[1]).not.toBeNull();
+  const triggerCenter = centers[0]!.y + centers[0]!.height / 2;
+  const hintCenter = centers[1]!.y + centers[1]!.height / 2;
+  expect(Math.abs(triggerCenter - hintCenter)).toBeLessThanOrEqual(2);
+
+  await page.screenshot({
+    path: 'storefront-test-results/search-typewriter-390.png',
+    fullPage: true,
+  });
   expect(runtimeIssues).toEqual([]);
 });
 

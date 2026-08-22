@@ -34,7 +34,8 @@ const CANONICAL_MARKET_CODES = [
   "TW",
 ];
 
-const CARD_ARROW_ICON = /\b(?:ChevronLeft|ChevronRight|ArrowLeft|ArrowRight|ArrowUpLeft|ArrowUpRight|ArrowDownLeft|ArrowDownRight)\b/;
+const CARD_ARROW_ICON =
+  /\b(?:ChevronLeft|ChevronRight|ArrowLeft|ArrowRight|ArrowUpLeft|ArrowUpRight|ArrowDownLeft|ArrowDownRight)\b/;
 
 test("mobile commerce chrome follows the approved marketplace flows without copying third-party branding", async () => {
   const [
@@ -114,10 +115,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(countrySwitcher, /createPortal\(/);
   assert.match(countrySwitcher, /data-garhy-market-mobile-shell/);
   assert.match(countrySwitcher, /fixed inset-0 z-\[250\]/);
-  assert.match(
-    countrySwitcher,
-    /data-market-layout=\{mobile \? "mobile-grid" : "desktop-list"\}/,
-  );
+  assert.match(countrySwitcher, /data-market-layout=\{mobile \? "mobile-grid" : "desktop-list"\}/);
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
@@ -142,8 +140,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /QUICK_CATEGORIES/);
   assert.match(mobileHome, /AnimatePresence/);
   assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /1000/);
-  assert.match(mobileHome, /data-auto-advance-ms="1000"/);
+  assert.match(mobileHome, /5000/);
+  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
   assert.match(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
@@ -177,7 +175,10 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(mobileProductCard, /EXPRESS|إكسبرس/);
 
   assert.match(desktopProductCard, /data-product-gallery-dots/);
-  assert.doesNotMatch(desktopProductCard, /Previous image|Next image|الصورة السابقة|الصورة التالية/);
+  assert.doesNotMatch(
+    desktopProductCard,
+    /Previous image|Next image|الصورة السابقة|الصورة التالية/,
+  );
 
   assert.match(rail, /useReducedMotion/);
   assert.match(rail, /overflow-x-auto/);
