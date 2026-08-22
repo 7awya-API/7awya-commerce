@@ -54,17 +54,15 @@ jobs:
 
           chrome = Path('apps/storefront/tests/chrome-ui.test.mjs')
           text = chrome.read_text()
-          old = '''  assert.match(mobileHome, /setInterval/);
-          assert.match(mobileHome, /1000/);
-          assert.match(mobileHome, /data-auto-advance-ms="1000"/);
-          '''
-          new = '''  assert.match(mobileHome, /setInterval/);
-          assert.match(mobileHome, /5000/);
-          assert.match(mobileHome, /data-auto-advance-ms="5000"/);
-          '''
-          if old not in text:
-              raise SystemExit('Expected source hero assertions not found.')
-          chrome.write_text(text.replace(old, new, 1))
+          replacements = [
+              ('assert.match(mobileHome, /1000/);', 'assert.match(mobileHome, /5000/);'),
+              ('assert.match(mobileHome, /data-auto-advance-ms="1000"/);', 'assert.match(mobileHome, /data-auto-advance-ms="5000"/);'),
+          ]
+          for old, new in replacements:
+              if old not in text:
+                  raise SystemExit(f'Expected source hero assertion not found: {old}')
+              text = text.replace(old, new, 1)
+          chrome.write_text(text)
 
           browser = Path('tests/storefront-e2e/storefront-quality.spec.ts')
           text = browser.read_text()
@@ -73,12 +71,12 @@ jobs:
           if old_name not in text:
               raise SystemExit('Expected one-second browser test name not found.')
           text = text.replace(old_name, new_name, 1)
-          text = text.replace(
-              "await expect(hero).toHaveAttribute('data-auto-advance-ms', '1000');",
-              "await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');",
-              1,
-          )
-          text = text.replace('await page.waitForTimeout(1_250);', 'await page.waitForTimeout(5_250);', 1)
+          old_attr = "await expect(hero).toHaveAttribute('data-auto-advance-ms', '1000');"
+          old_wait = 'await page.waitForTimeout(1_250);'
+          if old_attr not in text or old_wait not in text:
+              raise SystemExit('Expected one-second browser assertions not found.')
+          text = text.replace(old_attr, "await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');", 1)
+          text = text.replace(old_wait, 'await page.waitForTimeout(5_250);', 1)
 
           marker = "test('delivery location uses real browser geolocation and persists only a confirmed selection', async ({\n"
           if marker not in text:
