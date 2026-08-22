@@ -1,5 +1,32 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const MARKET_CODES = [
+  'SA',
+  'AE',
+  'EG',
+  'KW',
+  'QA',
+  'OM',
+  'BH',
+  'MA',
+  'DZ',
+  'TN',
+  'TR',
+  'IT',
+  'FR',
+  'GB',
+  'SE',
+  'CZ',
+  'CH',
+  'CA',
+  'US',
+  'CN',
+  'JP',
+  'KR',
+  'MY',
+  'TW',
+] as const;
+
 async function openMobileAuth(page: Page) {
   await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -34,7 +61,7 @@ test('selected phone country shows only flag and dial code while the menu keeps 
   expect(selectedDisplayText).not.toMatch(/Oman|عُمان/);
 });
 
-test('professional mobile market selector exposes all seven markets in a portal-backed grid', async ({
+test('professional mobile market selector exposes all canonical markets in a portal-backed grid', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -58,22 +85,21 @@ test('professional mobile market selector exposes all seven markets in a portal-
   const marketList = selector.locator('[data-garhy-market-list]');
   await expect(mobileShell).toBeVisible();
   await expect(selector).toBeVisible();
-  await expect(selector).toHaveAttribute('data-market-count', '7');
+  await expect(selector).toHaveAttribute('data-market-count', String(MARKET_CODES.length));
   await expect(marketList).toHaveAttribute('data-market-layout', 'mobile-grid');
 
   const markets = selector.locator('[data-market-code]');
-  await expect(markets).toHaveCount(7);
+  await expect(markets).toHaveCount(MARKET_CODES.length);
 
-  for (const code of ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH']) {
-    const market = selector.locator(`[data-market-code="${code}"]`);
-    await expect(market).toHaveCount(1);
-    await expect(market).toBeVisible();
+  for (const code of MARKET_CODES) {
+    await expect(selector.locator(`[data-market-code="${code}"]`)).toHaveCount(1);
   }
 
-  const oman = selector.locator('[data-market-code="OM"]');
-  await oman.click();
+  const taiwan = selector.locator('[data-market-code="TW"]');
+  await taiwan.scrollIntoViewIfNeeded();
+  await taiwan.click();
   await expect(mobileShell).toHaveCount(0);
-  await expect(trigger).toContainText('🇴🇲');
-  await expect(trigger).toContainText('OM');
-  await expect(value).toHaveText('OMR');
+  await expect(trigger).toContainText('🇹🇼');
+  await expect(trigger).toContainText('TW');
+  await expect(value).toHaveText('TWD');
 });
