@@ -34,7 +34,7 @@ test('selected phone country shows only flag and dial code while the menu keeps 
   expect(selectedDisplayText).not.toMatch(/Oman|عُمان/);
 });
 
-test('visible mobile market trigger shows only flag and currency while the seven-market list keeps names', async ({
+test('professional mobile market selector exposes all seven markets in a portal-backed grid', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -47,17 +47,33 @@ test('visible mobile market trigger shows only flag and currency while the seven
   const value = trigger.locator('[data-garhy-market-value]');
   await expect(trigger).toHaveCount(1);
   await expect(trigger).toBeVisible();
-  await expect(value).toHaveText('ر.س');
-
-  const triggerText = (await trigger.innerText()).replace(/\s+/g, ' ').trim();
-  expect(triggerText).not.toMatch(/Saudi Arabia|السعودية/);
+  await expect(trigger).toContainText('🇸🇦');
+  await expect(trigger).toContainText('SA');
+  await expect(value).toHaveText('SAR');
 
   await trigger.click();
-  const selector = page.locator('[data-garhy-market-selector]');
+
+  const mobileShell = page.locator('[data-garhy-market-mobile-shell]');
+  const selector = mobileShell.locator('[data-garhy-market-selector]');
+  const marketList = selector.locator('[data-garhy-market-list]');
+  await expect(mobileShell).toBeVisible();
   await expect(selector).toBeVisible();
   await expect(selector).toHaveAttribute('data-market-count', '7');
+  await expect(marketList).toHaveAttribute('data-market-layout', 'mobile-grid');
 
-  const saMarket = selector.locator('[data-market-code="SA"]');
-  await expect(saMarket).toHaveCount(1);
-  expect((await saMarket.innerText()).replace(/\s+/g, ' ')).toMatch(/Saudi Arabia|السعودية/);
+  const markets = selector.locator('[data-market-code]');
+  await expect(markets).toHaveCount(7);
+
+  for (const code of ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH']) {
+    const market = selector.locator(`[data-market-code="${code}"]`);
+    await expect(market).toHaveCount(1);
+    await expect(market).toBeVisible();
+  }
+
+  const oman = selector.locator('[data-market-code="OM"]');
+  await oman.click();
+  await expect(mobileShell).toHaveCount(0);
+  await expect(trigger).toContainText('🇴🇲');
+  await expect(trigger).toContainText('OM');
+  await expect(value).toHaveText('OMR');
 });
