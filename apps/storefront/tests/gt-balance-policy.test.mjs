@@ -19,6 +19,8 @@ test("GT Balance commercial policy matches the approved multi-market contract", 
   assert.match(policy, /expires: false/);
   assert.match(policy, /COUNTRIES\.map/);
 
+  assert.match(balanceClient, /isSupabaseConfigured/);
+  assert.match(balanceClient, /if \(!isSupabaseConfigured\(\)\) return null/);
   assert.match(balanceClient, /isGtBalanceMarketCurrency/);
   assert.match(balanceClient, /\/v1\/balance\?/);
   assert.match(balanceClient, /\/v1\/top-ups/);
