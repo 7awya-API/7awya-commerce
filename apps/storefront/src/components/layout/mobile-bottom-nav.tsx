@@ -30,6 +30,9 @@ export function MobileBottomNav() {
       kind: "hana" as const,
       key: "hana",
       label: arabic ? "المساعدة الذكية Hana AI" : "Hana AI smart help",
+      triggerLabel: arabic
+        ? "فتح GT BOT — المساعدة الذكية Hana AI"
+        : "Open GT BOT — Hana AI smart help",
     },
     {
       kind: "link" as const,
@@ -78,8 +81,8 @@ export function MobileBottomNav() {
                 <button
                   type="button"
                   onClick={openHana}
-                  aria-label={item.label}
-                  aria-controls="gt-bot-storefront-dialog"
+                  aria-label={item.triggerLabel}
+                  aria-haspopup="dialog"
                   data-hana-nav-trigger
                   className="relative flex w-full min-w-0 flex-col items-center justify-end gap-0.5 pb-2 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d13f85]/35 focus-visible:ring-offset-2"
                 >
@@ -89,12 +92,13 @@ export function MobileBottomNav() {
                     className="gt-hana-nav-orbit relative -mt-5 grid h-[54px] w-[54px] place-items-center rounded-full"
                   >
                     <img
-                      src="/assets/hana-ai-nav.svg"
+                      src="/assets/hana-ai-nav-96.svg"
                       alt=""
-                      width={160}
-                      height={160}
+                      width={96}
+                      height={96}
                       className="h-full w-full rounded-full object-contain"
                       loading="eager"
+                      fetchPriority="low"
                       decoding="async"
                     />
                   </span>
@@ -112,7 +116,7 @@ export function MobileBottomNav() {
               <Link
                 to={item.to}
                 activeOptions={{ exact: item.exact }}
-                className="relative flex min-w-0 flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-semibold text-neutral-500 transition-colors hover:text-neutral-900"
+                className="relative flex min-w-0 flex-col items-center justify-center gap-0.5 py-2 text-[9px] font-semibold text-neutral-700 transition-colors hover:text-neutral-950"
                 activeProps={{ className: "text-[#1769e0]" }}
               >
                 <span className="relative grid h-7 w-9 place-items-center rounded-full">
