@@ -85,7 +85,7 @@ export function MobileBottomNav() {
       className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-24px_rgba(15,23,42,.38)] backdrop-blur-xl md:hidden"
       data-reference-bottom-nav
     >
-      <ul className="grid min-h-[68px] grid-cols-7 items-end px-0.5">
+      <ul className="grid min-h-[72px] grid-cols-7 items-end px-0.5">
         {items.map((item) => {
           if (item.kind === "hana") {
             return (
@@ -96,12 +96,12 @@ export function MobileBottomNav() {
                   aria-label={item.triggerLabel}
                   aria-haspopup="dialog"
                   data-hana-nav-trigger
-                  className="relative flex w-full min-w-0 flex-col items-center justify-end gap-0.5 pb-2 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d13f85]/35 focus-visible:ring-offset-2"
+                  className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d13f85]/35 focus-visible:ring-offset-2"
                 >
                   <span
                     aria-hidden
                     data-hana-nav-portrait
-                    className="gt-hana-nav-orbit relative -mt-5 grid h-[52px] w-[52px] place-items-center rounded-full"
+                    className="gt-hana-nav-orbit relative -mt-4 grid h-12 w-12 place-items-center rounded-full"
                   >
                     <img
                       src="/assets/hana-ai-nav-96.svg"
@@ -114,7 +114,10 @@ export function MobileBottomNav() {
                       decoding="async"
                     />
                   </span>
-                  <span className="-mt-0.5 max-w-full truncate px-0.5 text-[8px] font-black leading-none tracking-[-0.01em] text-[#5b2c83]">
+                  <span
+                    data-hana-nav-label
+                    className="mt-1.5 block min-h-[11px] whitespace-nowrap text-[9px] font-black leading-[11px] tracking-[-0.015em] text-[#542777]"
+                  >
                     Hana AI
                   </span>
                 </button>
