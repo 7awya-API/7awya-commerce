@@ -411,7 +411,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                     <strong className="block text-[11px] font-black text-neutral-950">
                       {arabic ? titleAr : titleEn}
                     </strong>
-                    <span className="mt-0.5 block text-[8px] font-medium leading-4 text-neutral-500">
+                    <span className="mt-0.5 block text-[8px] font-medium leading-4 text-neutral-600">
                       {arabic ? hintAr : hintEn}
                     </span>
                   </span>
@@ -472,7 +472,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                   ? "المنتجات ستظهر هنا عند توفرها"
                   : "Products will appear here when available"}
               </strong>
-              <span className="mt-0.5 block text-[8px] font-medium text-neutral-500">
+              <span className="mt-0.5 block text-[8px] font-medium text-neutral-600">
                 {arabic ? "لا نعرض مخزونًا تجريبيًا" : "We do not show demo inventory"}
               </span>
             </span>
