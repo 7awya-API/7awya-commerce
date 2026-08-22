@@ -178,7 +178,14 @@ test("Hana owns the centered mobile navigation and canonical GT BOT support entr
   assert.match(footer, /OMAN_PHONE_URI = "\+96876642688"/);
 
   const supportSurface = [gtBot, footer, bottomNav].join("\n");
-  assert.doesNotMatch(supportSurface, /96872805156|\+968 7280 5156|201222339088|01222339088/);
+  const whatsappNumbers = [...supportSurface.matchAll(/https:\/\/wa\.me\/(\d+)/g)].map(
+    (match) => match[1],
+  );
+  const phoneNumbers = [...supportSurface.matchAll(/tel:\+?(\d+)/g)].map((match) => match[1]);
+  assert.ok(whatsappNumbers.length >= 1);
+  assert.ok(whatsappNumbers.every((number) => number === "96876642688"));
+  assert.ok(phoneNumbers.length >= 1);
+  assert.ok(phoneNumbers.every((number) => number === "96876642688"));
 
   assert.match(logo, /\/assets\/gt-developer-mark\.webp/);
   assert.match(rootRoute, /\/assets\/gt-developer-mark\.webp/);
