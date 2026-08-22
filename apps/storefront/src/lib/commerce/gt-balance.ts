@@ -8,10 +8,12 @@ export type GtBalanceSnapshot = {
 };
 
 export type GtTopUpResult =
-  | { ok: true; checkoutUrl: string }
-  | { ok: false; reason: "guest" | "unavailable" | "rejected" };
+  { ok: true; checkoutUrl: string } | { ok: false; reason: "guest" | "unavailable" | "rejected" };
 
-const API_BASE = (import.meta.env.VITE_GT_BALANCE_API_URL as string | undefined)?.replace(/\/$/, "");
+const API_BASE = (import.meta.env.VITE_GT_BALANCE_API_URL as string | undefined)?.replace(
+  /\/$/,
+  "",
+);
 
 async function accessToken() {
   const { data } = await supabase.auth.getSession();
@@ -100,11 +102,7 @@ export async function requestGtBalanceTopUp({
 }
 
 export function formatMinorBalance(snapshot: GtBalanceSnapshot) {
-  if (
-    snapshot.status !== "ready" ||
-    snapshot.availableMinor === null ||
-    !snapshot.currency
-  ) {
+  if (snapshot.status !== "ready" || snapshot.availableMinor === null || !snapshot.currency) {
     return null;
   }
   const divisor = 10 ** snapshot.fractionDigits;
