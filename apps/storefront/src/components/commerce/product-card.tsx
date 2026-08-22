@@ -124,7 +124,12 @@ export function ProductCard({
                 </span>
               )}
               {Badge && (
-                <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-sm", Badge.tone)}>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-sm",
+                    Badge.tone,
+                  )}
+                >
                   <Badge.Icon className="h-3 w-3" aria-hidden />
                   {badgeLabel}
                 </span>
@@ -197,7 +202,9 @@ export function ProductCard({
           className="block flex-1 space-y-2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 sm:p-4"
         >
           {product.brand && (
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{product.brand}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              {product.brand}
+            </p>
           )}
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{product.title}</h3>
 
@@ -210,9 +217,13 @@ export function ProductCard({
           )}
 
           <div className="flex items-baseline gap-2 pt-1">
-            <span className="font-display text-base font-extrabold text-foreground">{format(product.price)}</span>
+            <span className="font-display text-base font-extrabold text-foreground">
+              {format(product.price)}
+            </span>
             {product.compareAt && product.compareAt > product.price && (
-              <span className="text-[11px] text-muted-foreground line-through">{format(product.compareAt)}</span>
+              <span className="text-[11px] text-muted-foreground line-through">
+                {format(product.compareAt)}
+              </span>
             )}
           </div>
 
@@ -236,7 +247,11 @@ export function ProductCard({
           <div className="overflow-hidden border-t border-conversion/15 bg-conversion-soft/70 py-1.5 text-[10px] font-bold text-conversion">
             <div className="gt-product-ticker-track flex w-max items-center gap-5 whitespace-nowrap px-3">
               {[0, 1].map((copyIndex) => (
-                <span key={copyIndex} className="flex items-center gap-5" aria-hidden={copyIndex === 1}>
+                <span
+                  key={copyIndex}
+                  className="flex items-center gap-5"
+                  aria-hidden={copyIndex === 1}
+                >
                   {tickerItems.map((item) => (
                     <span key={`${copyIndex}-${item}`} className="inline-flex items-center gap-1.5">
                       <Sparkles className="h-3 w-3" aria-hidden />

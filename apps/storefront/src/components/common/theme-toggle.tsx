@@ -38,7 +38,9 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       data-appearance-toggle
       data-appearance-mode={mounted ? mode : "day"}
       aria-label={
-        arabic ? `الوضع الحالي ${label}. تغيير إلى ${nextLabel}` : `${label} mode. Switch to ${nextLabel}`
+        arabic
+          ? `الوضع الحالي ${label}. تغيير إلى ${nextLabel}`
+          : `${label} mode. Switch to ${nextLabel}`
       }
       title={arabic ? `المظهر: ${label}` : `Appearance: ${label}`}
       onClick={() => setTheme(nextMode)}
@@ -48,7 +50,9 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       )}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden />
-      {!compact ? <span className="text-[10px] font-black">{mounted ? label : arabic ? "نهاري" : "Day"}</span> : null}
+      {!compact ? (
+        <span className="text-[10px] font-black">{mounted ? label : arabic ? "نهاري" : "Day"}</span>
+      ) : null}
     </button>
   );
 }

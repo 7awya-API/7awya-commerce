@@ -213,7 +213,10 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
 
   return (
     <div className="bg-[#f3f4f6] pb-3 md:hidden" data-reference-mobile-home>
-      <section className="bg-white px-3 pb-3 pt-2" aria-label={arabic ? "عروض المتجر" : "Store highlights"}>
+      <section
+        className="bg-white px-3 pb-3 pt-2"
+        aria-label={arabic ? "عروض المتجر" : "Store highlights"}
+      >
         <div
           className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_-24px_rgba(15,43,91,.85)]"
           onTouchStart={(event) => {
@@ -233,25 +236,51 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                   initial={reducedMotion ? false : { opacity: 0, x: arabic ? -18 : 18 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={reducedMotion ? undefined : { opacity: 0, x: arabic ? 18 : -18 }}
-                  transition={reducedMotion ? { duration: 0 } : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  transition={
+                    reducedMotion ? { duration: 0 } : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+                  }
                   className={`relative min-h-[166px] overflow-hidden bg-gradient-to-br ${slide.surface} px-4 py-4 text-white`}
                   data-home-hero-card
                 >
-                  <span className={`pointer-events-none absolute -end-8 -top-12 h-40 w-40 rounded-full ${slide.glow} blur-3xl`} aria-hidden />
-                  <span className="pointer-events-none absolute -bottom-16 -start-10 h-36 w-36 rounded-full bg-white/10 blur-3xl" aria-hidden />
+                  <span
+                    className={`pointer-events-none absolute -end-8 -top-12 h-40 w-40 rounded-full ${slide.glow} blur-3xl`}
+                    aria-hidden
+                  />
+                  <span
+                    className="pointer-events-none absolute -bottom-16 -start-10 h-36 w-36 rounded-full bg-white/10 blur-3xl"
+                    aria-hidden
+                  />
                   <div className="relative z-10 grid min-h-[134px] grid-cols-[1fr_92px] items-center gap-3">
                     <div className="min-w-0">
-                      <span className="text-[8px] font-black tracking-[.14em] text-white/70">{arabic ? slide.eyebrowAr : slide.eyebrowEn}</span>
-                      <h1 className="mt-2 max-w-[220px] text-[19px] font-black leading-[1.3] tracking-[-.02em]">{arabic ? slide.titleAr : slide.titleEn}</h1>
-                      <p className="mt-1.5 max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72">{arabic ? slide.bodyAr : slide.bodyEn}</p>
-                      <Link to={slide.href} className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#0d2d68] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]">
+                      <span className="text-[8px] font-black tracking-[.14em] text-white/70">
+                        {arabic ? slide.eyebrowAr : slide.eyebrowEn}
+                      </span>
+                      <h1 className="mt-2 max-w-[220px] text-[19px] font-black leading-[1.3] tracking-[-.02em]">
+                        {arabic ? slide.titleAr : slide.titleEn}
+                      </h1>
+                      <p className="mt-1.5 max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72">
+                        {arabic ? slide.bodyAr : slide.bodyEn}
+                      </p>
+                      <Link
+                        to={slide.href}
+                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#0d2d68] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]"
+                      >
                         {arabic ? slide.ctaAr : slide.ctaEn}
                       </Link>
                     </div>
-                    <div className="relative grid h-[96px] place-items-center" data-home-banner-media-slot>
+                    <div
+                      className="relative grid h-[96px] place-items-center"
+                      data-home-banner-media-slot
+                    >
                       <div className="absolute h-[82px] w-[82px] rounded-full border border-white/20 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] backdrop-blur-sm" />
-                      <Icon className="relative z-10 h-10 w-10 text-white drop-shadow" strokeWidth={1.55} aria-hidden />
-                      <span className="absolute bottom-1 text-[7px] font-black tracking-[.18em] text-white/55">GT</span>
+                      <Icon
+                        className="relative z-10 h-10 w-10 text-white drop-shadow"
+                        strokeWidth={1.55}
+                        aria-hidden
+                      />
+                      <span className="absolute bottom-1 text-[7px] font-black tracking-[.18em] text-white/55">
+                        GT
+                      </span>
                     </div>
                   </div>
                 </motion.div>
@@ -259,7 +288,10 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
             })}
           </AnimatePresence>
 
-          <div className="absolute bottom-2.5 start-1/2 z-20 flex -translate-x-1/2 gap-1.5" aria-label={arabic ? "مؤشر العروض" : "Banner position"}>
+          <div
+            className="absolute bottom-2.5 start-1/2 z-20 flex -translate-x-1/2 gap-1.5"
+            aria-label={arabic ? "مؤشر العروض" : "Banner position"}
+          >
             {HERO_SLIDES.map((slide, index) => (
               <button
                 key={slide.key}
@@ -276,73 +308,138 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
 
       <section className="border-y border-neutral-100 bg-white py-3">
         <div className="mb-2 flex items-center justify-between px-3">
-          <h2 className="text-[14px] font-black text-neutral-950">{arabic ? "تسوق حسب القسم" : "Shop by category"}</h2>
-          <Link to="/catalog" className="text-[10px] font-black text-[#1769e0]">{arabic ? "الكل" : "All"}</Link>
+          <h2 className="text-[14px] font-black text-neutral-950">
+            {arabic ? "تسوق حسب القسم" : "Shop by category"}
+          </h2>
+          <Link to="/catalog" className="text-[10px] font-black text-[#1769e0]">
+            {arabic ? "الكل" : "All"}
+          </Link>
         </div>
         <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-3 pb-1 touch-pan-x">
           {QUICK_CATEGORIES.map(({ slug, ar, en, Icon }, index) => {
             const content = (
               <>
-                <motion.span whileTap={reducedMotion ? undefined : { scale: 0.92 }} className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-[#dce8fb] bg-[linear-gradient(145deg,#ffffff,#edf4ff)] text-[#1769e0] shadow-[0_8px_22px_-20px_rgba(23,105,224,.9)]">
+                <motion.span
+                  whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+                  className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-[#dce8fb] bg-[linear-gradient(145deg,#ffffff,#edf4ff)] text-[#1769e0] shadow-[0_8px_22px_-20px_rgba(23,105,224,.9)]"
+                >
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
-                  {index === 7 ? <span className="absolute -end-0.5 -top-0.5 rounded-full bg-[#1769e0] px-1 py-0.5 text-[6px] font-black text-white">GT</span> : null}
+                  {index === 7 ? (
+                    <span className="absolute -end-0.5 -top-0.5 rounded-full bg-[#1769e0] px-1 py-0.5 text-[6px] font-black text-white">
+                      GT
+                    </span>
+                  ) : null}
                 </motion.span>
-                <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-neutral-750">{arabic ? ar : en}</span>
+                <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-neutral-750">
+                  {arabic ? ar : en}
+                </span>
               </>
             );
             return slug ? (
-              <Link key={en} to="/catalog/$category" params={{ category: slug }} className="w-[62px] shrink-0 snap-start text-center">{content}</Link>
+              <Link
+                key={en}
+                to="/catalog/$category"
+                params={{ category: slug }}
+                className="w-[62px] shrink-0 snap-start text-center"
+              >
+                {content}
+              </Link>
             ) : (
-              <Link key={en} to="/catalog" className="w-[62px] shrink-0 snap-start text-center">{content}</Link>
+              <Link key={en} to="/catalog" className="w-[62px] shrink-0 snap-start text-center">
+                {content}
+              </Link>
             );
           })}
         </div>
       </section>
 
-      <section className="bg-[#f3f4f6] px-3 py-3" aria-label={arabic ? "استكشف المتجر" : "Explore the store"}>
+      <section
+        className="bg-[#f3f4f6] px-3 py-3"
+        aria-label={arabic ? "استكشف المتجر" : "Explore the store"}
+      >
         <div className="grid grid-cols-2 gap-2">
-          {campaignTiles.map(({ key, titleAr, titleEn, hintAr, hintEn, href, Icon, surface }, index) => (
-            <motion.div
-              key={key}
-              initial={reducedMotion ? false : { opacity: 0, y: 7 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={reducedMotion ? { duration: 0 } : { duration: 0.28, delay: index * 0.035 }}
-              className={index === 0 ? "col-span-2" : ""}
-            >
-              <Link
-                to={href}
-                data-arrowless-card
-                className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
+          {campaignTiles.map(
+            ({ key, titleAr, titleEn, hintAr, hintEn, href, Icon, surface }, index) => (
+              <motion.div
+                key={key}
+                initial={reducedMotion ? false : { opacity: 0, y: 7 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={
+                  reducedMotion ? { duration: 0 } : { duration: 0.28, delay: index * 0.035 }
+                }
+                className={index === 0 ? "col-span-2" : ""}
               >
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${surface}`}><Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden /></span>
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-[11px] font-black text-neutral-950">{arabic ? titleAr : titleEn}</strong>
-                  <span className="mt-0.5 block text-[8px] font-medium leading-4 text-neutral-600">{arabic ? hintAr : hintEn}</span>
-                </span>
-              </Link>
-            </motion.div>
-          ))}
+                <Link
+                  to={href}
+                  data-arrowless-card
+                  className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
+                >
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${surface}`}
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block text-[11px] font-black text-neutral-950">
+                      {arabic ? titleAr : titleEn}
+                    </strong>
+                    <span className="mt-0.5 block text-[8px] font-medium leading-4 text-neutral-600">
+                      {arabic ? hintAr : hintEn}
+                    </span>
+                  </span>
+                </Link>
+              </motion.div>
+            ),
+          )}
         </div>
       </section>
 
       {hasProducts ? (
         <>
-          <MobileReferenceRail titleAr="الأفضل مبيعًا" titleEn="Best sellers" products={data.bestSellers} />
+          <MobileReferenceRail
+            titleAr="الأفضل مبيعًا"
+            titleEn="Best sellers"
+            products={data.bestSellers}
+          />
           <div className="h-2 bg-[#f3f4f6]" />
-          <MobileReferenceRail titleAr="مقترح لك" titleEn="Recommended for you" products={data.recommended} />
+          <MobileReferenceRail
+            titleAr="مقترح لك"
+            titleEn="Recommended for you"
+            products={data.recommended}
+          />
           <div className="h-2 bg-[#f3f4f6]" />
-          <MobileReferenceRail titleAr="وصل حديثًا" titleEn="New arrivals" products={data.newArrivals} />
+          <MobileReferenceRail
+            titleAr="وصل حديثًا"
+            titleEn="New arrivals"
+            products={data.newArrivals}
+          />
           <div className="h-2 bg-[#f3f4f6]" />
-          <MobileReferenceRail titleAr="رائج الآن" titleEn="Trending now" products={data.trending} />
+          <MobileReferenceRail
+            titleAr="رائج الآن"
+            titleEn="Trending now"
+            products={data.trending}
+          />
         </>
       ) : (
         <section className="bg-white px-3 pb-3 pt-1" data-reference-mobile-empty-catalog>
-          <Link to="/catalog" data-arrowless-card className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#f8fafc] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#eef5ff] text-[#1769e0]"><PackageOpen className="h-4.5 w-4.5" aria-hidden /></span>
+          <Link
+            to="/catalog"
+            data-arrowless-card
+            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#f8fafc] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
+          >
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#eef5ff] text-[#1769e0]">
+              <PackageOpen className="h-4.5 w-4.5" aria-hidden />
+            </span>
             <span className="min-w-0 flex-1">
-              <strong className="block text-[10px] font-black text-neutral-950">{arabic ? "المنتجات ستظهر هنا عند توفرها" : "Products will appear here when available"}</strong>
-              <span className="mt-0.5 block text-[8px] font-medium text-neutral-600">{arabic ? "لا نعرض مخزونًا تجريبيًا" : "We do not show demo inventory"}</span>
+              <strong className="block text-[10px] font-black text-neutral-950">
+                {arabic
+                  ? "المنتجات ستظهر هنا عند توفرها"
+                  : "Products will appear here when available"}
+              </strong>
+              <span className="mt-0.5 block text-[8px] font-medium text-neutral-600">
+                {arabic ? "لا نعرض مخزونًا تجريبيًا" : "We do not show demo inventory"}
+              </span>
             </span>
           </Link>
         </section>

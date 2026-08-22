@@ -116,7 +116,7 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
     );
   };
 
-  const useManualLocation = () => {
+  const applyManualLocation = () => {
     const value = draft.trim();
     if (value.length < 3) return;
     setSelected({ label: value, source: "manual" });
@@ -164,7 +164,10 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[30px] border-t border-white/70 bg-background p-4 pb-[max(18px,env(safe-area-inset-bottom))] text-foreground shadow-[0_-26px_72px_-34px_rgba(2,12,27,.82)]"
           >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-foreground/25" aria-hidden />
+            <div
+              className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-foreground/25"
+              aria-hidden
+            />
             <div className="flex items-start gap-3">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand ring-1 ring-brand/10">
                 <MapPinned className="h-5 w-5" aria-hidden />
@@ -214,7 +217,9 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
                       : "Use my current location"}
                 </strong>
                 <span className="mt-0.5 block text-[9px] opacity-75">
-                  {arabic ? "يعتمد على إذن الموقع في هاتفك" : "Uses your phone's location permission"}
+                  {arabic
+                    ? "يعتمد على إذن الموقع في هاتفك"
+                    : "Uses your phone's location permission"}
                 </span>
               </span>
             </button>
@@ -232,7 +237,7 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter") useManualLocation();
+                    if (event.key === "Enter") applyManualLocation();
                   }}
                   placeholder={arabic ? "المنطقة، الشارع أو المبنى" : "Area, street or building"}
                   aria-label={arabic ? "أدخل موقع التوصيل" : "Enter delivery location"}
@@ -241,7 +246,7 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
               </label>
               <button
                 type="button"
-                onClick={useManualLocation}
+                onClick={applyManualLocation}
                 disabled={draft.trim().length < 3}
                 className="min-w-16 rounded-2xl bg-foreground px-3 text-[10px] font-black text-background disabled:opacity-35"
               >
@@ -250,13 +255,19 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
             </div>
 
             {error ? (
-              <p role="alert" className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-[10px] font-bold leading-5 text-destructive">
+              <p
+                role="alert"
+                className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-[10px] font-bold leading-5 text-destructive"
+              >
                 {error}
               </p>
             ) : null}
 
             {selected ? (
-              <div className="mt-4 rounded-2xl border border-border bg-card p-3 shadow-sm" data-selected-delivery-location>
+              <div
+                className="mt-4 rounded-2xl border border-border bg-card p-3 shadow-sm"
+                data-selected-delivery-location
+              >
                 <div className="flex items-start gap-2.5">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                     <MapPin className="h-4 w-4" aria-hidden />
@@ -265,9 +276,14 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
                     <span className="text-[9px] font-bold text-muted-foreground">
                       {arabic ? "الموقع المحدد" : "Selected location"}
                     </span>
-                    <strong className="mt-0.5 block truncate text-[12px] font-black">{selected.label}</strong>
+                    <strong className="mt-0.5 block truncate text-[12px] font-black">
+                      {selected.label}
+                    </strong>
                     {selected.latitude !== undefined && selected.longitude !== undefined ? (
-                      <span className="mt-1 block font-mono text-[9px] text-muted-foreground" dir="ltr">
+                      <span
+                        className="mt-1 block font-mono text-[9px] text-muted-foreground"
+                        dir="ltr"
+                      >
                         {selected.latitude.toFixed(6)}, {selected.longitude.toFixed(6)}
                       </span>
                     ) : null}

@@ -39,13 +39,22 @@ export function Categories({ categories }: { categories: CatalogCategory[] }) {
   if (!categories.length) return null;
 
   return (
-    <section aria-label={copy.universe.title} className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+    <section
+      aria-label={copy.universe.title}
+      className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8"
+    >
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand">{copy.universe.eyebrow}</p>
-          <h2 className="mt-2 font-display text-2xl font-black sm:text-3xl">{copy.universe.title}</h2>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand">
+            {copy.universe.eyebrow}
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-black sm:text-3xl">
+            {copy.universe.title}
+          </h2>
         </div>
-        <Link to="/catalog" className="text-sm font-bold text-brand hover:underline">{copy.universe.viewAll}</Link>
+        <Link to="/catalog" className="text-sm font-bold text-brand hover:underline">
+          {copy.universe.viewAll}
+        </Link>
       </div>
 
       <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-6 xl:grid-cols-8">
@@ -63,7 +72,9 @@ export function Categories({ categories }: { categories: CatalogCategory[] }) {
               <div className="gt-metallic-ring mx-auto grid h-14 w-14 place-items-center text-brand">
                 <Icon className="h-6 w-6" aria-hidden />
               </div>
-              <p className="mt-3 line-clamp-2 min-h-9 text-xs font-extrabold leading-5 text-foreground">{label}</p>
+              <p className="mt-3 line-clamp-2 min-h-9 text-xs font-extrabold leading-5 text-foreground">
+                {label}
+              </p>
             </Link>
           );
         })}

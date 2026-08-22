@@ -29,7 +29,11 @@ export function ProjectsShowcase() {
   const { lang } = useLanguage();
 
   return (
-    <section id="work" aria-labelledby="garhy-work-title" className="border-y border-hairline bg-surface/45">
+    <section
+      id="work"
+      aria-labelledby="garhy-work-title"
+      className="border-y border-hairline bg-surface/45"
+    >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
         <div className="max-w-3xl">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold">
@@ -73,14 +77,22 @@ function ProjectCard({ project, language }: { project: PlatformProject; language
       </div>
 
       <div className="mt-5">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-gold">{category}</p>
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-gold">
+          {category}
+        </p>
         <h3 className="mt-2 text-lg font-black tracking-tight">{title}</h3>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-1.5" aria-label={language === "ar" ? "التقنيات" : "Technologies"}>
+      <div
+        className="mt-5 flex flex-wrap gap-1.5"
+        aria-label={language === "ar" ? "التقنيات" : "Technologies"}
+      >
         {project.technologies.slice(0, 4).map((technology) => (
-          <span key={technology} className="rounded-full bg-background px-2.5 py-1 text-[10px] font-semibold text-muted-foreground ring-1 ring-inset ring-hairline">
+          <span
+            key={technology}
+            className="rounded-full bg-background px-2.5 py-1 text-[10px] font-semibold text-muted-foreground ring-1 ring-inset ring-hairline"
+          >
             {technology}
           </span>
         ))}
@@ -90,7 +102,11 @@ function ProjectCard({ project, language }: { project: PlatformProject; language
 
   if (!project.experiencePath || project.experiencePath.startsWith("/invite/")) {
     return (
-      <article data-garhy-project={project.slug} data-arrowless-card className="rounded-3xl border border-hairline bg-background p-5 shadow-sm">
+      <article
+        data-garhy-project={project.slug}
+        data-arrowless-card
+        className="rounded-3xl border border-hairline bg-background p-5 shadow-sm"
+      >
         {content}
       </article>
     );

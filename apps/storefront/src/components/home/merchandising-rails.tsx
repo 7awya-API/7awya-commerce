@@ -41,7 +41,13 @@ export function MerchandisingRails({
   );
 
   const rails: Rail[] = [
-    { key: "offers", ar: "عروض متاحة الآن", en: "Live offers", products: discounted, accent: "pink" },
+    {
+      key: "offers",
+      ar: "عروض متاحة الآن",
+      en: "Live offers",
+      products: discounted,
+      accent: "pink",
+    },
     { key: "best", ar: "الأكثر مبيعًا", en: "Best sellers", products: bestSellers },
     { key: "new", ar: "وصل حديثًا", en: "New arrivals", products: newArrivals },
     { key: "recommended", ar: "مختارة لك", en: "Selected for you", products: recommended },
@@ -55,23 +61,44 @@ export function MerchandisingRails({
     <section data-merchandising-rails className="space-y-7 py-4 sm:space-y-9 sm:py-6">
       {visibleRails.map((rail) => (
         <div key={rail.key} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className={rail.accent === "pink" ? "overflow-hidden rounded-[26px] border border-conversion/20 bg-[linear-gradient(135deg,rgba(255,248,252,.96),rgba(255,255,255,.98))] py-5 shadow-sm" : "py-2"}>
+          <div
+            className={
+              rail.accent === "pink"
+                ? "overflow-hidden rounded-[26px] border border-conversion/20 bg-[linear-gradient(135deg,rgba(255,248,252,.96),rgba(255,255,255,.98))] py-5 shadow-sm"
+                : "py-2"
+            }
+          >
             <div className="mb-4 flex items-center justify-between gap-3 px-1 sm:px-2">
               <div className="min-w-0">
-                <span className={rail.accent === "pink" ? "inline-flex items-center gap-1.5 rounded-full bg-conversion/10 px-2.5 py-1 text-[10px] font-black text-conversion" : "inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[10px] font-black text-brand"}>
+                <span
+                  className={
+                    rail.accent === "pink"
+                      ? "inline-flex items-center gap-1.5 rounded-full bg-conversion/10 px-2.5 py-1 text-[10px] font-black text-conversion"
+                      : "inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[10px] font-black text-brand"
+                  }
+                >
                   <Sparkles className="h-3 w-3" aria-hidden />
                   GARHY TECH
                 </span>
-                <h2 className="mt-2 text-xl font-black tracking-tight sm:text-2xl">{arabic ? rail.ar : rail.en}</h2>
+                <h2 className="mt-2 text-xl font-black tracking-tight sm:text-2xl">
+                  {arabic ? rail.ar : rail.en}
+                </h2>
               </div>
-              <Link to="/catalog" data-arrowless-card-action className="inline-flex shrink-0 items-center rounded-full border border-brand/15 bg-card px-3 py-2 text-xs font-extrabold text-brand shadow-sm transition hover:border-brand/35 hover:bg-brand-soft">
+              <Link
+                to="/catalog"
+                data-arrowless-card-action
+                className="inline-flex shrink-0 items-center rounded-full border border-brand/15 bg-card px-3 py-2 text-xs font-extrabold text-brand shadow-sm transition hover:border-brand/35 hover:bg-brand-soft"
+              >
                 {arabic ? "عرض الكل" : "View all"}
               </Link>
             </div>
 
             <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 sm:gap-4 sm:px-2">
               {rail.products.slice(0, 10).map((product, index) => (
-                <div key={`${rail.key}-${product.id}`} className="w-[72vw] min-w-[210px] max-w-[260px] shrink-0 snap-start sm:w-[238px]">
+                <div
+                  key={`${rail.key}-${product.id}`}
+                  className="w-[72vw] min-w-[210px] max-w-[260px] shrink-0 snap-start sm:w-[238px]"
+                >
                   <ProductCard
                     product={{
                       ...toProduct(product, lang),
