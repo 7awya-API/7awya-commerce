@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Categories } from "@/components/home/categories";
 import { Hero } from "@/components/home/hero";
+import { MarketplaceUniverse } from "@/components/home/marketplace-universe";
 import { MerchandisingRails } from "@/components/home/merchandising-rails";
 import { MobileReferenceHome } from "@/components/home/mobile-reference-home";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const data = Route.useLoaderData();
-  const { categories, bestSellers, newArrivals, recommended, trending } = data;
+  const { bestSellers, newArrivals, recommended, trending } = data;
 
   return (
     <>
@@ -26,7 +26,7 @@ function HomePage() {
 
         <div className="hidden md:block">
           <Hero />
-          <Categories categories={categories} />
+          <MarketplaceUniverse />
           <MerchandisingRails
             bestSellers={bestSellers}
             newArrivals={newArrivals}
