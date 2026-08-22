@@ -5,8 +5,8 @@ const MOBILE_LCP_BUDGET_MS = 2_500;
 const MOBILE_CLS_BUDGET = 0.1;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
-const CANONICAL_PROJECT_COUNT = 3;
 const CANONICAL_MARKET_CODES = ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH'] as const;
+const MARKETPLACE_CATEGORY_COUNT = 28;
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -65,13 +65,12 @@ async function expectDesktopMarquee(page: Page) {
   await expect(page.locator('[data-reference-mobile-header]')).toBeHidden();
 }
 
-async function expectCanonicalProjects(page: Page) {
-  const cards = page.locator('[data-garhy-project]');
-  await expect(cards).toHaveCount(CANONICAL_PROJECT_COUNT);
-  const slugs = await cards.evaluateAll((elements) =>
-    elements.map((element) => element.getAttribute('data-garhy-project')),
-  );
-  expect(slugs).toEqual(['gt-marketplace', 'mostafa-amira-2026', 'garhy-telegram-automation']);
+async function expectMarketplaceDesktop(page: Page) {
+  await expect(page.locator('[data-brand-hero]')).toBeVisible();
+  await expect(page.locator('[data-marketplace-universe]')).toBeVisible();
+  await expect(page.locator('[data-marketplace-category]')).toHaveCount(MARKETPLACE_CATEGORY_COUNT);
+  await expect(page.locator('[data-garhy-project]')).toHaveCount(0);
+  await expect(page.locator('a[href="/catalog"]').first()).toBeVisible();
 
   const bodyText = await page.locator('body').innerText();
   expect(bodyText).not.toContain('garhy-invite-v2-preview');
@@ -180,7 +179,7 @@ test('Arabic mobile storefront hydrates with the approved mobile chrome and inte
   await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeHidden();
 });
 
-test('explicit English desktop storefront becomes LTR and keeps the continuous marquee', async ({
+test('explicit English desktop storefront becomes LTR and keeps the continuous marketplace chrome', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
@@ -197,7 +196,7 @@ test('explicit English desktop storefront becomes LTR and keeps the continuous m
 
   await expectDesktopMarquee(page);
   await expectMarqueeNeverBlank(page);
-  await expectCanonicalProjects(page);
+  await expectMarketplaceDesktop(page);
   await expectNoHorizontalPageOverflow(page);
   await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
   await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveCount(0);
