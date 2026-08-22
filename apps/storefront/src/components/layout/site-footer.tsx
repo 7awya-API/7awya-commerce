@@ -3,8 +3,8 @@ import { Mail, Phone } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
 
-const OMAN_PHONE_DISPLAY = "+968 7280 5156";
-const OMAN_PHONE_URI = "+96872805156";
+const OMAN_PHONE_DISPLAY = "+968 7664 2688";
+const OMAN_PHONE_URI = "+96876642688";
 
 export function SiteFooter() {
   const { t, locale } = useLanguage();
