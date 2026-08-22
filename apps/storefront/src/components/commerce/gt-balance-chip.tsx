@@ -71,7 +71,10 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
             {arabic ? "رصيد GARHY" : "GARHY Balance"}
           </span>
         ) : null}
-        <strong className="block max-w-[4.5rem] truncate whitespace-nowrap text-[10px] font-black" dir="ltr">
+        <strong
+          className="block max-w-[4.5rem] truncate whitespace-nowrap text-[10px] font-black"
+          dir="ltr"
+        >
           {subtitle}
         </strong>
       </span>
@@ -82,7 +85,12 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
             : "h-6 w-6"
         }`}
       >
-        <Plus className={compact ? "h-2.5 w-2.5 min-[380px]:h-3.5 min-[380px]:w-3.5" : "h-3.5 w-3.5"} aria-hidden />
+        <Plus
+          className={
+            compact ? "h-2.5 w-2.5 min-[380px]:h-3.5 min-[380px]:w-3.5" : "h-3.5 w-3.5"
+          }
+          aria-hidden
+        />
       </span>
     </Link>
   );
