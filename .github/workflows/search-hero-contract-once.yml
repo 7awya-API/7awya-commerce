@@ -1,0 +1,146 @@
+name: Search and hero contract one-time update
+
+on:
+  push:
+    branches:
+      - fix/market-selector-20260822
+    paths:
+      - .github/workflows/search-hero-contract-once.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: fix/market-selector-20260822
+          fetch-depth: 0
+
+      - name: Apply exact five-second and typewriter contracts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          hero = Path('apps/storefront/src/components/home/mobile-reference-home.tsx')
+          text = hero.read_text()
+          if '}, 1000);' not in text or 'data-auto-advance-ms="1000"' not in text:
+              raise SystemExit('Expected 1-second hero contract not found; refusing blind edit.')
+          text = text.replace('}, 1000);', '}, 5000);', 1)
+          text = text.replace('data-auto-advance-ms="1000"', 'data-auto-advance-ms="5000"', 1)
+          hero.write_text(text)
+
+          chrome = Path('apps/storefront/tests/chrome-ui.test.mjs')
+          text = chrome.read_text()
+          old = '''  assert.match(mobileHome, /setInterval/);
+  assert.match(mobileHome, /1000/);
+  assert.match(mobileHome, /data-auto-advance-ms="1000"/);
+'''
+          new = '''  assert.match(mobileHome, /setInterval/);
+  assert.match(mobileHome, /5000/);
+  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
+'''
+          if old not in text:
+              raise SystemExit('Expected source hero assertions not found.')
+          chrome.write_text(text.replace(old, new, 1))
+
+          browser = Path('tests/storefront-e2e/storefront-quality.spec.ts')
+          text = browser.read_text()
+          text = text.replace(
+              "test('mobile homepage hero is arrowless and advances automatically every second', async ({",
+              "test('mobile homepage hero is arrowless and advances automatically every five seconds', async ({",
+              1,
+          )
+          if "await expect(hero).toHaveAttribute('data-auto-advance-ms', '1000');" not in text:
+              raise SystemExit('Expected browser hero attribute assertion not found.')
+          text = text.replace(
+              "await expect(hero).toHaveAttribute('data-auto-advance-ms', '1000');",
+              "await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');",
+              1,
+          )
+          if 'await page.waitForTimeout(1_250);' not in text:
+              raise SystemExit('Expected browser hero cadence wait not found.')
+          text = text.replace('await page.waitForTimeout(1_250);', 'await page.waitForTimeout(5_250);', 1)
+
+          marker = "test('delivery location uses real browser geolocation and persists only a confirmed selection', async ({\n"
+          if marker not in text:
+              raise SystemExit('Delivery-location marker not found for typewriter test insertion.')
+
+          typewriter_test = r'''test('mobile search keeps the fixed Arabic prefix and types real categories in the vertical center', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const trigger = page.locator('[data-global-smart-search-trigger]:visible');
+  const hint = trigger.locator('[data-search-animation="typewriter"]');
+  const prefix = hint.locator('[data-search-prefix]');
+  const term = hint.locator('[data-search-typed-category]');
+
+  await expect(trigger).toHaveCount(1);
+  await expect(hint).toBeVisible();
+  await expect(prefix).toHaveText('ابحث عن');
+  await expect(hint).toHaveAttribute('data-search-category-count', '28');
+  await expect(hint).toHaveAttribute('data-search-type-ms', '72');
+  await expect(hint).toHaveAttribute('data-search-delete-ms', '36');
+
+  await expect
+    .poll(async () => {
+      const phase = await hint.getAttribute('data-search-phase');
+      const length = Number(await term.getAttribute('data-typed-length'));
+      return phase === 'typing' && length >= 1 && length <= 3;
+    })
+    .toBe(true);
+
+  const beforeLength = Number(await term.getAttribute('data-typed-length'));
+  await page.waitForTimeout(250);
+  const afterLength = Number(await term.getAttribute('data-typed-length'));
+  expect(afterLength).toBeGreaterThan(beforeLength);
+
+  const typedColor = await term.evaluate((element) => getComputedStyle(element).color);
+  expect(typedColor).toBe('rgb(23, 105, 224)');
+
+  const centers = await Promise.all([trigger.boundingBox(), hint.boundingBox()]);
+  expect(centers[0]).not.toBeNull();
+  expect(centers[1]).not.toBeNull();
+  const triggerCenter = centers[0]!.y + centers[0]!.height / 2;
+  const hintCenter = centers[1]!.y + centers[1]!.height / 2;
+  expect(Math.abs(triggerCenter - hintCenter)).toBeLessThanOrEqual(2);
+
+  await page.screenshot({
+    path: 'storefront-test-results/search-typewriter-390.png',
+    fullPage: true,
+  });
+  expect(runtimeIssues).toEqual([]);
+});
+
+'''
+          browser.write_text(text.replace(marker, typewriter_test + marker, 1))
+          PY
+
+      - name: Format exact changed sources
+        run: |
+          npx --yes prettier@3.9.6 --write \
+            apps/storefront/src/components/home/mobile-reference-home.tsx \
+            apps/storefront/tests/chrome-ui.test.mjs \
+            tests/storefront-e2e/storefront-quality.spec.ts
+          rm .github/workflows/search-hero-contract-once.yml
+          git diff --check
+
+      - name: Commit exact contract changes
+        run: |
+          git config user.name 'GARHY TECH CI'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add \
+            apps/storefront/src/components/home/mobile-reference-home.tsx \
+            apps/storefront/tests/chrome-ui.test.mjs \
+            tests/storefront-e2e/storefront-quality.spec.ts \
+            .github/workflows/search-hero-contract-once.yml
+          git commit -m 'feat(storefront): slow hero and verify centered typewriter search'
+          git push origin HEAD:fix/market-selector-20260822
