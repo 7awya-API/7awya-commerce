@@ -12,11 +12,13 @@ test('Hana AI is a standout sixth mobile navigation action and opens GT BOT safe
 
   const hana = page.locator('[data-hana-nav-trigger]');
   await expect(hana).toBeVisible();
-  await expect(hana).toHaveAttribute('aria-controls', 'gt-bot-storefront-dialog');
+  await expect(hana).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(hana).not.toHaveAttribute('aria-controls', /.+/);
 
   const portrait = hana.locator('[data-hana-nav-portrait] img');
   await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveAttribute('src', '/assets/hana-ai-nav.svg');
+  await expect(portrait).toHaveAttribute('src', '/assets/hana-ai-nav-96.svg');
+  await expect(portrait).toHaveAttribute('fetchpriority', 'low');
 
   const portraitBox = await portrait.boundingBox();
   expect(portraitBox).not.toBeNull();
