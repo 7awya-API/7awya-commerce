@@ -313,33 +313,26 @@ html[dir="rtl"] .gt-product-ticker-track {
     0 8px 18px -12px rgba(91, 44, 131, 0.62);
 }
 
-/* On mobile, Hana lives in the six-item bottom navigation. Keep the legacy
-   trigger as an invisible programmatic anchor so the existing secure GT BOT
-   panel and auth/WhatsApp logic remain unchanged. */
+/* On mobile, Hana lives exclusively in the six-item bottom navigation. The
+   legacy desktop trigger stays in the DOM only as a programmatic GT BOT hook. */
 @media (max-width: 767px) {
   [data-gt-bot-float] {
     left: auto !important;
     right: 12px !important;
     top: auto !important;
     bottom: calc(env(safe-area-inset-bottom) + 86px) !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: visible !important;
+    pointer-events: none !important;
   }
 
   [data-gt-bot-float] > button {
-    width: 1px !important;
-    min-width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    opacity: 0 !important;
-    overflow: hidden !important;
-    pointer-events: none !important;
-    box-shadow: none !important;
-    transform: none !important;
+    display: none !important;
   }
 
-  [data-gt-bot-float] > button::before,
-  [data-gt-bot-float] > button > span {
-    display: none !important;
+  [data-gt-bot-float] > section {
+    pointer-events: auto !important;
   }
 }
 
