@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, MoveHorizontal } from "lucide-react";
+import { MoveHorizontal } from "lucide-react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useLanguage } from "@/hooks/use-language";
 import type { CatalogProduct } from "@/lib/api/catalog.functions";
@@ -19,7 +19,6 @@ export function MobileReferenceRail({
   const { lang } = useLanguage();
   const arabic = lang === "ar";
   const reducedMotion = useReducedMotion();
-  const Arrow = arabic ? ChevronLeft : ChevronRight;
   if (!products.length) return null;
 
   return (
@@ -35,10 +34,10 @@ export function MobileReferenceRail({
           </span>
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-0.5 rounded-full px-1 py-1 text-[11px] font-bold text-[#1769e0] transition-colors active:bg-blue-50"
+            data-arrowless-card-action
+            className="inline-flex items-center rounded-full px-1 py-1 text-[11px] font-bold text-[#1769e0] transition-colors active:bg-blue-50"
           >
             {arabic ? "عرض الكل" : "View all"}
-            <Arrow className="h-3 w-3" aria-hidden />
           </Link>
         </div>
       </div>
