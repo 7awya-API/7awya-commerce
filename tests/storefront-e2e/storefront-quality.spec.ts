@@ -5,7 +5,32 @@ const MOBILE_LCP_BUDGET_MS = 2_500;
 const MOBILE_CLS_BUDGET = 0.1;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
-const CANONICAL_MARKET_CODES = ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH'] as const;
+const CANONICAL_MARKET_CODES = [
+  'SA',
+  'AE',
+  'EG',
+  'KW',
+  'QA',
+  'OM',
+  'BH',
+  'MA',
+  'DZ',
+  'TN',
+  'TR',
+  'IT',
+  'FR',
+  'GB',
+  'SE',
+  'CZ',
+  'CH',
+  'CA',
+  'US',
+  'CN',
+  'JP',
+  'KR',
+  'MY',
+  'TW',
+] as const;
 const MARKETPLACE_CATEGORY_COUNT = 28;
 const OMAN_SUPPORT_WHATSAPP = 'https://wa.me/96876642688';
 
@@ -208,9 +233,7 @@ test('explicit English desktop storefront becomes LTR and keeps the continuous m
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile market selector exposes exactly the seven approved GCC plus Egypt markets', async ({
-  page,
-}) => {
+test('mobile market selector exposes all 24 canonical GT Marketplace markets', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -230,13 +253,20 @@ test('mobile market selector exposes exactly the seven approved GCC plus Egypt m
   for (const code of CANONICAL_MARKET_CODES) {
     await expect(selector.locator(`[data-market-code="${code}"]`)).toHaveCount(1);
   }
-  for (const removedCode of ['DE', 'GB', 'CN', 'JP', 'MY']) {
-    await expect(selector.locator(`[data-market-code="${removedCode}"]`)).toHaveCount(0);
+  for (const unsupportedCode of ['DE', 'AU', 'BR', 'RU']) {
+    await expect(selector.locator(`[data-market-code="${unsupportedCode}"]`)).toHaveCount(0);
   }
+  await expect(selector.locator('[data-market-code="GB"]')).toContainText(
+    /المملكة المتحدة \(إنجلترا\)|United Kingdom \(England\)/,
+  );
+  await page.screenshot({
+    path: 'storefront-test-results/market-selector-24-390.png',
+    fullPage: true,
+  });
   expect(runtimeIssues).toEqual([]);
 });
 
-test('registration exposes exactly the seven supported phone-code markets', async ({ page }) => {
+test('registration exposes all canonical phone-code markets', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/auth');
@@ -256,9 +286,118 @@ test('registration exposes exactly the seven supported phone-code markets', asyn
   }
 
   const optionText = await phoneCountry.locator('option').allTextContents();
-  for (const dialCode of ['+966', '+971', '+20', '+965', '+974', '+968', '+973']) {
+  for (const dialCode of [
+    '+966',
+    '+971',
+    '+20',
+    '+965',
+    '+974',
+    '+968',
+    '+973',
+    '+212',
+    '+213',
+    '+216',
+    '+90',
+    '+39',
+    '+33',
+    '+44',
+    '+46',
+    '+420',
+    '+41',
+    '+1',
+    '+86',
+    '+81',
+    '+82',
+    '+60',
+    '+886',
+  ]) {
     expect(optionText.some((text) => text.includes(dialCode))).toBe(true);
   }
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('mobile homepage hero is arrowless and advances automatically every second', async ({ page }) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const hero = page.locator('[data-home-auto-hero]');
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveAttribute('data-auto-advance-ms', '1000');
+  await expect(
+    page.getByRole('button', { name: /Previous banner|Next banner|العرض السابق|العرض التالي/ }),
+  ).toHaveCount(0);
+
+  const currentDot = hero.locator('button[aria-current="true"]');
+  await expect(currentDot).toHaveCount(1);
+  const before = await currentDot.getAttribute('aria-label');
+  await page.waitForTimeout(1_250);
+  const after = await hero.locator('button[aria-current="true"]').getAttribute('aria-label');
+  expect(after).not.toBe(before);
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('delivery location uses real browser geolocation and persists only a confirmed selection', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await page.context().grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });
+  await page.context().setGeolocation({ latitude: 25.2048, longitude: 55.2708 });
+  await selectStoredMarket(page, 'AE');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  await page.locator('[data-delivery-location-trigger]').click();
+  await expect(page.locator('[data-delivery-location-dialog]')).toBeVisible();
+  await page.locator('[data-use-current-location]').click();
+  const selected = page.locator('[data-selected-delivery-location]');
+  await expect(selected).toBeVisible();
+  await expect(selected).toContainText('25.204800');
+  await expect(selected).toContainText('55.270800');
+  await expect(selected).toContainText('GPS');
+  await page.screenshot({
+    path: 'storefront-test-results/delivery-location-gps-390.png',
+    fullPage: true,
+  });
+
+  await page.locator('[data-confirm-delivery-location]').click();
+  await expect(page.locator('[data-delivery-location-dialog]')).toBeHidden();
+  const stored = await page.evaluate(() => JSON.parse(window.localStorage.getItem('gt-delivery-location') || '{}'));
+  expect(stored).toMatchObject({
+    source: 'gps',
+    latitude: 25.2048,
+    longitude: 55.2708,
+  });
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('day sunset and night appearance modes cycle coherently and persist the active design state', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const root = page.locator('html');
+  const toggle = page.locator('[data-appearance-toggle]:visible');
+  await expect(toggle).toHaveCount(1);
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
+  await page.screenshot({ path: 'storefront-test-results/theme-day-390.png', fullPage: true });
+
+  await toggle.click();
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('sunset');
+  await page.screenshot({ path: 'storefront-test-results/theme-sunset-390.png', fullPage: true });
+
+  await toggle.click();
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('night');
+  await expect(root).toHaveClass(/dark/);
+  await page.screenshot({ path: 'storefront-test-results/theme-night-390.png', fullPage: true });
+
+  await toggle.click();
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
+  await expect(root).not.toHaveClass(/dark/);
   expect(runtimeIssues).toEqual([]);
 });
 
