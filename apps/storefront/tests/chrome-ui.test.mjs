@@ -52,11 +52,14 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
-  assert.match(bottomNav, /grid-cols-6/);
+  assert.match(bottomNav, /grid-cols-7/);
   assert.match(bottomNav, /data-hana-nav-trigger/);
   assert.match(bottomNav, /\/assets\/hana-ai-nav-96\.svg/);
   assert.match(bottomNav, /fetchPriority="low"/);
   assert.match(bottomNav, /المساعدة الذكية Hana AI/);
+  assert.match(bottomNav, /data-whatsapp-nav-trigger/);
+  assert.match(bottomNav, /const OMAN_WHATSAPP = "96876642688"/);
+  assert.match(bottomNav, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
   assert.match(bottomNav, /document\.querySelector<HTMLButtonElement>\("\[data-gt-bot-float\] > button"\)/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
@@ -130,13 +133,14 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
 
-test("Hana owns the integrated mobile navigation and secure GT BOT support entry points", async () => {
-  const [gtBot, rootRoute, footer, logo, brandCss] = await Promise.all([
+test("Hana owns the centered mobile navigation and canonical GT BOT support entry points", async () => {
+  const [gtBot, rootRoute, footer, logo, brandCss, bottomNav] = await Promise.all([
     source("components/common/gt-bot-float.tsx"),
     source("routes/__root.tsx"),
     source("components/layout/site-footer.tsx"),
     source("components/common/logo.tsx"),
     readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
+    source("components/layout/mobile-bottom-nav.tsx"),
   ]);
 
   assert.match(gtBot, /data-gt-bot-float/);
@@ -145,12 +149,17 @@ test("Hana owns the integrated mobile navigation and secure GT BOT support entry
   assert.match(gtBot, /const HOLD_TO_DRAG_MS = 380/);
   assert.match(gtBot, /setPointerCapture/);
   assert.match(gtBot, /clampPoint/);
-  assert.match(gtBot, /const OMAN_WHATSAPP = "96872805156"/);
+  assert.match(gtBot, /const OMAN_WHATSAPP = "96876642688"/);
   assert.match(gtBot, /data-gt-bot-whatsapp/);
   assert.match(gtBot, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
+
+  assert.match(bottomNav, /grid-cols-7/);
+  assert.match(bottomNav, /key: "hana"/);
+  assert.match(bottomNav, /key: "whatsapp"/);
+  assert.match(bottomNav, /data-whatsapp-nav-icon/);
 
   assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
@@ -165,9 +174,11 @@ test("Hana owns the integrated mobile navigation and secure GT BOT support entry
     "standalone WhatsApp launcher must be removed",
   );
 
-  assert.match(footer, /OMAN_PHONE_DISPLAY = "\+968 7280 5156"/);
-  assert.match(footer, /OMAN_PHONE_URI = "\+96872805156"/);
-  assert.doesNotMatch(footer, /201222339088|01222339088/);
+  assert.match(footer, /OMAN_PHONE_DISPLAY = "\+968 7664 2688"/);
+  assert.match(footer, /OMAN_PHONE_URI = "\+96876642688"/);
+
+  const supportSurface = [gtBot, footer, bottomNav].join("\n");
+  assert.doesNotMatch(supportSurface, /96872805156|\+968 7280 5156|201222339088|01222339088/);
 
   assert.match(logo, /\/assets\/gt-developer-mark\.webp/);
   assert.match(rootRoute, /\/assets\/gt-developer-mark\.webp/);
