@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowUpRight,
   Baby,
   BookOpen,
   Briefcase,
@@ -93,10 +92,9 @@ export function MarketplaceUniverse() {
         </div>
         <Link
           to="/catalog"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-blue-100 bg-white px-3 text-[10px] font-black text-[#1769e0] shadow-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-white px-3 text-[10px] font-black text-[#1769e0] shadow-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
         >
           {copy.universe.viewAll}
-          <ArrowUpRight className="h-3 w-3 rtl:-rotate-90" aria-hidden />
         </Link>
       </div>
 
@@ -110,6 +108,7 @@ export function MarketplaceUniverse() {
             <Link
               key={key}
               to="/catalog"
+              data-arrowless-card
               className={cn(
                 "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-neutral-100 bg-white p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_-24px_rgba(23,105,224,.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 motion-reduce:transform-none lg:flex-col lg:items-start",
                 manufacturing && "border-blue-200 bg-blue-50/55",
