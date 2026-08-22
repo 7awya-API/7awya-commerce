@@ -316,7 +316,9 @@ test('registration exposes all canonical phone-code markets', async ({ page }) =
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile homepage hero is arrowless and advances automatically every second', async ({ page }) => {
+test('mobile homepage hero is arrowless and advances automatically every second', async ({
+  page,
+}) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -363,7 +365,9 @@ test('delivery location uses real browser geolocation and persists only a confir
 
   await page.locator('[data-confirm-delivery-location]').click();
   await expect(page.locator('[data-delivery-location-dialog]')).toBeHidden();
-  const stored = await page.evaluate(() => JSON.parse(window.localStorage.getItem('gt-delivery-location') || '{}'));
+  const stored = await page.evaluate(() =>
+    JSON.parse(window.localStorage.getItem('gt-delivery-location') || '{}'),
+  );
   expect(stored).toMatchObject({
     source: 'gps',
     latitude: 25.2048,
