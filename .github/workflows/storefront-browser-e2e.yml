@@ -81,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t assets < <(
-            grep -oE '(src|href)="/assets/[^"]+' /tmp/storefront-home.html \
+            grep -a -oE '(src|href)="/assets/[^"]+' /tmp/storefront-home.html \
               | sed -E 's/^(src|href)="//' \
               | sort -u
           )
