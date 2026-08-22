@@ -37,7 +37,9 @@ function ProfilePage() {
       const user = data.user;
       setEmail(user?.email ?? "");
       setPhone(user?.phone ?? "");
-      setName(typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "");
+      setName(
+        typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "",
+      );
       setAvatarId(resolveCustomerAvatar(user?.user_metadata?.gt_avatar_id)?.id ?? null);
     });
     return () => {
