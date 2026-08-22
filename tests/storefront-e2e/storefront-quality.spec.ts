@@ -7,6 +7,7 @@ const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
 const CANONICAL_MARKET_CODES = ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH'] as const;
 const MARKETPLACE_CATEGORY_COUNT = 28;
+const OMAN_SUPPORT_WHATSAPP = 'https://wa.me/96876642688';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -55,6 +56,11 @@ async function expectMobileChrome(page: Page) {
   await expect(page.locator('[data-reference-mobile-header]')).toBeVisible();
   await expect(page.locator('[data-reference-mobile-home]')).toBeVisible();
   await expect(page.locator('[data-reference-bottom-nav]')).toBeVisible();
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeVisible();
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveAttribute(
+    'href',
+    OMAN_SUPPORT_WHATSAPP,
+  );
   await expect(page.locator('[data-garhy-marquee-viewport]')).toBeHidden();
 }
 
@@ -63,6 +69,7 @@ async function expectDesktopMarquee(page: Page) {
   await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
   await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
   await expect(page.locator('[data-reference-mobile-header]')).toBeHidden();
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeHidden();
 }
 
 async function expectMarketplaceDesktop(page: Page) {
@@ -153,7 +160,7 @@ async function installVitalsObserver(page: Page) {
   });
 }
 
-test('Arabic mobile storefront hydrates with the approved mobile chrome and integrated Hana contact', async ({
+test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsApp contact', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
@@ -168,13 +175,12 @@ test('Arabic mobile storefront hydrates with the approved mobile chrome and inte
 
   const bot = page.locator('[data-gt-bot-float]');
   await expect(bot).toBeVisible();
-  await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveCount(0);
 
   await page.getByRole('button', { name: /فتح GT BOT|Open GT BOT/ }).click();
   await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeVisible();
   const quickContact = page.locator('[data-gt-bot-whatsapp]');
   await expect(quickContact).toBeVisible();
-  await expect(quickContact).toHaveAttribute('href', /wa\.me\/96872805156/);
+  await expect(quickContact).toHaveAttribute('href', /wa\.me\/96876642688/);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeHidden();
 });
@@ -199,7 +205,6 @@ test('explicit English desktop storefront becomes LTR and keeps the continuous m
   await expectMarketplaceDesktop(page);
   await expectNoHorizontalPageOverflow(page);
   await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveCount(0);
   expect(runtimeIssues).toEqual([]);
 });
 
@@ -329,7 +334,6 @@ for (const width of requiredWidths) {
     await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
     await expectNoHorizontalPageOverflow(page);
     await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveCount(0);
 
     if (width < 768) {
       await expectMobileChrome(page);
