@@ -9,9 +9,6 @@ import { FlyToCart } from "@/components/commerce/fly-to-cart";
 function LangSync({ children }: { children: ReactNode }) {
   const { locale, dir } = useLanguage();
 
-  // CommerceProvider is the single owner of market/locale restoration.
-  // This layer only reflects the resolved i18n state onto the document so
-  // components are never restarted by a second, delayed locale-restoration path.
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = dir;
@@ -22,7 +19,13 @@ function LangSync({ children }: { children: ReactNode }) {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="day"
+      themes={["day", "sunset", "night"]}
+      enableSystem={false}
+      disableTransitionOnChange={false}
+    >
       <LangSync>
         <CommerceProvider>
           {children}
