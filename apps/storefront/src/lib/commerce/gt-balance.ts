@@ -10,8 +10,7 @@ export type GtBalanceSnapshot = {
 };
 
 export type GtTopUpResult =
-  | { ok: true; checkoutUrl: string }
-  | { ok: false; reason: "guest" | "unavailable" | "rejected" };
+  { ok: true; checkoutUrl: string } | { ok: false; reason: "guest" | "unavailable" | "rejected" };
 
 export type GtWithdrawalResult =
   | { ok: true; requestId: string; status: "pending" }
