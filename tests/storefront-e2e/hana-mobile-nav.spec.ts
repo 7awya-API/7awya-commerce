@@ -11,18 +11,12 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   await expect(nav.locator('li')).toHaveCount(7);
   await expect(nav.locator('[data-mobile-nav-item]')).toHaveAttribute('data-mobile-nav-item', /.+/);
 
-  const navOrder = await nav.locator('[data-mobile-nav-item]').evaluateAll((elements) =>
-    elements.map((element) => element.getAttribute('data-mobile-nav-item')),
-  );
-  expect(navOrder).toEqual([
-    'home',
-    'categories',
-    'offers',
-    'hana',
-    'whatsapp',
-    'account',
-    'cart',
-  ]);
+  const navOrder = await nav
+    .locator('[data-mobile-nav-item]')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('data-mobile-nav-item')),
+    );
+  expect(navOrder).toEqual(['home', 'categories', 'offers', 'hana', 'whatsapp', 'account', 'cart']);
 
   const hana = page.locator('[data-hana-nav-trigger]');
   await expect(hana).toBeVisible();
