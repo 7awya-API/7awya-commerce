@@ -71,6 +71,7 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
       data-search-delete-ms={DELETE_INTERVAL_MS}
       data-search-hold-ms={HOLD_INTERVAL_MS}
       data-search-category-index={index}
+      data-search-phase={phase}
     >
       <span
         className="inline-flex h-full shrink-0 items-center font-semibold leading-none text-muted-foreground"
