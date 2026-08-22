@@ -22,10 +22,12 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   await expect(hana).toHaveAttribute('aria-haspopup', 'dialog');
   await expect(hana).not.toHaveAttribute('aria-controls', /.+/);
 
-  const portrait = hana.locator('[data-hana-nav-portrait] img');
-  await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveAttribute('src', '/assets/hana-ai-nav-96.svg');
-  await expect(portrait).toHaveAttribute('fetchpriority', 'low');
+  const portraitShell = hana.locator('[data-hana-nav-portrait]');
+  const portraitImage = portraitShell.locator('img');
+  await expect(portraitShell).toBeVisible();
+  await expect(portraitImage).toBeVisible();
+  await expect(portraitImage).toHaveAttribute('src', '/assets/hana-ai-nav-96.svg');
+  await expect(portraitImage).toHaveAttribute('fetchpriority', 'low');
 
   const hanaLabel = hana.locator('[data-hana-nav-label]');
   await expect(hanaLabel).toBeVisible();
@@ -37,7 +39,7 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   await expect(whatsapp.locator('[data-whatsapp-nav-icon]')).toBeVisible();
 
   const [portraitBox, labelBox, navBox] = await Promise.all([
-    portrait.boundingBox(),
+    portraitShell.boundingBox(),
     hanaLabel.boundingBox(),
     nav.boundingBox(),
   ]);
