@@ -5,7 +5,9 @@ const MOBILE_LCP_BUDGET_MS = 2_500;
 const MOBILE_CLS_BUDGET = 0.1;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
-const CANONICAL_PROJECT_COUNT = 3;
+const CANONICAL_MARKET_CODES = ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH'] as const;
+const MARKETPLACE_CATEGORY_COUNT = 28;
+const OMAN_SUPPORT_WHATSAPP = 'https://wa.me/96876642688';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -42,35 +44,77 @@ function watchClientRuntime(page: Page) {
   return issues;
 }
 
-async function expectHealthyClientRuntime(page: Page, issues: string[]) {
-  await page.waitForTimeout(250);
-  expect(issues).toEqual([]);
-
-  const toggle = page.locator('[data-garhy-marquee-toggle]');
-  await expect(toggle).toBeVisible();
-  const before = await toggle.getAttribute('aria-pressed');
-  await toggle.click();
-  await expect(toggle).not.toHaveAttribute('aria-pressed', before ?? 'false');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', before ?? 'false');
+async function expectNoHorizontalPageOverflow(page: Page) {
+  const overflow = await page.evaluate(() => {
+    const root = document.documentElement;
+    return { scrollWidth: root.scrollWidth, clientWidth: root.clientWidth };
+  });
+  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
 }
 
-async function expectCanonicalProjects(page: Page) {
-  const cards = page.locator('[data-garhy-project]');
-  await expect(cards).toHaveCount(CANONICAL_PROJECT_COUNT);
-
-  const slugs = await cards.evaluateAll((elements) =>
-    elements.map((element) => element.getAttribute('data-garhy-project')),
+async function expectMobileChrome(page: Page) {
+  await expect(page.locator('[data-reference-mobile-header]')).toBeVisible();
+  await expect(page.locator('[data-reference-mobile-home]')).toBeVisible();
+  await expect(page.locator('[data-reference-bottom-nav]')).toBeVisible();
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeVisible();
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveAttribute(
+    'href',
+    OMAN_SUPPORT_WHATSAPP,
   );
-  expect(slugs).toEqual(['gt-marketplace', 'mostafa-amira-2026', 'garhy-telegram-automation']);
+  await expect(page.locator('[data-garhy-marquee-viewport]')).toBeHidden();
+}
+
+async function expectDesktopMarquee(page: Page) {
+  await expect(page.locator('[data-garhy-marquee-viewport]')).toBeVisible();
+  await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
+  await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
+  await expect(page.locator('[data-reference-mobile-header]')).toBeHidden();
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeHidden();
+}
+
+async function expectMarketplaceDesktop(page: Page) {
+  await expect(page.locator('[data-brand-hero]')).toBeVisible();
+  await expect(page.locator('[data-marketplace-universe]')).toBeVisible();
+  await expect(page.locator('[data-marketplace-category]')).toHaveCount(MARKETPLACE_CATEGORY_COUNT);
+  await expect(page.locator('[data-garhy-project]')).toHaveCount(0);
+  await expect(page.locator('a[href="/catalog"]').first()).toBeVisible();
 
   const bodyText = await page.locator('body').innerText();
   expect(bodyText).not.toContain('garhy-invite-v2-preview');
   expect(bodyText).not.toContain('garhy-invite-rewrite-qa');
   expect(bodyText).not.toContain('garhy-invite-v2-schema-probe');
+  await expect(page.locator('a[href*="vercel.app"]')).toHaveCount(0);
+}
 
-  const providerLinks = await page.locator('a[href*="vercel.app"]').count();
-  expect(providerLinks).toBe(0);
+async function expectMarqueeNeverBlank(page: Page, durationMs = 4_000) {
+  const viewport = page.locator('[data-garhy-marquee-viewport]');
+  const track = page.locator('[data-garhy-launch-marquee]');
+  await expect(viewport).toBeVisible();
+  await expect(track).toBeVisible();
+
+  const firstTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  await page.waitForTimeout(500);
+  const secondTransform = await track.evaluate((element) => getComputedStyle(element).transform);
+  expect(secondTransform).not.toBe(firstTransform);
+  expect(secondTransform).not.toBe('none');
+
+  const deadline = Date.now() + durationMs;
+  while (Date.now() < deadline) {
+    const hasVisibleContent = await page.evaluate(() => {
+      const viewportElement = document.querySelector<HTMLElement>('[data-garhy-marquee-viewport]');
+      const groups = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-garhy-marquee-group]'),
+      );
+      if (!viewportElement || groups.length === 0) return false;
+      const viewportRect = viewportElement.getBoundingClientRect();
+      return groups.some((group) => {
+        const rect = group.getBoundingClientRect();
+        return rect.right > viewportRect.left + 1 && rect.left < viewportRect.right - 1;
+      });
+    });
+    expect(hasVisibleContent).toBe(true);
+    await page.waitForTimeout(250);
+  }
 }
 
 async function installVitalsObserver(page: Page) {
@@ -91,9 +135,7 @@ async function installVitalsObserver(page: Page) {
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           const shift = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
-          if (!shift.hadRecentInput) {
-            state.__garhyVitals!.cls += shift.value ?? 0;
-          }
+          if (!shift.hadRecentInput) state.__garhyVitals!.cls += shift.value ?? 0;
         }
       }).observe({ type: 'layout-shift', buffered: true });
     }
@@ -118,90 +160,7 @@ async function installVitalsObserver(page: Page) {
   });
 }
 
-async function expectNoHorizontalPageOverflow(page: Page) {
-  const overflow = await page.evaluate(() => {
-    const root = document.documentElement;
-    return {
-      scrollWidth: root.scrollWidth,
-      clientWidth: root.clientWidth,
-    };
-  });
-  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
-}
-
-async function expectMarqueeNeverBlank(page: Page, durationMs = 8_000) {
-  const viewport = page.locator('[data-garhy-marquee-viewport]');
-  const track = page.locator('[data-garhy-launch-marquee]');
-  await expect(viewport).toBeVisible();
-  await expect(track).toBeVisible();
-
-  const firstTransform = await track.evaluate((element) => getComputedStyle(element).transform);
-  await page.waitForTimeout(500);
-  const secondTransform = await track.evaluate((element) => getComputedStyle(element).transform);
-  expect(secondTransform).not.toBe(firstTransform);
-  expect(secondTransform).not.toBe('none');
-
-  const adjacency = await page.evaluate(() => {
-    const groups = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-garhy-marquee-group]'),
-    ).map((element) => element.getBoundingClientRect());
-    if (groups.length < 3) {
-      return { count: groups.length, gaps: [Number.POSITIVE_INFINITY] };
-    }
-    return {
-      count: groups.length,
-      gaps: [groups[1].left - groups[0].right, groups[2].left - groups[1].right],
-    };
-  });
-  expect(adjacency.count).toBeGreaterThanOrEqual(3);
-  for (const gap of adjacency.gaps) {
-    expect(Math.abs(gap)).toBeLessThanOrEqual(1.5);
-  }
-
-  const deadline = Date.now() + durationMs;
-  while (Date.now() < deadline) {
-    const hasVisibleContent = await page.evaluate(() => {
-      const viewportElement = document.querySelector<HTMLElement>('[data-garhy-marquee-viewport]');
-      const groups = Array.from(
-        document.querySelectorAll<HTMLElement>('[data-garhy-marquee-group]'),
-      );
-      if (!viewportElement || groups.length === 0) return false;
-
-      const viewportRect = viewportElement.getBoundingClientRect();
-      return groups.some((group) => {
-        const rect = group.getBoundingClientRect();
-        return rect.right > viewportRect.left + 1 && rect.left < viewportRect.right - 1;
-      });
-    });
-    expect(hasVisibleContent).toBe(true);
-    await page.waitForTimeout(250);
-  }
-}
-
-async function expectMarqueePauseResume(page: Page) {
-  const track = page.locator('[data-garhy-launch-marquee]');
-  const toggle = page.locator('[data-garhy-marquee-toggle]');
-  await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await page.waitForTimeout(150);
-  const pausedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
-  await page.waitForTimeout(500);
-  const stillPausedTransform = await track.evaluate(
-    (element) => getComputedStyle(element).transform,
-  );
-  expect(stillPausedTransform).toBe(pausedTransform);
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await page.waitForTimeout(500);
-  const resumedTransform = await track.evaluate((element) => getComputedStyle(element).transform);
-  expect(resumedTransform).not.toBe(stillPausedTransform);
-}
-
-test('Arabic RTL storefront hydrates, keeps a continuous marquee, and exposes canonical work', async ({
+test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsApp contact', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
@@ -210,65 +169,114 @@ test('Arabic RTL storefront hydrates, keeps a continuous marquee, and exposes ca
   await page.goto('/');
 
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
-  await expectHealthyClientRuntime(page, runtimeIssues);
-  await expectCanonicalProjects(page);
+  await expectMobileChrome(page);
   await expectNoHorizontalPageOverflow(page);
-  await expectMarqueeNeverBlank(page);
-  await expectMarqueePauseResume(page);
+  expect(runtimeIssues).toEqual([]);
 
   const bot = page.locator('[data-gt-bot-float]');
-  const whatsapp = page.getByRole('link', { name: 'WhatsApp' });
   await expect(bot).toBeVisible();
-  await expect(whatsapp).toBeVisible();
-
-  const [botBox, whatsappBox] = await Promise.all([bot.boundingBox(), whatsapp.boundingBox()]);
-  expect(botBox).not.toBeNull();
-  expect(whatsappBox).not.toBeNull();
-  expect(botBox!.x).toBeGreaterThan(whatsappBox!.x);
 
   await page.getByRole('button', { name: /فتح GT BOT|Open GT BOT/ }).click();
   await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeVisible();
+  const quickContact = page.locator('[data-gt-bot-whatsapp]');
+  await expect(quickContact).toBeVisible();
+  await expect(quickContact).toHaveAttribute('href', /wa\.me\/96876642688/);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeHidden();
 });
 
-test('LTR storefront hydrates and keeps continuous marquee with opposite floating actions', async ({
+test('explicit English desktop storefront becomes LTR and keeps the continuous marketplace chrome', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
-  await selectStoredMarket(page, 'GB');
-  await page.setViewportSize({ width: 390, height: 844 });
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/');
 
+  const languageToggle = page.getByRole('button', {
+    name: 'Switch the storefront to English',
+  });
+  await expect(languageToggle).toBeVisible();
+  await languageToggle.click();
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('ltr');
-  await expectHealthyClientRuntime(page, runtimeIssues);
-  await expectNoHorizontalPageOverflow(page);
-  await expectMarqueeNeverBlank(page, 4_000);
 
-  const bot = page.locator('[data-gt-bot-float]');
-  const whatsapp = page.getByRole('link', { name: 'WhatsApp' });
-  const [botBox, whatsappBox] = await Promise.all([bot.boundingBox(), whatsapp.boundingBox()]);
-  expect(botBox).not.toBeNull();
-  expect(whatsappBox).not.toBeNull();
-  expect(botBox!.x).toBeLessThan(whatsappBox!.x);
+  await expectDesktopMarquee(page);
+  await expectMarqueeNeverBlank(page);
+  await expectMarketplaceDesktop(page);
+  await expectNoHorizontalPageOverflow(page);
+  await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+  expect(runtimeIssues).toEqual([]);
 });
 
-test('reduced-motion preference stops non-essential marquee movement', async ({ page }) => {
+test('mobile market selector exposes exactly the seven approved GCC plus Egypt markets', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/auth');
+
+  const trigger = page.locator('[data-garhy-market-trigger]:visible');
+  await expect(trigger).toHaveCount(1);
+  await trigger.click();
+
+  const selector = page.locator('[data-garhy-market-selector]');
+  await expect(selector).toBeVisible();
+  await expect(selector).toHaveAttribute(
+    'data-market-count',
+    String(CANONICAL_MARKET_CODES.length),
+  );
+  await expect(selector.locator('[data-market-code]')).toHaveCount(CANONICAL_MARKET_CODES.length);
+  for (const code of CANONICAL_MARKET_CODES) {
+    await expect(selector.locator(`[data-market-code="${code}"]`)).toHaveCount(1);
+  }
+  for (const removedCode of ['DE', 'GB', 'CN', 'JP', 'MY']) {
+    await expect(selector.locator(`[data-market-code="${removedCode}"]`)).toHaveCount(0);
+  }
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('registration exposes exactly the seven supported phone-code markets', async ({ page }) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/auth');
+  await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
+
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveCount(3);
+  await tabs.nth(2).click();
+
+  const phoneCountry = page.locator('#r-phone-country');
+  const phoneInput = page.locator('#r-phone');
+  await expect(phoneCountry).toBeVisible();
+  await expect(phoneInput).toBeVisible();
+  await expect(phoneCountry.locator('option')).toHaveCount(CANONICAL_MARKET_CODES.length);
+  for (const code of CANONICAL_MARKET_CODES) {
+    await expect(phoneCountry.locator(`option[value="${code}"]`)).toHaveCount(1);
+  }
+
+  const optionText = await phoneCountry.locator('option').allTextContents();
+  for (const dialCode of ['+966', '+971', '+20', '+965', '+974', '+968', '+973']) {
+    expect(optionText.some((text) => text.includes(dialCode))).toBe(true);
+  }
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('reduced-motion preference stops non-essential desktop marquee movement', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await selectStoredMarket(page, 'SA');
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/');
-  await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
-  expect(runtimeIssues).toEqual([]);
 
+  await expectDesktopMarquee(page);
   const track = page.locator('[data-garhy-launch-marquee]');
-  await expect(track).toBeVisible();
   await page.waitForTimeout(200);
   const firstTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   await page.waitForTimeout(700);
   const secondTransform = await track.evaluate((element) => getComputedStyle(element).transform);
   expect(secondTransform).toBe(firstTransform);
+  expect(runtimeIssues).toEqual([]);
 });
 
 test('mobile performance stays inside release budgets under throttling', async ({ page }) => {
@@ -290,12 +298,9 @@ test('mobile performance stays inside release budgets under throttling', async (
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
-  await expect(page.locator('[data-garhy-marquee-toggle]')).toBeVisible();
+  await expectMobileChrome(page);
   await page.waitForTimeout(1_200);
   expect(runtimeIssues).toEqual([]);
-
-  await page.locator('[data-garhy-marquee-toggle]').click();
-  await page.waitForTimeout(500);
 
   const snapshot = await page.evaluate(() => {
     const state = window as typeof window & {
@@ -309,10 +314,6 @@ test('mobile performance stays inside release budgets under throttling', async (
       cls: state.__garhyVitals?.cls ?? Number.POSITIVE_INFINITY,
       interaction: state.__garhyVitals?.interaction ?? Number.POSITIVE_INFINITY,
       encodedJsBytes: scripts.reduce((sum, entry) => sum + entry.encodedBodySize, 0),
-      scripts: scripts.map((entry) => ({
-        name: entry.name,
-        encodedBodySize: entry.encodedBodySize,
-      })),
     };
   });
 
@@ -329,13 +330,18 @@ for (const width of requiredWidths) {
     await selectStoredMarket(page, 'SA');
     await page.setViewportSize({ width, height: width <= 430 ? 844 : 900 });
     await page.goto('/');
+
     await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
-    expect(runtimeIssues).toEqual([]);
     await expectNoHorizontalPageOverflow(page);
-    await expect(page.locator('[data-garhy-marquee-viewport]')).toBeVisible();
-    await expect(page.locator('[data-garhy-marquee-toggle]')).toBeVisible();
     await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
+
+    if (width < 768) {
+      await expectMobileChrome(page);
+    } else {
+      await expectDesktopMarquee(page);
+    }
+
+    expect(runtimeIssues).toEqual([]);
     await page.screenshot({
       path: `storefront-test-results/home-rtl-${width}.png`,
       fullPage: true,

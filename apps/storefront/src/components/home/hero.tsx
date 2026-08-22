@@ -1,103 +1,157 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Banknote, Globe2, Sparkles } from "lucide-react";
-import { useLanguage } from "@/hooks/use-language";
-import { getMarketExperience } from "@/lib/commerce/market-experience";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Grid3X3,
+  MonitorSmartphone,
+  Shirt,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Store,
+} from "lucide-react";
 
-const HERO_CATEGORY_KEYS = ["phones", "fashion", "home", "apparelManufacturing"] as const;
+import { useLanguage } from "@/hooks/use-language";
+
+const QUICK_LINKS = [
+  { ar: "الجوالات", en: "Mobiles", Icon: Smartphone },
+  { ar: "الإلكترونيات", en: "Electronics", Icon: MonitorSmartphone },
+  { ar: "الأزياء", en: "Fashion", Icon: Shirt },
+  { ar: "كل الأقسام", en: "All categories", Icon: Grid3X3 },
+] as const;
 
 export function Hero() {
   const { locale } = useLanguage();
-  const copy = getMarketExperience(locale);
+  const arabic = locale.startsWith("ar");
+  const reducedMotion = useReducedMotion();
+  const Arrow = arabic ? ChevronLeft : ChevronRight;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-8 pt-5 sm:px-6 sm:pb-10 sm:pt-7 lg:px-8">
-      <div className="relative overflow-hidden rounded-[28px] border border-amber-300/20 bg-neutral-950 text-white shadow-2xl shadow-black/20">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-90"
-          aria-hidden
-          style={{
-            background:
-              "radial-gradient(circle at 12% 0%, rgba(245, 196, 81, .22), transparent 34%), radial-gradient(circle at 92% 18%, rgba(59,130,246,.13), transparent 30%), linear-gradient(135deg, transparent 20%, rgba(255,255,255,.025) 50%, transparent 80%)",
-          }}
-        />
+    <section className="mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8" data-brand-hero>
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,.75fr)]">
+        <div className="relative min-h-[350px] overflow-hidden rounded-[28px] bg-[linear-gradient(125deg,#07152f_0%,#0a2f70_52%,#1769e0_100%)] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,105,224,.9)] lg:p-9">
+          <span
+            className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-cyan-300/18 blur-3xl"
+            aria-hidden
+          />
+          <span
+            className="pointer-events-none absolute -bottom-28 -start-16 h-72 w-72 rounded-full bg-white/8 blur-3xl"
+            aria-hidden
+          />
 
-        <div className="relative grid gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:px-12 lg:py-16">
-          <div className="max-w-2xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-200">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              {copy.hero.eyebrow}
-            </div>
-
-            <h1 className="max-w-2xl text-4xl font-black leading-[1.03] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
-              {copy.hero.title} <span className="text-amber-300">{copy.hero.accent}</span>
-            </h1>
-
-            <p className="mt-5 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
-              {copy.hero.subtitle}
-            </p>
-
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/catalog"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-300 px-6 text-sm font-extrabold text-neutral-950 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
-              >
-                {copy.hero.primary}
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-              </Link>
-              <Link
-                to="/catalog"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-6 text-sm font-bold text-white transition-colors hover:bg-white/[0.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-              >
-                {copy.hero.secondary}
-              </Link>
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-white/70">
-              <span className="inline-flex items-center gap-2">
-                <Globe2 className="h-4 w-4 text-amber-300" aria-hidden />
-                {copy.hero.shipping}
+          <div className="relative z-10 grid min-h-[300px] items-center gap-8 lg:grid-cols-[1fr_300px]">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black tracking-[.12em] text-white/80 backdrop-blur-sm">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                GARHY TECH · GT MARKETPLACE
               </span>
-              <span className="inline-flex items-center gap-2">
-                <Banknote className="h-4 w-4 text-amber-300" aria-hidden />
-                {copy.hero.payment}
-              </span>
-            </div>
-          </div>
 
-          <div className="mx-auto w-full max-w-md lg:max-w-none">
-            <div className="rounded-[24px] border border-white/10 bg-white/[0.045] p-4 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-5">
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-300">
-                    {copy.universe.eyebrow}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-white/80">{copy.universe.title}</p>
-                </div>
-                <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-bold text-white/50">
-                  GARHY TECH
-                </span>
+              <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[54px]">
+                {arabic
+                  ? "متجر أسرع. أقسام أوضح. تسوق أبسط."
+                  : "A faster store. Clearer categories. Simpler shopping."}
+              </h1>
+              <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-white/72 sm:text-base">
+                {arabic
+                  ? "واجهة GARHY TECH للتصفح والشراء والوصول إلى حسابك وخدمات المتجر من مكان واحد."
+                  : "GARHY TECH brings browsing, shopping, account access and store services into one marketplace."}
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <Link
+                  to="/catalog"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-[#0d2d68] shadow-[0_10px_24px_-16px_rgba(0,0,0,.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  <ShoppingBag className="h-4 w-4" aria-hidden />
+                  {arabic ? "ابدأ التسوق" : "Start shopping"}
+                </Link>
+                <Link
+                  to="/catalog"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm font-black text-white backdrop-blur-sm transition-colors hover:bg-white/16"
+                >
+                  {arabic ? "عرض الأقسام" : "Browse categories"}
+                  <Arrow className="h-4 w-4" aria-hidden />
+                </Link>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                {HERO_CATEGORY_KEYS.map((key, index) => (
-                  <div
-                    key={key}
-                    className="relative overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/80 p-4"
+              <div className="mt-7 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
+                {QUICK_LINKS.map(({ ar, en, Icon }) => (
+                  <Link
+                    key={en}
+                    to="/catalog"
+                    className="group flex min-h-16 items-center gap-3 rounded-2xl border border-white/12 bg-white/8 px-3 backdrop-blur-sm transition-colors hover:bg-white/14"
                   >
-                    <span className="text-[9px] font-black tabular-nums tracking-[0.16em] text-white/35">
-                      0{index + 1}
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white">
+                      <Icon className="h-4.5 w-4.5" aria-hidden />
                     </span>
-                    <p className="mt-8 min-h-10 text-xs font-extrabold leading-5 text-white/80">
-                      {copy.universe.labels[key]}
-                    </p>
-                    <span className="absolute -bottom-8 -end-8 h-20 w-20 rounded-full border border-amber-300/10 bg-amber-300/[0.04]" />
-                  </div>
+                    <span className="text-xs font-extrabold text-white/90">{arabic ? ar : en}</span>
+                  </Link>
                 ))}
               </div>
-
-              <p className="mt-4 text-[10px] leading-5 text-white/40">{copy.universe.subtitle}</p>
             </div>
+
+            <motion.div
+              aria-hidden
+              animate={reducedMotion ? undefined : { y: [0, -7, 0], rotate: [0, 1.2, 0] }}
+              transition={
+                reducedMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: "easeInOut" }
+              }
+              className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
+            >
+              <span className="absolute inset-5 rounded-full border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
+              <img
+                src="/assets/gt-hero-emblem.webp"
+                alt=""
+                width={768}
+                height={768}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="relative z-10 h-[230px] w-[230px] rounded-full object-cover shadow-[0_22px_60px_-28px_rgba(0,0,0,.8)]"
+              />
+            </motion.div>
           </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <Link
+            to="/catalog"
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-blue-100 bg-[linear-gradient(145deg,#f8fbff,#e7f1ff)] p-5 shadow-[0_18px_45px_-38px_rgba(23,105,224,.8)]"
+          >
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#1769e0] text-white shadow-sm">
+              <Grid3X3 className="h-5 w-5" aria-hidden />
+            </span>
+            <strong className="mt-5 block text-xl font-black text-neutral-950">
+              {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
+            </strong>
+            <span className="mt-2 flex items-center gap-1 text-xs font-bold text-[#1769e0]">
+              {arabic ? "استكشف الأقسام" : "Explore categories"}
+              <Arrow
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                aria-hidden
+              />
+            </span>
+          </Link>
+
+          <Link
+            to="/auth"
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-pink-100 bg-[linear-gradient(145deg,#fffafd,#fff0f7)] p-5 shadow-[0_18px_45px_-38px_rgba(209,63,133,.55)]"
+          >
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#d13f85] text-white shadow-sm">
+              <Store className="h-5 w-5" aria-hidden />
+            </span>
+            <strong className="mt-5 block text-xl font-black text-neutral-950">
+              {arabic ? "حسابك وطلباتك" : "Your account and orders"}
+            </strong>
+            <span className="mt-2 flex items-center gap-1 text-xs font-bold text-[#d13f85]">
+              {arabic ? "فتح الحساب" : "Open account"}
+              <Arrow
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                aria-hidden
+              />
+            </span>
+          </Link>
         </div>
       </div>
     </section>

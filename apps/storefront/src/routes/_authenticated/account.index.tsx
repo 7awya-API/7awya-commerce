@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { AnimatedCounter, FadeIn, Stagger, StaggerItem } from "@/components/motion";
-import { useCart, useCountry, useWishlist } from "@/contexts/commerce-context";
+import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/")({
@@ -27,7 +27,6 @@ function AccountOverview() {
   const { lang, t } = useLanguage();
   const wish = useWishlist();
   const cart = useCart();
-  const { format } = useCountry();
 
   return (
     <div className="space-y-8">
@@ -45,8 +44,8 @@ function AccountOverview() {
               </h1>
               <p className="mt-2 max-w-md text-sm opacity-90">
                 {lang === "ar"
-                  ? "تابع طلباتك، مكافآتك، ومحفظتك في مكان واحد."
-                  : "Track orders, rewards and wallet — all in one elegant place."}
+                  ? "تابع طلباتك، مكافآتك، ورصيد GARHY في مكان واحد."
+                  : "Track orders, rewards and GARHY Balance — all in one elegant place."}
               </p>
             </div>
             <div className="rounded-2xl bg-background/15 p-4 backdrop-blur sm:min-w-[220px]">
@@ -88,8 +87,8 @@ function AccountOverview() {
           accent="cyan"
         />
         <StatTile
-          label={lang === "ar" ? "المحفظة" : "Wallet"}
-          valueText={format(0)}
+          label={lang === "ar" ? "رصيد GARHY" : "GARHY Balance"}
+          valueText="—"
           icon={Wallet}
           accent="gold"
         />
@@ -320,8 +319,8 @@ function QUICK_LINKS(lang: "en" | "ar") {
     },
     {
       to: "/account/wallet",
-      label: L("Wallet", "المحفظة"),
-      hint: L("Balance & top-ups", "الرصيد والشحن"),
+      label: L("GARHY Balance", "رصيد GARHY"),
+      hint: L("Secure balance & top-ups", "الرصيد والشحن الآمن"),
       Icon: Wallet,
       tone: "bg-amber-400/15 text-amber-600 dark:text-amber-400",
     },

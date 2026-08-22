@@ -4,22 +4,22 @@ import {
   ChevronDown,
   Heart,
   LayoutGrid,
-  Menu,
   Search,
   ShoppingBag,
   Sparkles,
   Tag,
-  User,
-  X,
 } from "lucide-react";
 import { useState } from "react";
 import { AnnouncementMarquee } from "@/components/common/announcement-marquee";
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { LanguageToggle } from "@/components/common/language-toggle";
 import { Logo } from "@/components/common/logo";
 import { RotatingSearchHint } from "@/components/common/rotating-search-hint";
 import { SearchOverlay } from "@/components/common/search-overlay";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
+import { GtBalanceChip } from "@/components/commerce/gt-balance-chip";
+import { MobileDeliveryHeader } from "@/components/commerce/mobile-delivery-header";
 import { MegaMenu } from "@/components/layout/mega-menu";
 import { Button } from "@/components/ui/button";
 import { useCart, useWishlist } from "@/contexts/commerce-context";
@@ -29,7 +29,6 @@ import { getMarketUi } from "@/lib/commerce/market-ui";
 export function SiteHeader() {
   const { t, locale } = useLanguage();
   const ui = getMarketUi(locale);
-  const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const cart = useCart();
@@ -38,51 +37,64 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className="sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-sm backdrop-blur-xl"
+        className="sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl"
         role="banner"
         aria-label="GARHY TECH GT Marketplace navigation"
+        data-global-commerce-header
       >
-        <AnnouncementMarquee />
+        <div className="hidden md:block">
+          <AnnouncementMarquee />
+        </div>
 
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-8">
+        <MobileDeliveryHeader onSearch={() => setSearchOpen(true)} />
+
+        <div className="mx-auto hidden h-[76px] max-w-7xl items-center gap-3 px-6 md:flex lg:px-8">
           <Logo />
 
-          <div className="mx-auto hidden min-w-0 max-w-2xl flex-1 md:block">
+          <div className="mx-auto min-w-0 max-w-2xl flex-1">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="group relative flex h-11 w-full items-center rounded-full border border-hairline bg-surface px-4 text-start text-sm transition-all hover:border-gold/50 hover:bg-background hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30"
+              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-white px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-all hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
               aria-label={t("nav.search")}
+              data-global-smart-search-trigger
             >
-              <Search className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground" />
+              <Search className="pointer-events-none h-4 w-4 shrink-0 text-neutral-700" />
               <RotatingSearchHint className="ms-3 min-w-0 flex-1" />
-              <span className="ms-3 hidden rounded-full bg-neutral-950 px-3 py-1.5 text-[11px] font-bold text-white lg:inline-flex dark:bg-amber-300 dark:text-neutral-950">
-                {t("nav.search")}
+              <span className="ms-3 hidden rounded-full bg-[#07162d] px-3 py-1.5 text-[10px] font-black tracking-[0.04em] text-white lg:inline-flex">
+                {locale.startsWith("ar") ? "بحث ذكي" : "SMART SEARCH"}
               </span>
             </button>
           </div>
 
-          <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <div className="ms-auto flex shrink-0 items-center gap-1.5">
             <CountrySwitcher compact />
+            <LanguageToggle compact />
+            <GtBalanceChip />
 
-            <Link to="/wishlist" className="hidden lg:inline-flex">
+            <Link to="/wishlist" className="hidden xl:inline-flex">
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label={t("nav.wishlist")}
-                className="relative"
+                className="relative rounded-full"
               >
                 <Heart className="h-4 w-4" />
-                {wish.count > 0 && (
-                  <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[9px] font-extrabold text-neutral-950">
+                {wish.count > 0 ? (
+                  <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#1769e0] px-1 text-[9px] font-extrabold text-white">
                     {wish.count}
                   </span>
-                )}
+                ) : null}
               </Button>
             </Link>
 
-            <Link to="/account/notifications" className="hidden lg:inline-flex">
-              <Button variant="ghost" size="icon" aria-label="Notifications">
+            <Link to="/account/notifications" className="hidden xl:inline-flex">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Notifications"
+                className="rounded-full"
+              >
                 <Bell className="h-4 w-4" />
               </Button>
             </Link>
@@ -92,53 +104,29 @@ export function SiteHeader() {
               type="button"
               onClick={() => cart.setOpen(true)}
               aria-label={t("nav.cart")}
-              className="relative hidden h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30 md:inline-flex"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
             >
               <ShoppingBag className="h-4 w-4" />
-              {cart.count > 0 && (
-                <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 text-[9px] font-extrabold text-neutral-950">
+              {cart.count > 0 ? (
+                <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#1769e0] px-1 text-[9px] font-extrabold text-white">
                   {cart.count}
                 </span>
-              )}
+              ) : null}
             </button>
 
-            <Link to="/account" className="hidden lg:inline-flex">
-              <Button variant="ghost" size="icon" aria-label={t("nav.account")}>
-                <User className="h-4 w-4" />
-              </Button>
+            <Link
+              to="/account"
+              className="hidden rounded-full p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:inline-flex"
+              aria-label={t("nav.account")}
+              data-global-account-trigger
+            >
+              <CustomerAvatar size="sm" />
             </Link>
 
-            <div className="hidden lg:block">
-              <LanguageToggle />
+            <div className="hidden xl:block">
+              <ThemeToggle />
             </div>
-            <div className="lg:hidden">
-              <LanguageToggle compact />
-            </div>
-            <ThemeToggle />
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              onClick={() => setOpen((value) => !value)}
-              aria-label="Menu"
-              aria-expanded={open}
-            >
-              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </Button>
           </div>
-        </div>
-
-        <div className="px-4 pb-3 sm:px-6 md:hidden">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="flex h-11 w-full items-center rounded-full border border-hairline bg-surface px-4 text-start shadow-sm transition-all hover:border-gold/45 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30"
-            aria-label={t("nav.search")}
-          >
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <RotatingSearchHint className="ms-3 min-w-0 flex-1 text-sm" />
-          </button>
         </div>
 
         <div className="relative hidden border-t border-hairline md:block">
@@ -170,7 +158,7 @@ export function SiteHeader() {
 
             <Link
               to="/catalog"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-gold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#1769e0]"
             >
               <Tag className="h-4 w-4" />
               {t("nav.offers")}
@@ -190,37 +178,6 @@ export function SiteHeader() {
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
         </div>
-
-        {open && (
-          <div className="border-t border-hairline bg-background md:hidden">
-            <nav className="mx-auto grid max-w-7xl grid-cols-2 gap-1 px-4 py-3">
-              {[
-                { to: "/", label: t("nav.home"), exact: true },
-                { to: "/catalog", label: t("nav.categories") },
-                { to: "/catalog", label: t("nav.offers") },
-                { to: "/catalog", label: t("nav.brands") },
-                { to: "/wishlist", label: t("nav.wishlist") },
-                { to: "/account", label: t("nav.account") },
-              ].map((item) => (
-                <Link
-                  key={`${item.to}-${item.label}`}
-                  to={item.to}
-                  activeOptions={{ exact: item.exact }}
-                  onClick={() => setOpen(false)}
-                  className="rounded-xl px-3 py-3 text-sm font-semibold transition-colors hover:bg-surface"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="col-span-2 mt-1 flex items-center justify-between border-t border-hairline pt-3">
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {ui.general.interfaceLanguage}
-                </span>
-                <LanguageToggle />
-              </div>
-            </nav>
-          </div>
-        )}
       </header>
 
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />

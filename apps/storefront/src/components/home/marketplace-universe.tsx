@@ -75,29 +75,32 @@ export function MarketplaceUniverse() {
   const copy = getMarketExperience(locale);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-3xl">
-          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-gold">
+    <section
+      className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
+      data-marketplace-universe
+    >
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#1769e0]">
             {copy.universe.eyebrow}
           </p>
-          <h2 className="mt-2 font-display text-2xl font-black tracking-tight sm:text-3xl">
+          <h2 className="mt-1.5 text-xl font-black tracking-tight text-foreground sm:text-2xl">
             {copy.universe.title}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
             {copy.universe.subtitle}
           </p>
         </div>
         <Link
           to="/catalog"
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-hairline bg-background px-4 text-xs font-extrabold shadow-sm transition-all hover:-translate-y-px hover:border-gold/40 hover:shadow-md sm:self-auto"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-blue-100 bg-white px-3 text-[10px] font-black text-[#1769e0] shadow-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
         >
           {copy.universe.viewAll}
-          <ArrowUpRight className="h-3.5 w-3.5 rtl:-rotate-90" aria-hidden />
+          <ArrowUpRight className="h-3 w-3 rtl:-rotate-90" aria-hidden />
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-7">
+      <div className="grid grid-cols-4 gap-2 lg:grid-cols-7">
         {MARKET_CATEGORY_KEYS.map((key, index) => {
           const Icon = CATEGORY_ICONS[key] ?? Package;
           const manufacturing = key === "apparelManufacturing";
@@ -108,34 +111,37 @@ export function MarketplaceUniverse() {
               key={key}
               to="/catalog"
               className={cn(
-                "group relative min-h-28 overflow-hidden rounded-2xl border border-hairline bg-card p-3.5 shadow-sm transition-[transform,box-shadow,border-color,background-color] hover:-translate-y-1 hover:border-gold/35 hover:bg-surface/40 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 motion-reduce:transform-none",
-                manufacturing && "border-gold/30 bg-gold/[0.045] sm:col-span-2 lg:col-span-2",
-                global && "border-brand/20 bg-brand/[0.035]",
+                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-neutral-100 bg-white p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_-24px_rgba(23,105,224,.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 motion-reduce:transform-none lg:flex-col lg:items-start",
+                manufacturing && "border-blue-200 bg-blue-50/55",
+                global && "border-sky-100 bg-sky-50/45",
               )}
               aria-label={copy.universe.labels[key]}
+              data-marketplace-category={key}
             >
               <span
                 className={cn(
-                  "grid h-9 w-9 place-items-center rounded-xl border border-hairline bg-surface text-foreground shadow-sm transition-transform duration-300 group-hover:scale-105",
-                  manufacturing && "border-gold/25 bg-gold/10 text-gold",
-                  global && "border-brand/20 bg-brand-soft text-brand",
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-[#f3f7ff] text-[#1769e0] transition-transform duration-300 group-hover:scale-105",
+                  manufacturing && "bg-white text-[#1769e0]",
+                  global && "bg-white text-sky-700",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
 
-              {manufacturing && (
-                <span className="absolute end-3 top-3 rounded-full border border-gold/25 bg-gold/10 px-2 py-0.5 text-[8px] font-black tracking-[0.13em] text-gold">
-                  {copy.universe.manufacturingBadge}
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-[10px] font-extrabold leading-4 text-neutral-900 sm:text-[11px]">
+                  {copy.universe.labels[key]}
+                </p>
+                <span className="mt-0.5 block text-[8px] font-bold tabular-nums text-neutral-700">
+                  {String(index + 1).padStart(2, "0")}
                 </span>
-              )}
+              </div>
 
-              <p className="mt-4 line-clamp-2 text-xs font-extrabold leading-5 sm:text-[13px]">
-                {copy.universe.labels[key]}
-              </p>
-              <span className="absolute bottom-2.5 end-3 text-[9px] font-black tabular-nums text-muted-foreground">
-                {String(index + 1).padStart(2, "0")}
-              </span>
+              {manufacturing ? (
+                <span className="absolute end-2 top-2 rounded-full bg-[#1769e0] px-1.5 py-0.5 text-[6px] font-black text-white">
+                  GT
+                </span>
+              ) : null}
             </Link>
           );
         })}

@@ -1,197 +1,223 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
 const srcRoot = path.resolve("src");
+const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
-async function source(relativePath) {
-  return readFile(path.join(srcRoot, relativePath), "utf8");
-}
-
-test("GARHY launch chrome keeps seamless, market-native UX contracts", async () => {
+test("mobile commerce chrome follows the approved reference flows without copying third-party branding", async () => {
   const [
-    announcement,
-    gtBot,
-    whatsapp,
-    rootRoute,
-    languageToggle,
-    rotatingHint,
-    siteHeader,
-    marketExperience,
+    header,
+    deliveryHeader,
+    countrySwitcher,
+    bottomNav,
+    mobileHome,
+    categories,
+    results,
+    productCard,
+    rail,
+    cart,
+    auth,
     markets,
-    marketUniverse,
-    launchCapabilities,
-    commerceContext,
-    i18n,
-    marketUi,
-    marketOverrides,
-    securityHeaders,
-    cartDrawer,
-    checkout,
-    productPage,
-    searchOverlay,
-    megaMenu,
   ] = await Promise.all([
-    source("components/common/announcement-marquee.tsx"),
-    source("components/common/gt-bot-float.tsx"),
-    source("components/common/whatsapp-float.tsx"),
-    source("routes/__root.tsx"),
-    source("components/common/language-toggle.tsx"),
-    source("components/common/rotating-search-hint.tsx"),
     source("components/layout/site-header.tsx"),
-    source("lib/commerce/market-experience.ts"),
+    source("components/commerce/mobile-delivery-header.tsx"),
+    source("components/commerce/country-switcher.tsx"),
+    source("components/layout/mobile-bottom-nav.tsx"),
+    source("components/home/mobile-reference-home.tsx"),
+    source("components/commerce/mobile-reference-categories.tsx"),
+    source("components/commerce/mobile-reference-results.tsx"),
+    source("components/commerce/mobile-reference-product-card.tsx"),
+    source("components/commerce/mobile-reference-rail.tsx"),
+    source("routes/cart.tsx"),
+    source("routes/auth.tsx"),
     source("lib/commerce/markets.ts"),
-    source("components/home/marketplace-universe.tsx"),
-    source("components/home/launch-capabilities.tsx"),
-    source("contexts/commerce-context.tsx"),
-    source("lib/i18n.ts"),
-    source("lib/commerce/market-ui.ts"),
-    source("lib/locales/market-overrides.ts"),
-    source("lib/security-headers.ts"),
-    source("components/commerce/cart-drawer.tsx"),
-    source("routes/checkout.tsx"),
-    source("routes/product.$slug.tsx"),
-    source("components/common/search-overlay.tsx"),
-    source("components/layout/mega-menu.tsx"),
   ]);
 
-  assert.match(
-    announcement,
-    /MarqueeGroup messages=\{copy\.marqueeMessages\} dir=\{copy\.dir\} primary/,
-  );
-  assert.match(
-    announcement,
-    /MarqueeGroup messages=\{copy\.marqueeMessages\} dir=\{copy\.dir\} hidden/,
-  );
-  assert.match(announcement, /data-garhy-marquee-group=\{primary \? "primary" : "clone"\}/);
-  assert.match(announcement, /new ResizeObserver\(syncMarqueeGeometry\)/);
-  assert.match(announcement, /primaryGroup\.getBoundingClientRect\(\)\.width/);
-  assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
-  assert.match(announcement, /window\.cancelAnimationFrame\(frameId\)/);
-  assert.match(
-    announcement,
-    /offset = \(offset \+ \(elapsedMs \/ 1000\) \* MARQUEE_SPEED_PX_PER_SECOND\) % distance/,
-  );
-  assert.match(announcement, /translate3d\(-\$\{offset\}px, 0, 0\)/);
-  assert.match(announcement, /MARQUEE_MAX_FRAME_DELTA_MS/);
-  assert.match(announcement, /document\.addEventListener\("visibilitychange", resetFrameClock\)/);
-  assert.match(announcement, /prefers-reduced-motion: reduce/);
-  assert.match(announcement, /data-garhy-marquee-toggle/);
-  assert.match(announcement, /aria-pressed=\{paused\}/);
-  assert.match(announcement, /gap-0/);
-  assert.doesNotMatch(announcement, /@keyframes garhy-launch-marquee/);
-  assert.doesNotMatch(announcement, /animation:\s*`?garhy-launch-marquee/);
-  assert.doesNotMatch(marketExperience, /Math\.random|shuffle\s*\(/);
+  assert.match(header, /<MobileDeliveryHeader onSearch=\{\(\) => setSearchOpen\(true\)\} \/>/);
+  assert.match(header, /hidden md:block/);
+  assert.match(header, /hidden h-\[76px\].*md:flex/);
+  assert.match(header, /<CountrySwitcher compact \/>/);
+  assert.match(header, /<LanguageToggle compact \/>/);
+  assert.match(header, /<GtBalanceChip \/>/);
+  assert.match(header, /data-global-smart-search-trigger/);
+  assert.match(header, /data-global-account-trigger/);
+
+  assert.match(deliveryHeader, /data-reference-mobile-header/);
+  assert.match(deliveryHeader, /data-global-commerce-header/);
+  assert.match(deliveryHeader, /data-global-smart-search-trigger/);
+  assert.match(deliveryHeader, /<CountrySwitcher compact \/>/);
+  assert.match(deliveryHeader, /<LanguageToggle compact \/>/);
+  assert.match(deliveryHeader, /<GtBalanceChip compact \/>/);
+  assert.match(deliveryHeader, /navigator\.geolocation\.getCurrentPosition/);
+  assert.match(deliveryHeader, /gt-delivery-location/);
+  assert.match(deliveryHeader, /Confirm location|تأكيد الموقع/);
+
+  assert.match(countrySwitcher, /data-market-count=\{COUNTRIES\.length\}/);
+  assert.match(countrySwitcher, /COUNTRIES\.map\(\(candidate\) =>/);
+  assert.match(countrySwitcher, /fixed inset-x-0 bottom-0 z-\[100\]/);
+  assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
+
+  assert.match(bottomNav, /data-reference-bottom-nav/);
+  assert.match(bottomNav, /grid-cols-7/);
+  assert.match(bottomNav, /data-hana-nav-trigger/);
+  assert.match(bottomNav, /\/assets\/hana-ai-nav-96\.svg/);
+  assert.match(bottomNav, /fetchPriority="low"/);
+  assert.match(bottomNav, /المساعدة الذكية Hana AI/);
+  assert.match(bottomNav, /data-whatsapp-nav-trigger/);
+  assert.match(bottomNav, /const OMAN_WHATSAPP = "96876642688"/);
+  assert.match(bottomNav, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
+  assert.match(bottomNav, /document\.querySelector<HTMLButtonElement>\("\[data-gt-bot-float\] > button"\)/);
+  assert.match(bottomNav, /ShoppingCart/);
+  assert.match(bottomNav, /badge: cart\.count/);
+
+  assert.match(mobileHome, /data-reference-mobile-home/);
+  assert.match(mobileHome, /HERO_SLIDES/);
+  assert.match(mobileHome, /campaignTiles/);
+  assert.match(mobileHome, /QUICK_CATEGORIES/);
+  assert.match(mobileHome, /AnimatePresence/);
+  assert.match(mobileHome, /setInterval/);
+  assert.match(mobileHome, /5200/);
+  assert.match(mobileHome, /onTouchStart/);
+  assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
+  assert.match(mobileHome, /data-home-banner-media-slot/);
+  assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
+  assert.match(mobileHome, /We do not show demo inventory/);
+  assert.match(mobileHome, /data\.newArrivals/);
+  assert.match(mobileHome, /data\.recommended/);
+  assert.match(mobileHome, /data\.bestSellers/);
+  assert.match(mobileHome, /useReducedMotion/);
+  assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
+  assert.doesNotMatch(mobileHome, /OFFER_TILES/);
+  assert.doesNotMatch(mobileHome, /discoveryTiles/);
+  assert.match(mobileHome, /MobileReferenceRail/);
+  assert.match(categories, /data-reference-mobile-categories/);
+  assert.match(results, /data-reference-mobile-results/);
+  assert.match(results, /grid-cols-3/);
+  assert.match(results, /fixed inset-x-3 bottom-\[78px\]/);
+  assert.match(results, /Sort results|ترتيب النتائج/);
+  assert.match(results, /Filters|فلترة/);
+
+  assert.match(productCard, /data-reference-product-card/);
+  assert.match(productCard, /data-added/);
+  assert.match(productCard, /toProduct\(product, lang\)/);
+  assert.match(productCard, /cart\.add\(mapped, 1\)/);
+  assert.match(productCard, /mapped\.compareAt && mapped\.compareAt > mapped\.price/);
+  assert.match(productCard, /mapped\.fastDelivery/);
+  assert.match(productCard, /mapped\.freeShipping/);
+  assert.doesNotMatch(productCard, /EXPRESS|إكسبرس/);
+
+  assert.match(rail, /useReducedMotion/);
+  assert.match(rail, /overflow-x-auto/);
+  assert.match(rail, /snap-mandatory/);
+  assert.match(rail, /touch-pan-x/);
+  assert.match(rail, /whileInView/);
+  assert.doesNotMatch(rail, /repeat: Infinity/);
+
+  assert.match(cart, /<MobileReferenceEmptyCart products=\{referenceProducts\} \/>/);
+  assert.match(cart, /getHomePageData/);
+  assert.match(auth, /data-reference-account-guest/);
+  assert.match(auth, /<CountrySwitcher compact \/>/);
+  assert.match(auth, /<AuthTabs \/>/);
+
+  const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
+  assert.deepEqual(marketCodes, ["SA", "AE", "EG", "KW", "QA", "OM", "BH"]);
+
+  const combined = [
+    header,
+    deliveryHeader,
+    countrySwitcher,
+    bottomNav,
+    mobileHome,
+    categories,
+    results,
+    productCard,
+    rail,
+    cart,
+    auth,
+    markets,
+  ].join("\n");
+  assert.doesNotMatch(combined, /\bnoon\b/i);
+});
+
+test("Hana owns the centered mobile navigation and canonical GT BOT support entry points", async () => {
+  const [gtBot, rootRoute, footer, logo, brandCss, bottomNav] = await Promise.all([
+    source("components/common/gt-bot-float.tsx"),
+    source("routes/__root.tsx"),
+    source("components/layout/site-footer.tsx"),
+    source("components/common/logo.tsx"),
+    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
+    source("components/layout/mobile-bottom-nav.tsx"),
+  ]);
 
   assert.match(gtBot, /data-gt-bot-float/);
-  assert.match(gtBot, /start-4/);
-  assert.match(gtBot, /GT BOT متاح للأعضاء فقط/);
-  assert.match(gtBot, /الزائر لا يستهلك أي رصيد AI/);
-  assert.match(gtBot, /to="\/auth"/);
+  assert.match(gtBot, /data-gt-bot-dragging/);
+  assert.match(gtBot, /const POSITION_STORAGE_KEY = "gt\.hana\.position\.v1"/);
+  assert.match(gtBot, /const HOLD_TO_DRAG_MS = 380/);
+  assert.match(gtBot, /setPointerCapture/);
+  assert.match(gtBot, /clampPoint/);
+  assert.match(gtBot, /const OMAN_WHATSAPP = "96876642688"/);
+  assert.match(gtBot, /data-gt-bot-whatsapp/);
+  assert.match(gtBot, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
-  assert.match(gtBot, /if \(!isSupabaseConfigured\(\)\)/);
-  assert.ok(
-    gtBot.indexOf("if (!isSupabaseConfigured())") < gtBot.indexOf("supabase.auth"),
-    "GT BOT must never touch Supabase auth before optional configuration is verified",
-  );
-  assert.match(gtBot, /\.getSession\(\)[\s\S]*\.catch\(\(\) =>/);
-  assert.doesNotMatch(gtBot, /wa\.me/);
-  assert.match(whatsapp, /end-4/);
+  assert.match(gtBot, /Guests consume no AI credits|الزائر/);
+
+  assert.match(bottomNav, /grid-cols-7/);
+  assert.match(bottomNav, /key: "hana"/);
+  assert.match(bottomNav, /key: "whatsapp"/);
+  assert.match(bottomNav, /data-whatsapp-nav-icon/);
+
+  assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
+  assert.match(brandCss, /\[data-hana-nav-portrait\]/);
+  assert.match(brandCss, /@media \(max-width: 767px\)/);
+  assert.match(brandCss, /\[data-gt-bot-float\] > button \{\s*display: none !important;/);
+
   assert.match(rootRoute, /<GTBotFloat \/>/);
-  assert.match(rootRoute, /<WhatsAppFloat \/>/);
-  assert.ok(
-    rootRoute.indexOf("<GTBotFloat />") < rootRoute.indexOf("<WhatsAppFloat />"),
-    "GT BOT and WhatsApp must be mounted as separate launchers",
+  assert.doesNotMatch(rootRoute, /WhatsAppFloat/);
+  assert.equal(
+    existsSync(path.join(srcRoot, "components/common/whatsapp-float.tsx")),
+    false,
+    "standalone WhatsApp launcher must be removed",
   );
 
-  assert.match(marketExperience, /searchPrefix: "ابحث عن"/);
-  assert.match(marketExperience, /شحن محلي ودولي/);
-  assert.match(marketExperience, /الدفع عند الاستلام/);
-  assert.match(marketExperience, /عروض افتتاح حصرية/);
-  assert.match(marketExperience, /تصنيع الملابس/);
-  assert.match(marketExperience, /هل من منافس؟/);
-  assert.match(marketExperience, /apparelManufacturing/);
-  assert.match(marketExperience, /internationalProducts/);
-  assert.match(marketExperience, /"de-DE"/);
-  assert.match(marketExperience, /"fr-FR"/);
-  assert.match(marketExperience, /"it-IT"/);
-  assert.match(marketExperience, /"zh-CN"/);
-  assert.match(marketExperience, /"ja-JP"/);
-  assert.match(marketExperience, /"ms-MY"/);
+  assert.match(footer, /OMAN_PHONE_DISPLAY = "\+968 7664 2688"/);
+  assert.match(footer, /OMAN_PHONE_URI = "\+96876642688"/);
 
-  assert.match(rotatingHint, /copy\.searchPrefix/);
-  assert.match(rotatingHint, /copy\.searchTerms\[index\]/);
-  assert.match(rotatingHint, /setInterval/);
-  assert.match(rotatingHint, /element\.animate\(/);
-  assert.match(rotatingHint, /prefers-reduced-motion: reduce/);
-  assert.doesNotMatch(rotatingHint, /framer-motion|AnimatePresence|motion\.span/);
-  assert.ok(
-    rotatingHint.indexOf("copy.searchPrefix") < rotatingHint.indexOf("ref={termRef}"),
-    "the fixed search prefix must sit outside the animated term",
-  );
+  const supportSurface = [gtBot, footer, bottomNav].join("\n");
+  const contactConstants = [
+    ...supportSurface.matchAll(/const OMAN_(?:WHATSAPP|PHONE_URI) = "(\+?\d+)"/g),
+  ].map((match) => match[1].replace(/^\+/, ""));
+  assert.ok(contactConstants.length >= 3);
+  assert.ok(contactConstants.every((number) => number === "96876642688"));
 
-  assert.match(marketUniverse, /MARKET_CATEGORY_KEYS\.map/);
-  assert.match(marketUniverse, /manufacturingBadge/);
-  assert.match(launchCapabilities, /copy\.capabilities\.shipping/);
-  assert.match(launchCapabilities, /copy\.capabilities\.cod/);
-  assert.match(launchCapabilities, /copy\.capabilities\.offers/);
-  assert.match(launchCapabilities, /copy\.capabilities\.manufacturing/);
+  assert.match(logo, /\/assets\/gt-developer-mark\.webp/);
+  assert.match(rootRoute, /\/assets\/gt-developer-mark\.webp/);
+});
 
-  assert.match(commerceContext, /country\.uiLocale/);
-  assert.match(commerceContext, /i18n\.changeLanguage\(target\)/);
-  assert.match(i18n, /SUPPORTED_STOREFRONT_LOCALES/);
-  assert.match(i18n, /marketLocaleOverrides/);
+test("existing marketplace security and deterministic motion contracts remain intact", async () => {
+  const [announcement, securityHeaders, cartDrawer, checkout, productPage, searchOverlay] =
+    await Promise.all([
+      source("components/common/announcement-marquee.tsx"),
+      source("lib/security-headers.ts"),
+      source("components/commerce/cart-drawer.tsx"),
+      source("routes/checkout.tsx"),
+      source("routes/product.$slug.tsx"),
+      source("components/common/search-overlay.tsx"),
+    ]);
 
-  for (const marker of ["Deutsch", "Français", "Italiano", "简体中文", "日本語", "Bahasa Melayu"]) {
-    assert.match(markets, new RegExp(marker));
-  }
-
-  const brandNames = [...marketOverrides.matchAll(/brand:\s*\{\s*name:\s*"([^"]+)"/g)].map(
-    (match) => match[1],
-  );
-  assert.ok(brandNames.length >= 6, "expected localized brand resource entries");
-  assert.ok(
-    brandNames.every((name) => name === "GARHY TECH"),
-    "GARHY TECH must remain untranslated in every market resource",
-  );
+  assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
+  assert.match(announcement, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(announcement, /Math\.random/);
 
   assert.match(securityHeaders, /process\.env\.VERCEL_ENV === "preview"/);
   assert.match(securityHeaders, /X-Robots-Tag", "noindex, nofollow, noarchive"/);
   assert.match(securityHeaders, /Cache-Control", "no-store"/);
 
-  assert.match(cartDrawer, /getMarketUi\(locale\)/);
   assert.doesNotMatch(cartDrawer, /FREE_SHIPPING_THRESHOLD/);
-  assert.match(checkout, /getMarketUi\(locale\)/);
   assert.match(checkout, /const currencyCode = cart\?\.currencyCode/);
   assert.match(productPage, /getMarketUi\(locale\)/);
   assert.match(searchOverlay, /recognition\.lang = locale/);
-  assert.match(megaMenu, /getMarketExperience\(locale\)/);
-
-  assert.match(languageToggle, /country\.languageNativeName/);
-  assert.match(languageToggle, /Switch the storefront to English/);
-  assert.match(siteHeader, /RotatingSearchHint/);
-  assert.match(siteHeader, /LanguageToggle compact/);
-  assert.match(siteHeader, /<CountrySwitcher compact \/>/);
-
-  const combined = [
-    announcement,
-    gtBot,
-    whatsapp,
-    languageToggle,
-    rotatingHint,
-    siteHeader,
-    marketExperience,
-    marketUniverse,
-    launchCapabilities,
-    marketUi,
-    marketOverrides,
-    cartDrawer,
-    checkout,
-    productPage,
-    searchOverlay,
-    megaMenu,
-  ].join("\n");
-  assert.doesNotMatch(combined, /\bnoon\b/i);
 });

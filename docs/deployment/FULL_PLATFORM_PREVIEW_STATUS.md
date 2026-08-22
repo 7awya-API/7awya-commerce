@@ -2,20 +2,33 @@
 
 ## Current checkpoint
 
-The current non-production storefront checkpoint is the stacked Phase 7 branch line, with retrospective repair work reviewed in a dedicated audit branch before any roadmap work resumes.
+The organization migration is complete and the current non-production checkpoint is the post-migration CodeQL hardening branch. Security hardening is validated in a dedicated pull request before any rule requiring CodeQL results is enabled on `main`.
 
 The Preview exists to verify the complete current customer-facing TanStack Start application without authorizing production promotion, a `main` merge, a public GARHY domain change, DNS changes, or production data mutation.
 
 ## Source
 
-- Repository: `Garhy-tech/gt-marketplace-wordpress`
+- Repository: `garhy-tech-hq/gt-marketplace-wordpress`
 - Storefront app root: `apps/storefront`
 - Stack: TanStack Start + React 19 + Nitro
 - Commerce authority: WordPress + WooCommerce
 - Root WordPress toolchain: Node 22, PHP 8.2, wp-env
 - Storefront Preview toolchain: Node 24, pnpm 10.28.0
 
-The exact branch, head SHA, workflow run, Vercel deployment ID and Preview URL are recorded on the active audit/Phase PR because those values change on every verified repair commit.
+The exact branch, head SHA, workflow run, Vercel deployment ID and Preview URL are recorded on the active hardening PR because those values change on every verified repair commit.
+
+## Security hardening checkpoint
+
+`.github/workflows/codeql.yml` provides GitHub CodeQL advanced scanning for the CodeQL-supported surfaces in this repository:
+
+- JavaScript / TypeScript application code;
+- GitHub Actions workflow code.
+
+The workflow runs on pull requests to `main`, pushes to `main`, a weekly schedule and explicit manual dispatch. It uses CodeQL Action v4, `security-extended` queries, read-only repository/package/action permissions plus the minimum `security-events: write` permission required to upload code-scanning results.
+
+PHP remains covered by the repository's existing PHP quality and security-analysis workflows because GitHub CodeQL does not natively analyze PHP.
+
+The `main` ruleset must not require CodeQL results until a successful CodeQL analysis has uploaded and GitHub has processed SARIF evidence. This sequencing prevents a protection deadlock.
 
 ## Preview automation
 

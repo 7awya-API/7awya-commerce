@@ -47,10 +47,14 @@ test("preview caching stays disabled from build through browser and CDN", async 
   assert.match(securityHeaders, /headers\.set\("Vercel-CDN-Cache-Control", "no-store"\)/);
 
   assert.match(workflow, /vercel@\$\{VERCEL_CLI_VERSION\}[\s\S]*deploy[\s\S]*--force/);
-  assert.match(workflow, /cache-control:\[\[:space:\]\]\*no-store/);
-  assert.match(workflow, /cdn-cache-control:\[\[:space:\]\]\*no-store/);
-  assert.match(workflow, /x-vercel-cache/);
-  assert.match(workflow, /HIT/);
+  assert.match(workflow, /header_value\(\)/);
+  assert.match(workflow, /header_value 'cache-control'/);
+  assert.match(workflow, /header_value 'cdn-cache-control'/);
+  assert.match(workflow, /cache-control is missing no-store/);
+  assert.match(workflow, /cdn-cache-control is missing no-store/);
+  assert.match(workflow, /x-robots-tag is missing/);
+  assert.match(workflow, /x-vercel-cache is missing/);
+  assert.match(workflow, /protected Preview HTML was served as HIT/);
   assert.doesNotMatch(
     workflow,
     /grep -Eiq '\^vercel-cdn-cache-control:\[\[:space:\]\]\*no-store\$'/,

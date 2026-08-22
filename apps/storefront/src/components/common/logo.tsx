@@ -8,11 +8,11 @@ export function Logo({ className = "" }: { className?: string }) {
       aria-label="GARHY TECH — GT Marketplace"
     >
       <img
-        src="/assets/garhy-tech-logo.webp"
-        alt="GARHY TECH GT"
-        width={128}
-        height={128}
-        className="h-11 w-11 shrink-0 rounded-full object-cover shadow-[0_0_0_1px_rgba(59,130,246,0.16),0_4px_18px_rgba(20,80,180,0.14)] sm:h-12 sm:w-12"
+        src="/assets/gt-developer-mark.webp"
+        alt="GT Developer"
+        width={160}
+        height={160}
+        className="h-11 w-11 shrink-0 rounded-full object-cover shadow-[0_0_0_1px_rgba(24,91,255,0.22),0_7px_24px_-12px_rgba(24,91,255,0.6)] sm:h-12 sm:w-12"
         loading="eager"
         fetchPriority="high"
         decoding="async"
@@ -21,7 +21,7 @@ export function Logo({ className = "" }: { className?: string }) {
       <span className="hidden min-w-0 leading-none min-[430px]:block">
         <span className="block whitespace-nowrap font-display text-[15px] font-extrabold tracking-[-0.03em] sm:text-base">
           <span className="text-foreground">GARHY</span>
-          <span className="ms-1.5 text-gold">TECH</span>
+          <span className="ms-1.5 text-brand">TECH</span>
         </span>
         <span className="mt-1 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
           GT Marketplace
