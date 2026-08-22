@@ -50,25 +50,39 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
       data-gt-balance-chip
       data-gt-balance-market={country.code}
       className={`group inline-flex shrink-0 items-center rounded-2xl border border-blue-200/70 bg-gradient-to-br from-[#07162d] via-[#0e2849] to-[#153f73] text-white shadow-[0_12px_26px_-18px_rgba(23,105,224,.75)] transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 ${
-        compact ? "h-9 gap-1.5 px-2" : "h-11 gap-2.5 px-3"
+        compact
+          ? "relative h-9 w-9 justify-center p-0 min-[380px]:w-auto min-[380px]:gap-1.5 min-[380px]:px-2"
+          : "h-11 gap-2.5 px-3"
       }`}
       aria-label={arabic ? "رصيد GARHY" : "GARHY Balance"}
     >
-      <span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-blue-100 ring-1 ring-white/10">
+      <span
+        className={`grid place-items-center rounded-full bg-white/10 text-blue-100 ring-1 ring-white/10 ${
+          compact ? "h-7 w-7" : "h-7 w-7"
+        }`}
+      >
         <WalletCards className="h-3.5 w-3.5" aria-hidden />
       </span>
-      <span className="min-w-0 text-start leading-tight">
+      <span
+        className={`${compact ? "hidden min-[380px]:block" : "block"} min-w-0 text-start leading-tight`}
+      >
         {!compact ? (
           <span className="block text-[8px] font-bold uppercase tracking-[0.08em] text-blue-100/85">
             {arabic ? "رصيد GARHY" : "GARHY Balance"}
           </span>
         ) : null}
-        <strong className="block whitespace-nowrap text-[10px] font-black" dir="ltr">
+        <strong className="block max-w-[4.5rem] truncate whitespace-nowrap text-[10px] font-black" dir="ltr">
           {subtitle}
         </strong>
       </span>
-      <span className="grid h-6 w-6 place-items-center rounded-full bg-[#1769e0] text-white shadow-sm transition-transform group-hover:scale-105">
-        <Plus className="h-3.5 w-3.5" aria-hidden />
+      <span
+        className={`grid place-items-center rounded-full bg-[#1769e0] text-white shadow-sm transition-transform group-hover:scale-105 ${
+          compact
+            ? "absolute -end-0.5 -top-0.5 h-4 w-4 min-[380px]:static min-[380px]:h-6 min-[380px]:w-6"
+            : "h-6 w-6"
+        }`}
+      >
+        <Plus className={compact ? "h-2.5 w-2.5 min-[380px]:h-3.5 min-[380px]:w-3.5" : "h-3.5 w-3.5"} aria-hidden />
       </span>
     </Link>
   );
