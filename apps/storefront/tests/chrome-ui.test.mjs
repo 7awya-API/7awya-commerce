@@ -304,8 +304,8 @@ test("Hana owns the centered mobile navigation and canonical GT BOT support entr
   assert.ok(contactConstants.length >= 3);
   assert.ok(contactConstants.every((number) => number === "96876642688"));
 
-  assert.match(logo, /\/assets\/gt-developer-mark\.webp/);
-  assert.match(rootRoute, /\/assets\/gt-developer-mark\.webp/);
+  assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
+  assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {
