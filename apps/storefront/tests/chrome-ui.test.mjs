@@ -38,10 +38,19 @@ test("mobile commerce chrome follows the approved reference flows without copyin
 
   assert.match(header, /<MobileDeliveryHeader onSearch=\{\(\) => setSearchOpen\(true\)\} \/>/);
   assert.match(header, /hidden md:block/);
-  assert.match(header, /hidden h-\[72px\].*md:flex/);
+  assert.match(header, /hidden h-\[76px\].*md:flex/);
   assert.match(header, /<CountrySwitcher compact \/>/);
+  assert.match(header, /<LanguageToggle compact \/>/);
+  assert.match(header, /<GtBalanceChip \/>/);
+  assert.match(header, /data-global-smart-search-trigger/);
+  assert.match(header, /data-global-account-trigger/);
 
   assert.match(deliveryHeader, /data-reference-mobile-header/);
+  assert.match(deliveryHeader, /data-global-commerce-header/);
+  assert.match(deliveryHeader, /data-global-smart-search-trigger/);
+  assert.match(deliveryHeader, /<CountrySwitcher compact \/>/);
+  assert.match(deliveryHeader, /<LanguageToggle compact \/>/);
+  assert.match(deliveryHeader, /<GtBalanceChip compact \/>/);
   assert.match(deliveryHeader, /navigator\.geolocation\.getCurrentPosition/);
   assert.match(deliveryHeader, /gt-delivery-location/);
   assert.match(deliveryHeader, /Confirm location|تأكيد الموقع/);
