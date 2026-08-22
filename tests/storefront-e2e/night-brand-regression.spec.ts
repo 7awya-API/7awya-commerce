@@ -72,9 +72,11 @@ test('the compressed GARHY emblem is the only general storefront brand image', a
     expect(dimensions.naturalHeight).toBeGreaterThan(0);
   }
 
-  const allSources = await page.locator('img').evaluateAll((images) =>
-    images.map((image) => (image as HTMLImageElement).getAttribute('src') || ''),
-  );
+  const allSources = await page
+    .locator('img')
+    .evaluateAll((images) =>
+      images.map((image) => (image as HTMLImageElement).getAttribute('src') || ''),
+    );
   for (const oldAsset of OLD_BRAND_ASSETS) {
     expect(allSources.some((source) => source.includes(oldAsset))).toBe(false);
   }
