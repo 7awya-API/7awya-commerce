@@ -11,6 +11,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import nightSurfaceCss from "../night-surface-contract.css?url";
 import { GTBotFloat } from "@/components/common/gt-bot-float";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
@@ -18,7 +19,7 @@ import { AppProviders } from "@/components/providers";
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
 const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
 const canonicalOrigin = "https://garhy.ai";
-const socialImage = `${canonicalOrigin}/assets/og-garhy-tech.jpg`;
+const socialImage = `${canonicalOrigin}/assets/garhy-primary-brand.webp`;
 
 function NotFoundComponent() {
   return (
@@ -98,11 +99,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:url", content: canonicalHref },
         { property: "og:image", content: socialImage },
         { property: "og:image:secure_url", content: socialImage },
-        { property: "og:image:type", content: "image/jpeg" },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
+        { property: "og:image:type", content: "image/webp" },
+        { property: "og:image:width", content: "256" },
+        { property: "og:image:height", content: "256" },
         { property: "og:image:alt", content: "GARHY TECH — GT Marketplace" },
-        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: "GARHY TECH — GT Marketplace" },
         {
           name: "twitter:description",
@@ -113,19 +114,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ],
       links: [
         { rel: "stylesheet", href: appCss },
+        { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
-        { rel: "icon", type: "image/webp", href: "/assets/garhy-tech-logo.webp" },
+        { rel: "icon", type: "image/webp", href: "/assets/garhy-primary-brand.webp" },
         {
           rel: "preload",
-          href: "/assets/gt-developer-mark.webp",
-          as: "image",
-          type: "image/webp",
-          media: "(min-width: 768px)",
-        },
-        {
-          rel: "preload",
-          href: "/assets/gt-hero-emblem.webp",
+          href: "/assets/garhy-primary-brand.webp",
           as: "image",
           type: "image/webp",
           media: "(min-width: 768px)",
