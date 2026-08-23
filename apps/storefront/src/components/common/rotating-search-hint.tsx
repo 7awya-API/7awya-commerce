@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+
 import { useLanguage } from "@/hooks/use-language";
+import { GROWTH_CATEGORIES } from "@/lib/commerce/growth-categories";
 import { getMarketExperience, MARKET_CATEGORY_KEYS } from "@/lib/commerce/market-experience";
 
 const TYPE_INTERVAL_MS = 72;
@@ -12,7 +14,10 @@ type TypewriterPhase = "typing" | "deleting";
 export function RotatingSearchHint({ className = "" }: { className?: string }) {
   const { locale } = useLanguage();
   const copy = getMarketExperience(locale);
-  const categoryNames = MARKET_CATEGORY_KEYS.map((key) => copy.universe.labels[key]);
+  const categoryNames = [
+    ...MARKET_CATEGORY_KEYS.map((key) => copy.universe.labels[key]),
+    ...GROWTH_CATEGORIES.map((category) => (locale.startsWith("ar") ? category.ar : category.en)),
+  ];
   const [index, setIndex] = useState(0);
   const [visibleLength, setVisibleLength] = useState(0);
   const [phase, setPhase] = useState<TypewriterPhase>("typing");
@@ -51,14 +56,14 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
     } else {
       delay = NEXT_CATEGORY_GAP_MS;
       next = () => {
-        setIndex((current) => (current + 1) % MARKET_CATEGORY_KEYS.length);
+        setIndex((current) => (current + 1) % categoryNames.length);
         setPhase("typing");
       };
     }
 
     const timer = window.setTimeout(next, delay);
     return () => window.clearTimeout(timer);
-  }, [activeCategory, activeCharacters.length, phase, visibleLength]);
+  }, [activeCategory, activeCharacters.length, categoryNames.length, phase, visibleLength]);
 
   return (
     <span
@@ -66,7 +71,7 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
       dir={copy.dir}
       aria-hidden="true"
       data-search-animation="typewriter"
-      data-search-category-count={MARKET_CATEGORY_KEYS.length}
+      data-search-category-count={categoryNames.length}
       data-search-type-ms={TYPE_INTERVAL_MS}
       data-search-delete-ms={DELETE_INTERVAL_MS}
       data-search-hold-ms={HOLD_INTERVAL_MS}
