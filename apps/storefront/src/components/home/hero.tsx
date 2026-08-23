@@ -134,15 +134,15 @@ export function Hero() {
             to="/auth"
             data-arrowless-card
             data-brand-side-card
-            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(209,63,133,.55)]"
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(199,53,123,.5)]"
           >
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#d13f85] text-white shadow-sm">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#c7357b] text-white shadow-sm">
               <Store className="h-5 w-5" aria-hidden />
             </span>
             <strong className="mt-5 block text-xl font-black text-card-foreground">
               {arabic ? "حسابك وطلباتك" : "Your account and orders"}
             </strong>
-            <span className="mt-2 flex items-center text-xs font-bold text-[#d13f85]">
+            <span className="mt-2 flex items-center text-xs font-bold text-[#c7357b]">
               {arabic ? "فتح الحساب" : "Open account"}
             </span>
           </Link>
