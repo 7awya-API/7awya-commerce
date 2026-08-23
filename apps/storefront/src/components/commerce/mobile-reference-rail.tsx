@@ -43,7 +43,7 @@ export function MobileReferenceRail({
       </div>
 
       <div
-        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain scroll-smooth px-3 pb-1 touch-pan-x"
+        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1 touch-pan-x"
         dir={arabic ? "rtl" : "ltr"}
         data-reference-commerce-rail-track
         aria-label={arabic ? `تصفح ${titleAr}` : `Browse ${titleEn}`}
@@ -52,7 +52,7 @@ export function MobileReferenceRail({
           <motion.div
             key={product.id}
             className="shrink-0 snap-start"
-            initial={reducedMotion ? false : { y: 8 }}
+            initial={reducedMotion || index === 0 ? false : { y: 8 }}
             whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={
@@ -60,7 +60,7 @@ export function MobileReferenceRail({
                 ? { duration: 0 }
                 : {
                     duration: slow ? 0.34 : 0.24,
-                    delay: Math.min(index * 0.025, 0.16),
+                    delay: index === 0 ? 0 : Math.min(index * 0.025, 0.16),
                     ease: [0.22, 1, 0.36, 1],
                   }
             }
