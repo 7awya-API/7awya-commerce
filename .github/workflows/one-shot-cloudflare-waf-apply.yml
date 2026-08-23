@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: garhy-cloudflare-waf-apply
@@ -21,6 +22,8 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       GARHY_CLOUDFLARE_ZONE: garhy.ai
+      GITHUB_TOKEN: ${{ github.token }}
+      GARHY_PR_NUMBER: '59'
     steps:
       - name: Check out exact source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -40,14 +43,95 @@ jobs:
           }
 
       - name: Apply narrowly scoped GARHY WAF rules
-        run: node scripts/cloudflare-security-hardening.mjs --apply --evidence=/tmp/garhy-cloudflare-waf-apply.json
-
-      - name: Verify Cloudflare and runtime enforcement
-        run: node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-release-audit.json
-
-      - name: Record result
+        id: waf_apply
+        continue-on-error: true
         shell: bash
         run: |
+          set +e
+          node scripts/cloudflare-security-hardening.mjs \
+            --apply \
+            --evidence=/tmp/garhy-cloudflare-waf-apply.json \
+            > /tmp/garhy-waf-apply.log 2>&1
+          rc=$?
+          cat /tmp/garhy-waf-apply.log
+          exit "$rc"
+
+      - name: Verify Cloudflare and runtime enforcement
+        id: waf_audit
+        if: steps.waf_apply.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          node scripts/cloudflare-release-audit.mjs \
+            /tmp/garhy-cloudflare-release-audit.json \
+            > /tmp/garhy-waf-audit.log 2>&1
+          rc=$?
+          cat /tmp/garhy-waf-audit.log
+          exit "$rc"
+
+      - name: Record WAF result in PR
+        if: always()
+        shell: bash
+        env:
+          APPLY_OUTCOME: ${{ steps.waf_apply.outcome }}
+          AUDIT_OUTCOME: ${{ steps.waf_audit.outcome }}
+        run: |
           set -euo pipefail
-          node -e "const e=require('/tmp/garhy-cloudflare-waf-apply.json'); if(e.verified!==true) process.exit(1); console.log('GARHY_WAF_APPLY_VERIFIED=PASS rules='+e.intendedRuleCount)"
-          node -e "const e=require('/tmp/garhy-cloudflare-release-audit.json'); if(!e.waf) process.exit(1); console.log('GARHY_WAF_RUNTIME_VERIFIED=PASS mode='+e.waf.verificationMode)"
+          node <<'NODE'
+          const fs = require('node:fs');
+
+          const read = (path) => {
+            try {
+              return fs.readFileSync(path, 'utf8');
+            } catch {
+              return '';
+            }
+          };
+          const detailFrom = (text) => {
+            const matches = text.match(/GARHY_CLOUDFLARE_[^\r\n]+/g) || [];
+            return matches.length ? matches[matches.length - 1].slice(0, 700) : 'none';
+          };
+
+          const applyLog = read('/tmp/garhy-waf-apply.log');
+          const auditLog = read('/tmp/garhy-waf-audit.log');
+          const body = [
+            '### Cloudflare WAF one-shot result',
+            '',
+            `- head: \`${process.env.GITHUB_SHA}\``,
+            `- apply: **${process.env.APPLY_OUTCOME || 'unknown'}**`,
+            `- runtime audit: **${process.env.AUDIT_OUTCOME || 'not-run'}**`,
+            `- apply detail: \`${detailFrom(applyLog)}\``,
+            `- audit detail: \`${detailFrom(auditLog)}\``,
+            '',
+            'This result is release evidence only; the production cutover remains fail-closed until the final release gate passes.',
+          ].join('\n');
+
+          const response = await fetch(
+            `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/issues/${process.env.GARHY_PR_NUMBER}/comments`,
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ body }),
+            },
+          );
+          if (!response.ok) {
+            throw new Error(`GitHub comment failed: ${response.status}`);
+          }
+          NODE
+
+      - name: Enforce one-shot success
+        if: always()
+        shell: bash
+        env:
+          APPLY_OUTCOME: ${{ steps.waf_apply.outcome }}
+          AUDIT_OUTCOME: ${{ steps.waf_audit.outcome }}
+        run: |
+          set -euo pipefail
+          test "$APPLY_OUTCOME" = 'success'
+          test "$AUDIT_OUTCOME" = 'success'
+          echo 'GARHY_CLOUDFLARE_WAF_ONE_SHOT=PASS'
