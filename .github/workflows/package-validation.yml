@@ -80,6 +80,13 @@ jobs:
             exit 1
           }
 
+      - name: Require all 12 release workflows green on one source HEAD
+        run: >-
+          node scripts/release-gate.mjs
+          --evidence /tmp/garhy-ci-evidence.json
+          --timeout-minutes 45
+          --poll-seconds 15
+
       - name: Require zero-drift Vercel project inventory
         shell: bash
         run: |
@@ -154,13 +161,6 @@ jobs:
           NODE
 
           echo 'VERCEL_RESOURCE_INVENTORY=PASS'
-
-      - name: Require all 12 release workflows green on one source HEAD
-        run: >-
-          node scripts/release-gate.mjs
-          --evidence /tmp/garhy-ci-evidence.json
-          --timeout-minutes 45
-          --poll-seconds 15
 
       - name: Resolve same-HEAD Preview and WordPress evidence runs
         id: evidence-runs
