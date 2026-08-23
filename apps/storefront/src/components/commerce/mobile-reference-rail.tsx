@@ -52,8 +52,8 @@ export function MobileReferenceRail({
           <motion.div
             key={product.id}
             className="shrink-0 snap-start"
-            initial={reducedMotion ? false : { y: 8, scale: 0.985 }}
-            whileInView={{ y: 0, scale: 1 }}
+            initial={reducedMotion ? false : { y: 8 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={
               reducedMotion
@@ -65,7 +65,7 @@ export function MobileReferenceRail({
                   }
             }
           >
-            <MobileReferenceProductCard product={product} />
+            <MobileReferenceProductCard product={product} priority={index === 0} />
           </motion.div>
         ))}
       </div>
