@@ -14,8 +14,8 @@ export function Logo({ className = "" }: { className?: string }) {
         height={256}
         data-primary-brand-image
         className="h-11 w-11 shrink-0 rounded-xl object-contain shadow-[0_0_0_1px_rgba(24,91,255,0.22),0_7px_24px_-12px_rgba(24,91,255,0.6)] sm:h-12 sm:w-12"
-        loading="eager"
-        fetchPriority="high"
+        loading="lazy"
+        fetchPriority="auto"
         decoding="async"
       />
 
