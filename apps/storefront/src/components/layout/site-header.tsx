@@ -36,6 +36,12 @@ export function SiteHeader() {
 
   return (
     <>
+      <div
+        className="md:hidden"
+        data-mobile-masthead-artwork
+        aria-hidden="true"
+      />
+
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl"
         role="banner"
