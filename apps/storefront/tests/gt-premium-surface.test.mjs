@@ -27,13 +27,14 @@ test("premium discovery provides slow continuous swipeable commerce rails", asyn
   assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
 });
 
-test("agriculture, irrigation and automotive parts are first-class discovery sections", async () => {
+test("agriculture, irrigation, cars and automotive parts are first-class discovery sections", async () => {
   const growth = await read("lib/commerce/growth-categories.ts");
   for (const slug of [
     "agricultural-seeds",
     "agricultural-pesticides",
     "agricultural-machinery",
     "irrigation-equipment",
+    "automotive",
     "automotive-parts",
   ]) {
     assert.ok(growth.includes(`slug: "${slug}"`), `missing ${slug}`);
