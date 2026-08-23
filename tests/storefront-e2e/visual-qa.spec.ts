@@ -47,7 +47,9 @@ for (const width of widths) {
       await expect(page.locator('[data-gt-premium-discovery]:visible')).toBeVisible();
       await expect(page.locator('[data-continuous-interest-rail]:visible')).toBeVisible();
       const productCardSelector =
-        width < 768 ? '[data-reference-product-card]:visible' : '[data-commerce-product-card]:visible';
+        width < 768
+          ? '[data-reference-product-card]:visible'
+          : '[data-commerce-product-card]:visible';
       await expect(page.locator(productCardSelector).first()).toBeVisible();
 
       if (width < 768) {
