@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-08-21T01:49:17Z",
+  "checkedAt": "2026-08-23T20:48:46Z",
   "projectRef": "zuvcvsrmrhgybgwkuvfo",
   "projectName": "Mostafa-Amira-Wedding",
   "status": "ACTIVE_HEALTHY",
@@ -27,7 +27,10 @@
     "publicSchemaCreateByPublicRole": false,
     "publicSchemaCreateByAnon": false,
     "publicSchemaCreateByAuthenticated": false,
-    "storageBuckets": 0
+    "storageBuckets": 2,
+    "publicStorageBuckets": 1,
+    "storageObjectPolicies": 0,
+    "publicBucketWritePolicyPresent": false
   },
   "rpcAudit": {
     "pass": true,
@@ -53,11 +56,16 @@
     "pass": true,
     "blockingFindings": 0,
     "advisorFindingsReviewed": true,
-    "advisorContext": "RLS-with-no-policy INFO findings are intentional deny-by-default table boundaries. SECURITY DEFINER WARN findings correspond exactly to the reviewed public invitation RPC contract and are accepted by design because direct table access and schema CREATE remain denied and RPC inputs are token-scoped and bounded.",
+    "advisorContext": "RLS-with-no-policy INFO findings remain intentional deny-by-default table boundaries. SECURITY DEFINER WARN findings correspond exactly to the reviewed public invitation RPC contract. The temporary anonymous storage INSERT policy was removed before this release audit; storage.objects now has zero policies, so the public asset bucket is readable by bucket configuration but has no anonymous object-write policy.",
     "unexpectedAnonymousSecurityDefinerFunctions": 0,
-    "browserServiceRoleExposure": false
+    "browserServiceRoleExposure": false,
+    "securityHardeningMigration": {
+      "version": "20260823202855",
+      "name": "remove_temp_seed_bank_transfer_og_policy"
+    }
   },
   "auditMode": "read-only",
+  "schemaMutationPerformedDuringPreReleaseHardening": true,
   "dataMutationPerformed": false,
   "rollbackAnchorPreserved": true
 }
