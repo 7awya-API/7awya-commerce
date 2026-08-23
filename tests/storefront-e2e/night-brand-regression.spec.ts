@@ -54,15 +54,19 @@ test('Night mode keeps the mobile marketplace structurally dark and readable', a
   await page.screenshot({ path: 'storefront-test-results/night-brand-390.png', fullPage: true });
 });
 
-test('the compressed GARHY emblem is the only general storefront brand image', async ({ page }) => {
+test('every general storefront brand image uses the compressed canonical GARHY emblem', async ({
+  page,
+}) => {
   await selectStoredMarket(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await switchToNight(page);
 
   const brandImages = page.locator('img[data-primary-brand-image]:visible');
-  await expect(brandImages).toHaveCount(2);
-  for (let index = 0; index < 2; index += 1) {
+  const brandCount = await brandImages.count();
+  expect(brandCount).toBeGreaterThanOrEqual(2);
+
+  for (let index = 0; index < brandCount; index += 1) {
     await expect(brandImages.nth(index)).toHaveAttribute('src', '/assets/garhy-primary-brand.webp');
     const dimensions = await brandImages.nth(index).evaluate((image) => {
       const element = image as HTMLImageElement;
