@@ -234,7 +234,7 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
         rgb(3 24 63 / 10%) 42%,
         rgb(4 20 49 / 34%) 100%
       ),
-      url("/assets/gt-mobile-header-day.webp");
+      url("/assets/gt-mobile-header.webp");
     background-position: center 48%;
     background-size: cover;
     background-repeat: no-repeat;
@@ -260,7 +260,7 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
         rgb(93 44 16 / 12%) 54%,
         rgb(27 10 26 / 46%) 100%
       ),
-      url("/assets/gt-mobile-header-night.webp");
+      url("/assets/gt-mobile-header.webp");
     background-position: center 52%;
   }
 
@@ -280,7 +280,7 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
         rgb(2 11 34 / 14%) 42%,
         rgb(2 10 29 / 52%) 100%
       ),
-      url("/assets/gt-mobile-header-night.webp");
+      url("/assets/gt-mobile-header.webp");
     background-position: center 52%;
   }
 
