@@ -151,7 +151,7 @@ export function MobileReferenceProductCard({
         >
           <strong className="text-[13px] font-black">{format(mapped.price)}</strong>
           {mapped.compareAt && mapped.compareAt > mapped.price ? (
-            <span className="text-[8px] text-neutral-400 line-through">
+            <span className="text-[8px] text-neutral-600 line-through">
               {format(mapped.compareAt)}
             </span>
           ) : null}
