@@ -23,14 +23,14 @@
   --input: oklch(0.91 0.018 250);
   --ring: oklch(0.55 0.205 257);
 
-  --brand: oklch(0.55 0.205 257);
+  --brand: #0b57b7;
   --brand-foreground: oklch(0.99 0 0);
   --brand-soft: oklch(0.955 0.035 250);
   --luxury-purple: oklch(0.56 0.19 292);
   --luxury-purple-foreground: oklch(0.99 0 0);
   --luxury-purple-soft: oklch(0.96 0.03 292);
   --cyan-accent: oklch(0.66 0.145 226);
-  --conversion: oklch(0.65 0.22 350);
+  --conversion: #b51f74;
   --conversion-foreground: oklch(0.99 0 0);
   --conversion-soft: oklch(0.965 0.035 350);
   /* Existing components historically call this token “gold”. Keep the API but
@@ -83,6 +83,11 @@
 ::selection {
   background: color-mix(in oklab, var(--brand) 28%, transparent);
   color: var(--foreground);
+}
+
+/* Keep the global search contract stable regardless of the shared radius token. */
+[data-global-smart-search-trigger] {
+  border-radius: 16px !important;
 }
 
 .gt-metallic-ring {
@@ -157,7 +162,7 @@ html[dir="rtl"] .gt-product-ticker-track {
   border: 1px solid rgba(148, 163, 184, 0.34);
   border-radius: 999px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(247, 250, 255, 0.97) 100%);
+    linear-gradient(180deg, rgba(255, 255,255, 0.99) 0%, rgba(247, 250, 255, 0.97) 100%);
   color: #0f172a;
   box-shadow:
     0 16px 34px -22px rgba(15, 23, 42, 0.68),
