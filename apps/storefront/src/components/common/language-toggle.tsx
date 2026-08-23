@@ -24,11 +24,21 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
         </span>
       ) : null}
       <span className="inline-flex items-center gap-1 text-[10px] tracking-[0.08em]" dir="ltr">
-        <span className={english ? "text-muted-foreground" : "text-[#1769e0]"}>AR</span>
+        <span
+          data-language-active={english ? undefined : "true"}
+          className={english ? "text-muted-foreground" : "text-[#1769e0]"}
+        >
+          AR
+        </span>
         <span className="text-neutral-300" aria-hidden>
           |
         </span>
-        <span className={english ? "text-[#1769e0]" : "text-muted-foreground"}>EN</span>
+        <span
+          data-language-active={english ? "true" : undefined}
+          className={english ? "text-[#1769e0]" : "text-muted-foreground"}
+        >
+          EN
+        </span>
       </span>
     </button>
   );
