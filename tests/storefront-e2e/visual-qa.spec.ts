@@ -21,7 +21,7 @@ async function expectNoWhiteNightSections(page: Page) {
   const whiteSections = await page.evaluate(() =>
     Array.from(
       document.querySelectorAll<HTMLElement>(
-        '[data-reference-mobile-home] > section, [data-reference-commerce-rail], [data-marketplace-universe], [data-gt-growth-category-zones] > section, [data-reference-product-card]',
+        '[data-reference-mobile-home] > section, [data-reference-commerce-rail], [data-marketplace-universe], [data-gt-growth-category-zones] > section, [data-reference-product-card], [data-commerce-product-card]',
       ),
     )
       .filter((element) => {
@@ -46,7 +46,9 @@ for (const width of widths) {
       await expect(page.locator('[data-global-smart-search-trigger]:visible')).toBeVisible();
       await expect(page.locator('[data-gt-premium-discovery]:visible')).toBeVisible();
       await expect(page.locator('[data-continuous-interest-rail]:visible')).toBeVisible();
-      await expect(page.locator('[data-reference-product-card]:visible').first()).toBeVisible();
+      const productCardSelector =
+        width < 768 ? '[data-reference-product-card]:visible' : '[data-commerce-product-card]:visible';
+      await expect(page.locator(productCardSelector).first()).toBeVisible();
 
       if (width < 768) {
         await expect(page.locator('[data-home-auto-hero]')).toBeVisible();
