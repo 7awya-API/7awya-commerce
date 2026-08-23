@@ -120,24 +120,15 @@ jobs:
           }
           NODE
 
-  finalize-release-controls:
+  prepare-release-gate-repair:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.head_ref == 'release/garhy-domain-20260823' &&
       github.event.pull_request.user.login == 'Garhy-tech'
     runs-on: ubuntu-latest
-    environment: Preview
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
       contents: write
-      issues: write
-    env:
-      GITHUB_TOKEN: ${{ github.token }}
-      GARHY_PR_NUMBER: ${{ github.event.pull_request.number }}
-      GARHY_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      GARHY_CLOUDFLARE_ZONE: garhy.ai
-
     steps:
       - name: Check out exact release branch
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -145,60 +136,23 @@ jobs:
           ref: ${{ github.head_ref }}
           fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with:
-          node-version-file: .nvmrc
-
-      - name: Verify immutable branch head
+      - name: Generate repaired package workflow copy
+        id: prepare
         shell: bash
         run: |
           set -euo pipefail
-          actual="$(git rev-parse HEAD)"
-          test "$actual" = "$GARHY_EXPECTED_HEAD" || {
-            echo "BLOCKED: branch moved. expected=${GARHY_EXPECTED_HEAD} actual=${actual}" >&2
-            exit 1
-          }
-          test -n "${CLOUDFLARE_API_TOKEN:-}" || {
-            echo 'BLOCKED: CLOUDFLARE_API_TOKEN missing.' >&2
-            exit 1
-          }
-
-      - name: Apply and verify Cloudflare WAF
-        id: waf
-        shell: bash
-        run: |
-          set +e
-          node scripts/cloudflare-security-hardening.mjs \
-            --apply \
-            --evidence=/tmp/garhy-cloudflare-waf-apply.json \
-            > /tmp/garhy-waf-apply.log 2>&1
-          apply_rc=$?
-
-          node scripts/cloudflare-release-audit.mjs \
-            /tmp/garhy-cloudflare-release-audit.json \
-            > /tmp/garhy-waf-audit.log 2>&1
-          audit_rc=$?
-
-          cat /tmp/garhy-waf-apply.log
-          cat /tmp/garhy-waf-audit.log
-
-          if [ "$apply_rc" -eq 0 ] && [ "$audit_rc" -eq 0 ]; then
-            echo 'verified=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'verified=false' >> "$GITHUB_OUTPUT"
+          target='infrastructure/release/package-validation.fixed.yml'
+          if [ -f "$target" ]; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          exit 0
-
-      - name: Fix release-gate ordering and clean temporary workflows
-        shell: bash
-        run: |
-          set -euo pipefail
+          mkdir -p "$(dirname "$target")"
           python3 <<'PY'
           from pathlib import Path
 
-          path = Path('.github/workflows/package-validation.yml')
-          text = path.read_text()
+          source = Path('.github/workflows/package-validation.yml')
+          target = Path('infrastructure/release/package-validation.fixed.yml')
+          text = source.read_text()
           inventory = '      - name: Require zero-drift Vercel project inventory\n'
           release = '      - name: Require all 12 release workflows green on one source HEAD\n'
           resolve = '      - name: Resolve same-HEAD Preview and WordPress evidence runs\n'
@@ -206,108 +160,30 @@ jobs:
           i = text.index(inventory)
           r = text.index(release)
           e = text.index(resolve)
-          if i < r < e:
-              inventory_block = text[i:r]
-              release_block = text[r:e]
-              text = text[:i] + release_block + inventory_block + text[e:]
-          elif not (r < i < e):
-              raise SystemExit('Unexpected release-gate ordering; refusing to edit.')
-
-          if text.count(inventory) != 1 or text.count(release) != 1:
-              raise SystemExit('Release-gate markers are not unique.')
-          if text.index(release) > text.index(inventory):
-              raise SystemExit('Parity gate must precede Vercel inventory audit.')
-          path.write_text(text)
+          if not (i < r < e):
+              raise SystemExit('Unexpected release-gate ordering; refusing to prepare repair.')
+          inventory_block = text[i:r]
+          release_block = text[r:e]
+          repaired = text[:i] + release_block + inventory_block + text[e:]
+          if repaired.index(release) > repaired.index(inventory):
+              raise SystemExit('Repair did not move parity gate before inventory audit.')
+          target.write_text(repaired)
           PY
+          cmp -s "$target" .github/workflows/package-validation.yml && {
+            echo 'Repair copy unexpectedly matches source.' >&2
+            exit 1
+          }
+          git diff --check -- "$target"
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
 
-          rm -f .github/workflows/one-shot-cloudflare-waf-apply.yml
-          rm -f .github/workflows/one-shot-release-gate-order.yml
-          git show HEAD^:.github/workflows/release-workflow-orchestrator.yml \
-            > .github/workflows/release-workflow-orchestrator.yml
-          git diff --check
-
-      - name: Commit cleaned release controls
-        id: commit
+      - name: Publish non-workflow repair artifact to branch
+        if: steps.prepare.outputs.changed == 'true'
         shell: bash
-        env:
-          WAF_VERIFIED: ${{ steps.waf.outputs.verified }}
         run: |
           set -euo pipefail
           git config user.name 'GARHY Release Bot'
           git config user.email 'noreply@garhy.ai'
-          git add -A .github/workflows/package-validation.yml .github/workflows/release-workflow-orchestrator.yml .github/workflows/one-shot-cloudflare-waf-apply.yml .github/workflows/one-shot-release-gate-order.yml 2>/dev/null || true
+          git add infrastructure/release/package-validation.fixed.yml
           git diff --cached --check
-          if git diff --cached --quiet; then
-            echo 'BLOCKED: expected release-control cleanup produced no diff.' >&2
-            exit 1
-          fi
-
-          if [ "$WAF_VERIFIED" = 'true' ]; then
-            message='fix: finalize release controls [production-cutover]'
-          else
-            message='fix: wait for parity cleanup before Vercel inventory'
-          fi
-          git commit -m "$message"
+          git commit -m 'chore: stage atomic release gate repair'
           git push origin HEAD:${{ github.head_ref }}
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Record Cloudflare verification result
-        if: always()
-        shell: bash
-        env:
-          WAF_VERIFIED: ${{ steps.waf.outputs.verified }}
-          CLEAN_SHA: ${{ steps.commit.outputs.sha }}
-        run: |
-          set -euo pipefail
-          node <<'NODE'
-          const fs = require('node:fs');
-          const read = (path) => {
-            try { return fs.readFileSync(path, 'utf8'); } catch { return ''; }
-          };
-          const detail = (text) => {
-            const matches = text.match(/GARHY_CLOUDFLARE_[^\r\n]+/g) || [];
-            return matches.length ? matches[matches.length - 1].slice(0, 700) : 'none';
-          };
-          const verified = process.env.WAF_VERIFIED === 'true';
-          const body = [
-            '### Release control finalization',
-            '',
-            `- source head: \`${process.env.GARHY_EXPECTED_HEAD}\``,
-            `- cleaned head: \`${process.env.CLEAN_SHA || 'not-created'}\``,
-            `- Cloudflare WAF apply + runtime proof: **${verified ? 'PASS' : 'BLOCKED'}**`,
-            `- apply detail: \`${detail(read('/tmp/garhy-waf-apply.log'))}\``,
-            `- runtime detail: \`${detail(read('/tmp/garhy-waf-audit.log'))}\``,
-            '- Vercel inventory race: fixed by waiting for all parity workflows and ephemeral cleanup before the zero-drift inventory audit.',
-            '',
-            verified
-              ? 'Production cutover is permitted to proceed only after the cleaned exact-SHA final release gate passes.'
-              : 'Production cutover was not triggered. Cloudflare permissions or WAF enforcement must be corrected first.',
-          ].join('\n');
-
-          const response = await fetch(
-            `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/issues/${process.env.GARHY_PR_NUMBER}/comments`,
-            {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-                Accept: 'application/vnd.github+json',
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ body }),
-            },
-          );
-          if (!response.ok) throw new Error(`GitHub comment failed: ${response.status}`);
-          NODE
-
-      - name: Enforce Cloudflare verification
-        if: always()
-        shell: bash
-        env:
-          WAF_VERIFIED: ${{ steps.waf.outputs.verified }}
-        run: |
-          set -euo pipefail
-          test "$WAF_VERIFIED" = 'true' || {
-            echo 'BLOCKED: Cloudflare WAF is not proven active; production cutover was intentionally not triggered.' >&2
-            exit 1
-          }
-          echo 'GARHY_RELEASE_CONTROL_FINALIZATION=PASS'
