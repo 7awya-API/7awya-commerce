@@ -1,0 +1,384 @@
+name: GARHY production cutover gate
+
+on:
+  pull_request:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: garhy-production-cutover-pr
+  cancel-in-progress: false
+
+jobs:
+  cutover:
+    if: >-
+      github.event.pull_request.number == 59 &&
+      github.base_ref == 'main' &&
+      github.head_ref == 'release/garhy-domain-20260823' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: Preview
+    timeout-minutes: 75
+    env:
+      GARHY_PR_NUMBER: '59'
+      GARHY_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      GARHY_VERCEL_PROJECT_ID: prj_F4A5JOuIRx8b4wpezcnrayTE03jB
+      GARHY_VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+      GARHY_CANONICAL_DOMAIN: garhy.ai
+      GARHY_WWW_DOMAIN: www.garhy.ai
+      GARHY_CLOUDFLARE_ZONE: garhy.ai
+      GITHUB_TOKEN: ${{ github.token }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+    steps:
+      - name: Check out exact tested PR merge tree
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Resolve explicit production approval
+        id: approval
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || { echo 'BLOCKED: VERCEL_TOKEN missing.' >&2; exit 1; }
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || { echo 'BLOCKED: CLOUDFLARE_API_TOKEN missing.' >&2; exit 1; }
+
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pulls/${GARHY_PR_NUMBER}" \
+            > /tmp/garhy-pr.json
+
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/commits/${GARHY_SOURCE_SHA}" \
+            > /tmp/garhy-source-commit.json
+
+          approved="$(node <<'NODE'
+          const fs = require('node:fs');
+          const pr = JSON.parse(fs.readFileSync('/tmp/garhy-pr.json', 'utf8'));
+          const commit = JSON.parse(fs.readFileSync('/tmp/garhy-source-commit.json', 'utf8'));
+          const ok =
+            pr.number === 59 &&
+            pr.state === 'open' &&
+            pr.merged === false &&
+            pr.base?.ref === 'main' &&
+            pr.head?.ref === 'release/garhy-domain-20260823' &&
+            pr.head?.sha === process.env.GARHY_SOURCE_SHA &&
+            String(pr.body || '').includes('PRODUCTION_DOMAIN_CUTOVER_APPROVED=YES') &&
+            String(commit.commit?.message || '').includes('[production-cutover]');
+          process.stdout.write(ok ? 'true' : 'false');
+          NODE
+          )"
+          echo "approved=${approved}" >> "$GITHUB_OUTPUT"
+          echo "PRODUCTION_APPROVAL=${approved} source=${GARHY_SOURCE_SHA}"
+
+      - name: Wait for exact-source Final Release Gate
+        if: steps.approval.outputs.approved == 'true'
+        id: final_gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id=''
+          for attempt in $(seq 1 225); do
+            curl --fail --silent --show-error \
+              --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+              --header 'Accept: application/vnd.github+json' \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/package-validation.yml/runs?event=pull_request&per_page=50" \
+              > /tmp/package-runs.json
+
+            match="$(node <<'NODE'
+          const fs = require('node:fs');
+          const payload = JSON.parse(fs.readFileSync('/tmp/package-runs.json', 'utf8'));
+          const sha = process.env.GARHY_SOURCE_SHA;
+          const run = (payload.workflow_runs || []).find((candidate) =>
+            (candidate.pull_requests || []).some((pr) => pr.number === 59 && pr.head?.sha === sha),
+          );
+          if (!run) process.exit(2);
+          process.stdout.write(JSON.stringify({ id: run.id, status: run.status, conclusion: run.conclusion || '' }));
+          NODE
+            )" || true
+
+            if [ -z "$match" ]; then
+              echo "FINAL_RELEASE_GATE wait=${attempt} state=not-found"
+              sleep 20
+              continue
+            fi
+
+            run_id="$(node -e "const v=JSON.parse(process.argv[1]);process.stdout.write(String(v.id))" "$match")"
+            status="$(node -e "const v=JSON.parse(process.argv[1]);process.stdout.write(v.status)" "$match")"
+            conclusion="$(node -e "const v=JSON.parse(process.argv[1]);process.stdout.write(v.conclusion)" "$match")"
+            echo "FINAL_RELEASE_GATE wait=${attempt} run=${run_id} status=${status} conclusion=${conclusion:-pending}"
+
+            if [ "$status" = 'completed' ]; then
+              test "$conclusion" = 'success' || {
+                echo "BLOCKED: final release gate concluded ${conclusion}." >&2
+                exit 1
+              }
+              break
+            fi
+            sleep 20
+          done
+
+          test -n "$run_id" || { echo 'BLOCKED: final release gate not found.' >&2; exit 1; }
+          echo "run_id=${run_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify exact Release Manifest
+        if: steps.approval.outputs.approved == 'true'
+        id: manifest
+        shell: bash
+        env:
+          FINAL_GATE_RUN_ID: ${{ steps.final_gate.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${FINAL_GATE_RUN_ID}/artifacts?per_page=100" \
+            > /tmp/final-artifacts.json
+
+          artifact_id="$(node -e "const p=require('/tmp/final-artifacts.json');const a=(p.artifacts||[]).find(x=>x.name.startsWith('garhy-final-release-'));if(!a)process.exit(1);process.stdout.write(String(a.id));")"
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" \
+            --output /tmp/final-release.zip
+          mkdir -p /tmp/final-release
+          unzip -q /tmp/final-release.zip -d /tmp/final-release
+          manifest_path="$(find /tmp/final-release -type f -name garhy-release-manifest.json -print -quit)"
+          test -n "$manifest_path" && test -s "$manifest_path"
+          cp "$manifest_path" /tmp/garhy-release-manifest.json
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const m = JSON.parse(fs.readFileSync('/tmp/garhy-release-manifest.json', 'utf8'));
+          const errors = [];
+          if (m.sourceHeadSha !== process.env.GARHY_SOURCE_SHA) errors.push(`source=${m.sourceHeadSha}`);
+          if (m.evidence?.sameShaVerified !== true) errors.push('same-sha');
+          if (!m.vercel?.deploymentId) errors.push('deployment');
+          if (!m.finalReleaseSha) errors.push('final-sha');
+          if (m.evidence?.supabase?.securityAudit?.pass !== true) errors.push('gt-supabase');
+          if (m.evidence?.inviteSupabase?.securityAudit?.pass !== true) errors.push('invite-supabase');
+          if (errors.length) {
+            console.error(`BLOCKED: release manifest: ${errors.join(',')}`);
+            process.exit(1);
+          }
+          NODE
+
+          echo "deployment_id=$(node -p "require('/tmp/garhy-release-manifest.json').vercel.deploymentId")" >> "$GITHUB_OUTPUT"
+          echo "final_sha=$(node -p "require('/tmp/garhy-release-manifest.json').finalReleaseSha")" >> "$GITHUB_OUTPUT"
+
+      - name: Enforce and re-audit Cloudflare before cutover
+        if: steps.approval.outputs.approved == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/cloudflare-security-hardening.mjs \
+            --apply \
+            --evidence=/tmp/garhy-cloudflare-waf-apply.json
+          node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-precutover.json
+
+      - name: Promote exact Preview, configure domains, and verify public production
+        if: steps.approval.outputs.approved == 'true'
+        shell: bash
+        env:
+          GARHY_DEPLOYMENT_ID: ${{ steps.manifest.outputs.deployment_id }}
+          GARHY_FINAL_SHA: ${{ steps.manifest.outputs.final_sha }}
+        run: |
+          set -euo pipefail
+          auth=(--header "Authorization: Bearer ${VERCEL_TOKEN}")
+
+          curl --fail --silent --show-error "${auth[@]}" \
+            "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}?teamId=${GARHY_VERCEL_TEAM_ID}" \
+            > /tmp/vercel-project-before.json
+          curl --fail --silent --show-error "${auth[@]}" \
+            "https://api.vercel.com/v13/deployments/${GARHY_DEPLOYMENT_ID}?teamId=${GARHY_VERCEL_TEAM_ID}" \
+            > /tmp/vercel-target-deployment.json
+          curl --fail --silent --show-error "${auth[@]}" \
+            "https://api.vercel.com/v6/deployments?projectId=${GARHY_VERCEL_PROJECT_ID}&teamId=${GARHY_VERCEL_TEAM_ID}&target=production&state=READY&limit=10" \
+            > /tmp/vercel-production-before.json
+
+          GARHY_DEPLOYMENT_ID="$GARHY_DEPLOYMENT_ID" GARHY_FINAL_SHA="$GARHY_FINAL_SHA" node <<'NODE'
+          const fs = require('node:fs');
+          const target = JSON.parse(fs.readFileSync('/tmp/vercel-target-deployment.json', 'utf8'));
+          const errors = [];
+          if (target.id !== process.env.GARHY_DEPLOYMENT_ID) errors.push('deployment-id');
+          if (target.projectId && target.projectId !== process.env.GARHY_VERCEL_PROJECT_ID) errors.push('project-id');
+          if (target.readyState !== 'READY' && target.state !== 'READY') errors.push('not-ready');
+          if (target.meta?.githubCommitSha && target.meta.githubCommitSha !== process.env.GARHY_FINAL_SHA) errors.push('deployment-sha');
+          if (errors.length) {
+            console.error(`BLOCKED: target deployment mismatch: ${errors.join(',')}`);
+            process.exit(1);
+          }
+          NODE
+
+          rollback_id="$(node <<'NODE'
+          const fs = require('node:fs');
+          const p = JSON.parse(fs.readFileSync('/tmp/vercel-project-before.json', 'utf8'));
+          const d = JSON.parse(fs.readFileSync('/tmp/vercel-production-before.json', 'utf8'));
+          const id = p.targets?.production?.id || p.targets?.production?.deploymentId || (d.deployments || [])[0]?.uid || (d.deployments || [])[0]?.id || '';
+          process.stdout.write(id);
+          NODE
+          )"
+          printf '%s\n' "$rollback_id" > /tmp/garhy-rollback-deployment-id.txt
+
+          promoted=0
+          rollback() {
+            rc=$?
+            if [ "$promoted" = '1' ] && [ -n "$rollback_id" ] && [ "$rollback_id" != "$GARHY_DEPLOYMENT_ID" ]; then
+              echo "CUTOVER_VERIFY_FAILED: rolling back to ${rollback_id}" >&2
+              curl --silent --show-error --request POST \
+                --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+                "https://api.vercel.com/v10/projects/${GARHY_VERCEL_PROJECT_ID}/promote/${rollback_id}?teamId=${GARHY_VERCEL_TEAM_ID}" \
+                > /tmp/vercel-rollback.json || true
+            fi
+            exit "$rc"
+          }
+          trap rollback ERR
+
+          current_id="$(node -e "const p=require('/tmp/vercel-project-before.json');process.stdout.write(p.targets?.production?.id||p.targets?.production?.deploymentId||'')")"
+          if [ "$current_id" != "$GARHY_DEPLOYMENT_ID" ]; then
+            promote_code="$(curl --silent --show-error --output /tmp/vercel-promote.json --write-out '%{http_code}' \
+              --request POST \
+              --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+              "https://api.vercel.com/v10/projects/${GARHY_VERCEL_PROJECT_ID}/promote/${GARHY_DEPLOYMENT_ID}?teamId=${GARHY_VERCEL_TEAM_ID}")"
+            case "$promote_code" in 200|201|202) ;; *) cat /tmp/vercel-promote.json >&2 || true; exit 1;; esac
+            promoted=1
+          else
+            printf '%s\n' '{"alreadyProduction":true}' > /tmp/vercel-promote.json
+          fi
+
+          ready=0
+          for attempt in $(seq 1 60); do
+            curl --fail --silent --show-error "${auth[@]}" \
+              "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}?teamId=${GARHY_VERCEL_TEAM_ID}" \
+              > /tmp/vercel-project-after.json
+            if GARHY_DEPLOYMENT_ID="$GARHY_DEPLOYMENT_ID" node -e "const p=require('/tmp/vercel-project-after.json');const id=p.targets?.production?.id||p.targets?.production?.deploymentId||'';process.exit(id===process.env.GARHY_DEPLOYMENT_ID?0:1)"; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ready" = '1' || { echo 'CUTOVER_VERIFY_FAILED: production target did not converge.' >&2; exit 1; }
+
+          curl --fail --silent --show-error \
+            --request PATCH \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            --header 'Content-Type: application/json' \
+            --data '{"redirect":"garhy.ai","redirectStatusCode":308}' \
+            "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}/domains/${GARHY_WWW_DOMAIN}?teamId=${GARHY_VERCEL_TEAM_ID}" \
+            > /tmp/vercel-www-domain.json
+
+          curl --fail --silent --show-error "${auth[@]}" \
+            "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}/domains?teamId=${GARHY_VERCEL_TEAM_ID}&limit=100" \
+            > /tmp/vercel-domains-after.json
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const domains = JSON.parse(fs.readFileSync('/tmp/vercel-domains-after.json', 'utf8')).domains || [];
+          const apex = domains.find((d) => d.name === 'garhy.ai');
+          const www = domains.find((d) => d.name === 'www.garhy.ai');
+          const errors = [];
+          if (!apex || apex.verified !== true) errors.push('apex-unverified');
+          if (apex?.redirect) errors.push('apex-redirect');
+          if (!www || www.verified !== true) errors.push('www-unverified');
+          if (www?.redirect !== 'garhy.ai') errors.push('www-redirect');
+          if (Number(www?.redirectStatusCode) !== 308) errors.push('www-status');
+          if (errors.length) {
+            console.error(`CUTOVER_VERIFY_FAILED: ${errors.join(',')}`);
+            process.exit(1);
+          }
+          NODE
+
+          ua='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36'
+          for path in / /catalog /cart /auth; do
+            ok=0
+            for attempt in $(seq 1 30); do
+              code="$(curl --silent --show-error --location --output /tmp/garhy-public-body --write-out '%{http_code}' \
+                --connect-timeout 10 --max-time 30 --user-agent "$ua" \
+                "https://${GARHY_CANONICAL_DOMAIN}${path}" || true)"
+              echo "PUBLIC_ROUTE path=${path} attempt=${attempt} http=${code}"
+              if [ "$code" = '200' ]; then ok=1; break; fi
+              sleep 5
+            done
+            test "$ok" = '1' || { echo "PUBLIC_VERIFY_FAILED: ${path}" >&2; exit 1; }
+          done
+
+          curl --silent --show-error --head --user-agent "$ua" "https://${GARHY_CANONICAL_DOMAIN}/" > /tmp/garhy-apex-headers.txt
+          grep -Eiq '^strict-transport-security:' /tmp/garhy-apex-headers.txt
+          curl --silent --show-error --head --user-agent "$ua" "https://${GARHY_WWW_DOMAIN}/" > /tmp/garhy-www-headers.txt
+          grep -Eiq '^HTTP/[^ ]+ 308' /tmp/garhy-www-headers.txt
+          grep -Eiq '^location: https://garhy\.ai/?' /tmp/garhy-www-headers.txt
+
+          node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-postcutover.json
+          echo 'PRODUCTION_DOMAIN_CUTOVER=PASS'
+
+      - name: Upload immutable production cutover evidence
+        if: steps.approval.outputs.approved == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: garhy-production-cutover-pr-${{ github.sha }}
+          retention-days: 90
+          path: |
+            /tmp/garhy-pr.json
+            /tmp/garhy-source-commit.json
+            /tmp/garhy-release-manifest.json
+            /tmp/garhy-cloudflare-waf-apply.json
+            /tmp/garhy-cloudflare-precutover.json
+            /tmp/garhy-cloudflare-postcutover.json
+            /tmp/vercel-project-before.json
+            /tmp/vercel-target-deployment.json
+            /tmp/vercel-production-before.json
+            /tmp/garhy-rollback-deployment-id.txt
+            /tmp/vercel-promote.json
+            /tmp/vercel-project-after.json
+            /tmp/vercel-www-domain.json
+            /tmp/vercel-domains-after.json
+            /tmp/garhy-apex-headers.txt
+            /tmp/garhy-www-headers.txt
+
+      - name: Record successful production cutover on PR
+        if: steps.approval.outputs.approved == 'true'
+        shell: bash
+        env:
+          GARHY_DEPLOYMENT_ID: ${{ steps.manifest.outputs.deployment_id }}
+        run: |
+          set -euo pipefail
+          node <<'NODE' > /tmp/cutover-comment.json
+          const body = [
+            '## ✅ Production domain cutover complete',
+            '',
+            `Source HEAD: \`${process.env.GARHY_SOURCE_SHA}\``,
+            `Promoted Vercel deployment: \`${process.env.GARHY_DEPLOYMENT_ID}\``,
+            '',
+            '- Exact-source Final Release Gate: PASS',
+            '- Cloudflare WAF apply + pre/post audit: PASS',
+            '- `https://garhy.ai`: canonical production host',
+            '- `https://www.garhy.ai`: permanent 308 redirect to apex',
+            '- Public `/`, `/catalog`, `/cart`, `/auth`: HTTP 200',
+            '- Production cutover evidence retained for 90 days',
+            '',
+            '`PRODUCTION_DOMAIN_CUTOVER=PASS`',
+          ].join('\n');
+          process.stdout.write(JSON.stringify({ body }));
+          NODE
+          curl --fail --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'Content-Type: application/json' \
+            --data-binary @/tmp/cutover-comment.json \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/${GARHY_PR_NUMBER}/comments" \
+            > /tmp/cutover-comment-response.json
