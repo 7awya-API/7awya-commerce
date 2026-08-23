@@ -116,7 +116,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
-        { rel: "stylesheet", href: "/assets/gt-mobile-masthead.css", media: "(max-width: 767px)" },
         { rel: "manifest", href: "/manifest.webmanifest" },
         { rel: "icon", type: "image/webp", href: "/assets/garhy-primary-brand.webp" },
         {
