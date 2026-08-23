@@ -113,6 +113,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "twitter:image:alt", content: "GARHY TECH — GT Marketplace" },
       ],
       links: [
+        {
+          rel: "preload",
+          href: "/assets/gt-mobile-header-day.webp",
+          as: "image",
+          type: "image/webp",
+          media: "(max-width: 767px)",
+        },
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
