@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-08-21T01:49:17Z",
+  "checkedAt": "2026-08-23T20:48:31Z",
   "projectRef": "mtbnoqqfhpplpgzzgnth",
   "projectName": "GT-Marketplace",
   "status": "ACTIVE_HEALTHY",
@@ -44,8 +44,9 @@
       "Supabase Security Advisor returned zero findings in the fresh release audit.",
       "The public schema contains no application tables or views.",
       "The only public SECURITY DEFINER RPC is service_role-only and uses a fixed search_path.",
-      "Private integration and legacy_marketplace schemas deny USAGE to anon and authenticated roles.",
-      "Supabase Storage has no configured buckets in this project."
+      "Private integration and legacy_marketplace schemas deny USAGE and table access to anon and authenticated roles.",
+      "Supabase Storage has no configured buckets in this project.",
+      "The project was woken from hibernation with read-only service requests before this audit; no database mutation was used to wake it."
     ]
   },
   "performanceAudit": {
