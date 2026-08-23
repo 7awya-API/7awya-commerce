@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+test.use({ locale: 'ar-SA' });
+
 async function installLayoutShiftObserver(page: Page) {
   await page.addInitScript(() => {
     const state = window as typeof window & { __gtMotionCls?: number };
