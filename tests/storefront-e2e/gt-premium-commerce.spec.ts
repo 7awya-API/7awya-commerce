@@ -111,15 +111,15 @@ test('GT discovery moves continuously while product rails stay user-driven with 
   const manualProductScroll = await productRail.evaluate(async (element) => {
     const before = element.scrollLeft;
     let after = before;
-    for (const delta of [48, -48]) {
-      element.scrollLeft = before + delta;
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    for (const delta of [180, -180]) {
+      element.scrollBy({ left: delta, behavior: 'instant' });
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       after = element.scrollLeft;
-      if (Math.abs(after - before) > 20) break;
+      if (Math.abs(after - before) > 80) break;
     }
     return { before, after };
   });
-  expect(Math.abs(manualProductScroll.after - manualProductScroll.before)).toBeGreaterThan(20);
+  expect(Math.abs(manualProductScroll.after - manualProductScroll.before)).toBeGreaterThan(80);
 
   await page.evaluate(() => {
     (window as typeof window & { __gtMotionCls?: number }).__gtMotionCls = 0;
