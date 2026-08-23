@@ -8,7 +8,7 @@ const ROOT = process.cwd();
 const INVENTORY_PATH = 'infrastructure/platform/resource-inventory.json';
 const ENV_CONTRACT_PATH = 'infrastructure/platform/environment-contract.json';
 const REGISTRY_PATH = 'apps/storefront/src/lib/platform-projects.ts';
-const ALLOWED_CLASSIFICATIONS = new Set(['CANONICAL', 'ROLLBACK', 'TEMP_QA', 'DELETE']);
+const ALLOWED_CLASSIFICATIONS = new Set(['CANONICAL', 'ROLLBACK', 'MANAGED', 'TEMP_QA', 'DELETE']);
 const TEMP_CLASSIFICATIONS = new Set(['ROLLBACK', 'TEMP_QA']);
 const SECRET_SCOPES = new Set(['server-secret', 'ci-only', 'wordpress', 'automation']);
 
