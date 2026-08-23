@@ -164,9 +164,8 @@ function RootShell({ children }: { children: ReactNode }) {
             }
 
             /* High-fidelity mobile hero stage: the supplied 1536px source is
-               served at native JPEG quality as a CSS background so there is no
-               additional client-side recompression, blur or image interpolation
-               layer. The animated card remains a separate surface above it. */
+               served byte-for-byte as a CSS background. No blur, filter or
+               secondary raster processing sits between the artwork and card. */
             [data-reference-mobile-home] .gt-mobile-masthead {
               background-color: #082a61 !important;
               background-image: url("/assets/gt-mobile-commerce-stage.jpg") !important;
@@ -182,22 +181,36 @@ function RootShell({ children }: { children: ReactNode }) {
             }
 
             [data-reference-mobile-home] [data-home-auto-hero] {
-              background: transparent !important;
+              background-color: #082a61 !important;
+              background-image: url("/assets/gt-mobile-commerce-stage.jpg") !important;
+              background-position: center center !important;
+              background-repeat: no-repeat !important;
+              background-size: cover !important;
+              -webkit-touch-callout: none;
+              user-select: none;
             }
 
+            /* Keep the card distinctly above the artwork while allowing the
+               native-detail background to remain visibly present. */
             [data-reference-mobile-home] [data-home-hero-card] {
-              border: 1px solid rgb(255 255 255 / 18%) !important;
+              border: 1px solid rgb(255 255 255 / 24%) !important;
               background: linear-gradient(
                 132deg,
-                rgb(4 20 52 / 84%) 0%,
-                rgb(7 43 98 / 73%) 58%,
-                rgb(12 69 146 / 66%) 100%
+                rgb(2 15 42 / 56%) 0%,
+                rgb(5 35 82 / 46%) 58%,
+                rgb(8 57 122 / 38%) 100%
               ) !important;
               box-shadow:
-                inset 0 1px 0 rgb(255 255 255 / 12%),
+                inset 0 1px 0 rgb(255 255 255 / 16%),
                 0 16px 36px -26px rgb(1 10 30 / 82%) !important;
               backdrop-filter: none !important;
               -webkit-backdrop-filter: none !important;
+            }
+
+            [data-reference-mobile-home] [data-home-hero-card] h1,
+            [data-reference-mobile-home] [data-home-hero-card] p,
+            [data-reference-mobile-home] [data-home-hero-card] span {
+              text-shadow: 0 1px 8px rgb(0 10 32 / 72%);
             }
 
             [data-reference-mobile-home] [data-home-hero-card] > span[aria-hidden] {
@@ -205,7 +218,7 @@ function RootShell({ children }: { children: ReactNode }) {
             }
 
             [data-reference-mobile-home] [data-home-banner-media-slot] > div {
-              background: rgb(5 30 72 / 42%) !important;
+              background: rgb(5 30 72 / 34%) !important;
               backdrop-filter: none !important;
               -webkit-backdrop-filter: none !important;
             }
