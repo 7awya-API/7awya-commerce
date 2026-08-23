@@ -1,0 +1,378 @@
+name: Package validation and final release gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: package-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Verify archive tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zip >/dev/null 2>&1 || { echo 'zip is unavailable on the runner.' >&2; exit 1; }
+          command -v unzip >/dev/null 2>&1 || { echo 'unzip is unavailable on the runner.' >&2; exit 1; }
+          command -v sha256sum >/dev/null 2>&1 || { echo 'sha256sum is unavailable on the runner.' >&2; exit 1; }
+      - name: Build release packages
+        run: bash scripts/package-release.sh
+      - name: Verify release artifacts
+        run: |
+          test -f dist/gt-marketplace-theme.zip
+          test -f dist/gt-marketplace-core.zip
+          test -f dist/SHA256SUMS
+          cd dist
+          sha256sum --check --strict SHA256SUMS
+
+  final-release:
+    needs: packages
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'main' &&
+      startsWith(github.head_ref, 'release/garhy-') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'Garhy-tech'
+    runs-on: ubuntu-latest
+    environment: Preview
+    timeout-minutes: 55
+    env:
+      GARHY_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      GARHY_PR_NUMBER: ${{ github.event.pull_request.number }}
+      GITHUB_TOKEN: ${{ github.token }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GARHY_CLOUDFLARE_ZONE: garhy.ai
+      GARHY_VERCEL_PROJECT_ID: prj_F4A5JOuIRx8b4wpezcnrayTE03jB
+      GARHY_VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+
+    steps:
+      - name: Check out exact tested PR merge tree
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Fail closed without release control-plane credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || {
+            echo 'BLOCKED: repository or Preview-environment secret VERCEL_TOKEN is missing.' >&2
+            exit 1
+          }
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || {
+            echo 'BLOCKED: repository or Preview-environment secret CLOUDFLARE_API_TOKEN is missing.' >&2
+            exit 1
+          }
+
+      - name: Require all 12 release workflows green on one source HEAD
+        run: >-
+          node scripts/release-gate.mjs
+          --evidence /tmp/garhy-ci-evidence.json
+          --timeout-minutes 45
+          --poll-seconds 15
+
+      - name: Require zero-drift Vercel project inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          inventory='infrastructure/platform/resource-inventory.json'
+          test -s "$inventory"
+
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects?teamId=${GARHY_VERCEL_TEAM_ID}&limit=100" \
+            > /tmp/vercel-projects.json
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const inventory = JSON.parse(fs.readFileSync('infrastructure/platform/resource-inventory.json', 'utf8'));
+          const live = JSON.parse(fs.readFileSync('/tmp/vercel-projects.json', 'utf8'));
+          const expectedProjects = inventory.vercel?.projects || [];
+          const expected = expectedProjects.map((project) => project.id).sort();
+          const actual = (live.projects || []).map((project) => project.id).sort();
+          if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+            console.error(`BLOCKED: Vercel project inventory drift. expected=${expected.join(',')} actual=${actual.join(',')}`);
+            process.exit(1);
+          }
+          if (!expected.includes('prj_F4A5JOuIRx8b4wpezcnrayTE03jB') || !expected.includes('prj_7r5uJUxlMQ6odx99vehYHYBIXJC3')) {
+            console.error('BLOCKED: canonical or rollback Vercel project is missing from the approved inventory.');
+            process.exit(1);
+          }
+          const expectedById = new Map(expectedProjects.map((project) => [project.id, project]));
+          for (const project of live.projects || []) {
+            const approved = expectedById.get(project.id);
+            if (!approved || approved.name !== project.name) {
+              console.error(`BLOCKED: Vercel project identity drift for ${project.id}. expected=${approved?.name || 'untracked'} actual=${project.name}`);
+              process.exit(1);
+            }
+            if (project.accountId !== inventory.vercel.teamId) {
+              console.error(`BLOCKED: Vercel account drift for ${project.name}.`);
+              process.exit(1);
+            }
+          }
+          NODE
+
+          for retired_id in \
+            prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ \
+            prj_IGvUFSpbw066ZLUfvIezMdZNIFEy \
+            prj_adnKGd8EkAyi56OR6yojPpeqvpi3 \
+            prj_KfL8tBUUxsdIGensMXtfQ7757zQi; do
+            code="$(curl --silent --show-error --output /tmp/vercel-retired.json --write-out '%{http_code}' \
+              --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+              "https://api.vercel.com/v9/projects/${retired_id}?teamId=${GARHY_VERCEL_TEAM_ID}")"
+            test "$code" = '404' || {
+              echo "BLOCKED: retired Vercel project still resolves: ${retired_id} HTTP ${code}" >&2
+              cat /tmp/vercel-retired.json >&2 || true
+              exit 1
+            }
+          done
+
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
+            "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}?teamId=${GARHY_VERCEL_TEAM_ID}" \
+            > /tmp/vercel-canonical-project.json
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const project = JSON.parse(fs.readFileSync('/tmp/vercel-canonical-project.json', 'utf8'));
+          const domains = new Set(project.targets?.production?.alias || project.domains || []);
+          if (project.id !== 'prj_F4A5JOuIRx8b4wpezcnrayTE03jB' || project.name !== 'gt-marketplace') process.exit(1);
+          if (project.accountId !== 'team_mZ52AwdCUXSmkLKH3YMqqf5U') process.exit(1);
+          if (!domains.has('garhy.ai') || !domains.has('www.garhy.ai')) {
+            console.error('BLOCKED: garhy.ai and www.garhy.ai are not both attached to the canonical Vercel project.');
+            process.exit(1);
+          }
+          NODE
+
+          echo 'VERCEL_RESOURCE_INVENTORY=PASS'
+
+      - name: Resolve same-HEAD Preview and WordPress evidence runs
+        id: evidence-runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview_run="$(node -e "const e=require('/tmp/garhy-ci-evidence.json'); const r=e.workflows.find(x=>x.name==='GARHY TECH full-platform Preview'); if(!r?.runId) process.exit(1); process.stdout.write(String(r.runId));")"
+          wordpress_run="$(node -e "const e=require('/tmp/garhy-ci-evidence.json'); const r=e.workflows.find(x=>x.name==='WordPress runtime E2E'); if(!r?.runId) process.exit(1); process.stdout.write(String(r.runId));")"
+          echo "preview_run=$preview_run" >> "$GITHUB_OUTPUT"
+          echo "wordpress_run=$wordpress_run" >> "$GITHUB_OUTPUT"
+
+      - name: Download exact Preview deployment evidence
+        shell: bash
+        env:
+          PREVIEW_RUN_ID: ${{ steps.evidence-runs.outputs.preview_run }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${PREVIEW_RUN_ID}/artifacts?per_page=100" \
+            > /tmp/preview-artifacts.json
+          artifact_id="$(node -e "const p=require('/tmp/preview-artifacts.json'); const a=p.artifacts.find(x=>x.name.startsWith('garhy-platform-preview-')); if(!a) process.exit(1); process.stdout.write(String(a.id));")"
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" \
+            --output /tmp/preview-evidence.zip
+          mkdir -p /tmp/preview-evidence
+          unzip -q /tmp/preview-evidence.zip -d /tmp/preview-evidence
+          test -s /tmp/preview-evidence/garhy-platform-deployment.json
+          test -s /tmp/preview-evidence/garhy-platform-preview-url.txt
+
+          deployment_id="$(node -p "require('/tmp/preview-evidence/garhy-platform-deployment.json').id")"
+          deployment_commit="$(node -p "require('/tmp/preview-evidence/garhy-platform-deployment.json').deployment.meta.githubCommitSha")"
+          project_id="$(node -p "require('/tmp/preview-evidence/garhy-platform-deployment.json').projectId")"
+          target="$(node -p "String(require('/tmp/preview-evidence/garhy-platform-deployment.json').target)")"
+          test "$deployment_commit" = "$GITHUB_SHA" || {
+            echo "Preview deployment SHA mismatch: deployment=$deployment_commit release=$GITHUB_SHA" >&2
+            exit 1
+          }
+          test "$project_id" = "$GARHY_VERCEL_PROJECT_ID"
+          test "$target" = 'null'
+          echo "GARHY_VERCEL_DEPLOYMENT_ID=$deployment_id" >> "$GITHUB_ENV"
+          echo "GARHY_PREVIEW_URL=$(cat /tmp/preview-evidence/garhy-platform-preview-url.txt)" >> "$GITHUB_ENV"
+
+      - name: Download same-HEAD WordPress backup and restore evidence
+        shell: bash
+        env:
+          WORDPRESS_RUN_ID: ${{ steps.evidence-runs.outputs.wordpress_run }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${WORDPRESS_RUN_ID}/artifacts?per_page=100" \
+            > /tmp/wordpress-artifacts.json
+          artifact_id="$(node -e "const p=require('/tmp/wordpress-artifacts.json'); const a=p.artifacts.find(x=>x.name.startsWith('wordpress-runtime-evidence-')); if(!a) process.exit(1); process.stdout.write(String(a.id));")"
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" \
+            --output /tmp/wordpress-evidence.zip
+          mkdir -p /tmp/wordpress-evidence
+          unzip -q /tmp/wordpress-evidence.zip -d /tmp/wordpress-evidence
+          test -s /tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt
+          grep -Fq 'restore_verified=true' /tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt
+
+      - name: Require fresh Supabase release evidence for both projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s infrastructure/platform/supabase-release-evidence.json || {
+            echo 'BLOCKED: GT-Marketplace Supabase release evidence is missing.' >&2
+            exit 1
+          }
+          test -s infrastructure/platform/invite-supabase-release-evidence.json || {
+            echo 'BLOCKED: GARHY INVITE Supabase release evidence is missing.' >&2
+            exit 1
+          }
+          node <<'NODE'
+          const fs = require('node:fs');
+          const maxAge = 6 * 60 * 60 * 1000;
+          const fresh = (value) => {
+            const ageMs = Date.now() - Date.parse(value || '');
+            return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= maxAge;
+          };
+          const gt = JSON.parse(fs.readFileSync('infrastructure/platform/supabase-release-evidence.json', 'utf8'));
+          const invite = JSON.parse(fs.readFileSync('infrastructure/platform/invite-supabase-release-evidence.json', 'utf8'));
+          const gtOk =
+            gt.projectRef === 'mtbnoqqfhpplpgzzgnth' &&
+            gt.status === 'ACTIVE_HEALTHY' &&
+            gt.sqlReachable === true &&
+            gt.schemaAudit?.pass === true &&
+            gt.securityAudit?.pass === true &&
+            gt.securityAudit?.securityAdvisorLintCount === 0 &&
+            gt.dataMutationPerformed === false &&
+            fresh(gt.checkedAt);
+          const inviteOk =
+            invite.projectRef === 'zuvcvsrmrhgybgwkuvfo' &&
+            invite.status === 'ACTIVE_HEALTHY' &&
+            invite.sqlReachable === true &&
+            invite.schemaAudit?.pass === true &&
+            invite.rpcAudit?.pass === true &&
+            invite.securityAudit?.pass === true &&
+            invite.securityAudit?.blockingFindings === 0 &&
+            invite.securityAudit?.unexpectedAnonymousSecurityDefinerFunctions === 0 &&
+            invite.schemaAudit?.anonDirectSelect === false &&
+            invite.schemaAudit?.anonDirectInsert === false &&
+            invite.schemaAudit?.anonDirectUpdate === false &&
+            invite.schemaAudit?.authenticatedDirectSelect === false &&
+            invite.schemaAudit?.authenticatedDirectInsert === false &&
+            invite.schemaAudit?.authenticatedDirectUpdate === false &&
+            invite.schemaAudit?.publicSchemaCreateByAnon === false &&
+            invite.schemaAudit?.publicSchemaCreateByAuthenticated === false &&
+            invite.rollbackAnchorPreserved === true &&
+            invite.dataMutationPerformed === false &&
+            fresh(invite.checkedAt);
+          if (!gtOk || !inviteOk) {
+            console.error(`BLOCKED: Supabase release evidence failed. gt=${gtOk} invite=${inviteOk}`);
+            process.exit(1);
+          }
+          NODE
+
+      - name: Audit Cloudflare DNS TLS and mail control plane
+        run: node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-evidence.json
+
+      - name: Run live platform audit and generate Release Manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          GARHY_VERCEL_PROJECT_ID="$GARHY_VERCEL_PROJECT_ID" \
+          GARHY_VERCEL_DEPLOYMENT_ID="$GARHY_VERCEL_DEPLOYMENT_ID" \
+          node scripts/platform-audit.mjs \
+            --release \
+            --require-vercel-live \
+            --require-cloudflare-live \
+            --manifest /tmp/garhy-release-manifest.json
+
+      - name: Bind all evidence into the Release Manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const manifestPath = '/tmp/garhy-release-manifest.json';
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          const ci = JSON.parse(fs.readFileSync('/tmp/garhy-ci-evidence.json', 'utf8'));
+          const cloudflare = JSON.parse(fs.readFileSync('/tmp/garhy-cloudflare-evidence.json', 'utf8'));
+          const supabase = JSON.parse(fs.readFileSync('infrastructure/platform/supabase-release-evidence.json', 'utf8'));
+          const inviteSupabase = JSON.parse(fs.readFileSync('infrastructure/platform/invite-supabase-release-evidence.json', 'utf8'));
+          const resourceInventory = JSON.parse(fs.readFileSync('infrastructure/platform/resource-inventory.json', 'utf8'));
+          const preview = JSON.parse(fs.readFileSync('/tmp/preview-evidence/garhy-platform-deployment.json', 'utf8'));
+          const backupRestore = fs.readFileSync('/tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt', 'utf8');
+
+          manifest.sourceHeadSha = process.env.GARHY_HEAD_SHA;
+          manifest.finalReleaseSha = process.env.GITHUB_SHA;
+          manifest.vercel.deploymentId = preview.id;
+          manifest.vercel.previewUrl = preview.url;
+          manifest.evidence.ci = ci;
+          manifest.evidence.cloudflare = cloudflare;
+          manifest.evidence.supabase = supabase;
+          manifest.evidence.inviteSupabase = inviteSupabase;
+          manifest.evidence.resourceInventory = resourceInventory;
+          manifest.evidence.wordpressBackupRestore = backupRestore;
+          manifest.evidence.sameShaVerified =
+            manifest.gitSha === process.env.GITHUB_SHA &&
+            preview.deployment?.meta?.githubCommitSha === process.env.GITHUB_SHA &&
+            ci.headSha === process.env.GARHY_HEAD_SHA;
+
+          if (!manifest.evidence.sameShaVerified) {
+            console.error('Release Manifest same-SHA binding failed.');
+            process.exit(1);
+          }
+          fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+          NODE
+
+      - name: Upload final release evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: garhy-final-release-${{ github.sha }}
+          retention-days: 30
+          path: |
+            /tmp/garhy-release-manifest.json
+            /tmp/garhy-ci-evidence.json
+            /tmp/garhy-cloudflare-evidence.json
+            /tmp/preview-evidence/garhy-platform-deployment.json
+            /tmp/preview-evidence/garhy-platform-preview-url.txt
+            /tmp/wordpress-evidence/wordpress-backup-restore-evidence.txt
+            infrastructure/platform/resource-inventory.json
+            infrastructure/platform/supabase-release-evidence.json
+            infrastructure/platform/invite-supabase-release-evidence.json
+
+      - name: Record final release decision
+        shell: bash
+        run: |
+          {
+            echo '## GARHY final release gate'
+            echo
+            echo "Source HEAD: $GARHY_HEAD_SHA"
+            echo
+            echo "Final tested SHA: $GITHUB_SHA"
+            echo
+            echo "Vercel Preview deployment: $GARHY_VERCEL_DEPLOYMENT_ID"
+            echo
+            echo '✅ 12/12 mandatory workflows passed on one source HEAD.'
+            echo '✅ Vercel active inventory matches the exact approved project set; canonical + rollback anchors are preserved.'
+            echo '✅ Preview deployment is bound to the exact tested PR merge SHA.'
+            echo '✅ WordPress backup/restore proof passed.'
+            echo '✅ GT-Marketplace and GARHY INVITE Supabase evidence is fresh and green.'
+            echo '✅ Cloudflare DNS/TLS/mail control-plane audit passed.'
+            echo '✅ Release Manifest binds CI, Vercel, Cloudflare, Supabase and resource inventory to the tested SHA.'
+            echo
+            echo 'PRE_PRODUCTION_RELEASE_GATE=PASS'
+          } >> "$GITHUB_STEP_SUMMARY"
