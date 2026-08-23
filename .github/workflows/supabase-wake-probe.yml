@@ -1,0 +1,42 @@
+name: Supabase wake probe
+
+on:
+  push:
+    branches:
+      - release/garhy-domain-20260823
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-wake-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Wake GT Marketplace Supabase through read-only REST discovery
+        shell: bash
+        env:
+          SUPABASE_URL: https://mtbnoqqfhpplpgzzgnth.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_mR0iW24StACr6OLlxveCKA_1G4ypqF4
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            code="$(curl --silent --show-error --output /tmp/gt-supabase-openapi.json --write-out '%{http_code}' \
+              --connect-timeout 10 --max-time 20 \
+              --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+              --header "Authorization: Bearer ${SUPABASE_PUBLISHABLE_KEY}" \
+              "${SUPABASE_URL}/rest/v1/" || true)"
+            echo "GT_SUPABASE_WAKE attempt=${attempt} http=${code}"
+            if [ "$code" = '200' ] && test -s /tmp/gt-supabase-openapi.json; then
+              echo 'GT_SUPABASE_WAKE=PASS'
+              exit 0
+            fi
+            sleep 15
+          done
+          echo 'GT_SUPABASE_WAKE=FAIL' >&2
+          exit 1
