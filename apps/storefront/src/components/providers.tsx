@@ -1,10 +1,12 @@
 import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect, type ReactNode } from "react";
-import { useLanguage } from "@/hooks/use-language";
-import { Toaster } from "@/components/ui/sonner";
-import { CommerceProvider } from "@/contexts/commerce-context";
+
 import { CartDrawer } from "@/components/commerce/cart-drawer";
 import { FlyToCart } from "@/components/commerce/fly-to-cart";
+import { Toaster } from "@/components/ui/sonner";
+import { CommerceProvider } from "@/contexts/commerce-context";
+import "@/gt-surface-system.css";
+import { useLanguage } from "@/hooks/use-language";
 
 function LangSync({ children }: { children: ReactNode }) {
   const { locale, dir } = useLanguage();
