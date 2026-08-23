@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  issues: write
+  pull-requests: write
 
 concurrency:
   group: supabase-wake-probe-${{ github.ref }}
@@ -18,25 +20,56 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Wake GT Marketplace Supabase through read-only REST discovery
+      - name: Wake GT Marketplace Supabase through read-only service requests
         shell: bash
         env:
           SUPABASE_URL: https://mtbnoqqfhpplpgzzgnth.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_mR0iW24StACr6OLlxveCKA_1G4ypqF4
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          final_auth=000
+          final_rest=000
+          resolved=no
+
+          if getent ahosts mtbnoqqfhpplpgzzgnth.supabase.co >/tmp/gt-supabase-dns.txt 2>/dev/null; then
+            resolved=yes
+          fi
+
           for attempt in $(seq 1 30); do
-            code="$(curl --silent --show-error --output /tmp/gt-supabase-openapi.json --write-out '%{http_code}' \
+            final_auth="$(curl --silent --show-error --output /tmp/gt-supabase-auth-health.json --write-out '%{http_code}' \
+              --connect-timeout 10 --max-time 20 \
+              "${SUPABASE_URL}/auth/v1/health" || true)"
+
+            final_rest="$(curl --silent --show-error --output /tmp/gt-supabase-openapi.json --write-out '%{http_code}' \
               --connect-timeout 10 --max-time 20 \
               --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
               --header "Authorization: Bearer ${SUPABASE_PUBLISHABLE_KEY}" \
               "${SUPABASE_URL}/rest/v1/" || true)"
-            echo "GT_SUPABASE_WAKE attempt=${attempt} http=${code}"
-            if [ "$code" = '200' ] && test -s /tmp/gt-supabase-openapi.json; then
+
+            echo "GT_SUPABASE_WAKE attempt=${attempt} dns=${resolved} auth_http=${final_auth} rest_http=${final_rest}"
+            if [ "$final_rest" = '200' ] && test -s /tmp/gt-supabase-openapi.json; then
+              body="Supabase wake probe PASS on ${GITHUB_SHA}: DNS=${resolved}, auth=${final_auth}, REST=${final_rest}. Read-only probe only; no data mutation."
+              curl --fail --silent --show-error \
+                --request POST \
+                --header "Authorization: Bearer ${GH_TOKEN}" \
+                --header 'Accept: application/vnd.github+json' \
+                --header 'Content-Type: application/json' \
+                --data "$(jq -nc --arg body "$body" '{body:$body}')" \
+                "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/59/comments" >/dev/null
               echo 'GT_SUPABASE_WAKE=PASS'
               exit 0
             fi
             sleep 15
           done
+
+          body="Supabase wake probe FAIL on ${GITHUB_SHA}: DNS=${resolved}, auth=${final_auth}, REST=${final_rest}. No data mutation was attempted."
+          curl --fail --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'Content-Type: application/json' \
+            --data "$(jq -nc --arg body "$body" '{body:$body}')" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/59/comments" >/dev/null || true
           echo 'GT_SUPABASE_WAKE=FAIL' >&2
           exit 1
