@@ -358,29 +358,31 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         aria-label={arabic ? "استكشف المتجر" : "Explore the store"}
       >
         <div className="grid grid-cols-2 gap-2">
-          {campaignTiles.map(({ key, titleAr, titleEn, hintAr, hintEn, href, Icon, surface }, index) => (
-            <div key={key} className={index === 0 ? "col-span-2" : ""}>
-              <Link
-                to={href}
-                data-arrowless-card
-                className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
-              >
-                <span
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${surface}`}
+          {campaignTiles.map(
+            ({ key, titleAr, titleEn, hintAr, hintEn, href, Icon, surface }, index) => (
+              <div key={key} className={index === 0 ? "col-span-2" : ""}>
+                <Link
+                  to={href}
+                  data-arrowless-card
+                  className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
                 >
-                  <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-[11px] font-black text-neutral-950">
-                    {arabic ? titleAr : titleEn}
-                  </strong>
-                  <span className="mt-0.5 block text-[8px] font-medium leading-4 text-neutral-600">
-                    {arabic ? hintAr : hintEn}
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${surface}`}
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                   </span>
-                </span>
-              </Link>
-            </div>
-          ))}
+                  <span className="min-w-0 flex-1">
+                    <strong className="block text-[11px] font-black text-neutral-950">
+                      {arabic ? titleAr : titleEn}
+                    </strong>
+                    <span className="mt-0.5 block text-[8px] font-medium leading-4 text-neutral-600">
+                      {arabic ? hintAr : hintEn}
+                    </span>
+                  </span>
+                </Link>
+              </div>
+            ),
+          )}
         </div>
       </section>
 
