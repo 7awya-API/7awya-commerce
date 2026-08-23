@@ -100,6 +100,8 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
     let frame = 0;
     let last = performance.now();
     let loopCount = 0;
+    let position = node.scrollLeft;
+    let lastAppliedScrollLeft = node.scrollLeft;
 
     const cycleWidth = () => firstCopy.getBoundingClientRect().width;
 
@@ -107,6 +109,8 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
       const cycle = cycleWidth();
       if (cycle <= 0) return false;
       if (reverse && node.scrollLeft < cycle * 0.25) node.scrollLeft = cycle;
+      position = node.scrollLeft;
+      lastAppliedScrollLeft = node.scrollLeft;
       node.dataset.railMotionState = paused.current ? "paused" : "running";
       node.dataset.railLoopCount = String(loopCount);
       return true;
@@ -116,21 +120,30 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
       const elapsed = Math.min(now - last, 48);
       last = now;
 
+      const actualScrollLeft = node.scrollLeft;
+      if (Math.abs(actualScrollLeft - lastAppliedScrollLeft) > 0.5) {
+        position = actualScrollLeft;
+      }
+
       const cycle = cycleWidth();
-      if (!paused.current && cycle > 0) {
-        let next = node.scrollLeft + (elapsed / 1000) * speedPxPerSecond * (reverse ? -1 : 1);
+      if (paused.current) {
+        position = actualScrollLeft;
+        lastAppliedScrollLeft = actualScrollLeft;
+      } else if (cycle > 0) {
+        position += (elapsed / 1000) * speedPxPerSecond * (reverse ? -1 : 1);
         let wrapped = false;
 
-        while (next >= cycle) {
-          next -= cycle;
+        while (position >= cycle) {
+          position -= cycle;
           wrapped = true;
         }
-        while (next < 0) {
-          next += cycle;
+        while (position < 0) {
+          position += cycle;
           wrapped = true;
         }
 
-        node.scrollLeft = next;
+        node.scrollLeft = position;
+        lastAppliedScrollLeft = node.scrollLeft;
         if (wrapped) {
           loopCount += 1;
           node.dataset.railLoopCount = String(loopCount);
@@ -144,6 +157,8 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
     frame = window.requestAnimationFrame(tick);
     const onVisibilityChange = () => {
       last = performance.now();
+      position = node.scrollLeft;
+      lastAppliedScrollLeft = node.scrollLeft;
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
