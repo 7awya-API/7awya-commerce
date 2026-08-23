@@ -105,8 +105,8 @@ export function Hero() {
                 alt=""
                 width={256}
                 height={256}
-                loading="eager"
-                fetchPriority="high"
+                loading="lazy"
+                fetchPriority="auto"
                 decoding="async"
                 data-primary-brand-image
                 className="relative z-10 h-[230px] w-[230px] rounded-[28px] object-contain shadow-[0_22px_60px_-28px_rgba(0,0,0,.8)]"
