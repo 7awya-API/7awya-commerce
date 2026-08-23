@@ -204,88 +204,149 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
 /*
  * Theme-aware premium mobile commerce masthead.
  *
- * The supplied GARHY artwork is intentionally scoped to mobile so desktop
- * critical rendering never downloads an off-screen decorative resource. The
- * existing search DOM, dimensions and focus contract remain untouched.
+ * Artwork is discovered from this already-critical stylesheet, avoiding an
+ * extra render-blocking stylesheet round trip. It stays decorative, preserves
+ * the frozen search DOM/geometry and does not compete as an <img> LCP element.
  */
 @media (max-width: 767px) {
   [data-reference-mobile-header] {
-    --gt-mobile-header-art: url("/assets/gt-mobile-header-day.webp");
-    --gt-mobile-header-overlay: linear-gradient(
-      180deg,
-      rgb(2 20 56 / 8%) 0%,
-      rgb(3 24 63 / 14%) 36%,
-      rgb(4 20 49 / 52%) 100%
-    );
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding-top: max(44px, calc(env(safe-area-inset-top) + 20px)) !important;
+    position: relative !important;
+    isolation: isolate !important;
+    overflow: hidden !important;
+    padding-top: max(8px, env(safe-area-inset-top)) !important;
     background-color: #082a61 !important;
-    background-image: var(--gt-mobile-header-overlay), var(--gt-mobile-header-art) !important;
-    background-position: center center !important;
-    background-size: cover !important;
-    background-repeat: no-repeat !important;
+    background-image: none !important;
     box-shadow: 0 18px 38px -28px rgb(3 18 47 / 78%) !important;
     backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] {
-    --gt-mobile-header-art: url("/assets/gt-mobile-header-night.webp");
-    --gt-mobile-header-overlay: linear-gradient(
-      135deg,
-      rgb(4 18 47 / 12%) 0%,
-      rgb(76 33 15 / 20%) 56%,
-      rgb(27 10 26 / 62%) 100%
-    );
+  [data-reference-mobile-header]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgb(2 20 56 / 4%) 0%,
+        rgb(3 24 63 / 10%) 42%,
+        rgb(4 20 49 / 34%) 100%
+      ),
+      url("/assets/gt-mobile-header-day.webp");
+    background-position: center 48%;
+    background-size: cover;
+    background-repeat: no-repeat;
   }
 
-  html[data-gt-appearance="night"] [data-reference-mobile-header] {
-    --gt-mobile-header-art: url("/assets/gt-mobile-header-night.webp");
-    --gt-mobile-header-overlay: linear-gradient(
-      180deg,
-      rgb(1 7 22 / 10%) 0%,
-      rgb(2 11 34 / 24%) 42%,
-      rgb(2 10 29 / 68%) 100%
-    );
+  [data-reference-mobile-header]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 12%, rgb(255 255 255 / 16%), transparent 30%),
+      linear-gradient(180deg, transparent 34%, rgb(2 14 38 / 12%) 100%);
+  }
+
+  html.sunset [data-reference-mobile-header]::before,
+  html[data-gt-appearance="sunset"] [data-reference-mobile-header]::before {
+    background-image:
+      linear-gradient(
+        135deg,
+        rgb(4 18 47 / 8%) 0%,
+        rgb(93 44 16 / 12%) 54%,
+        rgb(27 10 26 / 46%) 100%
+      ),
+      url("/assets/gt-mobile-header-night.webp");
+    background-position: center 52%;
+  }
+
+  html.sunset [data-reference-mobile-header]::after,
+  html[data-gt-appearance="sunset"] [data-reference-mobile-header]::after {
+    background:
+      radial-gradient(circle at 82% 12%, rgb(255 142 58 / 13%), transparent 32%),
+      linear-gradient(180deg, transparent 28%, rgb(23 8 28 / 16%) 100%);
+  }
+
+  html.night [data-reference-mobile-header]::before,
+  html[data-gt-appearance="night"] [data-reference-mobile-header]::before {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgb(1 7 22 / 4%) 0%,
+        rgb(2 11 34 / 14%) 42%,
+        rgb(2 10 29 / 52%) 100%
+      ),
+      url("/assets/gt-mobile-header-night.webp");
+    background-position: center 52%;
+  }
+
+  html.night [data-reference-mobile-header]::after,
+  html[data-gt-appearance="night"] [data-reference-mobile-header]::after {
+    background:
+      radial-gradient(circle at 20% 10%, rgb(52 155 255 / 12%), transparent 32%),
+      linear-gradient(180deg, transparent 30%, rgb(1 7 22 / 20%) 100%);
+  }
+
+  [data-reference-mobile-header] > * {
+    position: relative;
+    z-index: 1;
   }
 
   [data-reference-mobile-header] [data-delivery-location-trigger],
   [data-reference-mobile-header] [data-global-smart-search-trigger],
   [data-reference-mobile-header] [data-appearance-toggle] {
-    border-color: rgb(255 255 255 / 48%) !important;
-    background: rgb(255 255 255 / 91%) !important;
+    border-color: rgb(255 255 255 / 58%) !important;
+    background: rgb(255 255 255 / 90%) !important;
     color: #07162d !important;
     box-shadow:
-      0 12px 30px -21px rgb(1 10 29 / 78%),
-      inset 0 1px 0 rgb(255 255 255 / 76%) !important;
-    backdrop-filter: blur(14px) saturate(138%);
-    -webkit-backdrop-filter: blur(14px) saturate(138%);
+      0 12px 28px -22px rgb(1 10 29 / 68%),
+      inset 0 1px 0 rgb(255 255 255 / 82%) !important;
+    backdrop-filter: blur(8px) saturate(122%);
+    -webkit-backdrop-filter: blur(8px) saturate(122%);
   }
 
-  html[data-gt-appearance="night"]
-    [data-reference-mobile-header]
-    :is(
-      [data-delivery-location-trigger],
-      [data-global-smart-search-trigger],
-      [data-appearance-toggle]
-    ) {
-    border-color: rgb(111 174 255 / 38%) !important;
+  html.sunset [data-reference-mobile-header] [data-delivery-location-trigger],
+  html.sunset [data-reference-mobile-header] [data-global-smart-search-trigger],
+  html.sunset [data-reference-mobile-header] [data-appearance-toggle],
+  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-delivery-location-trigger],
+  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-global-smart-search-trigger],
+  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-appearance-toggle] {
+    border-color: rgb(255 255 255 / 52%) !important;
+    background: rgb(255 250 246 / 89%) !important;
+  }
+
+  html.night [data-reference-mobile-header] [data-delivery-location-trigger],
+  html.night [data-reference-mobile-header] [data-global-smart-search-trigger],
+  html.night [data-reference-mobile-header] [data-appearance-toggle],
+  html[data-gt-appearance="night"] [data-reference-mobile-header] [data-delivery-location-trigger],
+  html[data-gt-appearance="night"] [data-reference-mobile-header] [data-global-smart-search-trigger],
+  html[data-gt-appearance="night"] [data-reference-mobile-header] [data-appearance-toggle] {
+    border-color: rgb(111 174 255 / 34%) !important;
     background: rgb(7 20 46 / 88%) !important;
     color: #f8fbff !important;
   }
 
-  html[data-gt-appearance="night"]
-    [data-reference-mobile-header]
-    [data-global-smart-search-trigger]
-    svg {
+  html.night [data-reference-mobile-header] [data-global-smart-search-trigger] svg,
+  html[data-gt-appearance="night"] [data-reference-mobile-header] [data-global-smart-search-trigger] svg {
     color: #f8fbff !important;
   }
 
-  /* The two secondary hero cards are informational/navigation surfaces now;
-   * remove the redundant pill CTAs requested for the production composition. */
+  /* The two secondary mobile hero slides remain navigation surfaces, but their
+   * redundant CTA pills are removed from the rendered/accessibility tree. */
   [data-home-hero-card].gt-hero-engineered a,
   [data-home-hero-card].gt-hero-account a {
     display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reference-mobile-header]::before,
+    [data-reference-mobile-header]::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
