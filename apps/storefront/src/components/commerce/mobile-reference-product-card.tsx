@@ -10,9 +10,11 @@ import { cn } from "@/lib/utils";
 export function MobileReferenceProductCard({
   product,
   compact = false,
+  priority = false,
 }: {
   product: CatalogProduct;
   compact?: boolean;
+  priority?: boolean;
 }) {
   const { lang, locale } = useLanguage();
   const { format } = useCountry();
@@ -70,7 +72,8 @@ export function MobileReferenceProductCard({
             <img
               src={mapped.image}
               alt={mapped.title}
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
               decoding="async"
               className="relative h-full w-full object-contain p-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none active:scale-[1.025]"
               onError={(event) => {
