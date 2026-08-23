@@ -155,6 +155,7 @@ html[data-gt-appearance="night"]
   :is(
     [data-reference-mobile-home],
     [data-reference-mobile-categories],
+    [data-reference-commerce-rail],
     [data-reference-product-card]
   )
   :is(
@@ -170,6 +171,7 @@ html[data-gt-appearance="night"]
   :is(
     [data-reference-mobile-home],
     [data-reference-mobile-categories],
+    [data-reference-commerce-rail],
     [data-reference-product-card]
   )
   :is(
