@@ -39,12 +39,12 @@ jobs:
           for attempt in $(seq 1 30); do
             final_auth="$(curl --silent --show-error --output /tmp/gt-supabase-auth-health.json --write-out '%{http_code}' \
               --connect-timeout 10 --max-time 20 \
+              --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
               "${SUPABASE_URL}/auth/v1/health" || true)"
 
             final_rest="$(curl --silent --show-error --output /tmp/gt-supabase-openapi.json --write-out '%{http_code}' \
               --connect-timeout 10 --max-time 20 \
               --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
-              --header "Authorization: Bearer ${SUPABASE_PUBLISHABLE_KEY}" \
               "${SUPABASE_URL}/rest/v1/" || true)"
 
             echo "GT_SUPABASE_WAKE attempt=${attempt} dns=${resolved} auth_http=${final_auth} rest_http=${final_rest}"
