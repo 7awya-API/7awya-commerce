@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return {
       meta: [
         { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "theme-color", content: "#1769e0" },
         { title: "GARHY TECH | GT Marketplace — تقنية تُلهم. جودة تُوثق." },
         {
@@ -116,6 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
+        { rel: "stylesheet", href: "/assets/gt-mobile-masthead.css", media: "(max-width: 767px)" },
         { rel: "manifest", href: "/manifest.webmanifest" },
         { rel: "icon", type: "image/webp", href: "/assets/garhy-primary-brand.webp" },
         {
