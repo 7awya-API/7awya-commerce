@@ -157,6 +157,7 @@ function InterestRail({ arabic }: { arabic: boolean }) {
     <div
       ref={rail.ref}
       {...rail.handlers}
+      dir="ltr"
       className="gt-continuous-viewport"
       data-continuous-interest-rail
       data-auto-scroll-speed="24"
@@ -169,6 +170,7 @@ function InterestRail({ arabic }: { arabic: boolean }) {
               key={`${copy}-${slug}`}
               to="/catalog/$category"
               params={{ category: slug }}
+              dir={arabic ? "rtl" : "ltr"}
               aria-hidden={copy === 1 ? true : undefined}
               tabIndex={copy === 1 ? -1 : undefined}
               data-arrowless-card
@@ -222,6 +224,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     <div
       ref={rail.ref}
       {...rail.handlers}
+      dir="ltr"
       className="gt-continuous-viewport"
       data-continuous-campaign-rail
       data-auto-scroll-speed="20"
@@ -233,6 +236,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
             <Link
               key={`${copy}-${key}`}
               to="/catalog"
+              dir={arabic ? "rtl" : "ltr"}
               aria-hidden={copy === 1 ? true : undefined}
               tabIndex={copy === 1 ? -1 : undefined}
               data-arrowless-card
@@ -283,6 +287,7 @@ function ProductMotionRail({ products, arabic }: { products: CatalogProduct[]; a
       <div
         ref={rail.ref}
         {...rail.handlers}
+        dir="ltr"
         className="gt-continuous-viewport"
         data-continuous-product-rail
         data-auto-scroll-speed="18"
@@ -292,6 +297,7 @@ function ProductMotionRail({ products, arabic }: { products: CatalogProduct[]; a
             items.map((product) => (
               <div
                 key={`${copy}-${product.id}`}
+                dir={arabic ? "rtl" : "ltr"}
                 aria-hidden={copy === 1 ? true : undefined}
                 inert={copy === 1 ? true : undefined}
               >
