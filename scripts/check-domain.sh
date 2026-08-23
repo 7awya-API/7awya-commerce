@@ -5,6 +5,7 @@ brand='garhy'
 legacy_tld='tech'
 blocked="${brand}.${legacy_tld}"
 canonical='https://garhy.ai'
+www_canonical='https://www.garhy.ai'
 legacy_snapshot='projects/invitations/mostafa-amira-2026/legacy-source/**'
 
 approved_emails=(
@@ -44,13 +45,24 @@ for file in "${required[@]}"; do
   }
 done
 
-if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
-  . \
-  ':!scripts/check-domain.sh' \
-  ":!${legacy_snapshot}"; then
-  printf 'ERROR: unapproved garhy.ai subdomain found.\n' >&2
-  exit 1
-fi
+# Only the canonical www alias is allowed as a garhy.ai subdomain. It exists
+# solely to redirect permanently to the apex. Any other active subdomain URL
+# remains a policy violation.
+mapfile -t discovered_subdomain_urls < <(
+  git grep -IhoE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
+    . \
+    ':!scripts/check-domain.sh' \
+    ":!${legacy_snapshot}" \
+    | sort -u \
+    || true
+)
+
+for url in "${discovered_subdomain_urls[@]}"; do
+  if [[ "$url" != "$www_canonical" ]]; then
+    printf 'ERROR: unapproved garhy.ai subdomain found: %s\n' "$url" >&2
+    exit 1
+  fi
+done
 
 # Require the first local-part character to be alphanumeric/underscore so
 # surrounding YAML/Markdown list markers (for example "-founder@...") are
