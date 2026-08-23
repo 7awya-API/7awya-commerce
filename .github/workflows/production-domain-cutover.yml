@@ -192,6 +192,7 @@ jobs:
         shell: bash
         env:
           GARHY_DEPLOYMENT_ID: ${{ steps.manifest.outputs.deployment_id }}
+          GARHY_FINAL_SHA: ${{ steps.manifest.outputs.final_sha }}
         run: |
           set -euo pipefail
           auth=(--header "Authorization: Bearer ${VERCEL_TOKEN}")
@@ -236,9 +237,6 @@ jobs:
           echo "rollback_id=${rollback_id}" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$rollback_id" > /tmp/garhy-rollback-deployment-id.txt
           echo "ROLLBACK_ANCHOR=${rollback_id:-none}"
-        env:
-          GARHY_DEPLOYMENT_ID: ${{ steps.manifest.outputs.deployment_id }}
-          GARHY_FINAL_SHA: ${{ steps.manifest.outputs.final_sha }}
 
       - name: Promote exact Preview and configure canonical domains
         shell: bash
@@ -269,16 +267,19 @@ jobs:
           promoted=1
           echo "VERCEL_PROMOTE_ACCEPTED=${promote_code}"
 
+          ready=0
           for attempt in $(seq 1 60); do
             curl --fail --silent --show-error \
               --header "Authorization: Bearer ${VERCEL_TOKEN}" \
               "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}?teamId=${GARHY_VERCEL_TEAM_ID}" \
               > /tmp/vercel-project-after.json
-            if node -e "const p=require('/tmp/vercel-project-after.json');const id=p.targets?.production?.id||p.targets?.production?.deploymentId||'';process.exit(id===process.env.GARHY_DEPLOYMENT_ID?0:1)"; then
+            if GARHY_DEPLOYMENT_ID="$GARHY_DEPLOYMENT_ID" node -e "const p=require('/tmp/vercel-project-after.json');const id=p.targets?.production?.id||p.targets?.production?.deploymentId||'';process.exit(id===process.env.GARHY_DEPLOYMENT_ID?0:1)"; then
+              ready=1
               break
             fi
             sleep 5
           done
+          test "$ready" = '1' || { echo 'CUTOVER_VERIFY_FAILED: production target did not converge.' >&2; exit 1; }
 
           curl --fail --silent --show-error \
             --request PATCH \
