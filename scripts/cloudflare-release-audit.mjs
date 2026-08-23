@@ -15,11 +15,14 @@ const requiredWafRefs = [
 
 if (!token) throw new Error('GARHY_CLOUDFLARE_TOKEN_MISSING');
 
-async function api(path, { allow404 = false } = {}) {
+async function api(path, { allow404 = false, allow403 = false } = {}) {
   const response = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (allow404 && response.status === 404) return null;
+  if (allow403 && response.status === 403) {
+    return { __garhyForbidden: true, status: 403 };
+  }
   const payload = await response.json();
   if (!response.ok || payload.success !== true) {
     throw new Error(`GARHY_CLOUDFLARE_HTTP_${response.status}:${path}`);
@@ -29,6 +32,84 @@ async function api(path, { allow404 = false } = {}) {
 
 function fail(message) {
   throw new Error(`GARHY_CLOUDFLARE_AUDIT_FAIL:${message}`);
+}
+
+async function runtimeProbe(path, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const response = await fetch(`https://${zoneName}${path}`, {
+      redirect: 'manual',
+      signal: controller.signal,
+      ...options,
+      headers: {
+        'cache-control': 'no-cache',
+        ...(options.headers || {}),
+      },
+    });
+    const text = await response.text();
+    return {
+      path,
+      method: options.method || 'GET',
+      status: response.status,
+      cfMitigated: response.headers.get('cf-mitigated'),
+      server: response.headers.get('server'),
+      contentType: response.headers.get('content-type'),
+      location: response.headers.get('location'),
+      bodyBytes: Buffer.byteLength(text),
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function isCloudflareBlock(probe) {
+  return probe.status === 403 && String(probe.server || '').toLowerCase().includes('cloudflare');
+}
+
+function isCloudflareChallenge(probe) {
+  return (
+    probe.status === 403 &&
+    String(probe.server || '').toLowerCase().includes('cloudflare') &&
+    (probe.cfMitigated === 'challenge' || String(probe.contentType || '').includes('text/html'))
+  );
+}
+
+async function verifyWafRuntime() {
+  const sensitive = await runtimeProbe('/.env', {
+    headers: { 'user-agent': 'Mozilla/5.0 GARHY-Security-Probe/1.0' },
+  });
+  const xmlrpc = await runtimeProbe('/xmlrpc.php', {
+    headers: { 'user-agent': 'Mozilla/5.0 GARHY-Security-Probe/1.0' },
+  });
+  const adminWrite = await runtimeProbe('/wp-admin/options.php', {
+    method: 'POST',
+    headers: {
+      'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36',
+      'content-type': 'application/x-www-form-urlencoded',
+    },
+    body: 'garhy_release_probe=1',
+  });
+  const automation = await runtimeProbe('/', {
+    headers: { 'user-agent': 'curl/8.5.0' },
+  });
+
+  if (!isCloudflareBlock(sensitive)) fail(`runtime-sensitive-source-not-blocked:${sensitive.status}`);
+  if (!isCloudflareBlock(xmlrpc)) fail(`runtime-xmlrpc-not-blocked:${xmlrpc.status}`);
+  if (!isCloudflareChallenge(adminWrite)) {
+    fail(`runtime-admin-write-not-challenged:${adminWrite.status}:${adminWrite.cfMitigated || 'none'}`);
+  }
+  if (!isCloudflareChallenge(automation)) {
+    fail(`runtime-automation-not-challenged:${automation.status}:${automation.cfMitigated || 'none'}`);
+  }
+
+  return {
+    verificationMode: 'runtime-probe',
+    apiRulesetReadable: false,
+    phase: wafPhase,
+    requiredRefs: requiredWafRefs,
+    probes: { sensitive, xmlrpc, adminWrite, automation },
+  };
 }
 
 const zones = await api(`/zones?name=${encodeURIComponent(zoneName)}&per_page=50`);
@@ -41,7 +122,10 @@ if (zone.name !== zoneName || zone.status !== 'active') {
 const [records, settings, wafEntrypoint] = await Promise.all([
   api(`/zones/${zone.id}/dns_records?per_page=500`),
   api(`/zones/${zone.id}/settings`),
-  api(`/zones/${zone.id}/rulesets/phases/${wafPhase}/entrypoint`, { allow404: true }),
+  api(`/zones/${zone.id}/rulesets/phases/${wafPhase}/entrypoint`, {
+    allow404: true,
+    allow403: true,
+  }),
 ]);
 const setting = new Map(settings.map((item) => [item.id, item]));
 
@@ -81,36 +165,49 @@ if (alwaysHttps !== 'on') fail(`always_use_https=${alwaysHttps ?? 'missing'}`);
 if (!['1.2', '1.3'].includes(minimumTls)) fail(`min_tls_version=${minimumTls ?? 'missing'}`);
 if (tls13 !== 'on') fail(`tls_1_3=${tls13 ?? 'missing'}`);
 
-if (!wafEntrypoint) fail('missing-custom-waf-entrypoint');
-const wafRules = (wafEntrypoint.rules || []).map((rule) => ({
-  id: rule.id,
-  ref: rule.ref || null,
-  description: rule.description || '',
-  action: rule.action,
-  expression: rule.expression,
-  enabled: rule.enabled !== false,
-}));
-const wafByRef = new Map(wafRules.map((rule) => [rule.ref, rule]));
-for (const ref of requiredWafRefs) {
-  const rule = wafByRef.get(ref);
-  if (!rule) fail(`missing-waf-rule=${ref}`);
-  if (!rule.enabled) fail(`disabled-waf-rule=${ref}`);
-}
-if (wafByRef.get('garhy_block_sensitive_source_probes_v1')?.action !== 'block') {
-  fail('sensitive-source-rule-not-block');
-}
-if (wafByRef.get('garhy_block_unused_xmlrpc_v1')?.action !== 'block') {
-  fail('xmlrpc-rule-not-block');
-}
-for (const ref of [
-  'garhy_challenge_wordpress_admin_writes_v1',
-  'garhy_challenge_obvious_browser_automation_v1',
-]) {
-  if (wafByRef.get(ref)?.action !== 'managed_challenge') fail(`challenge-rule-action=${ref}`);
+let wafEvidence;
+if (wafEntrypoint?.__garhyForbidden === true) {
+  wafEvidence = await verifyWafRuntime();
+} else {
+  if (!wafEntrypoint) fail('missing-custom-waf-entrypoint');
+  const wafRules = (wafEntrypoint.rules || []).map((rule) => ({
+    id: rule.id,
+    ref: rule.ref || null,
+    description: rule.description || '',
+    action: rule.action,
+    expression: rule.expression,
+    enabled: rule.enabled !== false,
+  }));
+  const wafByRef = new Map(wafRules.map((rule) => [rule.ref, rule]));
+  for (const ref of requiredWafRefs) {
+    const rule = wafByRef.get(ref);
+    if (!rule) fail(`missing-waf-rule=${ref}`);
+    if (!rule.enabled) fail(`disabled-waf-rule=${ref}`);
+  }
+  if (wafByRef.get('garhy_block_sensitive_source_probes_v1')?.action !== 'block') {
+    fail('sensitive-source-rule-not-block');
+  }
+  if (wafByRef.get('garhy_block_unused_xmlrpc_v1')?.action !== 'block') {
+    fail('xmlrpc-rule-not-block');
+  }
+  for (const ref of [
+    'garhy_challenge_wordpress_admin_writes_v1',
+    'garhy_challenge_obvious_browser_automation_v1',
+  ]) {
+    if (wafByRef.get(ref)?.action !== 'managed_challenge') fail(`challenge-rule-action=${ref}`);
+  }
+  wafEvidence = {
+    verificationMode: 'ruleset-api',
+    apiRulesetReadable: true,
+    phase: wafPhase,
+    rulesetId: wafEntrypoint.id,
+    requiredRefs: requiredWafRefs,
+    rules: requiredWafRefs.map((ref) => wafByRef.get(ref)),
+  };
 }
 
 const evidence = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   checkedAt: new Date().toISOString(),
   zone: {
     id: zone.id,
@@ -140,12 +237,7 @@ const evidence = {
     tls13,
     hsts,
   },
-  waf: {
-    phase: wafPhase,
-    rulesetId: wafEntrypoint.id,
-    requiredRefs: requiredWafRefs,
-    rules: requiredWafRefs.map((ref) => wafByRef.get(ref)),
-  },
+  waf: wafEvidence,
   mail: {
     mx: mx.map(({ name, content, priority }) => ({ name, content, priority })),
     spf: spf.map(({ name, content }) => ({ name, content })),
@@ -156,5 +248,5 @@ const evidence = {
 
 await writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
 console.log(
-  `GARHY_CLOUDFLARE_AUDIT=PASS zone=${zoneName} dns=${records.length} waf=${requiredWafRefs.length} mx=${mx.length} dkim=${dkim.length}`,
+  `GARHY_CLOUDFLARE_AUDIT=PASS zone=${zoneName} dns=${records.length} waf=${requiredWafRefs.length} wafMode=${wafEvidence.verificationMode} mx=${mx.length} dkim=${dkim.length}`,
 );
