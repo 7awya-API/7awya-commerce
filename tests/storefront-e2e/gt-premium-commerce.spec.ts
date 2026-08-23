@@ -225,7 +225,10 @@ test('search visual and functional contract remains unchanged around the new mas
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  const mobileSearch = page.locator('[data-global-smart-search-trigger]:visible');
+  const mobileSearch = page.locator(
+    '[data-reference-mobile-header] [data-global-smart-search-trigger]',
+  );
+  await expect(mobileSearch).toBeVisible();
   const mobileGeometry = await mobileSearch.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const style = getComputedStyle(element);
