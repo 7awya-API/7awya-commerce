@@ -1,0 +1,1088 @@
+name: GT premium surface one-time implementation
+
+on:
+  push:
+    branches:
+      - fix/market-selector-20260822
+    paths:
+      - .github/workflows/gt-premium-surface-once.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gt-premium-surface-once-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  implement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: fix/market-selector-20260822
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: apps/storefront/.nvmrc
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Create GT surface system and premium commerce components
+        run: |
+          cat > apps/storefront/src/gt-surface-system.css <<'CSS'
+          /* GARHY TECH coded commerce surface system. No raster backgrounds. */
+          :root {
+            --gt-surface-ink: #07162d;
+            --gt-surface-blue: #1769e0;
+            --gt-surface-cyan: #67d5ff;
+            --gt-surface-silver: #eaf2fb;
+            --gt-surface-ice: #f5f9ff;
+            --gt-surface-violet: #7254c5;
+            --gt-surface-rose: #b83278;
+            --gt-surface-agro: #147b68;
+            --gt-surface-auto: #344b6b;
+          }
+
+          .gt-home-shell {
+            background:
+              radial-gradient(circle at 82% 4%, color-mix(in srgb, var(--gt-surface-cyan) 18%, transparent), transparent 27rem),
+              linear-gradient(180deg, var(--background), color-mix(in srgb, var(--surface) 74%, var(--background)) 34rem, var(--background));
+          }
+
+          .gt-home-masthead,
+          .gt-desktop-masthead {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            background:
+              radial-gradient(circle at 86% 8%, rgba(103, 213, 255, 0.23), transparent 28%),
+              radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.72), transparent 24%),
+              linear-gradient(145deg, #edf6ff 0%, #dbeaff 46%, #f7fbff 100%);
+          }
+
+          .gt-home-masthead::before,
+          .gt-desktop-masthead::before,
+          .gt-surface-pattern::before {
+            content: "";
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            opacity: 0.42;
+            background-image:
+              linear-gradient(30deg, rgba(23, 105, 224, 0.065) 12%, transparent 12.5%, transparent 87%, rgba(23, 105, 224, 0.065) 87.5%),
+              linear-gradient(150deg, rgba(23, 105, 224, 0.065) 12%, transparent 12.5%, transparent 87%, rgba(23, 105, 224, 0.065) 87.5%),
+              linear-gradient(30deg, rgba(23, 105, 224, 0.065) 12%, transparent 12.5%, transparent 87%, rgba(23, 105, 224, 0.065) 87.5%);
+            background-size: 38px 66px;
+            background-position: 0 0, 0 0, 19px 33px;
+            mask-image: linear-gradient(to bottom, #000, transparent 92%);
+          }
+
+          [data-global-commerce-header] {
+            background:
+              radial-gradient(circle at 88% -10%, rgba(103, 213, 255, 0.18), transparent 23rem),
+              linear-gradient(135deg, color-mix(in srgb, var(--background) 94%, #dcecff), color-mix(in srgb, var(--background) 96%, #ffffff));
+          }
+
+          .gt-surface-section {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            border-block: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+            background: var(--card);
+            color: var(--card-foreground);
+          }
+
+          .gt-surface-ice {
+            background:
+              radial-gradient(circle at 12% 0%, rgba(103, 213, 255, 0.16), transparent 18rem),
+              linear-gradient(145deg, color-mix(in srgb, var(--card) 88%, #eaf4ff), var(--card));
+          }
+
+          .gt-surface-electric {
+            background:
+              radial-gradient(circle at 88% 8%, rgba(103, 213, 255, 0.25), transparent 20rem),
+              linear-gradient(135deg, #07162d 0%, #0b3479 54%, #1769e0 100%);
+            color: #fff;
+          }
+
+          .gt-surface-agro {
+            background:
+              radial-gradient(circle at 88% 0%, rgba(99, 221, 181, 0.2), transparent 19rem),
+              linear-gradient(145deg, color-mix(in srgb, var(--card) 88%, #e3f8f1), var(--card));
+          }
+
+          .gt-surface-automotive {
+            background:
+              radial-gradient(circle at 8% 0%, rgba(103, 213, 255, 0.16), transparent 20rem),
+              linear-gradient(145deg, color-mix(in srgb, var(--card) 90%, #e7edf5), var(--card));
+          }
+
+          .gt-continuous-viewport {
+            overflow-x: auto;
+            overflow-y: hidden;
+            overscroll-behavior-inline: contain;
+            scrollbar-width: none;
+            touch-action: pan-x;
+            -webkit-overflow-scrolling: touch;
+          }
+
+          .gt-continuous-viewport::-webkit-scrollbar {
+            display: none;
+          }
+
+          .gt-interest-card,
+          .gt-campaign-card {
+            contain: layout paint;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+          }
+
+          .gt-interest-card {
+            width: 112px;
+            height: 126px;
+            flex: 0 0 112px;
+          }
+
+          .gt-campaign-card {
+            width: min(78vw, 292px);
+            height: 148px;
+            flex: 0 0 min(78vw, 292px);
+          }
+
+          .gt-interest-card[data-zone="agro"] {
+            background: linear-gradient(145deg, #f5fffb, #e3f7ef);
+          }
+
+          .gt-interest-card[data-zone="automotive"] {
+            background: linear-gradient(145deg, #f7f9fc, #e6edf6);
+          }
+
+          .gt-interest-card[data-zone="commerce"] {
+            background: linear-gradient(145deg, #ffffff, #edf5ff);
+          }
+
+          .gt-campaign-card[data-campaign="electric"] {
+            background: linear-gradient(135deg, #0a2a60, #1769e0);
+          }
+
+          .gt-campaign-card[data-campaign="agro"] {
+            background: linear-gradient(135deg, #0c443a, #16806f);
+          }
+
+          .gt-campaign-card[data-campaign="automotive"] {
+            background: linear-gradient(135deg, #172235, #496584);
+          }
+
+          .gt-campaign-card::after {
+            content: "";
+            position: absolute;
+            inset: auto -34px -52px auto;
+            width: 142px;
+            height: 142px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 0 19px rgba(255, 255, 255, 0.04), 0 0 0 38px rgba(255, 255, 255, 0.025);
+          }
+
+          [data-reference-product-card] {
+            contain: layout paint;
+          }
+
+          [data-reference-commerce-rail-track] > * {
+            height: 286px;
+          }
+
+          .gt-cart-stage {
+            background:
+              radial-gradient(circle at 50% 18%, rgba(103, 213, 255, 0.22), transparent 16rem),
+              linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, #e8f4ff), var(--background));
+          }
+
+          html[data-gt-appearance="sunset"] .gt-home-masthead,
+          html[data-gt-appearance="sunset"] .gt-desktop-masthead {
+            background:
+              radial-gradient(circle at 82% 5%, rgba(232, 125, 193, 0.2), transparent 26%),
+              radial-gradient(circle at 14% 2%, rgba(121, 92, 205, 0.17), transparent 28%),
+              linear-gradient(145deg, #f7f3ff 0%, #ece7ff 46%, #fff7fb 100%);
+          }
+
+          html[data-gt-appearance="sunset"] [data-global-commerce-header] {
+            background: linear-gradient(135deg, color-mix(in srgb, var(--background) 92%, #efe7ff), color-mix(in srgb, var(--background) 95%, #fff1f7));
+          }
+
+          html[data-gt-appearance="night"] .gt-home-shell,
+          html[data-gt-appearance="night"] .gt-home-masthead,
+          html[data-gt-appearance="night"] .gt-desktop-masthead {
+            background:
+              radial-gradient(circle at 86% 4%, rgba(48, 150, 255, 0.2), transparent 28%),
+              radial-gradient(circle at 8% 0%, rgba(88, 109, 158, 0.14), transparent 24%),
+              linear-gradient(145deg, #070d18 0%, #0a1830 52%, #07111f 100%) !important;
+            color: var(--foreground);
+          }
+
+          html[data-gt-appearance="night"] [data-global-commerce-header] {
+            background:
+              radial-gradient(circle at 88% -10%, rgba(48, 150, 255, 0.16), transparent 24rem),
+              linear-gradient(135deg, #070d18, #0a1425) !important;
+          }
+
+          html[data-gt-appearance="night"] :is(.gt-surface-ice, .gt-surface-agro, .gt-surface-automotive, .gt-cart-stage) {
+            background:
+              radial-gradient(circle at 86% 0%, rgba(48, 150, 255, 0.11), transparent 18rem),
+              linear-gradient(145deg, var(--card), color-mix(in srgb, var(--card) 84%, #102646)) !important;
+            color: var(--card-foreground);
+          }
+
+          html[data-gt-appearance="night"] .gt-interest-card {
+            border-color: var(--border) !important;
+            background: var(--surface) !important;
+            color: var(--foreground) !important;
+          }
+
+          @media (min-width: 768px) {
+            .gt-interest-card {
+              width: 146px;
+              height: 142px;
+              flex-basis: 146px;
+            }
+
+            .gt-campaign-card {
+              width: 360px;
+              height: 166px;
+              flex-basis: 360px;
+            }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .gt-continuous-viewport {
+              scroll-behavior: auto !important;
+            }
+          }
+          CSS
+
+          cat > apps/storefront/src/lib/commerce/growth-categories.ts <<'TS'
+          export type GrowthCategory = {
+            key: string;
+            slug: string;
+            ar: string;
+            en: string;
+            zone: "agro" | "automotive";
+            descriptionAr: string;
+            descriptionEn: string;
+          };
+
+          export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
+            {
+              key: "agriculturalSeeds",
+              slug: "agricultural-seeds",
+              ar: "البذور الزراعية",
+              en: "Agricultural seeds",
+              zone: "agro",
+              descriptionAr: "بذور ومنتجات زراعية عند توفرها من موردين موثقين.",
+              descriptionEn: "Seeds and agricultural products when available from verified suppliers.",
+            },
+            {
+              key: "agriculturalPesticides",
+              slug: "agricultural-pesticides",
+              ar: "المبيدات الزراعية",
+              en: "Agricultural pesticides",
+              zone: "agro",
+              descriptionAr: "منتجات مكافحة زراعية وفق بيانات المنتج والمورد المتاحة.",
+              descriptionEn: "Crop-protection products based on available product and supplier data.",
+            },
+            {
+              key: "agriculturalMachinery",
+              slug: "agricultural-machinery",
+              ar: "الآلات الزراعية",
+              en: "Agricultural machinery",
+              zone: "agro",
+              descriptionAr: "معدات وآلات للعمل الزراعي عند توفرها في الكتالوج.",
+              descriptionEn: "Agricultural equipment and machinery when available in the catalog.",
+            },
+            {
+              key: "irrigationEquipment",
+              slug: "irrigation-equipment",
+              ar: "آلات ومعدات الري",
+              en: "Irrigation equipment",
+              zone: "agro",
+              descriptionAr: "حلول ومعدات الري بحسب المنتجات المتاحة فعليًا.",
+              descriptionEn: "Irrigation solutions based on products actually available.",
+            },
+            {
+              key: "automotiveParts",
+              slug: "automotive-parts",
+              ar: "قطع غيار السيارات",
+              en: "Automotive parts",
+              zone: "automotive",
+              descriptionAr: "قطع غيار مع إظهار المصنع أو مصدر التوريد فقط عند توفر بيانات موثقة.",
+              descriptionEn: "Parts with manufacturer or supply source shown only when verified data is available.",
+            },
+          ] as const;
+          TS
+
+          cat > apps/storefront/src/components/home/gt-premium-discovery.tsx <<'TSX'
+          import { Link } from "@tanstack/react-router";
+          import {
+            Car,
+            Droplets,
+            Globe2,
+            Home,
+            Leaf,
+            MonitorSmartphone,
+            Shield,
+            Shirt,
+            Sparkles,
+            Wrench,
+            type LucideIcon,
+          } from "lucide-react";
+          import { useEffect, useMemo, useRef } from "react";
+          import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
+          import { useLanguage } from "@/hooks/use-language";
+          import type { CatalogProduct } from "@/lib/api/catalog.functions";
+
+          type InterestCard = {
+            slug: string;
+            ar: string;
+            en: string;
+            Icon: LucideIcon;
+            zone: "commerce" | "agro" | "automotive";
+          };
+
+          const INTERESTS: readonly InterestCard[] = [
+            { slug: "electronics", ar: "الإلكترونيات", en: "Electronics", Icon: MonitorSmartphone, zone: "commerce" },
+            { slug: "home-kitchen", ar: "البيت والمطبخ", en: "Home & kitchen", Icon: Home, zone: "commerce" },
+            { slug: "women-fashion", ar: "الأزياء", en: "Fashion", Icon: Shirt, zone: "commerce" },
+            { slug: "beauty", ar: "الجمال", en: "Beauty", Icon: Sparkles, zone: "commerce" },
+            { slug: "agricultural-seeds", ar: "البذور الزراعية", en: "Agricultural seeds", Icon: Leaf, zone: "agro" },
+            { slug: "agricultural-pesticides", ar: "المبيدات الزراعية", en: "Agricultural pesticides", Icon: Shield, zone: "agro" },
+            { slug: "agricultural-machinery", ar: "الآلات الزراعية", en: "Agricultural machinery", Icon: Wrench, zone: "agro" },
+            { slug: "irrigation-equipment", ar: "معدات الري", en: "Irrigation equipment", Icon: Droplets, zone: "agro" },
+            { slug: "automotive", ar: "السيارات", en: "Cars", Icon: Car, zone: "automotive" },
+            { slug: "automotive-parts", ar: "قطع غيار السيارات", en: "Automotive parts", Icon: Wrench, zone: "automotive" },
+          ] as const;
+
+          function useContinuousRail(speedPxPerSecond: number) {
+            const ref = useRef<HTMLDivElement | null>(null);
+            const paused = useRef(false);
+            const resumeTimer = useRef<number | null>(null);
+
+            useEffect(() => {
+              const node = ref.current;
+              if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+              let frame = 0;
+              let last = performance.now();
+              const tick = (now: number) => {
+                const elapsed = Math.min(now - last, 48);
+                last = now;
+                if (!paused.current) {
+                  const midpoint = node.scrollWidth / 2;
+                  node.scrollLeft += (elapsed / 1000) * speedPxPerSecond;
+                  if (midpoint > 0 && node.scrollLeft >= midpoint) node.scrollLeft -= midpoint;
+                }
+                frame = window.requestAnimationFrame(tick);
+              };
+              frame = window.requestAnimationFrame(tick);
+              return () => window.cancelAnimationFrame(frame);
+            }, [speedPxPerSecond]);
+
+            useEffect(
+              () => () => {
+                if (resumeTimer.current !== null) window.clearTimeout(resumeTimer.current);
+              },
+              [],
+            );
+
+            const pause = () => {
+              paused.current = true;
+              if (resumeTimer.current !== null) window.clearTimeout(resumeTimer.current);
+            };
+            const resume = (delay = 900) => {
+              if (resumeTimer.current !== null) window.clearTimeout(resumeTimer.current);
+              resumeTimer.current = window.setTimeout(() => {
+                paused.current = false;
+              }, delay);
+            };
+
+            return {
+              ref,
+              handlers: {
+                onPointerDown: pause,
+                onPointerUp: () => resume(1100),
+                onPointerCancel: () => resume(650),
+                onMouseEnter: pause,
+                onMouseLeave: () => resume(350),
+                onFocusCapture: pause,
+                onBlurCapture: () => resume(450),
+              },
+            };
+          }
+
+          function InterestRail({ arabic }: { arabic: boolean }) {
+            const rail = useContinuousRail(24);
+            return (
+              <div
+                ref={rail.ref}
+                {...rail.handlers}
+                className="gt-continuous-viewport"
+                data-continuous-interest-rail
+                data-auto-scroll-speed="24"
+                aria-label={arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
+              >
+                <div className="flex w-max gap-2.5 px-3 pb-1">
+                  {[0, 1].map((copy) =>
+                    INTERESTS.map(({ slug, ar, en, Icon, zone }) => (
+                      <Link
+                        key={`${copy}-${slug}`}
+                        to="/catalog/$category"
+                        params={{ category: slug }}
+                        aria-hidden={copy === 1 ? true : undefined}
+                        tabIndex={copy === 1 ? -1 : undefined}
+                        data-arrowless-card
+                        data-zone={zone}
+                        className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-blue-100/70 px-2 text-center text-neutral-900 shadow-[0_14px_32px_-28px_rgba(23,105,224,.8)] transition-transform active:scale-[.975]"
+                      >
+                        <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#1769e0] shadow-sm">
+                          <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
+                        </span>
+                        <strong className="mt-2 line-clamp-2 min-h-8 text-[9px] font-black leading-4">
+                          {arabic ? ar : en}
+                        </strong>
+                      </Link>
+                    )),
+                  )}
+                </div>
+              </div>
+            );
+          }
+
+          function CampaignRail({ arabic }: { arabic: boolean }) {
+            const rail = useContinuousRail(20);
+            const campaigns = [
+              {
+                key: "electric",
+                href: "/catalog" as const,
+                Icon: Globe2,
+                titleAr: "اكتشف GARHY TECH",
+                titleEn: "Discover GARHY TECH",
+                bodyAr: "تصفح الأقسام والمنتجات المتاحة من واجهة واحدة سريعة وواضحة.",
+                bodyEn: "Browse available categories and products through one fast, clear storefront.",
+              },
+              {
+                key: "agro",
+                href: "/catalog" as const,
+                Icon: Leaf,
+                titleAr: "منطقة الزراعة والري",
+                titleEn: "Agriculture & irrigation",
+                bodyAr: "بذور ومبيدات وآلات ومعدات ري تظهر حسب الكتالوج الفعلي.",
+                bodyEn: "Seeds, crop protection, machinery and irrigation based on the live catalog.",
+              },
+              {
+                key: "automotive",
+                href: "/catalog" as const,
+                Icon: Car,
+                titleAr: "السيارات وقطع الغيار",
+                titleEn: "Cars & automotive parts",
+                bodyAr: "بيانات المصنع أو المصدر لا تظهر إلا عندما تكون موثقة في بيانات المنتج.",
+                bodyEn: "Manufacturer or source information appears only when verified in product data.",
+              },
+            ] as const;
+
+            return (
+              <div
+                ref={rail.ref}
+                {...rail.handlers}
+                className="gt-continuous-viewport"
+                data-continuous-campaign-rail
+                data-auto-scroll-speed="20"
+              >
+                <div className="flex w-max gap-3 px-3 pb-1">
+                  {[0, 1].map((copy) =>
+                    campaigns.map(({ key, href, Icon, titleAr, titleEn, bodyAr, bodyEn }) => (
+                      <Link
+                        key={`${copy}-${key}`}
+                        to={href}
+                        aria-hidden={copy === 1 ? true : undefined}
+                        tabIndex={copy === 1 ? -1 : undefined}
+                        data-arrowless-card
+                        data-campaign={key}
+                        className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
+                      >
+                        <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
+                          <Icon className="h-5 w-5" aria-hidden />
+                        </span>
+                        <span className="relative z-10">
+                          <strong className="block text-[14px] font-black leading-5 md:text-base">
+                            {arabic ? titleAr : titleEn}
+                          </strong>
+                          <span className="mt-1 block max-w-[235px] text-[9px] font-medium leading-4 text-white/75 md:text-[10px]">
+                            {arabic ? bodyAr : bodyEn}
+                          </span>
+                        </span>
+                      </Link>
+                    )),
+                  )}
+                </div>
+              </div>
+            );
+          }
+
+          function ProductMotionRail({ products, arabic }: { products: CatalogProduct[]; arabic: boolean }) {
+            const rail = useContinuousRail(18);
+            const items = useMemo(() => products.slice(0, 8), [products]);
+            if (items.length < 2) return null;
+            return (
+              <section className="gt-surface-section bg-card py-3" data-continuous-product-section>
+                <div className="mb-2.5 flex items-center justify-between px-3">
+                  <div>
+                    <span className="text-[8px] font-black tracking-[.14em] text-[#1769e0]">GT DISCOVERY</span>
+                    <h2 className="mt-0.5 text-[14px] font-black text-foreground md:text-lg">
+                      {arabic ? "منتجات تتحرك معك" : "Products that move with you"}
+                    </h2>
+                  </div>
+                  <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[8px] font-black text-[#1769e0] dark:border-blue-900 dark:bg-blue-950/50">
+                    {arabic ? "اسحب بحرية" : "Swipe freely"}
+                  </span>
+                </div>
+                <div
+                  ref={rail.ref}
+                  {...rail.handlers}
+                  className="gt-continuous-viewport"
+                  data-continuous-product-rail
+                  data-auto-scroll-speed="18"
+                >
+                  <div className="flex w-max gap-2.5 px-3 pb-1">
+                    {[0, 1].map((copy) =>
+                      items.map((product) => (
+                        <div
+                          key={`${copy}-${product.id}`}
+                          aria-hidden={copy === 1 ? true : undefined}
+                          className={copy === 1 ? "pointer-events-none" : ""}
+                        >
+                          <MobileReferenceProductCard product={product} />
+                        </div>
+                      )),
+                    )}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          export function GTPremiumDiscovery({ products }: { products: CatalogProduct[] }) {
+            const { lang } = useLanguage();
+            const arabic = lang === "ar";
+            return (
+              <div data-gt-premium-discovery>
+                <section className="gt-surface-section gt-surface-ice py-3" data-gt-interest-zone>
+                  <div className="mb-2.5 flex items-end justify-between gap-3 px-3">
+                    <div>
+                      <span className="text-[8px] font-black tracking-[.14em] text-[#1769e0]">GARHY DISCOVERY</span>
+                      <h2 className="mt-0.5 text-[15px] font-black text-foreground md:text-xl">
+                        {arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
+                      </h2>
+                    </div>
+                    <span className="text-[8px] font-bold text-muted-foreground">
+                      {arabic ? "حركة هادئة · سحب مرن" : "Slow motion · flexible swipe"}
+                    </span>
+                  </div>
+                  <InterestRail arabic={arabic} />
+                </section>
+
+                <section className="gt-surface-section gt-surface-electric py-3" data-gt-campaign-zone>
+                  <div className="mb-2.5 px-3">
+                    <span className="text-[8px] font-black tracking-[.14em] text-cyan-200">GT CAMPAIGNS</span>
+                    <h2 className="mt-0.5 text-[15px] font-black text-white md:text-xl">
+                      {arabic ? "اكتشف مناطق المتجر" : "Discover marketplace zones"}
+                    </h2>
+                  </div>
+                  <CampaignRail arabic={arabic} />
+                </section>
+
+                <ProductMotionRail products={products} arabic={arabic} />
+              </div>
+            );
+          }
+          TSX
+
+          cat > apps/storefront/src/components/commerce/gt-empty-cart-illustration.tsx <<'TSX'
+          export function GTEmptyCartIllustration() {
+            return (
+              <svg
+                viewBox="0 0 280 220"
+                role="img"
+                aria-label="GARHY TECH empty shopping cart"
+                className="h-auto w-[230px] max-w-full drop-shadow-[0_24px_30px_rgba(23,105,224,.16)]"
+                data-coded-cart-illustration
+              >
+                <defs>
+                  <linearGradient id="gtCartBody" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#67d5ff" />
+                    <stop offset="0.5" stopColor="#1769e0" />
+                    <stop offset="1" stopColor="#0b3479" />
+                  </linearGradient>
+                  <linearGradient id="gtCartMetal" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ffffff" />
+                    <stop offset="0.45" stopColor="#c9d7e8" />
+                    <stop offset="1" stopColor="#75869b" />
+                  </linearGradient>
+                  <filter id="gtGlow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                <ellipse cx="140" cy="192" rx="92" ry="15" fill="currentColor" opacity="0.08" />
+                <path d="M58 54h151l-13 83H79z" fill="url(#gtCartBody)" />
+                <path d="M69 65h127M72 84h121M75 103h115" stroke="#dff6ff" strokeWidth="4" opacity="0.62" />
+                <path d="M91 54v82M124 54v82M157 54v82" stroke="#dff6ff" strokeWidth="3" opacity="0.48" />
+                <path d="M210 54l22-35h26" fill="none" stroke="url(#gtCartMetal)" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M80 139h119" stroke="url(#gtCartMetal)" strokeWidth="10" strokeLinecap="round" />
+                <circle cx="98" cy="164" r="17" fill="#172235" />
+                <circle cx="181" cy="164" r="17" fill="#172235" />
+                <circle cx="98" cy="164" r="8" fill="url(#gtCartMetal)" />
+                <circle cx="181" cy="164" r="8" fill="url(#gtCartMetal)" />
+                <path d="M41 55h13M47.5 48.5v13M224 109h16M232 101v16" stroke="#67d5ff" strokeWidth="5" strokeLinecap="round" filter="url(#gtGlow)" />
+                <circle cx="40" cy="124" r="5" fill="#1769e0" opacity="0.65" />
+                <circle cx="238" cy="74" r="4" fill="#67d5ff" opacity="0.75" />
+              </svg>
+            );
+          }
+          TSX
+
+      - name: Integrate surfaces, stable geometry, growth categories and coded cart
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          def patch(path_s, old, new):
+              path = Path(path_s)
+              text = path.read_text()
+              if old not in text:
+                  raise SystemExit(f"Expected block not found in {path_s}: {old[:100]!r}")
+              path.write_text(text.replace(old, new, 1))
+
+          # Root stylesheet registration.
+          patch(
+              'apps/storefront/src/routes/__root.tsx',
+              'import nightSurfaceCss from "../night-surface-contract.css?url";\n',
+              'import nightSurfaceCss from "../night-surface-contract.css?url";\nimport gtSurfaceCss from "../gt-surface-system.css?url";\n',
+          )
+          patch(
+              'apps/storefront/src/routes/__root.tsx',
+              '        { rel: "stylesheet", href: nightSurfaceCss },\n        { rel: "stylesheet", href: "/assets/gt-brand.css" },',
+              '        { rel: "stylesheet", href: nightSurfaceCss },\n        { rel: "stylesheet", href: gtSurfaceCss },\n        { rel: "stylesheet", href: "/assets/gt-brand.css" },',
+          )
+
+          # Header receives coded atmosphere; smart search markup is untouched.
+          patch(
+              'apps/storefront/src/components/layout/site-header.tsx',
+              'className="sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl"',
+              'className="gt-global-header-surface sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl"',
+          )
+
+          # Mobile home: premium masthead, stable hero and discovery rails.
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              'import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";\n',
+              'import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";\nimport { GTPremiumDiscovery } from "@/components/home/gt-premium-discovery";\n',
+          )
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              '<div className="bg-[#f3f4f6] pb-3 md:hidden" data-reference-mobile-home>',
+              '<div className="gt-home-shell bg-[#f3f4f6] pb-3 md:hidden" data-reference-mobile-home>',
+          )
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              'className="bg-white px-3 pb-3 pt-2"\n        aria-label={arabic ? "عروض المتجر" : "Store highlights"}',
+              'className="gt-home-masthead px-3 pb-3 pt-2"\n        aria-label={arabic ? "عروض المتجر" : "Store highlights"}',
+          )
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              'className={`relative min-h-[166px] overflow-hidden bg-gradient-to-br ${slide.surface} px-4 py-4 text-white`}',
+              'className={`relative h-[174px] overflow-hidden bg-gradient-to-br ${slide.surface} px-4 py-4 text-white`}',
+          )
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              'className="relative z-10 grid min-h-[134px] grid-cols-[1fr_92px] items-center gap-3"',
+              'className="relative z-10 grid h-[142px] grid-cols-[1fr_92px] items-center gap-3"',
+          )
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              'className="mt-2 max-w-[220px] text-[19px] font-black leading-[1.3] tracking-[-.02em]"',
+              'className="mt-2 line-clamp-2 h-[50px] max-w-[220px] text-[19px] font-black leading-[1.3] tracking-[-.02em]"',
+          )
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              'className="mt-1.5 max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72"',
+              'className="mt-1.5 line-clamp-2 h-[30px] max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72"',
+          )
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              '      <section className="border-y border-neutral-100 bg-white py-3">',
+              '      <section className="gt-surface-section gt-surface-ice border-y border-neutral-100 bg-white py-3">',
+          )
+          marker = '''      <section
+        className="bg-[#f3f4f6] px-3 py-3"
+        aria-label={arabic ? "استكشف المتجر" : "Explore the store"}
+      >'''
+          replacement = '''      <GTPremiumDiscovery
+        products={
+          data.recommended.length > 0
+            ? data.recommended
+            : data.bestSellers.length > 0
+              ? data.bestSellers
+              : data.newArrivals
+        }
+      />
+
+      <section
+        className="gt-surface-section gt-surface-automotive bg-[#f3f4f6] px-3 py-3"
+        aria-label={arabic ? "استكشف المتجر" : "Explore the store"}
+      >'''
+          patch('apps/storefront/src/components/home/mobile-reference-home.tsx', marker, replacement)
+          patch(
+              'apps/storefront/src/components/home/mobile-reference-home.tsx',
+              'className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}',
+              'className={`flex h-[96px] items-center gap-3 overflow-hidden rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}',
+          )
+
+          # Product card fixed geometry prevents vertical rail movement.
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-product-card.tsx',
+              '"relative min-w-0 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-950 shadow-[0_10px_28px_-24px_rgba(23,105,224,.55)] transition-[transform,box-shadow,border-color] duration-200 active:scale-[.985]",',
+              '"relative flex h-[286px] min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-950 shadow-[0_10px_28px_-24px_rgba(23,105,224,.55)] transition-[transform,box-shadow,border-color] duration-200 active:scale-[.985]",',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-product-card.tsx',
+              '<div className="relative overflow-hidden bg-[linear-gradient(145deg,#fbfdff,#f2f7ff)]">',
+              '<div className="relative h-[170px] shrink-0 overflow-hidden bg-[linear-gradient(145deg,#fbfdff,#f2f7ff)]">',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-product-card.tsx',
+              'className="block aspect-[.9] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1769e0]/40"',
+              'className="block h-full w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1769e0]/40"',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-product-card.tsx',
+              '<div className="px-2 pb-2.5 pt-2">',
+              '<div className="flex min-h-0 flex-1 flex-col px-2 pb-2.5 pt-2">',
+          )
+
+          # Manual product rails keep native swipe but reserve one stable geometry.
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-rail.tsx',
+              '<section className="bg-white py-3" data-reference-commerce-rail>',
+              '<section className="gt-surface-section bg-white py-3" data-reference-commerce-rail>',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-rail.tsx',
+              'className="shrink-0 snap-start"',
+              'className="h-[286px] shrink-0 snap-start"',
+          )
+
+          # Code-drawn empty cart replaces generic icon composition.
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-empty-cart.tsx',
+              'import { ImageIcon, ShoppingCart } from "lucide-react";\n',
+              '',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-empty-cart.tsx',
+              'import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";\n',
+              'import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";\nimport { GTEmptyCartIllustration } from "@/components/commerce/gt-empty-cart-illustration";\n',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-empty-cart.tsx',
+              '<div className="bg-[#f4f4f4] pb-24 md:hidden" data-reference-empty-cart>',
+              '<div className="gt-home-shell bg-[#f4f4f4] pb-24 md:hidden" data-reference-empty-cart>',
+          )
+          old_cart = '''      <section className="flex min-h-[310px] flex-col items-center justify-center px-5 py-7 text-center">
+        <div className="relative mb-4 grid h-28 w-28 place-items-center rounded-full bg-white text-neutral-300 shadow-sm">
+          <ShoppingCart className="h-12 w-12" strokeWidth={1.6} aria-hidden />
+          <span className="absolute -end-1 bottom-2 grid h-9 w-9 place-items-center rounded-xl bg-[#ffed00] text-neutral-950 shadow">
+            <ImageIcon className="h-4 w-4" aria-hidden />
+          </span>
+        </div>'''
+          new_cart = '''      <section className="gt-cart-stage flex min-h-[360px] flex-col items-center justify-center px-5 py-7 text-center">
+        <div className="mb-2" aria-hidden>
+          <GTEmptyCartIllustration />
+        </div>'''
+          patch('apps/storefront/src/components/commerce/mobile-reference-empty-cart.tsx', old_cart, new_cart)
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-empty-cart.tsx',
+              'className="mt-5 inline-flex h-11 min-w-[170px] items-center justify-center rounded-md bg-neutral-950 px-6 text-xs font-black text-white active:scale-[.99]"',
+              'className="mt-5 inline-flex h-11 min-w-[180px] items-center justify-center rounded-full bg-[#1769e0] px-6 text-xs font-black text-white shadow-[0_14px_30px_-22px_rgba(23,105,224,.9)] active:scale-[.985]"',
+          )
+
+          # Mobile category page gains real Agriculture and Automotive groups.
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-categories.tsx',
+              '  HeartPulse,\n  Home,',
+              '  HeartPulse,\n  Home,\n  Leaf,\n  Droplets,\n  Shield,\n  Car,',
+          )
+          insertion = '''  {
+    titleAr: "الزراعة والري",
+    titleEn: "Agriculture & irrigation",
+    accent: "from-emerald-50 to-cyan-50",
+    tiles: [
+      ["agricultural-seeds", "البذور الزراعية", "Agricultural seeds", Leaf],
+      ["agricultural-pesticides", "المبيدات الزراعية", "Agricultural pesticides", Shield],
+      ["agricultural-machinery", "الآلات الزراعية", "Agricultural machinery", Wrench],
+    ],
+    rows: [
+      ["آلات ومعدات الري", "Irrigation equipment", "irrigation-equipment"],
+      ["البذور ومنتجات الزراعة", "Seeds & agriculture", "agricultural-seeds"],
+      ["معدات العمل الزراعي", "Agricultural equipment", "agricultural-machinery"],
+      ["تصفح جميع المنتجات الزراعية", "Browse agriculture", "agricultural-seeds"],
+    ],
+  },
+  {
+    titleAr: "السيارات وقطع الغيار",
+    titleEn: "Cars & automotive parts",
+    accent: "from-slate-50 to-blue-50",
+    tiles: [
+      ["automotive", "السيارات", "Cars", Car],
+      ["automotive-parts", "قطع غيار السيارات", "Automotive parts", Wrench],
+      ["tools", "الأدوات والصيانة", "Tools & maintenance", Wrench],
+    ],
+    rows: [
+      ["السيارات", "Cars", "automotive"],
+      ["قطع الغيار", "Automotive parts", "automotive-parts"],
+      ["بيانات المصنع عند توفرها", "Manufacturer data when available", "automotive-parts"],
+      ["العدد والأدوات", "Tools & hardware", "tools"],
+    ],
+  },
+'''
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-categories.tsx',
+              '  {\n    titleAr: "الرياضة والألعاب",',
+              insertion + '  {\n    titleAr: "الرياضة والألعاب",',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-categories.tsx',
+              '<div className="bg-[#f3f6fa] pb-24 md:hidden" data-reference-mobile-categories>',
+              '<div className="gt-home-shell bg-[#f3f6fa] pb-24 md:hidden" data-reference-mobile-categories>',
+          )
+          patch(
+              'apps/storefront/src/components/commerce/mobile-reference-categories.tsx',
+              '<div className="border-b border-blue-100 bg-white px-3 pb-3 pt-2">',
+              '<div className="gt-home-masthead border-b border-blue-100 bg-white px-3 pb-3 pt-2">',
+          )
+
+          # Desktop category universe appends growth areas without altering existing category contract.
+          patch(
+              'apps/storefront/src/components/home/marketplace-universe.tsx',
+              'import { cn } from "@/lib/utils";\n',
+              'import { GROWTH_CATEGORIES } from "@/lib/commerce/growth-categories";\nimport { cn } from "@/lib/utils";\n',
+          )
+          universe_close = '''        })}
+      </div>'''
+          universe_growth = '''        })}
+        {GROWTH_CATEGORIES.map((category, index) => {
+          const GrowthIcon = category.zone === "automotive" ? Car : Package;
+          return (
+            <Link
+              key={category.key}
+              to="/catalog/$category"
+              params={{ category: category.slug }}
+              data-arrowless-card
+              data-growth-category={category.key}
+              className={cn(
+                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 motion-reduce:transform-none lg:flex-col lg:items-start",
+                category.zone === "agro"
+                  ? "border-emerald-100 bg-emerald-50/55 hover:border-emerald-200"
+                  : "border-slate-200 bg-slate-50/70 hover:border-blue-200",
+              )}
+              aria-label={locale.startsWith("ar") ? category.ar : category.en}
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/90 bg-white text-[#1769e0] shadow-sm">
+                <GrowthIcon className="h-4 w-4" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-[10px] font-extrabold leading-4 text-neutral-900 sm:text-[11px]">
+                  {locale.startsWith("ar") ? category.ar : category.en}
+                </p>
+                <span className="mt-0.5 block text-[8px] font-bold tabular-nums text-neutral-700">
+                  {String(MARKET_CATEGORY_KEYS.length + index + 1).padStart(2, "0")}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>'''
+          patch('apps/storefront/src/components/home/marketplace-universe.tsx', universe_close, universe_growth)
+
+          # Search content expands to the new real sections without touching search layout or styling.
+          patch(
+              'apps/storefront/src/components/common/rotating-search-hint.tsx',
+              'import { getMarketExperience, MARKET_CATEGORY_KEYS } from "@/lib/commerce/market-experience";\n',
+              'import { getMarketExperience, MARKET_CATEGORY_KEYS } from "@/lib/commerce/market-experience";\nimport { GROWTH_CATEGORIES } from "@/lib/commerce/growth-categories";\n',
+          )
+          patch(
+              'apps/storefront/src/components/common/rotating-search-hint.tsx',
+              '  const categoryNames = MARKET_CATEGORY_KEYS.map((key) => copy.universe.labels[key]);',
+              '  const categoryNames = [\n    ...MARKET_CATEGORY_KEYS.map((key) => copy.universe.labels[key]),\n    ...GROWTH_CATEGORIES.map((category) =>\n      locale.startsWith("ar") ? category.ar : category.en,\n    ),\n  ];',
+          )
+          patch(
+              'apps/storefront/src/components/common/rotating-search-hint.tsx',
+              '        setIndex((current) => (current + 1) % MARKET_CATEGORY_KEYS.length);',
+              '        setIndex((current) => (current + 1) % categoryNames.length);',
+          )
+          patch(
+              'apps/storefront/src/components/common/rotating-search-hint.tsx',
+              'data-search-category-count={MARKET_CATEGORY_KEYS.length}',
+              'data-search-category-count={categoryNames.length}',
+          )
+
+          # Desktop masthead and discovery rail.
+          patch(
+              'apps/storefront/src/components/home/hero.tsx',
+              '<section className="mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8" data-brand-hero>',
+              '<section className="gt-desktop-masthead mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8" data-brand-hero>',
+          )
+          patch(
+              'apps/storefront/src/routes/index.tsx',
+              'import { Hero } from "@/components/home/hero";\n',
+              'import { Hero } from "@/components/home/hero";\nimport { GTPremiumDiscovery } from "@/components/home/gt-premium-discovery";\n',
+          )
+          patch(
+              'apps/storefront/src/routes/index.tsx',
+              '          <Hero />\n          <MarketplaceUniverse />',
+              '          <Hero />\n          <GTPremiumDiscovery\n            products={recommended.length > 0 ? recommended : bestSellers}\n          />\n          <MarketplaceUniverse />',
+          )
+          PY
+
+      - name: Add regression coverage for premium surfaces and stable geometry
+        run: |
+          cat > apps/storefront/tests/gt-premium-surface.test.mjs <<'TEST'
+          import assert from "node:assert/strict";
+          import { readFile } from "node:fs/promises";
+          import path from "node:path";
+          import test from "node:test";
+
+          const root = path.resolve("src");
+          const read = (file) => readFile(path.join(root, file), "utf8");
+
+          test("GT coded surface system avoids raster background dependencies", async () => {
+            const css = await read("gt-surface-system.css");
+            assert.match(css, /\.gt-home-masthead/);
+            assert.match(css, /\.gt-surface-agro/);
+            assert.match(css, /\.gt-surface-automotive/);
+            assert.match(css, /data-gt-appearance="night"/);
+            assert.doesNotMatch(css, /url\([^)]*\.(?:png|jpe?g|webp)/i);
+          });
+
+          test("premium discovery provides slow continuous swipeable commerce rails", async () => {
+            const discovery = await read("components/home/gt-premium-discovery.tsx");
+            assert.match(discovery, /data-continuous-interest-rail/);
+            assert.match(discovery, /data-continuous-campaign-rail/);
+            assert.match(discovery, /data-continuous-product-rail/);
+            assert.match(discovery, /useContinuousRail\(24\)/);
+            assert.match(discovery, /onPointerDown: pause/);
+            assert.match(discovery, /scrollLeft/);
+            assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
+          });
+
+          test("agriculture, irrigation and automotive parts are first-class discovery sections", async () => {
+            const growth = await read("lib/commerce/growth-categories.ts");
+            for (const slug of [
+              "agricultural-seeds",
+              "agricultural-pesticides",
+              "agricultural-machinery",
+              "irrigation-equipment",
+              "automotive-parts",
+            ]) {
+              assert.ok(growth.includes(`slug: "${slug}"`), `missing ${slug}`);
+            }
+            assert.match(growth, /only when verified data is available/);
+          });
+
+          test("moving cards reserve fixed geometry to prevent vertical page jitter", async () => {
+            const [home, card, rail] = await Promise.all([
+              read("components/home/mobile-reference-home.tsx"),
+              read("components/commerce/mobile-reference-product-card.tsx"),
+              read("components/commerce/mobile-reference-rail.tsx"),
+            ]);
+            assert.match(home, /h-\[174px\]/);
+            assert.match(home, /h-\[50px\]/);
+            assert.match(card, /h-\[286px\]/);
+            assert.match(card, /h-\[170px\]/);
+            assert.match(rail, /h-\[286px\]/);
+          });
+
+          test("empty cart illustration is code-drawn and image-free", async () => {
+            const [cart, illustration] = await Promise.all([
+              read("components/commerce/mobile-reference-empty-cart.tsx"),
+              read("components/commerce/gt-empty-cart-illustration.tsx"),
+            ]);
+            assert.match(cart, /GTEmptyCartIllustration/);
+            assert.match(illustration, /<svg/);
+            assert.match(illustration, /data-coded-cart-illustration/);
+            assert.doesNotMatch(illustration, /<img|backgroundImage|url\(/);
+          });
+          TEST
+
+          cat > tests/storefront-e2e/gt-premium-commerce.spec.ts <<'TEST'
+          import { expect, test } from "@playwright/test";
+
+          test("GT premium discovery stays dimensionally stable while its coded rails move", async ({ page }) => {
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.goto("/");
+
+            const discovery = page.locator("[data-gt-premium-discovery]:visible").first();
+            await expect(discovery).toBeVisible();
+
+            const interestRail = discovery.locator("[data-continuous-interest-rail]");
+            await expect(interestRail).toBeVisible();
+            const initialScroll = await interestRail.evaluate((element) => element.scrollLeft);
+            await page.waitForTimeout(900);
+            const movedScroll = await interestRail.evaluate((element) => element.scrollLeft);
+            expect(movedScroll).toBeGreaterThan(initialScroll);
+
+            const hero = page.locator("[data-home-hero-card]");
+            const firstBox = await hero.boundingBox();
+            await page.waitForTimeout(5200);
+            const secondBox = await page.locator("[data-home-hero-card]").boundingBox();
+            expect(firstBox?.height).toBe(secondBox?.height);
+            expect(secondBox?.height).toBe(174);
+
+            const interestCards = discovery.locator(".gt-interest-card:visible");
+            const heights = await interestCards.evaluateAll((cards) =>
+              cards.slice(0, 8).map((card) => Math.round(card.getBoundingClientRect().height)),
+            );
+            expect(new Set(heights).size).toBe(1);
+          });
+
+          test("empty mobile cart uses the coded GT illustration instead of a raster hero", async ({ page }) => {
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.goto("/cart");
+            const emptyCart = page.locator("[data-reference-empty-cart]:visible");
+            await expect(emptyCart).toBeVisible();
+            await expect(emptyCart.locator("[data-coded-cart-illustration]")).toBeVisible();
+            await expect(emptyCart.locator("[data-coded-cart-illustration] img")).toHaveCount(0);
+          });
+          TEST
+
+      - name: Install, format and verify storefront source
+        working-directory: apps/storefront
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run format
+          pnpm run lint
+          pnpm run typecheck
+          pnpm test
+
+      - name: Remove one-time workflow and commit implementation
+        run: |
+          rm .github/workflows/gt-premium-surface-once.yml
+          git diff --check
+          git config user.name 'GARHY TECH CI'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m 'feat(storefront): add premium coded surfaces and continuous discovery'
+          git push origin HEAD:fix/market-selector-20260822
