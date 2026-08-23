@@ -172,34 +172,49 @@ function RootShell({ children }: { children: ReactNode }) {
               box-shadow: 0 18px 38px -28px rgb(3 18 47 / 78%);
             }
 
+            [data-mobile-masthead-image] {
+              position: absolute;
+              inset: 0;
+              z-index: 0;
+              display: block;
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              object-position: center 48%;
+              pointer-events: none;
+              user-select: none;
+            }
+
             [data-mobile-masthead-artwork]::before {
               content: "";
               position: absolute;
               inset: 0;
-              z-index: 0;
+              z-index: 1;
               pointer-events: none;
-              background-image:
-                linear-gradient(
-                  180deg,
-                  rgb(2 20 56 / 4%) 0%,
-                  rgb(3 24 63 / 10%) 42%,
-                  rgb(4 20 49 / 34%) 100%
-                ),
-                url("/assets/gt-mobile-header-day.webp");
-              background-position: center 48%;
-              background-size: cover;
-              background-repeat: no-repeat;
+              background-image: linear-gradient(
+                180deg,
+                rgb(2 20 56 / 4%) 0%,
+                rgb(3 24 63 / 10%) 42%,
+                rgb(4 20 49 / 34%) 100%
+              );
             }
 
             [data-mobile-masthead-artwork]::after {
               content: "";
               position: absolute;
               inset: 0;
-              z-index: 0;
+              z-index: 2;
               pointer-events: none;
               background:
                 radial-gradient(circle at 18% 12%, rgb(255 255 255 / 16%), transparent 30%),
                 linear-gradient(180deg, transparent 34%, rgb(2 14 38 / 12%) 100%);
+            }
+
+            html.sunset [data-mobile-masthead-image],
+            html[data-gt-appearance="sunset"] [data-mobile-masthead-image],
+            html.night [data-mobile-masthead-image],
+            html[data-gt-appearance="night"] [data-mobile-masthead-image] {
+              display: none;
             }
 
             html.sunset [data-mobile-masthead-artwork]::before,
@@ -213,6 +228,8 @@ function RootShell({ children }: { children: ReactNode }) {
                 ),
                 url("/assets/gt-mobile-header-night.webp");
               background-position: center 52%;
+              background-size: cover;
+              background-repeat: no-repeat;
             }
 
             html.sunset [data-mobile-masthead-artwork]::after,
@@ -233,6 +250,8 @@ function RootShell({ children }: { children: ReactNode }) {
                 ),
                 url("/assets/gt-mobile-header-night.webp");
               background-position: center 52%;
+              background-size: cover;
+              background-repeat: no-repeat;
             }
 
             html.night [data-mobile-masthead-artwork]::after,
@@ -256,6 +275,20 @@ function RootShell({ children }: { children: ReactNode }) {
             [data-reference-mobile-header]::after {
               content: none !important;
               display: none !important;
+            }
+
+            html.sunset [data-reference-mobile-header] [data-language-active="true"],
+            html[data-gt-appearance="sunset"]
+              [data-reference-mobile-header]
+              [data-language-active="true"] {
+              color: #0f56bd !important;
+            }
+
+            html.night [data-reference-mobile-header] [data-language-active="true"],
+            html[data-gt-appearance="night"]
+              [data-reference-mobile-header]
+              [data-language-active="true"] {
+              color: #79b8ff !important;
             }
           }
         `}</style>
