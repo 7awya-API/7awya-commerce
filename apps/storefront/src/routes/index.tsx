@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Hero } from "@/components/home/hero";
+import { GTPremiumDiscovery } from "@/components/home/gt-premium-discovery";
 import { MarketplaceUniverse } from "@/components/home/marketplace-universe";
 import { MerchandisingRails } from "@/components/home/merchandising-rails";
 import { MobileReferenceHome } from "@/components/home/mobile-reference-home";
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const data = Route.useLoaderData();
   const { bestSellers, newArrivals, recommended, trending } = data;
+  const discoveryProducts =
+    recommended.length > 0 ? recommended : bestSellers.length > 0 ? bestSellers : newArrivals;
 
   return (
     <>
@@ -24,8 +27,13 @@ function HomePage() {
       <main className="bg-background md:min-h-screen">
         <MobileReferenceHome data={data} />
 
+        <div className="md:hidden">
+          <GTPremiumDiscovery products={discoveryProducts} />
+        </div>
+
         <div className="hidden md:block">
           <Hero />
+          <GTPremiumDiscovery products={discoveryProducts} />
           <MarketplaceUniverse />
           <MerchandisingRails
             bestSellers={bestSellers}
