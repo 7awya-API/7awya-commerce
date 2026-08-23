@@ -54,6 +54,7 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   assert.equal(keys.length, 28, "all 28 canonical core marketplace categories must be typed");
 
   const growthSlugs = [...growth.matchAll(/slug:\s*"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(growthSlugs.length, 5, "all five approved growth categories must join the typewriter");
-  assert.equal(keys.length + growthSlugs.length, 33, "search must type 33 real category names in total");
+  assert.equal(growthSlugs.length, 6, "all six approved growth categories must join the typewriter");
+  assert.ok(growthSlugs.includes("automotive"), "cars must be a canonical growth category");
+  assert.equal(keys.length + growthSlugs.length, 34, "search must type 34 real category names in total");
 });
