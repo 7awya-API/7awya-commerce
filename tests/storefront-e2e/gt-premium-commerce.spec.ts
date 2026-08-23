@@ -65,8 +65,9 @@ test('GT discovery moves continuously while product rails stay user-driven with 
 
   const productRail = page.locator('[data-reference-commerce-rail-track]:visible').first();
   await expect(productRail).toBeVisible();
-  const productGeometry = await productRail.locator('[data-reference-product-card]').evaluateAll(
-    (cards) =>
+  const productGeometry = await productRail
+    .locator('[data-reference-product-card]')
+    .evaluateAll((cards) =>
       cards.slice(0, 8).map((card) => {
         const media = card.querySelector<HTMLElement>(':scope > div:first-child');
         const title = card.querySelector<HTMLElement>('[data-product-title-slot]');
@@ -82,7 +83,7 @@ test('GT discovery moves continuously while product rails stay user-driven with 
           metadata: Math.round(metadata?.getBoundingClientRect().height ?? 0),
         };
       }),
-  );
+    );
   expect(productGeometry.length).toBeGreaterThan(1);
   expect(new Set(productGeometry.map((geometry) => JSON.stringify(geometry))).size).toBe(1);
   expect(productGeometry[0]).toEqual({
