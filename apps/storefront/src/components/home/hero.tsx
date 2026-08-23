@@ -66,12 +66,6 @@ export function Hero() {
                   <ShoppingBag className="h-4 w-4" aria-hidden />
                   {arabic ? "ابدأ التسوق" : "Start shopping"}
                 </Link>
-                <Link
-                  to="/catalog"
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/25 bg-white/10 px-5 text-sm font-black text-white backdrop-blur-sm transition-colors hover:bg-white/16"
-                >
-                  {arabic ? "عرض الأقسام" : "Browse categories"}
-                </Link>
               </div>
 
               <div className="mt-7 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
@@ -145,9 +139,6 @@ export function Hero() {
             <strong className="mt-5 block text-xl font-black text-card-foreground">
               {arabic ? "حسابك وطلباتك" : "Your account and orders"}
             </strong>
-            <span className="mt-2 flex items-center text-xs font-bold text-[#c7357b]">
-              {arabic ? "فتح الحساب" : "Open account"}
-            </span>
           </Link>
         </div>
       </div>
