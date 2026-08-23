@@ -46,6 +46,15 @@ export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
     descriptionEn: "Irrigation solutions based on products actually available.",
   },
   {
+    key: "automotive",
+    slug: "automotive",
+    ar: "السيارات",
+    en: "Cars",
+    zone: "automotive",
+    descriptionAr: "السيارات والمنتجات المرتبطة بها عند توفرها فعليًا في الكتالوج.",
+    descriptionEn: "Cars and related products when actually available in the catalog.",
+  },
+  {
     key: "automotiveParts",
     slug: "automotive-parts",
     ar: "قطع غيار السيارات",
