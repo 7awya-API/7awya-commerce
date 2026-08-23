@@ -268,7 +268,9 @@ function ProductMotionRail({ products, arabic }: { products: CatalogProduct[]; a
     <section className="gt-surface-section bg-card py-3" data-continuous-product-section>
       <div className="mb-2.5 flex items-center justify-between px-3">
         <div>
-          <span className="text-[8px] font-black tracking-[.14em] text-[#1769e0]">GT DISCOVERY</span>
+          <span className="text-[8px] font-black tracking-[.14em] text-[#1769e0]">
+            GT DISCOVERY
+          </span>
           <h2 className="mt-0.5 text-[14px] font-black text-foreground md:text-lg">
             {arabic ? "منتجات تتحرك معك" : "Products that move with you"}
           </h2>
