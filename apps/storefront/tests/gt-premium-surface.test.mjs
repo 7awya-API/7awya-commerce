@@ -23,6 +23,7 @@ test("premium discovery provides slow continuous swipeable commerce rails", asyn
   assert.match(discovery, /useContinuousRail\(24\)/);
   assert.match(discovery, /onPointerDown: pause/);
   assert.match(discovery, /scrollLeft/);
+  assert.match(discovery, /dir="ltr"/);
   assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
 });
 
@@ -47,7 +48,7 @@ test("moving cards reserve fixed geometry to prevent vertical page jitter", asyn
   assert.match(css, /\[data-reference-product-card\] > div:first-child[\s\S]*height: 170px/);
 });
 
-test("empty cart illustration is code-drawn and image-free", async () => {
+test("empty cart illustration is code-drawn and has no raster or external image dependency", async () => {
   const [cart, illustration] = await Promise.all([
     read("components/commerce/mobile-reference-empty-cart.tsx"),
     read("components/commerce/gt-empty-cart-illustration.tsx"),
@@ -55,5 +56,7 @@ test("empty cart illustration is code-drawn and image-free", async () => {
   assert.match(cart, /GTEmptyCartIllustration/);
   assert.match(illustration, /<svg/);
   assert.match(illustration, /data-coded-cart-illustration/);
-  assert.doesNotMatch(illustration, /<img|backgroundImage|url\(/);
+  assert.match(illustration, /url\(#gtCartBody\)/);
+  assert.doesNotMatch(illustration, /<img|backgroundImage|https?:\/\//i);
+  assert.doesNotMatch(illustration, /\.(?:png|jpe?g|webp|gif|avif)/i);
 });
