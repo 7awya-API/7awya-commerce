@@ -118,8 +118,7 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
 
       const cycle = cycleWidth();
       if (!paused.current && cycle > 0) {
-        let next =
-          node.scrollLeft + (elapsed / 1000) * speedPxPerSecond * (reverse ? -1 : 1);
+        let next = node.scrollLeft + (elapsed / 1000) * speedPxPerSecond * (reverse ? -1 : 1);
         let wrapped = false;
 
         while (next >= cycle) {
