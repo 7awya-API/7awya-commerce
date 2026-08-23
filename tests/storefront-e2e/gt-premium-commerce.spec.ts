@@ -102,11 +102,22 @@ test('GT discovery moves continuously while product rails stay user-driven with 
   const productScrollAfterIdle = await productRail.evaluate((element) => element.scrollLeft);
   expect(Math.abs(productScrollAfterIdle - productScrollBefore)).toBeLessThanOrEqual(1);
 
-  const manualProductScroll = await productRail.evaluate((element) => {
+  const scrollability = await productRail.evaluate((element) => ({
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  expect(scrollability.scrollWidth).toBeGreaterThan(scrollability.clientWidth + 20);
+
+  const manualProductScroll = await productRail.evaluate(async (element) => {
     const before = element.scrollLeft;
-    const direction = getComputedStyle(element).direction;
-    element.scrollLeft += direction === 'rtl' ? -48 : 48;
-    return { before, after: element.scrollLeft };
+    let after = before;
+    for (const delta of [48, -48]) {
+      element.scrollLeft = before + delta;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      after = element.scrollLeft;
+      if (Math.abs(after - before) > 20) break;
+    }
+    return { before, after };
   });
   expect(Math.abs(manualProductScroll.after - manualProductScroll.before)).toBeGreaterThan(20);
 
@@ -244,7 +255,8 @@ test('search visual and functional contract remains unchanged around the new mas
 
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.reload();
-  const desktopSearch = page.locator('[data-global-smart-search-trigger]:visible');
+  const desktopSearch = page.locator('[data-global-smart-search-trigger]:visible').first();
+  await expect(desktopSearch).toBeVisible();
   const desktopGeometry = await desktopSearch.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     return {
