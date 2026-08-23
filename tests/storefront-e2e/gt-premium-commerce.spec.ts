@@ -114,7 +114,7 @@ test('GT discovery moves continuously while product rails stay user-driven with 
     for (const delta of [180, -180]) {
       element.scrollBy({ left: delta, behavior: 'instant' });
       await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       );
       after = element.scrollLeft;
       if (Math.abs(after - before) > 80) break;
