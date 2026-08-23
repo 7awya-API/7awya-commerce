@@ -55,6 +55,45 @@
         "purpose": "Rollback anchor while the unified garhy.ai invitation route remains the canonical public experience.",
         "createdAt": "2026-07-26T00:17:19.634Z",
         "removalCondition": "Explicit rollback-anchor retirement approval after continued unified-route stability and data integrity verification."
+      },
+      {
+        "id": "prj_X0xxRydY9uvvHiod6J4u9iVFlqeA",
+        "name": "garhy-tech-banking-hub",
+        "classification": "MANAGED",
+        "role": "independent GARHY-managed application isolated from the garhy.ai storefront domain",
+        "status": "active-production-isolated",
+        "owner": "GARHY TECH",
+        "createdAt": "2026-08-23T05:53:08.356Z",
+        "domains": [
+          "garhy-tech-banking-hub.vercel.app",
+          "garhy-tech-banking-hub-garhy.vercel.app"
+        ]
+      },
+      {
+        "id": "prj_Qlqv8Gex7aaW8JYJscpVRcN19vdk",
+        "name": "islam-khaled-lawyer-site",
+        "classification": "MANAGED",
+        "role": "independent GARHY-managed client application isolated from the garhy.ai storefront domain",
+        "status": "active-production-isolated",
+        "owner": "GARHY TECH",
+        "createdAt": "2026-08-22T10:02:56.088Z",
+        "domains": [
+          "islam-khaled-lawyer-site.vercel.app",
+          "islam-khaled-lawyer-site-garhy.vercel.app"
+        ]
+      },
+      {
+        "id": "prj_Y6mgWCmrkhrcAgYVmSueGkBghZyB",
+        "name": "bank-transfer-card",
+        "classification": "MANAGED",
+        "role": "independent GARHY-managed application isolated from the garhy.ai storefront domain",
+        "status": "active-production-isolated",
+        "owner": "GARHY TECH",
+        "createdAt": "2026-08-21T22:09:56.212Z",
+        "domains": [
+          "bank-transfer-card.vercel.app",
+          "bank-transfer-card-garhy.vercel.app"
+        ]
       }
     ],
     "retiredProjects": [
@@ -79,8 +118,8 @@
         "status": "retired-after-parity-verified-404"
       }
     ],
-    "verifiedActiveProjectCount": 2,
-    "verifiedAt": "2026-08-20T13:33:00Z"
+    "verifiedActiveProjectCount": 5,
+    "verifiedAt": "2026-08-23T17:33:21Z"
   },
   "supabase": {
     "organizationId": "hqhumwhurfzhiqkgqclw",
