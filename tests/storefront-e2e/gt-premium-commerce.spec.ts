@@ -20,7 +20,7 @@ async function setAppearance(page: Page, mode: 'day' | 'sunset' | 'night') {
   await expect.poll(() => page.locator('html').getAttribute('data-gt-appearance')).toBe(mode);
 }
 
-test('GT premium rails move continuously with stable hero and product-card geometry', async ({
+test('GT discovery moves continuously while product rails stay user-driven with stable geometry', async ({
   page,
 }) => {
   await installLayoutShiftObserver(page);
@@ -52,18 +52,21 @@ test('GT premium rails move continuously with stable hero and product-card geome
   expect(Math.round(secondBox?.height ?? 0)).toBe(174);
 
   for (const selector of ['.gt-interest-card:visible', '.gt-campaign-card:visible']) {
-    const heights = await discovery.locator(selector).evaluateAll((cards) =>
-      cards.slice(0, 8).map((card) => Math.round(card.getBoundingClientRect().height)),
-    );
+    const heights = await discovery
+      .locator(selector)
+      .evaluateAll((cards) =>
+        cards.slice(0, 8).map((card) => Math.round(card.getBoundingClientRect().height)),
+      );
     expect(heights.length).toBeGreaterThan(1);
     expect(new Set(heights).size).toBe(1);
   }
 
-  const productRail = discovery.locator('[data-continuous-product-rail]');
+  await expect(discovery.locator('[data-continuous-product-rail]')).toHaveCount(0);
+
+  const productRail = page.locator('[data-reference-commerce-rail-track]:visible').first();
   await expect(productRail).toBeVisible();
-  const productGeometry = await productRail
-    .locator('[data-continuous-copy="0"] [data-reference-product-card]')
-    .evaluateAll((cards) =>
+  const productGeometry = await productRail.locator('[data-reference-product-card]').evaluateAll(
+    (cards) =>
       cards.slice(0, 8).map((card) => {
         const media = card.querySelector<HTMLElement>(':scope > div:first-child');
         const title = card.querySelector<HTMLElement>('[data-product-title-slot]');
@@ -79,8 +82,8 @@ test('GT premium rails move continuously with stable hero and product-card geome
           metadata: Math.round(metadata?.getBoundingClientRect().height ?? 0),
         };
       }),
-    );
-  expect(productGeometry).toHaveLength(8);
+  );
+  expect(productGeometry.length).toBeGreaterThan(1);
   expect(new Set(productGeometry.map((geometry) => JSON.stringify(geometry))).size).toBe(1);
   expect(productGeometry[0]).toEqual({
     card: 286,
@@ -90,6 +93,19 @@ test('GT premium rails move continuously with stable hero and product-card geome
     rating: 16,
     metadata: 18,
   });
+
+  const productScrollBefore = await productRail.evaluate((element) => element.scrollLeft);
+  await page.waitForTimeout(850);
+  const productScrollAfterIdle = await productRail.evaluate((element) => element.scrollLeft);
+  expect(Math.abs(productScrollAfterIdle - productScrollBefore)).toBeLessThanOrEqual(1);
+
+  const manualProductScroll = await productRail.evaluate((element) => {
+    const before = element.scrollLeft;
+    const direction = getComputedStyle(element).direction;
+    element.scrollLeft += direction === 'rtl' ? -48 : 48;
+    return { before, after: element.scrollLeft };
+  });
+  expect(Math.abs(manualProductScroll.after - manualProductScroll.before)).toBeGreaterThan(20);
 
   await page.evaluate(() => {
     (window as typeof window & { __gtMotionCls?: number }).__gtMotionCls = 0;

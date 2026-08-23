@@ -92,10 +92,7 @@ export function ProductCard({
         limited: ui.product.limited,
       }[product.badge]
     : "";
-  const automotiveClaim = getAutomotiveVerificationClaim(
-    product.automotiveVerification,
-    locale,
-  );
+  const automotiveClaim = getAutomotiveVerificationClaim(product.automotiveVerification, locale);
 
   return (
     <>
@@ -238,9 +235,9 @@ export function ProductCard({
           >
             {(product.rating ?? 0) > 0 ? (
               <>
-              <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
-              <span className="font-semibold text-foreground">{product.rating?.toFixed(1)}</span>
-              {product.reviews ? <span>({product.reviews.toLocaleString()})</span> : null}
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
+                <span className="font-semibold text-foreground">{product.rating?.toFixed(1)}</span>
+                {product.reviews ? <span>({product.reviews.toLocaleString()})</span> : null}
               </>
             ) : null}
           </div>

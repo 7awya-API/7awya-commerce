@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { Minus, Plus, ShieldCheck, Tag, Trash2, Truck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Minus, Plus, ShieldCheck, Tag, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { GTEmptyCartIllustration } from "@/components/commerce/gt-empty-cart-illustration";
 import { MobileReferenceEmptyCart } from "@/components/commerce/mobile-reference-empty-cart";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -17,8 +17,6 @@ export const Route = createFileRoute("/cart")({
   component: CartPage,
 });
 
-const FREE_SHIPPING = 150;
-
 function CartPage() {
   const homeData = Route.useLoaderData();
   const { lang, dir } = useLanguage();
@@ -27,8 +25,6 @@ function CartPage() {
   const [coupon, setCoupon] = useState("");
   const [applied, setApplied] = useState<{ code: string; pct: number } | null>(null);
 
-  const progress = useMemo(() => Math.min(100, (subtotal / FREE_SHIPPING) * 100), [subtotal]);
-  const remaining = Math.max(0, FREE_SHIPPING - subtotal);
   const discount = applied ? subtotal * (applied.pct / 100) : 0;
   const total = Math.max(0, subtotal - discount);
   const referenceProducts = homeData.bestSellers.length
@@ -59,7 +55,9 @@ function CartPage() {
                   />
                 </div>
                 <h1 className="relative z-10 mt-3 text-3xl font-black text-foreground">
-                  {lang === "ar" ? "سلتك جاهزة لأول اختيار" : "Your cart is ready for your first pick"}
+                  {lang === "ar"
+                    ? "سلتك جاهزة لأول اختيار"
+                    : "Your cart is ready for your first pick"}
                 </h1>
                 <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                   {lang === "ar"
@@ -181,32 +179,6 @@ function CartPage() {
                     {lang === "ar" ? "ملخص الطلب" : "Order summary"}
                   </h2>
 
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] font-medium text-muted-foreground md:text-[11px]">
-                      <span className="inline-flex items-center gap-1">
-                        <Truck className="h-3 w-3" />
-                        {remaining === 0
-                          ? lang === "ar"
-                            ? "شحن مجاني مفعّل"
-                            : "Free shipping unlocked"
-                          : lang === "ar"
-                            ? `اضف ${format(remaining)} للشحن المجاني`
-                            : `Add ${format(remaining)} for free shipping`}
-                      </span>
-                      <span className="font-bold text-foreground">{Math.round(progress)}%</span>
-                    </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
-                      <motion.div
-                        className={
-                          remaining === 0 ? "h-full bg-conversion" : "h-full gradient-brand"
-                        }
-                        initial={false}
-                        animate={{ width: `${progress}%` }}
-                        transition={{ type: "spring", stiffness: 220, damping: 28 }}
-                      />
-                    </div>
-                  </div>
-
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Tag className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -249,15 +221,7 @@ function CartPage() {
                     ) : null}
                     <div className="flex justify-between text-muted-foreground">
                       <span>{lang === "ar" ? "الشحن" : "Shipping"}</span>
-                      <span>
-                        {remaining === 0
-                          ? lang === "ar"
-                            ? "مجاني"
-                            : "Free"
-                          : lang === "ar"
-                            ? "يُحسب عند الدفع"
-                            : "At checkout"}
-                      </span>
+                      <span>{lang === "ar" ? "يُحسب عند الدفع" : "At checkout"}</span>
                     </div>
                     <div className="mt-1 flex items-baseline justify-between border-t border-hairline pt-2">
                       <span className="font-display text-sm font-bold">

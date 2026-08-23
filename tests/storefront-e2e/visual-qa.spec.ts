@@ -73,8 +73,12 @@ test('visual QA captures Agro, Automotive and Empty Cart theme parity', async ({
   for (const mode of appearances) {
     await useAppearance(page, mode);
     await expectNoHorizontalOverflow(page);
-    await expect(page.locator('[data-growth-category-card="agricultural-seeds"]:visible')).toBeVisible();
-    await expect(page.locator('[data-growth-category-card="automotive-parts"]:visible')).toBeVisible();
+    await expect(
+      page.locator('[data-growth-category-card="agricultural-seeds"]:visible'),
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-growth-category-card="automotive-parts"]:visible'),
+    ).toBeVisible();
     if (mode === 'night') await expectNoWhiteNightSections(page);
     await page.screenshot({
       path: `storefront-test-results/visual-catalog-zones-${mode}-390.png`,

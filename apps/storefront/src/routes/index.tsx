@@ -17,8 +17,6 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const data = Route.useLoaderData();
   const { bestSellers, newArrivals, recommended, trending } = data;
-  const discoveryProducts =
-    recommended.length > 0 ? recommended : bestSellers.length > 0 ? bestSellers : newArrivals;
 
   return (
     <>
@@ -28,12 +26,12 @@ function HomePage() {
         <MobileReferenceHome data={data} />
 
         <div className="md:hidden">
-          <GTPremiumDiscovery products={discoveryProducts} />
+          <GTPremiumDiscovery />
         </div>
 
         <div className="hidden md:block">
           <Hero />
-          <GTPremiumDiscovery products={discoveryProducts} />
+          <GTPremiumDiscovery />
           <MarketplaceUniverse />
           <MerchandisingRails
             bestSellers={bestSellers}

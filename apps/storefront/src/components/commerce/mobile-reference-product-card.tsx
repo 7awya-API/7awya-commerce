@@ -26,10 +26,7 @@ export function MobileReferenceProductCard({
     mapped.compareAt && mapped.compareAt > mapped.price
       ? Math.round(((mapped.compareAt - mapped.price) / mapped.compareAt) * 100)
       : 0;
-  const automotiveClaim = getAutomotiveVerificationClaim(
-    mapped.automotiveVerification,
-    locale,
-  );
+  const automotiveClaim = getAutomotiveVerificationClaim(mapped.automotiveVerification, locale);
 
   useEffect(
     () => () => {
@@ -148,7 +145,10 @@ export function MobileReferenceProductCard({
           </h3>
         </Link>
 
-        <div className="flex flex-wrap items-baseline gap-1 overflow-hidden" data-product-price-slot>
+        <div
+          className="flex flex-wrap items-baseline gap-1 overflow-hidden"
+          data-product-price-slot
+        >
           <strong className="text-[13px] font-black">{format(mapped.price)}</strong>
           {mapped.compareAt && mapped.compareAt > mapped.price ? (
             <span className="text-[8px] text-neutral-400 line-through">
@@ -169,9 +169,9 @@ export function MobileReferenceProductCard({
         >
           {(mapped.rating ?? 0) > 0 ? (
             <>
-            <span className="font-bold text-neutral-700">{mapped.rating?.toFixed(1)}</span>
-            <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" aria-hidden />
-            {mapped.reviews ? <span>({mapped.reviews})</span> : null}
+              <span className="font-bold text-neutral-700">{mapped.rating?.toFixed(1)}</span>
+              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" aria-hidden />
+              {mapped.reviews ? <span>({mapped.reviews})</span> : null}
             </>
           ) : null}
         </div>
@@ -195,18 +195,18 @@ export function MobileReferenceProductCard({
           ) : null}
           {mapped.fastDelivery || mapped.freeShipping ? (
             <>
-            {mapped.fastDelivery ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
-                <Zap className="h-2.5 w-2.5" aria-hidden />
-                {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
-              </span>
-            ) : null}
-            {mapped.freeShipping ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]">
-                <Truck className="h-2.5 w-2.5" aria-hidden />
-                {lang === "ar" ? "شحن مجاني" : "Free shipping"}
-              </span>
-            ) : null}
+              {mapped.fastDelivery ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
+                  <Zap className="h-2.5 w-2.5" aria-hidden />
+                  {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
+                </span>
+              ) : null}
+              {mapped.freeShipping ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]">
+                  <Truck className="h-2.5 w-2.5" aria-hidden />
+                  {lang === "ar" ? "شحن مجاني" : "Free shipping"}
+                </span>
+              ) : null}
             </>
           ) : null}
         </div>

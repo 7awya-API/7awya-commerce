@@ -12,15 +12,10 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 
-import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useLanguage } from "@/hooks/use-language";
-import type { CatalogProduct } from "@/lib/api/catalog.functions";
-import {
-  getMarketExperience,
-  type MarketCategoryKey,
-} from "@/lib/commerce/market-experience";
+import { getMarketExperience, type MarketCategoryKey } from "@/lib/commerce/market-experience";
 import "@/gt-surface-system.css";
 
 type InterestCard = {
@@ -87,6 +82,7 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
   const ref = useRef<HTMLDivElement | null>(null);
   const copyRef = useRef<HTMLDivElement | null>(null);
   const paused = useRef(false);
+  const interacting = useRef(false);
   const reducedMotion = useRef(false);
   const resumeTimer = useRef<number | null>(null);
 
@@ -172,33 +168,44 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
   };
 
   const resume = (delay = 900) => {
-    if (reducedMotion.current) return;
+    if (reducedMotion.current || interacting.current) return;
     if (resumeTimer.current !== null) window.clearTimeout(resumeTimer.current);
     if (ref.current) ref.current.dataset.railMotionState = "resuming";
     resumeTimer.current = window.setTimeout(() => {
+      if (interacting.current) return;
       paused.current = false;
       if (ref.current) ref.current.dataset.railMotionState = "running";
     }, delay);
+  };
+
+  const beginInteraction = () => {
+    interacting.current = true;
+    pause();
+  };
+
+  const endInteraction = (delay: number) => {
+    interacting.current = false;
+    resume(delay);
   };
 
   return {
     ref,
     copyRef,
     handlers: {
-      onPointerDown: pause,
-      onPointerUp: () => resume(1100),
-      onPointerCancel: () => resume(650),
-      onTouchStart: pause,
-      onTouchEnd: () => resume(1100),
+      onPointerDown: beginInteraction,
+      onPointerUp: () => endInteraction(1100),
+      onPointerCancel: () => endInteraction(650),
+      onTouchStart: beginInteraction,
+      onTouchEnd: () => endInteraction(1100),
       onScroll: () => {
-        if (paused.current) resume(1200);
+        if (paused.current && !interacting.current) resume(1200);
       },
       onWheel: () => {
         pause();
         resume(1100);
       },
-      onFocusCapture: pause,
-      onBlurCapture: () => resume(450),
+      onFocusCapture: beginInteraction,
+      onBlurCapture: () => endInteraction(450),
     },
     direction: reverse ? "reverse" : "forward",
   };
@@ -313,28 +320,28 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
           >
             {campaignSequence.map(
               ({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
-              <Link
-                key={`${copy}-${campaignIndex}-${key}`}
-                to="/catalog"
-                dir={arabic ? "rtl" : "ltr"}
-                aria-hidden={copy === 1 || campaignIndex >= campaigns.length ? true : undefined}
-                tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
-                data-arrowless-card
-                data-campaign={key}
-                className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
-              >
-                <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <span className="relative z-10">
-                  <strong className="block text-[14px] font-black leading-5 md:text-base">
-                    {arabic ? titleAr : titleEn}
-                  </strong>
-                  <span className="mt-1 block max-w-[235px] text-[9px] font-medium leading-4 text-white/75 md:text-[10px]">
-                    {arabic ? bodyAr : bodyEn}
+                <Link
+                  key={`${copy}-${campaignIndex}-${key}`}
+                  to="/catalog"
+                  dir={arabic ? "rtl" : "ltr"}
+                  aria-hidden={copy === 1 || campaignIndex >= campaigns.length ? true : undefined}
+                  tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
+                  data-arrowless-card
+                  data-campaign={key}
+                  className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
+                >
+                  <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
+                    <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                </span>
-              </Link>
+                  <span className="relative z-10">
+                    <strong className="block text-[14px] font-black leading-5 md:text-base">
+                      {arabic ? titleAr : titleEn}
+                    </strong>
+                    <span className="mt-1 block max-w-[235px] text-[9px] font-medium leading-4 text-white/75 md:text-[10px]">
+                      {arabic ? bodyAr : bodyEn}
+                    </span>
+                  </span>
+                </Link>
               ),
             )}
           </div>
@@ -344,81 +351,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
   );
 }
 
-function ProductMotionRail({ products, arabic }: { products: CatalogProduct[]; arabic: boolean }) {
-  const rail = useContinuousRail(18, arabic);
-  const items = useMemo(() => products.slice(0, 8), [products]);
-  const cycleItems = useMemo(
-    () =>
-      items.length === 0
-        ? []
-        : Array.from({ length: Math.max(8, items.length) }, (_, index) => ({
-            product: items[index % items.length],
-            original: index < items.length,
-            cycleIndex: index,
-          })),
-    [items],
-  );
-
-  if (items.length < 2) return null;
-
-  return (
-    <section
-      className="gt-surface-section gt-surface-commerce py-3"
-      data-continuous-product-section
-    >
-      <div className="mb-2.5 flex items-center justify-between px-3">
-        <div>
-          <span className="text-[8px] font-black tracking-[.14em] text-[#1769e0]">
-            GT DISCOVERY
-          </span>
-          <h2 className="mt-0.5 text-[14px] font-black text-foreground md:text-lg">
-            {arabic ? "منتجات تتحرك معك" : "Products that move with you"}
-          </h2>
-        </div>
-        <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[8px] font-black text-[#1769e0] dark:border-blue-900 dark:bg-blue-950/50">
-          {arabic ? "اسحب بحرية" : "Swipe freely"}
-        </span>
-      </div>
-
-      <div
-        ref={rail.ref}
-        {...rail.handlers}
-        dir="ltr"
-        className="gt-continuous-viewport"
-        data-continuous-product-rail
-        data-auto-scroll-speed="18"
-        data-rail-direction={rail.direction}
-        data-rail-motion-state="initializing"
-      >
-        <div className="gt-continuous-track">
-          {[0, 1].map((copy) => (
-            <div
-              key={copy}
-              ref={copy === 0 ? rail.copyRef : undefined}
-              className="gt-continuous-copy gt-continuous-copy--product"
-              data-continuous-copy={copy}
-              aria-hidden={copy === 1 ? true : undefined}
-              inert={copy === 1 ? true : undefined}
-            >
-              {cycleItems.map(({ product, original, cycleIndex }) => (
-                <div
-                  key={`${copy}-${cycleIndex}-${product.id}`}
-                  dir={arabic ? "rtl" : "ltr"}
-                  aria-hidden={copy === 1 || !original ? true : undefined}
-                  inert={copy === 1 || !original ? true : undefined}
-                >
-                  <MobileReferenceProductCard product={product} />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function GTPremiumDiscovery({ products }: { products: CatalogProduct[] }) {
+export function GTPremiumDiscovery() {
   const { locale } = useLanguage();
   const arabic = locale.startsWith("ar");
 
@@ -450,8 +383,6 @@ export function GTPremiumDiscovery({ products }: { products: CatalogProduct[] })
         </div>
         <CampaignRail arabic={arabic} />
       </section>
-
-      <ProductMotionRail products={products} arabic={arabic} />
     </div>
   );
 }

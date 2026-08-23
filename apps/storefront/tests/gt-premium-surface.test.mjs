@@ -30,24 +30,34 @@ test("GT Surface System exposes every reusable coded surface without raster back
   assert.doesNotMatch(css, /getContext|WebGLRenderingContext|<canvas/i);
 });
 
-test("premium discovery uses a seamless duplicated rail that yields immediately to touch", async () => {
-  const discovery = await read("components/home/gt-premium-discovery.tsx");
+test("continuous motion is limited to discovery and campaign rails while product rails remain user-driven", async () => {
+  const [discovery, productRail] = await Promise.all([
+    read("components/home/gt-premium-discovery.tsx"),
+    read("components/commerce/mobile-reference-rail.tsx"),
+  ]);
+
   assert.match(discovery, /data-continuous-interest-rail/);
   assert.match(discovery, /data-continuous-campaign-rail/);
-  assert.match(discovery, /data-continuous-product-rail/);
   assert.match(discovery, /useContinuousRail\(24, arabic\)/);
+  assert.match(discovery, /useContinuousRail\(20, arabic\)/);
   assert.match(discovery, /\[0, 1\]\.map\(\(copy\)/);
   assert.match(discovery, /data-continuous-copy/);
   assert.match(discovery, /window\.requestAnimationFrame/);
-  assert.match(discovery, /onPointerDown: pause/);
-  assert.match(discovery, /onTouchStart: pause/);
-  assert.match(discovery, /onScroll:/);
-  assert.match(discovery, /resume\(1200\)/);
+  assert.match(discovery, /onPointerDown: beginInteraction/);
+  assert.match(discovery, /onTouchStart: beginInteraction/);
+  assert.match(discovery, /interacting\.current/);
   assert.match(discovery, /railMotionState = "reduced"/);
   assert.match(discovery, /railLoopCount/);
   assert.match(discovery, /dir="ltr"/);
+  assert.doesNotMatch(discovery, /data-continuous-product-rail|ProductMotionRail|useContinuousRail\(18/);
   assert.doesNotMatch(discovery, /setInterval/);
   assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
+
+  assert.match(productRail, /data-reference-commerce-rail-track/);
+  assert.match(productRail, /overflow-x-auto/);
+  assert.match(productRail, /touch-pan-x/);
+  assert.match(productRail, /overscroll-x-contain/);
+  assert.doesNotMatch(productRail, /requestAnimationFrame|setInterval|useContinuousRail/);
 });
 
 test("agriculture, irrigation, cars and automotive parts live in the central source", async () => {
