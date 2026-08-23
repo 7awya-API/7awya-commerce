@@ -95,16 +95,16 @@ function Zone({
 }
 
 export function GTGrowthCategoryZones() {
-  const agroCards: ZoneCard[] = GROWTH_CATEGORIES.filter((category) => category.zone === "agro").map(
-    (category) => ({
-      slug: category.slug,
-      ar: category.ar,
-      en: category.en,
-      descriptionAr: category.descriptionAr,
-      descriptionEn: category.descriptionEn,
-      Icon: ICONS[category.key] ?? Leaf,
-    }),
-  );
+  const agroCards: ZoneCard[] = GROWTH_CATEGORIES.filter(
+    (category) => category.zone === "agro",
+  ).map((category) => ({
+    slug: category.slug,
+    ar: category.ar,
+    en: category.en,
+    descriptionAr: category.descriptionAr,
+    descriptionEn: category.descriptionEn,
+    Icon: ICONS[category.key] ?? Leaf,
+  }));
 
   return (
     <div className="space-y-3" data-gt-growth-category-zones>
