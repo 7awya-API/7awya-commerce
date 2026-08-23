@@ -229,24 +229,27 @@ test('search visual and functional contract remains unchanged around the new mas
     '[data-reference-mobile-header] [data-global-smart-search-trigger]',
   );
   await expect(mobileSearch).toBeVisible();
-  const mobileGeometry = await mobileSearch.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    return {
-      x: Math.round(rect.x),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
-      radius: style.borderRadius,
-      alignItems: style.alignItems,
-    };
-  });
-  expect(mobileGeometry).toEqual({
-    x: 12,
-    width: 366,
-    height: 44,
-    radius: '16px',
-    alignItems: 'center',
-  });
+  await expect
+    .poll(async () =>
+      mobileSearch.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          x: Math.round(rect.x),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          radius: style.borderRadius,
+          alignItems: style.alignItems,
+        };
+      }),
+    )
+    .toEqual({
+      x: 12,
+      width: 366,
+      height: 44,
+      radius: '16px',
+      alignItems: 'center',
+    });
   await expect(mobileSearch.locator('[data-search-prefix]')).toHaveText('ابحث عن');
   await expect(mobileSearch.locator('[data-search-animation="typewriter"]')).toHaveAttribute(
     'data-search-category-count',
