@@ -52,6 +52,7 @@ export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
     en: "Automotive parts",
     zone: "automotive",
     descriptionAr: "قطع غيار مع إظهار المصنع أو مصدر التوريد فقط عند توفر بيانات موثقة.",
-    descriptionEn: "Parts with manufacturer or supply source shown only when verified data is available.",
+    descriptionEn:
+      "Parts with manufacturer or supply source shown only when verified data is available.",
   },
 ] as const;
