@@ -38,10 +38,10 @@ export function SiteHeader() {
     <>
       <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
         <img
-          src="/assets/gt-mobile-header-day.webp"
+          src="/assets/gt-mobile-header.webp"
           alt=""
-          width="432"
-          height="205"
+          width="512"
+          height="256"
           loading="eager"
           fetchPriority="high"
           data-mobile-masthead-image
