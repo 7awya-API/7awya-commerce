@@ -28,14 +28,14 @@ export function MobileReferenceRail({
           {arabic ? titleAr : titleEn}
         </h2>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden items-center gap-1 text-[9px] font-semibold text-neutral-400 min-[360px]:inline-flex">
+          <span className="hidden items-center gap-1 text-[9px] font-semibold text-neutral-600 min-[360px]:inline-flex">
             <MoveHorizontal className="h-3 w-3" aria-hidden />
             {arabic ? "اسحب للتصفح" : "Swipe to browse"}
           </span>
           <Link
             to="/catalog"
             data-arrowless-card-action
-            className="inline-flex items-center rounded-full px-1 py-1 text-[11px] font-bold text-[#1769e0] transition-colors active:bg-blue-50"
+            className="inline-flex items-center rounded-full px-1 py-1 text-[11px] font-bold text-brand transition-colors active:bg-blue-50"
           >
             {arabic ? "عرض الكل" : "View all"}
           </Link>
@@ -52,16 +52,8 @@ export function MobileReferenceRail({
           <motion.div
             key={product.id}
             className="shrink-0 snap-start"
-            initial={
-              reducedMotion
-                ? false
-                : {
-                    opacity: 0.82,
-                    y: 8,
-                    scale: 0.985,
-                  }
-            }
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            initial={reducedMotion ? false : { y: 8, scale: 0.985 }}
+            whileInView={{ y: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={
               reducedMotion
