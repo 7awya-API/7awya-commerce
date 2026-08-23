@@ -1,0 +1,301 @@
+/* GARHY TECH coded commerce surface system. No raster backgrounds. */
+:root {
+  --gt-surface-ink: #07162d;
+  --gt-surface-blue: #1769e0;
+  --gt-surface-cyan: #67d5ff;
+  --gt-surface-silver: #eaf2fb;
+  --gt-surface-ice: #f5f9ff;
+  --gt-surface-violet: #7254c5;
+  --gt-surface-rose: #b83278;
+  --gt-surface-agro: #147b68;
+  --gt-surface-auto: #344b6b;
+}
+
+[data-global-commerce-header] {
+  background:
+    radial-gradient(circle at 88% -10%, rgba(103, 213, 255, 0.18), transparent 23rem),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--background) 94%, #dcecff),
+      color-mix(in srgb, var(--background) 96%, #ffffff)
+    ) !important;
+}
+
+[data-reference-mobile-home] {
+  background:
+    radial-gradient(circle at 82% 4%, rgba(103, 213, 255, 0.13), transparent 27rem),
+    linear-gradient(
+      180deg,
+      var(--background),
+      color-mix(in srgb, var(--surface) 74%, var(--background)) 34rem,
+      var(--background)
+    ) !important;
+}
+
+[data-reference-mobile-home] > section:first-child,
+.gt-desktop-masthead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 86% 8%, rgba(103, 213, 255, 0.23), transparent 28%),
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.72), transparent 24%),
+    linear-gradient(145deg, #edf6ff 0%, #dbeaff 46%, #f7fbff 100%) !important;
+}
+
+[data-reference-mobile-home] > section:first-child::before,
+.gt-desktop-masthead::before,
+.gt-surface-pattern::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  background-image:
+    linear-gradient(
+      30deg,
+      rgba(23, 105, 224, 0.065) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      rgba(23, 105, 224, 0.065) 87.5%
+    ),
+    linear-gradient(
+      150deg,
+      rgba(23, 105, 224, 0.065) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      rgba(23, 105, 224, 0.065) 87.5%
+    ),
+    linear-gradient(
+      30deg,
+      rgba(23, 105, 224, 0.065) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      rgba(23, 105, 224, 0.065) 87.5%
+    );
+  background-size: 38px 66px;
+  background-position: 0 0, 0 0, 19px 33px;
+  mask-image: linear-gradient(to bottom, #000, transparent 92%);
+}
+
+[data-home-hero-card] {
+  height: 174px !important;
+  min-height: 174px !important;
+  contain: layout paint;
+}
+
+[data-home-hero-card] h1 {
+  display: -webkit-box;
+  height: 50px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+[data-home-hero-card] p {
+  display: -webkit-box;
+  height: 30px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gt-surface-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-block: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.gt-surface-ice {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(103, 213, 255, 0.16), transparent 18rem),
+    linear-gradient(145deg, color-mix(in srgb, var(--card) 88%, #eaf4ff), var(--card));
+}
+
+.gt-surface-electric {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(103, 213, 255, 0.25), transparent 20rem),
+    linear-gradient(135deg, #07162d 0%, #0b3479 54%, #1769e0 100%);
+  color: #fff;
+}
+
+.gt-surface-agro {
+  background:
+    radial-gradient(circle at 88% 0%, rgba(99, 221, 181, 0.2), transparent 19rem),
+    linear-gradient(145deg, color-mix(in srgb, var(--card) 88%, #e3f8f1), var(--card));
+}
+
+.gt-surface-automotive {
+  background:
+    radial-gradient(circle at 8% 0%, rgba(103, 213, 255, 0.16), transparent 20rem),
+    linear-gradient(145deg, color-mix(in srgb, var(--card) 90%, #e7edf5), var(--card));
+}
+
+.gt-continuous-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gt-continuous-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.gt-interest-card,
+.gt-campaign-card {
+  contain: layout paint;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.gt-interest-card {
+  width: 112px;
+  height: 126px;
+  flex: 0 0 112px;
+}
+
+.gt-campaign-card {
+  width: min(78vw, 292px);
+  height: 148px;
+  flex: 0 0 min(78vw, 292px);
+}
+
+.gt-interest-card[data-zone="agro"] {
+  background: linear-gradient(145deg, #f5fffb, #e3f7ef);
+}
+
+.gt-interest-card[data-zone="automotive"] {
+  background: linear-gradient(145deg, #f7f9fc, #e6edf6);
+}
+
+.gt-interest-card[data-zone="commerce"] {
+  background: linear-gradient(145deg, #ffffff, #edf5ff);
+}
+
+.gt-campaign-card[data-campaign="electric"] {
+  background: linear-gradient(135deg, #0a2a60, #1769e0);
+}
+
+.gt-campaign-card[data-campaign="agro"] {
+  background: linear-gradient(135deg, #0c443a, #16806f);
+}
+
+.gt-campaign-card[data-campaign="automotive"] {
+  background: linear-gradient(135deg, #172235, #496584);
+}
+
+.gt-campaign-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -34px -52px auto;
+  width: 142px;
+  height: 142px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 0 0 19px rgba(255, 255, 255, 0.04),
+    0 0 0 38px rgba(255, 255, 255, 0.025);
+}
+
+[data-reference-product-card] {
+  display: flex !important;
+  height: 286px !important;
+  flex-direction: column;
+  contain: layout paint;
+}
+
+[data-reference-product-card] > div:first-child {
+  height: 170px !important;
+  flex: 0 0 170px;
+}
+
+[data-reference-product-card] > div:first-child > a:first-child {
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+[data-reference-product-card] > div:last-child {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+[data-reference-commerce-rail-track] > * {
+  height: 286px;
+}
+
+.gt-cart-stage {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(103, 213, 255, 0.22), transparent 16rem),
+    linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, #e8f4ff), var(--background));
+}
+
+html[data-gt-appearance="sunset"] [data-reference-mobile-home] > section:first-child,
+html[data-gt-appearance="sunset"] .gt-desktop-masthead {
+  background:
+    radial-gradient(circle at 82% 5%, rgba(232, 125, 193, 0.2), transparent 26%),
+    radial-gradient(circle at 14% 2%, rgba(121, 92, 205, 0.17), transparent 28%),
+    linear-gradient(145deg, #f7f3ff 0%, #ece7ff 46%, #fff7fb 100%) !important;
+}
+
+html[data-gt-appearance="sunset"] [data-global-commerce-header] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--background) 92%, #efe7ff),
+    color-mix(in srgb, var(--background) 95%, #fff1f7)
+  ) !important;
+}
+
+html[data-gt-appearance="night"] [data-reference-mobile-home],
+html[data-gt-appearance="night"] [data-reference-mobile-home] > section:first-child,
+html[data-gt-appearance="night"] .gt-desktop-masthead {
+  background:
+    radial-gradient(circle at 86% 4%, rgba(48, 150, 255, 0.2), transparent 28%),
+    radial-gradient(circle at 8% 0%, rgba(88, 109, 158, 0.14), transparent 24%),
+    linear-gradient(145deg, #070d18 0%, #0a1830 52%, #07111f 100%) !important;
+  color: var(--foreground);
+}
+
+html[data-gt-appearance="night"] [data-global-commerce-header] {
+  background:
+    radial-gradient(circle at 88% -10%, rgba(48, 150, 255, 0.16), transparent 24rem),
+    linear-gradient(135deg, #070d18, #0a1425) !important;
+}
+
+html[data-gt-appearance="night"] :is(.gt-surface-ice, .gt-surface-agro, .gt-surface-automotive, .gt-cart-stage) {
+  background:
+    radial-gradient(circle at 86% 0%, rgba(48, 150, 255, 0.11), transparent 18rem),
+    linear-gradient(145deg, var(--card), color-mix(in srgb, var(--card) 84%, #102646)) !important;
+  color: var(--card-foreground);
+}
+
+html[data-gt-appearance="night"] .gt-interest-card {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+}
+
+@media (min-width: 768px) {
+  .gt-interest-card {
+    width: 146px;
+    height: 142px;
+    flex-basis: 146px;
+  }
+
+  .gt-campaign-card {
+    width: 360px;
+    height: 166px;
+    flex-basis: 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-continuous-viewport {
+    scroll-behavior: auto !important;
+  }
+}
