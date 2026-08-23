@@ -1,6 +1,29 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('GT premium discovery stays dimensionally stable while coded rails move', async ({ page }) => {
+async function installLayoutShiftObserver(page: Page) {
+  await page.addInitScript(() => {
+    const state = window as typeof window & { __gtMotionCls?: number };
+    state.__gtMotionCls = 0;
+    if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+        if (!shift.hadRecentInput) state.__gtMotionCls! += shift.value ?? 0;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+}
+
+async function setAppearance(page: Page, mode: 'day' | 'sunset' | 'night') {
+  await page.evaluate((value) => window.localStorage.setItem('theme', value), mode);
+  await page.reload();
+  await expect.poll(() => page.locator('html').getAttribute('data-gt-appearance')).toBe(mode);
+}
+
+test('GT premium rails move continuously with stable hero and product-card geometry', async ({
+  page,
+}) => {
+  await installLayoutShiftObserver(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
@@ -9,26 +32,212 @@ test('GT premium discovery stays dimensionally stable while coded rails move', a
 
   const interestRail = discovery.locator('[data-continuous-interest-rail]');
   await expect(interestRail).toBeVisible();
+  await expect(interestRail).toHaveAttribute('data-rail-motion-state', 'running');
   const initialScroll = await interestRail.evaluate((element) => element.scrollLeft);
   await page.waitForTimeout(900);
   const movedScroll = await interestRail.evaluate((element) => element.scrollLeft);
-  expect(movedScroll).toBeGreaterThan(initialScroll);
+  expect(Math.abs(movedScroll - initialScroll)).toBeGreaterThan(4);
+
+  const copyWidths = await interestRail
+    .locator('[data-continuous-copy]')
+    .evaluateAll((copies) => copies.map((copy) => Math.round(copy.getBoundingClientRect().width)));
+  expect(copyWidths).toHaveLength(2);
+  expect(copyWidths[0]).toBe(copyWidths[1]);
 
   const hero = page.locator('[data-home-hero-card]');
   const firstBox = await hero.boundingBox();
-  await page.waitForTimeout(5200);
+  await page.waitForTimeout(5_200);
   const secondBox = await page.locator('[data-home-hero-card]').boundingBox();
   expect(firstBox?.height).toBe(secondBox?.height);
   expect(Math.round(secondBox?.height ?? 0)).toBe(174);
 
-  const interestCards = discovery.locator('.gt-interest-card:visible');
-  const heights = await interestCards.evaluateAll((cards) =>
-    cards.slice(0, 8).map((card) => Math.round(card.getBoundingClientRect().height)),
+  for (const selector of ['.gt-interest-card:visible', '.gt-campaign-card:visible']) {
+    const heights = await discovery.locator(selector).evaluateAll((cards) =>
+      cards.slice(0, 8).map((card) => Math.round(card.getBoundingClientRect().height)),
+    );
+    expect(heights.length).toBeGreaterThan(1);
+    expect(new Set(heights).size).toBe(1);
+  }
+
+  const productRail = discovery.locator('[data-continuous-product-rail]');
+  await expect(productRail).toBeVisible();
+  const productGeometry = await productRail
+    .locator('[data-continuous-copy="0"] [data-reference-product-card]')
+    .evaluateAll((cards) =>
+      cards.slice(0, 8).map((card) => {
+        const media = card.querySelector<HTMLElement>(':scope > div:first-child');
+        const title = card.querySelector<HTMLElement>('[data-product-title-slot]');
+        const price = card.querySelector<HTMLElement>('[data-product-price-slot]');
+        const rating = card.querySelector<HTMLElement>('[data-product-rating-slot]');
+        const metadata = card.querySelector<HTMLElement>('[data-product-metadata-slot]');
+        return {
+          card: Math.round(card.getBoundingClientRect().height),
+          media: Math.round(media?.getBoundingClientRect().height ?? 0),
+          title: Math.round(title?.getBoundingClientRect().height ?? 0),
+          price: Math.round(price?.getBoundingClientRect().height ?? 0),
+          rating: Math.round(rating?.getBoundingClientRect().height ?? 0),
+          metadata: Math.round(metadata?.getBoundingClientRect().height ?? 0),
+        };
+      }),
+    );
+  expect(productGeometry).toHaveLength(8);
+  expect(new Set(productGeometry.map((geometry) => JSON.stringify(geometry))).size).toBe(1);
+  expect(productGeometry[0]).toEqual({
+    card: 286,
+    media: 170,
+    title: 32,
+    price: 22,
+    rating: 16,
+    metadata: 18,
+  });
+
+  await page.evaluate(() => {
+    (window as typeof window & { __gtMotionCls?: number }).__gtMotionCls = 0;
+  });
+  const beforeTop = await discovery.evaluate((element) => element.getBoundingClientRect().top);
+  await page.waitForTimeout(1_300);
+  const afterTop = await discovery.evaluate((element) => element.getBoundingClientRect().top);
+  const motionCls = await page.evaluate(
+    () => (window as typeof window & { __gtMotionCls?: number }).__gtMotionCls ?? 0,
   );
-  expect(new Set(heights).size).toBe(1);
+  expect(Math.abs(afterTop - beforeTop)).toBeLessThanOrEqual(0.5);
+  expect(motionCls).toBeLessThanOrEqual(0.001);
 });
 
-test('empty mobile cart uses the coded GT illustration instead of a raster hero', async ({
+test('continuous rail wraps without a visible reset', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const rail = page.locator('[data-continuous-interest-rail]:visible');
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
+  const wrap = await rail.evaluate(async (element) => {
+    const viewport = element.getBoundingClientRect();
+    const firstCopy = element.querySelector<HTMLElement>('[data-continuous-copy="0"]');
+    const cards = Array.from(
+      element.querySelectorAll<HTMLElement>('[data-interest-key="computers"]'),
+    );
+    if (!firstCopy || cards.length !== 2) throw new Error('continuous copies are incomplete');
+
+    const cycle = firstCopy.getBoundingClientRect().width;
+    const reverse = element.getAttribute('data-rail-direction') === 'reverse';
+    element.scrollLeft = reverse ? 2 : cycle - 2;
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    const closestX = () =>
+      Math.min(...cards.map((card) => Math.abs(card.getBoundingClientRect().left - viewport.left)));
+    const before = closestX();
+    const initialLoop = Number(element.getAttribute('data-rail-loop-count') || 0);
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    return {
+      before,
+      after: closestX(),
+      initialLoop,
+      finalLoop: Number(element.getAttribute('data-rail-loop-count') || 0),
+    };
+  });
+
+  expect(Math.abs(wrap.after - wrap.before)).toBeLessThan(16);
+  expect(wrap.finalLoop).toBeGreaterThan(wrap.initialLoop);
+});
+
+test('touch interaction pauses native rail motion and resumes only after interaction settles', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const rail = page.locator('[data-continuous-interest-rail]:visible');
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
+  await rail.dispatchEvent('touchstart', {
+    touches: [{ identifier: 1, clientX: 250, clientY: 500 }],
+    changedTouches: [{ identifier: 1, clientX: 250, clientY: 500 }],
+  });
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'paused');
+
+  const dragged = await rail.evaluate((element) => {
+    const before = element.scrollLeft;
+    const reverse = element.getAttribute('data-rail-direction') === 'reverse';
+    element.scrollLeft += reverse ? -48 : 48;
+    return { before, after: element.scrollLeft };
+  });
+  expect(Math.abs(dragged.after - dragged.before)).toBeGreaterThanOrEqual(47);
+
+  await rail.dispatchEvent('touchend', {
+    touches: [],
+    changedTouches: [{ identifier: 1, clientX: 202, clientY: 500 }],
+  });
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'resuming');
+  const settledScroll = await rail.evaluate((element) => element.scrollLeft);
+  await page.waitForTimeout(1_350);
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
+  await page.waitForTimeout(350);
+  const resumedScroll = await rail.evaluate((element) => element.scrollLeft);
+  expect(Math.abs(resumedScroll - settledScroll)).toBeGreaterThan(2);
+});
+
+test('reduced motion disables automatic rail movement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const rail = page.locator('[data-continuous-interest-rail]:visible');
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'reduced');
+  const before = await rail.evaluate((element) => element.scrollLeft);
+  await page.waitForTimeout(900);
+  const after = await rail.evaluate((element) => element.scrollLeft);
+  expect(after).toBe(before);
+});
+
+test('search visual and functional contract remains unchanged around the new masthead', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const mobileSearch = page.locator('[data-global-smart-search-trigger]:visible');
+  const mobileGeometry = await mobileSearch.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      x: Math.round(rect.x),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+      radius: style.borderRadius,
+      alignItems: style.alignItems,
+    };
+  });
+  expect(mobileGeometry).toEqual({
+    x: 12,
+    width: 366,
+    height: 44,
+    radius: '16px',
+    alignItems: 'center',
+  });
+  await expect(mobileSearch.locator('[data-search-prefix]')).toHaveText('ابحث عن');
+  await expect(mobileSearch.locator('[data-search-animation="typewriter"]')).toHaveAttribute(
+    'data-search-category-count',
+    '33',
+  );
+  await mobileSearch.click();
+  const overlay = page.locator('[role="dialog"][aria-modal="true"]:visible');
+  await expect(overlay).toBeVisible();
+  await expect(overlay.locator('input')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.reload();
+  const desktopSearch = page.locator('[data-global-smart-search-trigger]:visible');
+  const desktopGeometry = await desktopSearch.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      height: Math.round(rect.height),
+      radius: getComputedStyle(element).borderRadius,
+    };
+  });
+  expect(desktopGeometry).toEqual({ height: 48, radius: '16px' });
+  await expect(desktopSearch.locator('[data-search-prefix]')).toHaveText('ابحث عن');
+});
+
+test('empty cart uses one accessible theme-aware coded illustration on mobile and desktop', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -36,6 +245,26 @@ test('empty mobile cart uses the coded GT illustration instead of a raster hero'
 
   const emptyCart = page.locator('[data-reference-empty-cart]:visible');
   await expect(emptyCart).toBeVisible();
-  await expect(emptyCart.locator('[data-coded-cart-illustration]')).toBeVisible();
+  const illustration = emptyCart.locator('[data-coded-cart-illustration]');
+  await expect(illustration).toBeVisible();
+  await expect(illustration).toHaveAttribute('role', 'img');
   await expect(emptyCart.locator('[data-coded-cart-illustration] img')).toHaveCount(0);
+  await expect(emptyCart.getByRole('link', { name: /ابدأ التسوق|Start shopping/ })).toBeVisible();
+
+  const themeColors = new Set<string>();
+  for (const mode of ['day', 'sunset', 'night'] as const) {
+    await setAppearance(page, mode);
+    const color = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--gt-cart-blue').trim(),
+    );
+    themeColors.add(color);
+    await expect(page.locator('[data-reference-empty-cart]:visible')).toBeVisible();
+  }
+  expect(themeColors.size).toBe(3);
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.reload();
+  const desktopCart = page.locator('[data-desktop-empty-cart]:visible');
+  await expect(desktopCart).toBeVisible();
+  await expect(desktopCart.locator('[data-coded-cart-illustration]')).toBeVisible();
 });

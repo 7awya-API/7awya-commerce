@@ -52,35 +52,35 @@ const APPEARANCE_TOKENS: Record<"day" | "sunset" | "night", Record<string, strin
     "--sidebar-border": "oklch(0.92 0.012 264)",
   },
   sunset: {
-    "--background": "oklch(0.955 0.02 65)",
-    "--foreground": "oklch(0.25 0.045 30)",
-    "--card": "oklch(0.985 0.012 70)",
-    "--card-foreground": "oklch(0.25 0.045 30)",
-    "--popover": "oklch(0.985 0.012 70)",
-    "--popover-foreground": "oklch(0.25 0.045 30)",
-    "--primary": "oklch(0.55 0.17 32)",
-    "--primary-foreground": "oklch(0.99 0.006 70)",
-    "--secondary": "oklch(0.92 0.035 55)",
-    "--secondary-foreground": "oklch(0.29 0.05 32)",
-    "--muted": "oklch(0.935 0.025 65)",
-    "--muted-foreground": "oklch(0.47 0.035 35)",
-    "--accent": "oklch(0.9 0.06 44)",
-    "--accent-foreground": "oklch(0.3 0.06 30)",
-    "--border": "oklch(0.86 0.035 55)",
-    "--input": "oklch(0.86 0.035 55)",
-    "--ring": "oklch(0.56 0.17 32)",
-    "--brand": "oklch(0.53 0.17 32)",
-    "--brand-foreground": "oklch(0.99 0.006 70)",
-    "--brand-soft": "oklch(0.92 0.06 48)",
-    "--luxury-purple": "oklch(0.49 0.16 320)",
-    "--luxury-purple-soft": "oklch(0.91 0.055 325)",
-    "--cyan-accent": "oklch(0.55 0.08 220)",
-    "--hairline": "oklch(0.86 0.035 55)",
-    "--surface": "oklch(0.965 0.02 65)",
-    "--surface-elevated": "oklch(0.99 0.008 70)",
-    "--sidebar": "oklch(0.96 0.022 65)",
-    "--sidebar-foreground": "oklch(0.25 0.045 30)",
-    "--sidebar-border": "oklch(0.86 0.035 55)",
+    "--background": "oklch(0.95 0.012 280)",
+    "--foreground": "oklch(0.22 0.04 265)",
+    "--card": "oklch(0.985 0.008 280)",
+    "--card-foreground": "oklch(0.22 0.04 265)",
+    "--popover": "oklch(0.985 0.008 280)",
+    "--popover-foreground": "oklch(0.22 0.04 265)",
+    "--primary": "oklch(0.52 0.17 258)",
+    "--primary-foreground": "oklch(0.99 0.004 280)",
+    "--secondary": "oklch(0.91 0.025 280)",
+    "--secondary-foreground": "oklch(0.27 0.045 270)",
+    "--muted": "oklch(0.93 0.018 280)",
+    "--muted-foreground": "oklch(0.46 0.035 275)",
+    "--accent": "oklch(0.9 0.04 325)",
+    "--accent-foreground": "oklch(0.28 0.055 285)",
+    "--border": "oklch(0.85 0.025 280)",
+    "--input": "oklch(0.85 0.025 280)",
+    "--ring": "oklch(0.52 0.17 258)",
+    "--brand": "oklch(0.52 0.17 258)",
+    "--brand-foreground": "oklch(0.99 0.004 280)",
+    "--brand-soft": "oklch(0.92 0.04 278)",
+    "--luxury-purple": "oklch(0.5 0.15 300)",
+    "--luxury-purple-soft": "oklch(0.92 0.04 300)",
+    "--cyan-accent": "oklch(0.58 0.1 225)",
+    "--hairline": "oklch(0.85 0.025 280)",
+    "--surface": "oklch(0.96 0.015 280)",
+    "--surface-elevated": "oklch(0.99 0.006 280)",
+    "--sidebar": "oklch(0.955 0.016 280)",
+    "--sidebar-foreground": "oklch(0.22 0.04 265)",
+    "--sidebar-border": "oklch(0.85 0.025 280)",
   },
   night: {
     "--background": "oklch(0.18 0.025 265)",
@@ -123,6 +123,12 @@ function AppearanceSync() {
     const root = document.documentElement;
     root.dataset.gtAppearance = mode;
     root.classList.toggle("dark", mode === "night");
+
+    for (const property of Object.keys(APPEARANCE_TOKENS.day)) {
+      root.style.removeProperty(property);
+    }
+    if (mode === "day") return;
+
     for (const [property, value] of Object.entries(APPEARANCE_TOKENS[mode])) {
       root.style.setProperty(property, value);
     }

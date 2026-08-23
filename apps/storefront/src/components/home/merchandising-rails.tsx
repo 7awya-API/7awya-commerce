@@ -64,7 +64,7 @@ export function MerchandisingRails({
           <div
             className={
               rail.accent === "pink"
-                ? "overflow-hidden rounded-[26px] border border-conversion/20 bg-[linear-gradient(135deg,rgba(255,248,252,.96),rgba(255,255,255,.98))] py-5 shadow-sm"
+                ? "gt-rail-shell gt-rail-shell--offers overflow-hidden rounded-[26px] border border-conversion/20 py-5 shadow-sm"
                 : "py-2"
             }
           >
@@ -97,7 +97,8 @@ export function MerchandisingRails({
               {rail.products.slice(0, 10).map((product, index) => (
                 <div
                   key={`${rail.key}-${product.id}`}
-                  className="w-[72vw] min-w-[210px] max-w-[260px] shrink-0 snap-start sm:w-[238px]"
+                  className="h-[448px] w-[72vw] min-w-[210px] max-w-[260px] shrink-0 snap-start sm:w-[238px]"
+                  data-product-rail-item
                 >
                   <ProductCard
                     product={{

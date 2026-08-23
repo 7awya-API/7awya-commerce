@@ -57,9 +57,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          node tests/storefront-e2e/support/woo-store-api-fixture.mjs > storefront-woo-fixture.log 2>&1 &
+          echo $! > /tmp/storefront-woo-fixture.pid
+
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --show-error http://127.0.0.1:4175/wp-json/wc/store/v1/products > /tmp/storefront-products.json; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ ! -s /tmp/storefront-products.json ]; then
+            echo 'WooCommerce Store API fixture did not become ready.' >&2
+            cat storefront-woo-fixture.log >&2 || true
+            exit 1
+          fi
+
           (
             cd apps/storefront
-            HOST=127.0.0.1 PORT=4173 node scripts/serve-built-e2e.mjs > ../../storefront-server.log 2>&1
+            GT_WOOCOMMERCE_STORE_API_BASE=http://127.0.0.1:4175/wp-json/wc/store/v1 \
+              HOST=127.0.0.1 \
+              PORT=4173 \
+              node scripts/serve-built-e2e.mjs > ../../storefront-server.log 2>&1
           ) &
           echo $! > /tmp/storefront-server.pid
 
@@ -149,6 +168,7 @@ jobs:
             storefront-test-results/
             storefront-build.log
             storefront-server.log
+            storefront-woo-fixture.log
 
       - name: Stop local storefront
         if: always()
@@ -156,4 +176,7 @@ jobs:
         run: |
           if [ -f /tmp/storefront-server.pid ]; then
             kill "$(cat /tmp/storefront-server.pid)" 2>/dev/null || true
+          fi
+          if [ -f /tmp/storefront-woo-fixture.pid ]; then
+            kill "$(cat /tmp/storefront-woo-fixture.pid)" 2>/dev/null || true
           fi

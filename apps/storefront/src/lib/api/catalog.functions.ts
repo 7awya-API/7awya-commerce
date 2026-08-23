@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { Product } from "@/contexts/commerce-context";
+import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 
 /* ============================================================
    PUBLIC CATALOG CONTRACT
@@ -45,6 +46,7 @@ export type CatalogProduct = {
   badge: "best-seller" | "trending" | "new" | "limited" | null;
   free_shipping: boolean;
   fast_delivery: boolean;
+  automotive_verification: AutomotiveVerificationEvidence | null;
   description_ar: string | null;
   description_en: string | null;
 };
@@ -138,6 +140,7 @@ export function toProduct(p: CatalogProduct, lang: string): Product {
     badge: p.badge ?? undefined,
     freeShipping: p.free_shipping,
     fastDelivery: p.fast_delivery,
+    automotiveVerification: p.automotive_verification ?? undefined,
   };
 }
 
@@ -178,6 +181,7 @@ function mapWooProduct(
     badge,
     free_shipping: false,
     fast_delivery: false,
+    automotive_verification: null,
     description_ar: description,
     description_en: description,
   };

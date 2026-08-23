@@ -31,7 +31,7 @@ const CANONICAL_MARKET_CODES = [
   'MY',
   'TW',
 ] as const;
-const MARKETPLACE_CATEGORY_COUNT = 28;
+const MARKETPLACE_CATEGORY_COUNT = 33;
 const OMAN_SUPPORT_WHATSAPP = 'https://wa.me/96876642688';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
@@ -101,6 +101,18 @@ async function expectMarketplaceDesktop(page: Page) {
   await expect(page.locator('[data-brand-hero]')).toBeVisible();
   await expect(page.locator('[data-marketplace-universe]')).toBeVisible();
   await expect(page.locator('[data-marketplace-category]')).toHaveCount(MARKETPLACE_CATEGORY_COUNT);
+  for (const [key, label] of [
+    ['agriculturalSeeds', 'Agricultural Seeds'],
+    ['agriculturalPesticides', 'Agricultural Pesticides'],
+    ['agriculturalMachinery', 'Agricultural Machinery'],
+    ['irrigationEquipment', 'Irrigation Equipment'],
+    ['automotive', 'Cars'],
+    ['automotiveParts', 'Automotive Parts'],
+  ] as const) {
+    const category = page.locator(`[data-marketplace-category="${key}"]`);
+    await expect(category).toHaveCount(1);
+    await expect(category).toContainText(label);
+  }
   await expect(page.locator('[data-garhy-project]')).toHaveCount(0);
   await expect(page.locator('a[href="/catalog"]').first()).toBeVisible();
 
@@ -356,7 +368,7 @@ test('mobile search keeps the fixed Arabic prefix and types real categories in t
   await expect(trigger).toHaveCount(1);
   await expect(hint).toBeVisible();
   await expect(prefix).toHaveText('ابحث عن');
-  await expect(hint).toHaveAttribute('data-search-category-count', '28');
+  await expect(hint).toHaveAttribute('data-search-category-count', '33');
   await expect(hint).toHaveAttribute('data-search-type-ms', '72');
   await expect(hint).toHaveAttribute('data-search-delete-ms', '36');
 

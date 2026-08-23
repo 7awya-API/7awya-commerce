@@ -19,7 +19,7 @@ const MANAGED_RULES = [
     description: 'GARHY: block sensitive source and upload probes',
     action: 'block',
     expression:
-      '(lower(http.request.uri.path) contains "/.env" or lower(http.request.uri.path) contains "/.git" or lower(http.request.uri.path) contains "/.svn" or lower(http.request.uri.path) eq "/wp-config.php" or lower(http.request.uri.path) eq "/wp-config.php.bak" or lower(http.request.uri.path) eq "/.htaccess" or (starts_with(lower(http.request.uri.path), "/wp-content/uploads/") and http.request.uri.path.extension eq "php"))',
+      '(lower(http.request.uri.path) contains "/.env" or lower(http.request.uri.path) contains "/.git" or lower(http.request.uri.path) contains "/.svn" or lower(http.request.uri.path) eq "/wp-config.php" or lower(http.request.uri.path) eq "/wp-config.php.bak" or lower(http.request.uri.path) eq "/.htaccess" or (starts_with(lower(http.request.uri.path), "/wp-content/uploads/") and lower(http.request.uri.path.extension) in {"php" "php3" "php4" "php5" "php7" "php8" "phtml" "phar"}))',
   },
   {
     ref: 'garhy_block_unused_xmlrpc_v1',
@@ -32,14 +32,14 @@ const MANAGED_RULES = [
     description: 'GARHY: challenge unverified WordPress admin writes',
     action: 'managed_challenge',
     expression:
-      '(not cf.client.bot and http.request.method in {"POST" "PUT" "PATCH" "DELETE"} and (lower(http.request.uri.path) eq "/wp-login.php" or (starts_with(lower(http.request.uri.path), "/wp-admin/") and lower(http.request.uri.path) ne "/wp-admin/admin-ajax.php")))',
+      '(not cf.client.bot and http.request.method in {"POST" "PUT" "PATCH" "DELETE"} and (lower(http.request.uri.path) eq "/wp-login.php" or (starts_with(lower(http.request.uri.path), "/wp-admin/") and lower(http.request.uri.path) ne "/wp-admin/admin-ajax.php" and lower(http.request.uri.path) ne "/wp-admin/admin-post.php")))',
   },
   {
     ref: 'garhy_challenge_obvious_browser_automation_v1',
     description: 'GARHY: challenge obvious unverified browser automation',
     action: 'managed_challenge',
     expression:
-      '(not cf.client.bot and not starts_with(lower(http.request.uri.path), "/api/") and not starts_with(lower(http.request.uri.path), "/wp-json/") and lower(http.request.uri.path) ne "/wp-admin/admin-ajax.php" and lower(http.request.uri.path) ne "/wp-cron.php" and (http.user_agent eq "" or lower(http.user_agent) contains "curl/" or lower(http.user_agent) contains "wget/" or lower(http.user_agent) contains "python-requests" or lower(http.user_agent) contains "scrapy"))',
+      '(not cf.client.bot and not starts_with(lower(http.request.uri.path), "/api/") and not starts_with(lower(http.request.uri.path), "/wp-json/") and not starts_with(lower(http.request.uri.path), "/wc-api/") and lower(http.request.uri.path) ne "/wp-admin/admin-ajax.php" and lower(http.request.uri.path) ne "/wp-admin/admin-post.php" and lower(http.request.uri.path) ne "/wp-cron.php" and not (lower(http.request.uri.query) contains "wc-ajax=") and not (lower(http.request.uri.query) contains "wc-api=") and (http.user_agent eq "" or lower(http.user_agent) contains "curl/" or lower(http.user_agent) contains "wget/" or lower(http.user_agent) contains "python-requests" or lower(http.user_agent) contains "scrapy"))',
   },
 ];
 

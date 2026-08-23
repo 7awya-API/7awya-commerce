@@ -13,6 +13,8 @@ required=(
   tests/stubs/wordpress.stub
   wp-content/mu-plugins/gt-marketplace-security.php
   deploy/cloudflare-security-baseline.md
+  scripts/cloudflare-security-hardening.mjs
+  scripts/cloudflare-release-audit.mjs
   deploy/wordpress-production-hardening.md
   deploy/production/Dockerfile
   deploy/production/compose.yml
@@ -96,6 +98,14 @@ grep -Fq "ENABLE_CONSTANT = 'GT_MARKETPLACE_SUPABASE_EXPORT_ENABLED'" wp-content
 grep -Fq 'order.status_changed' wp-content/plugins/gt-marketplace-core/src/Integrations/WooCommerce/SupabaseOrderEventExporter.php
 grep -Fq 'gt_supabase_idempotency_conflict' tests/unit/Integrations/Supabase/WebhookClientTest.php
 grep -Fq 'IdempotencyConflictIsNotRetried' tests/unit/Integrations/WooCommerce/SupabaseOrderEventExporterTest.php
+grep -Fq 'garhy_block_sensitive_source_probes_v1' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'lower(http.request.uri.path.extension) in {"php" "php3" "php4" "php5" "php7" "php8" "phtml" "phar"}' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'lower(http.request.uri.path) ne "/wp-admin/admin-ajax.php"' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'lower(http.request.uri.path) ne "/wp-admin/admin-post.php"' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'not starts_with(lower(http.request.uri.path), "/wp-json/")' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'not starts_with(lower(http.request.uri.path), "/wc-api/")' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'not (lower(http.request.uri.query) contains "wc-ajax=")' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'not (lower(http.request.uri.query) contains "wc-api=")' scripts/cloudflare-security-hardening.mjs
 
 if grep -Fq 'payment=(self)' wp-content/mu-plugins/gt-marketplace-security.php; then
   printf 'ERROR: the application header policy must not restrict payment providers implicitly.\n' >&2

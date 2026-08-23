@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
-import { GROWTH_CATEGORIES } from "@/lib/commerce/growth-categories";
 import { getMarketExperience, MARKET_CATEGORY_KEYS } from "@/lib/commerce/market-experience";
 
 const TYPE_INTERVAL_MS = 72;
@@ -14,10 +13,7 @@ type TypewriterPhase = "typing" | "deleting";
 export function RotatingSearchHint({ className = "" }: { className?: string }) {
   const { locale } = useLanguage();
   const copy = getMarketExperience(locale);
-  const categoryNames = [
-    ...MARKET_CATEGORY_KEYS.map((key) => copy.universe.labels[key]),
-    ...GROWTH_CATEGORIES.map((category) => (locale.startsWith("ar") ? category.ar : category.en)),
-  ];
+  const categoryNames = MARKET_CATEGORY_KEYS.map((key) => copy.universe.labels[key]);
   const [index, setIndex] = useState(0);
   const [visibleLength, setVisibleLength] = useState(0);
   const [phase, setPhase] = useState<TypewriterPhase>("typing");

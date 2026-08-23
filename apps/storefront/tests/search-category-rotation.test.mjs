@@ -20,7 +20,7 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   assert.match(hint, /const HOLD_INTERVAL_MS = 1250/);
   assert.match(hint, /const NEXT_CATEGORY_GAP_MS = 180/);
   assert.match(hint, /MARKET_CATEGORY_KEYS\.map\(\(key\) => copy\.universe\.labels\[key\]\)/);
-  assert.match(hint, /GROWTH_CATEGORIES\.map/);
+  assert.doesNotMatch(hint, /GROWTH_CATEGORIES/);
   assert.match(hint, /Array\.from\(activeCategory\)/);
   assert.match(hint, /data-search-animation="typewriter"/);
   assert.match(hint, /data-search-category-count=\{categoryNames\.length\}/);
@@ -51,10 +51,42 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   );
   assert.ok(keyBlock, "MARKET_CATEGORY_KEYS must remain the canonical core typewriter source");
   const keys = [...keyBlock[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(keys.length, 28, "all 28 canonical core marketplace categories must be typed");
+  assert.equal(keys.length, 33, "all 33 canonical marketplace categories must be typed");
+
+  for (const key of [
+    "agriculturalSeeds",
+    "agriculturalPesticides",
+    "agriculturalMachinery",
+    "irrigationEquipment",
+    "automotive",
+    "automotiveParts",
+  ]) {
+    assert.ok(keys.includes(key), `${key} must live in the canonical category source`);
+  }
+
+  for (const label of [
+    "البذور الزراعية",
+    "المبيدات الزراعية",
+    "الآلات الزراعية",
+    "آلات ومعدات الري",
+    "السيارات",
+    "قطع غيار السيارات",
+    "Agricultural Seeds",
+    "Agricultural Pesticides",
+    "Agricultural Machinery",
+    "Irrigation Equipment",
+    "Cars",
+    "Automotive Parts",
+  ]) {
+    assert.ok(experience.includes(`\"${label}\"`), `missing localized label: ${label}`);
+  }
 
   const growthSlugs = [...growth.matchAll(/slug:\s*"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(growthSlugs.length, 6, "all six approved growth categories must join the typewriter");
+  assert.equal(growthSlugs.length, 6, "all six approved growth routes must remain defined");
   assert.ok(growthSlugs.includes("automotive"), "cars must be a canonical growth category");
-  assert.equal(keys.length + growthSlugs.length, 34, "search must type 34 real category names in total");
+  assert.equal(
+    new Set(keys).size,
+    keys.length,
+    "the typewriter source must not duplicate canonical categories",
+  );
 });

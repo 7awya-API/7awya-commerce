@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
+import { Minus, Plus, ShieldCheck, Tag, Trash2, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
+import { GTEmptyCartIllustration } from "@/components/commerce/gt-empty-cart-illustration";
 import { MobileReferenceEmptyCart } from "@/components/commerce/mobile-reference-empty-cart";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageHeader } from "@/components/common/page-header";
-import { EmptyState } from "@/components/common/empty-state";
 import { useCart, useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getHomePageData } from "@/lib/api/catalog.functions";
@@ -45,27 +45,34 @@ function CartPage() {
           <>
             <MobileReferenceEmptyCart products={referenceProducts} />
             <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
-              <PageHeader
-                title={lang === "ar" ? "السلة" : "Shopping cart"}
-                description={`${count} ${lang === "ar" ? "منتج" : "items"}`}
-              />
-              <EmptyState
-                icon={<ShoppingBag className="h-6 w-6" />}
-                title={lang === "ar" ? "سلتك فارغة" : "Your cart is empty"}
-                description={
-                  lang === "ar"
-                    ? "اكتشف الأقسام وأضف ما يعجبك"
-                    : "Discover categories and add what you love"
-                }
-                action={
-                  <Link
-                    to="/catalog"
-                    className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    {lang === "ar" ? "تسوق الآن" : "Start shopping"}
-                  </Link>
-                }
-              />
+              <section
+                className="gt-surface-empty gt-cart-stage flex min-h-[520px] flex-col items-center justify-center rounded-[32px] border border-border px-8 py-12 text-center shadow-[0_26px_70px_-52px_rgba(23,105,224,.7)]"
+                data-desktop-empty-cart
+              >
+                <div className="relative z-10">
+                  <GTEmptyCartIllustration
+                    label={
+                      lang === "ar"
+                        ? "عربة تسوق GARHY TECH فارغة"
+                        : "Empty GARHY TECH shopping cart"
+                    }
+                  />
+                </div>
+                <h1 className="relative z-10 mt-3 text-3xl font-black text-foreground">
+                  {lang === "ar" ? "سلتك جاهزة لأول اختيار" : "Your cart is ready for your first pick"}
+                </h1>
+                <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
+                  {lang === "ar"
+                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل GARHY TECH."
+                    : "Start with the categories or products actually available in GARHY TECH."}
+                </p>
+                <Link
+                  to="/catalog"
+                  className="relative z-10 mt-6 inline-flex h-12 min-w-[190px] items-center justify-center rounded-full bg-brand px-6 text-sm font-black text-brand-foreground shadow-[0_14px_30px_-22px_rgba(23,105,224,.9)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2 motion-reduce:transform-none"
+                >
+                  {lang === "ar" ? "ابدأ التسوق" : "Start shopping"}
+                </Link>
+              </section>
             </div>
           </>
         ) : (

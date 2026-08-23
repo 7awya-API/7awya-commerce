@@ -25,9 +25,12 @@ export function Hero() {
   const reducedMotion = useReducedMotion();
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8" data-brand-hero>
+    <section
+      className="gt-desktop-masthead mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8"
+      data-brand-hero
+    >
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,.75fr)]">
-        <div className="relative min-h-[350px] overflow-hidden rounded-[28px] bg-[linear-gradient(125deg,#07152f_0%,#0a2f70_52%,#1769e0_100%)] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,105,224,.9)] lg:p-9">
+        <div className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,105,224,.9)] lg:p-9">
           <span
             className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-cyan-300/18 blur-3xl"
             aria-hidden

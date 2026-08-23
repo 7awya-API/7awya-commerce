@@ -1,5 +1,15 @@
+import type { MarketCategoryKey } from "@/lib/commerce/market-experience";
+
 export type GrowthCategory = {
-  key: string;
+  key: Extract<
+    MarketCategoryKey,
+    | "agriculturalSeeds"
+    | "agriculturalPesticides"
+    | "agriculturalMachinery"
+    | "irrigationEquipment"
+    | "automotive"
+    | "automotiveParts"
+  >;
   slug: string;
   ar: string;
   en: string;
@@ -13,7 +23,7 @@ export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
     key: "agriculturalSeeds",
     slug: "agricultural-seeds",
     ar: "البذور الزراعية",
-    en: "Agricultural seeds",
+    en: "Agricultural Seeds",
     zone: "agro",
     descriptionAr: "بذور ومنتجات زراعية عند توفرها من موردين موثقين.",
     descriptionEn: "Seeds and agricultural products when available from verified suppliers.",
@@ -22,7 +32,7 @@ export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
     key: "agriculturalPesticides",
     slug: "agricultural-pesticides",
     ar: "المبيدات الزراعية",
-    en: "Agricultural pesticides",
+    en: "Agricultural Pesticides",
     zone: "agro",
     descriptionAr: "منتجات مكافحة زراعية وفق بيانات المنتج والمورد المتاحة.",
     descriptionEn: "Crop-protection products based on available product and supplier data.",
@@ -31,7 +41,7 @@ export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
     key: "agriculturalMachinery",
     slug: "agricultural-machinery",
     ar: "الآلات الزراعية",
-    en: "Agricultural machinery",
+    en: "Agricultural Machinery",
     zone: "agro",
     descriptionAr: "معدات وآلات للعمل الزراعي عند توفرها في الكتالوج.",
     descriptionEn: "Agricultural equipment and machinery when available in the catalog.",
@@ -40,7 +50,7 @@ export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
     key: "irrigationEquipment",
     slug: "irrigation-equipment",
     ar: "آلات ومعدات الري",
-    en: "Irrigation equipment",
+    en: "Irrigation Equipment",
     zone: "agro",
     descriptionAr: "حلول ومعدات الري بحسب المنتجات المتاحة فعليًا.",
     descriptionEn: "Irrigation solutions based on products actually available.",
@@ -58,7 +68,7 @@ export const GROWTH_CATEGORIES: readonly GrowthCategory[] = [
     key: "automotiveParts",
     slug: "automotive-parts",
     ar: "قطع غيار السيارات",
-    en: "Automotive parts",
+    en: "Automotive Parts",
     zone: "automotive",
     descriptionAr: "قطع غيار مع إظهار المصنع أو مصدر التوريد فقط عند توفر بيانات موثقة.",
     descriptionEn:

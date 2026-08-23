@@ -6,58 +6,135 @@ import test from "node:test";
 const root = path.resolve("src");
 const read = (file) => readFile(path.join(root, file), "utf8");
 
-test("GT coded surface system avoids raster background dependencies", async () => {
+test("GT Surface System exposes every reusable coded surface without raster backgrounds", async () => {
   const css = await read("gt-surface-system.css");
+  for (const surface of [
+    "aurora",
+    "ice",
+    "electric",
+    "glass",
+    "commerce",
+    "sunset",
+    "midnight",
+    "agro",
+    "automotive",
+    "empty",
+  ]) {
+    assert.match(css, new RegExp(`\\.gt-surface-${surface}\\b`), `missing GT ${surface}`);
+  }
   assert.match(css, /\[data-global-commerce-header\]/);
-  assert.match(css, /\.gt-surface-agro/);
-  assert.match(css, /\.gt-surface-automotive/);
+  assert.match(css, /data-gt-appearance="sunset"/);
   assert.match(css, /data-gt-appearance="night"/);
-  assert.doesNotMatch(css, /url\([^)]*\.(?:png|jpe?g|webp)/i);
+  assert.match(css, /repeating-linear-gradient/);
+  assert.doesNotMatch(css, /url\([^)]*\.(?:png|jpe?g|webp|gif|avif)/i);
+  assert.doesNotMatch(css, /getContext|WebGLRenderingContext|<canvas/i);
 });
 
-test("premium discovery provides slow continuous swipeable commerce rails", async () => {
+test("premium discovery uses a seamless duplicated rail that yields immediately to touch", async () => {
   const discovery = await read("components/home/gt-premium-discovery.tsx");
   assert.match(discovery, /data-continuous-interest-rail/);
   assert.match(discovery, /data-continuous-campaign-rail/);
   assert.match(discovery, /data-continuous-product-rail/);
-  assert.match(discovery, /useContinuousRail\(24\)/);
+  assert.match(discovery, /useContinuousRail\(24, arabic\)/);
+  assert.match(discovery, /\[0, 1\]\.map\(\(copy\)/);
+  assert.match(discovery, /data-continuous-copy/);
+  assert.match(discovery, /window\.requestAnimationFrame/);
   assert.match(discovery, /onPointerDown: pause/);
-  assert.match(discovery, /scrollLeft/);
+  assert.match(discovery, /onTouchStart: pause/);
+  assert.match(discovery, /onScroll:/);
+  assert.match(discovery, /resume\(1200\)/);
+  assert.match(discovery, /railMotionState = "reduced"/);
+  assert.match(discovery, /railLoopCount/);
   assert.match(discovery, /dir="ltr"/);
+  assert.doesNotMatch(discovery, /setInterval/);
   assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
 });
 
-test("agriculture, irrigation, cars and automotive parts are first-class discovery sections", async () => {
-  const growth = await read("lib/commerce/growth-categories.ts");
-  for (const slug of [
-    "agricultural-seeds",
-    "agricultural-pesticides",
-    "agricultural-machinery",
-    "irrigation-equipment",
+test("agriculture, irrigation, cars and automotive parts live in the central source", async () => {
+  const [experience, growth, universe] = await Promise.all([
+    read("lib/commerce/market-experience.ts"),
+    read("lib/commerce/growth-categories.ts"),
+    read("components/home/marketplace-universe.tsx"),
+  ]);
+  for (const key of [
+    "agriculturalSeeds",
+    "agriculturalPesticides",
+    "agriculturalMachinery",
+    "irrigationEquipment",
     "automotive",
-    "automotive-parts",
+    "automotiveParts",
   ]) {
-    assert.ok(growth.includes(`slug: "${slug}"`), `missing ${slug}`);
+    assert.match(experience, new RegExp(`\\| "${key}"`), `missing typed key ${key}`);
+    assert.match(experience, new RegExp(`"${key}"`), `missing central key ${key}`);
+    assert.match(universe, new RegExp(`${key}:`), `missing MarketplaceUniverse icon ${key}`);
   }
   assert.match(growth, /only when verified data is available/);
 });
 
-test("moving cards reserve fixed geometry to prevent vertical page jitter", async () => {
-  const css = await read("gt-surface-system.css");
+test("automotive verification claims require a complete evidence record", async () => {
+  const [verification, catalog, productCard] = await Promise.all([
+    read("lib/commerce/automotive-verification.ts"),
+    read("lib/api/catalog.functions.ts"),
+    read("components/commerce/product-card.tsx"),
+  ]);
+  assert.match(verification, /sourceReference/);
+  assert.match(verification, /verifiedAt/);
+  assert.match(verification, /verifiedBy/);
+  assert.match(verification, /if \(!hasVerifiableEvidence\(evidence\)\) return null/);
+  assert.match(catalog, /automotive_verification: null/);
+  assert.match(productCard, /getAutomotiveVerificationClaim/);
+  assert.match(productCard, /data-automotive-verification/);
+});
+
+test("hero and product rails reserve every vertical geometry slot", async () => {
+  const [css, mobileCard, desktopCard, rails] = await Promise.all([
+    read("gt-surface-system.css"),
+    read("components/commerce/mobile-reference-product-card.tsx"),
+    read("components/commerce/product-card.tsx"),
+    read("components/home/merchandising-rails.tsx"),
+  ]);
   assert.match(css, /\[data-home-hero-card\][\s\S]*height: 174px/);
   assert.match(css, /\[data-reference-product-card\][\s\S]*height: 286px/);
   assert.match(css, /\[data-reference-product-card\] > div:first-child[\s\S]*height: 170px/);
+  assert.match(css, /grid-template-rows: 32px 22px 16px 18px/);
+  assert.match(css, /\[data-product-rail-item\][\s\S]*height: 448px/);
+  for (const slot of ["title", "price", "rating", "metadata"]) {
+    assert.match(mobileCard, new RegExp(`data-product-${slot}-slot`));
+    assert.match(desktopCard, new RegExp(`data-product-${slot}-slot`));
+  }
+  assert.match(rails, /data-product-rail-item/);
+  assert.match(mobileCard, /data-coded-product-placeholder/);
+  assert.match(desktopCard, /data-coded-product-placeholder/);
 });
 
-test("empty cart illustration is code-drawn and has no raster or external image dependency", async () => {
-  const [cart, illustration] = await Promise.all([
+test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", async () => {
+  const [mobileCart, illustration, desktopCart, css] = await Promise.all([
     read("components/commerce/mobile-reference-empty-cart.tsx"),
     read("components/commerce/gt-empty-cart-illustration.tsx"),
+    read("routes/cart.tsx"),
+    read("gt-surface-system.css"),
   ]);
-  assert.match(cart, /GTEmptyCartIllustration/);
+  assert.match(mobileCart, /GTEmptyCartIllustration/);
+  assert.match(desktopCart, /data-desktop-empty-cart/);
+  assert.match(desktopCart, /GTEmptyCartIllustration/);
   assert.match(illustration, /<svg/);
+  assert.match(illustration, /role="img"/);
+  assert.match(illustration, /useId/);
   assert.match(illustration, /data-coded-cart-illustration/);
-  assert.match(illustration, /url\(#gtCartBody\)/);
+  assert.match(illustration, /var\(--gt-cart-blue\)/);
+  assert.match(css, /--gt-cart-blue:/);
+  assert.match(css, /data-gt-appearance="sunset"[\s\S]*--gt-cart-blue:/);
+  assert.match(css, /data-gt-appearance="night"[\s\S]*--gt-cart-blue:/);
   assert.doesNotMatch(illustration, /<img|backgroundImage|https?:\/\//i);
   assert.doesNotMatch(illustration, /\.(?:png|jpe?g|webp|gif|avif)/i);
+});
+
+test("appearance tokens keep sunset cool and avoid a default-day hydration token repaint", async () => {
+  const providers = await read("components/providers.tsx");
+  assert.match(providers, /sunset:/);
+  assert.match(providers, /oklch\(0\.95 0\.012 280\)/);
+  assert.doesNotMatch(providers, /oklch\(0\.955 0\.02 65\)/);
+  assert.match(providers, /root\.style\.removeProperty\(property\)/);
+  assert.match(providers, /if \(mode === "day"\) return/);
+  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
 });

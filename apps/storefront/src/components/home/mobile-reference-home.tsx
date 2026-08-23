@@ -77,7 +77,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaEn: "Start shopping",
     href: "/catalog",
     Icon: ShoppingBag,
-    surface: "from-[#07152f] via-[#0a2f70] to-[#1769e0]",
+    surface: "gt-hero-electric",
     glow: "bg-cyan-300/25",
   },
   {
@@ -92,7 +92,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaEn: "Browse categories",
     href: "/catalog",
     Icon: Boxes,
-    surface: "from-[#12131a] via-[#1d2942] to-[#334d75]",
+    surface: "gt-hero-engineered",
     glow: "bg-blue-300/25",
   },
   {
@@ -107,7 +107,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaEn: "Open account",
     href: "/auth",
     Icon: Store,
-    surface: "from-[#241225] via-[#55235f] to-[#a33a86]",
+    surface: "gt-hero-account",
     glow: "bg-pink-300/25",
   },
 ];
@@ -214,7 +214,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   return (
     <div className="bg-[#f3f4f6] pb-3 md:hidden" data-reference-mobile-home>
       <section
-        className="bg-white px-3 pb-3 pt-2"
+        className="gt-mobile-masthead px-3 pb-3 pt-2"
         aria-label={arabic ? "عروض المتجر" : "Store highlights"}
       >
         <div
@@ -239,7 +239,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                   transition={
                     reducedMotion ? { duration: 0 } : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
                   }
-                  className={`relative min-h-[166px] overflow-hidden bg-gradient-to-br ${slide.surface} px-4 py-4 text-white`}
+                  className={`relative min-h-[166px] overflow-hidden ${slide.surface} px-4 py-4 text-white`}
                   data-home-hero-card
                 >
                   <span

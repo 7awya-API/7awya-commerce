@@ -17,6 +17,7 @@ import {
 } from "@/lib/api/cart.functions";
 import { getDisplayFxRates } from "@/lib/api/fx.functions";
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
+import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
 import i18n from "@/lib/i18n";
 
@@ -34,6 +35,7 @@ export type Product = {
   badge?: "best-seller" | "trending" | "new" | "limited";
   freeShipping?: boolean;
   fastDelivery?: boolean;
+  automotiveVerification?: AutomotiveVerificationEvidence;
   variants?: { id: string; label: string; swatch?: string }[];
 };
 

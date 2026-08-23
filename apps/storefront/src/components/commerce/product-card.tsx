@@ -2,9 +2,11 @@
 
 import { Link } from "@tanstack/react-router";
 import {
+  BadgeCheck,
   Eye,
   Flame,
   Heart,
+  ImageIcon,
   ShoppingBag,
   Sparkles,
   Star,
@@ -18,6 +20,7 @@ import { QuickViewModal } from "@/components/commerce/quick-view-modal";
 import { useCart, useCountry, useWishlist, type Product } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
+import { getAutomotiveVerificationClaim } from "@/lib/commerce/automotive-verification";
 import { cn } from "@/lib/utils";
 
 const BADGE_META = {
@@ -89,20 +92,35 @@ export function ProductCard({
         limited: ui.product.limited,
       }[product.badge]
     : "";
+  const automotiveClaim = getAutomotiveVerificationClaim(
+    product.automotiveVerification,
+    locale,
+  );
 
   return (
     <>
       <article
         data-arrowless-card
-        className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(22,84,210,.42)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(22,84,210,.38)] focus-within:border-brand/30 focus-within:shadow-elevated"
+        data-commerce-product-card
+        className="gt-commerce-product-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(22,84,210,.42)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(22,84,210,.38)] focus-within:border-brand/30 focus-within:shadow-elevated"
       >
-        <div className="relative aspect-square overflow-hidden border-b border-hairline bg-[linear-gradient(145deg,rgba(248,251,255,.98),rgba(238,245,255,.9))] dark:bg-surface">
+        <div
+          className="relative aspect-square overflow-hidden border-b border-hairline bg-[linear-gradient(145deg,rgba(248,251,255,.98),rgba(238,245,255,.9))] dark:bg-surface"
+          data-product-media-slot
+        >
           <Link
             to="/product/$slug"
             params={{ slug: product.slug }}
             aria-label={product.title}
             className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50"
           >
+            <div
+              className="absolute inset-0 grid place-items-center bg-surface text-muted-foreground/40"
+              aria-hidden
+              data-coded-product-placeholder
+            >
+              <ImageIcon className="h-10 w-10" strokeWidth={1.4} />
+            </div>
             {hasImage ? (
               <img
                 src={image}
@@ -110,10 +128,11 @@ export function ProductCard({
                 loading={priority ? "eager" : "lazy"}
                 decoding="async"
                 className="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.035]"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
               />
-            ) : (
-              <div className="absolute inset-0 bg-card" aria-hidden />
-            )}
+            ) : null}
           </Link>
 
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
@@ -199,24 +218,34 @@ export function ProductCard({
         <Link
           to="/product/$slug"
           params={{ slug: product.slug }}
-          className="block flex-1 space-y-2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 sm:p-4"
+          className="gt-commerce-card-details block flex-1 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 sm:p-4"
         >
-          {product.brand && (
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              {product.brand}
-            </p>
-          )}
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{product.title}</h3>
+          <p
+            className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
+            data-product-brand-slot
+            aria-hidden={product.brand ? undefined : true}
+          >
+            {product.brand ?? ""}
+          </p>
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug" data-product-title-slot>
+            {product.title}
+          </h3>
 
-          {(product.rating ?? 0) > 0 && (
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+          <div
+            className="flex items-center gap-1 overflow-hidden text-[11px] text-muted-foreground"
+            data-product-rating-slot
+            aria-hidden={(product.rating ?? 0) > 0 ? undefined : true}
+          >
+            {(product.rating ?? 0) > 0 ? (
+              <>
               <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
               <span className="font-semibold text-foreground">{product.rating?.toFixed(1)}</span>
               {product.reviews ? <span>({product.reviews.toLocaleString()})</span> : null}
-            </div>
-          )}
+              </>
+            ) : null}
+          </div>
 
-          <div className="flex items-baseline gap-2 pt-1">
+          <div className="flex items-baseline gap-2 overflow-hidden" data-product-price-slot>
             <span className="font-display text-base font-extrabold text-foreground">
               {format(product.price)}
             </span>
@@ -227,7 +256,17 @@ export function ProductCard({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <div className="flex items-center gap-1.5 overflow-hidden" data-product-metadata-slot>
+            {automotiveClaim ? (
+              <span
+                className="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand"
+                title={automotiveClaim.detail}
+                data-automotive-verification={product.automotiveVerification?.claim}
+              >
+                <BadgeCheck className="h-3 w-3" aria-hidden />
+                {automotiveClaim.label}
+              </span>
+            ) : null}
             {product.freeShipping && (
               <span className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">
                 <Truck className="h-3 w-3" aria-hidden />
@@ -243,8 +282,17 @@ export function ProductCard({
           </div>
         </Link>
 
-        {tickerItems.length > 0 && (
-          <div className="overflow-hidden border-t border-conversion/15 bg-conversion-soft/70 py-1.5 text-[10px] font-bold text-conversion">
+        <div
+          className={cn(
+            "h-7 overflow-hidden border-t py-1.5 text-[10px] font-bold",
+            tickerItems.length > 0
+              ? "border-conversion/15 bg-conversion-soft/70 text-conversion"
+              : "border-transparent bg-transparent text-transparent",
+          )}
+          data-product-ticker-slot
+          aria-hidden={tickerItems.length > 0 ? undefined : true}
+        >
+          {tickerItems.length > 0 ? (
             <div className="gt-product-ticker-track flex w-max items-center gap-5 whitespace-nowrap px-3">
               {[0, 1].map((copyIndex) => (
                 <span
@@ -261,8 +309,8 @@ export function ProductCard({
                 </span>
               ))}
             </div>
-          </div>
-        )}
+          ) : null}
+        </div>
       </article>
 
       {quickOpen && <QuickViewModal product={product} onClose={() => setQuickOpen(false)} />}
