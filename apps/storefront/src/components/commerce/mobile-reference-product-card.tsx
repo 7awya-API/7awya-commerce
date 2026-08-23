@@ -74,7 +74,7 @@ export function MobileReferenceProductCard({
               alt={mapped.title}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : "auto"}
-              decoding="async"
+              decoding={priority ? "sync" : "async"}
               className="relative h-full w-full object-contain p-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none active:scale-[1.025]"
               onError={(event) => {
                 event.currentTarget.style.display = "none";
