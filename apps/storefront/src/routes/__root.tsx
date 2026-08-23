@@ -163,6 +163,60 @@ function RootShell({ children }: { children: ReactNode }) {
               transform: none !important;
             }
 
+            /* High-fidelity mobile hero stage: the supplied 1536px source is
+               served at native JPEG quality as a CSS background so there is no
+               additional client-side recompression, blur or image interpolation
+               layer. The animated card remains a separate surface above it. */
+            [data-reference-mobile-home] .gt-mobile-masthead {
+              background-color: #082a61 !important;
+              background-image: url("/assets/gt-mobile-commerce-stage.jpg") !important;
+              background-position: center center !important;
+              background-repeat: no-repeat !important;
+              background-size: cover !important;
+            }
+
+            [data-reference-mobile-home] .gt-mobile-masthead::before,
+            [data-reference-mobile-home] .gt-mobile-masthead::after {
+              content: none !important;
+              display: none !important;
+            }
+
+            [data-reference-mobile-home] [data-home-auto-hero] {
+              background: transparent !important;
+            }
+
+            [data-reference-mobile-home] [data-home-hero-card] {
+              border: 1px solid rgb(255 255 255 / 18%) !important;
+              background: linear-gradient(
+                132deg,
+                rgb(4 20 52 / 84%) 0%,
+                rgb(7 43 98 / 73%) 58%,
+                rgb(12 69 146 / 66%) 100%
+              ) !important;
+              box-shadow:
+                inset 0 1px 0 rgb(255 255 255 / 12%),
+                0 16px 36px -26px rgb(1 10 30 / 82%) !important;
+              backdrop-filter: none !important;
+              -webkit-backdrop-filter: none !important;
+            }
+
+            [data-reference-mobile-home] [data-home-hero-card] > span[aria-hidden] {
+              display: none !important;
+            }
+
+            [data-reference-mobile-home] [data-home-banner-media-slot] > div {
+              background: rgb(5 30 72 / 42%) !important;
+              backdrop-filter: none !important;
+              -webkit-backdrop-filter: none !important;
+            }
+
+            /* The mobile hero is navigation by swipe/dots. Remove the redundant
+               CTA (including “ابدأ التسوق / Start shopping”) from rendering and
+               the accessibility tree without altering the card geometry. */
+            [data-reference-mobile-home] [data-home-hero-card] a {
+              display: none !important;
+            }
+
             [data-mobile-masthead-artwork] {
               position: relative;
               isolation: isolate;
