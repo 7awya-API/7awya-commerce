@@ -7,11 +7,12 @@ const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
 test("search bar keeps the prefix fixed and types every real marketplace category", async () => {
-  const [hint, mobileHeader, siteHeader, experience] = await Promise.all([
+  const [hint, mobileHeader, siteHeader, experience, growth] = await Promise.all([
     source("components/common/rotating-search-hint.tsx"),
     source("components/commerce/mobile-delivery-header.tsx"),
     source("components/layout/site-header.tsx"),
     source("lib/commerce/market-experience.ts"),
+    source("lib/commerce/growth-categories.ts"),
   ]);
 
   assert.match(hint, /const TYPE_INTERVAL_MS = 72/);
@@ -19,9 +20,10 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   assert.match(hint, /const HOLD_INTERVAL_MS = 1250/);
   assert.match(hint, /const NEXT_CATEGORY_GAP_MS = 180/);
   assert.match(hint, /MARKET_CATEGORY_KEYS\.map\(\(key\) => copy\.universe\.labels\[key\]\)/);
+  assert.match(hint, /GROWTH_CATEGORIES\.map/);
   assert.match(hint, /Array\.from\(activeCategory\)/);
   assert.match(hint, /data-search-animation="typewriter"/);
-  assert.match(hint, /data-search-category-count=\{MARKET_CATEGORY_KEYS\.length\}/);
+  assert.match(hint, /data-search-category-count=\{categoryNames\.length\}/);
   assert.match(hint, /data-search-type-ms=\{TYPE_INTERVAL_MS\}/);
   assert.match(hint, /data-search-delete-ms=\{DELETE_INTERVAL_MS\}/);
   assert.match(hint, /data-search-hold-ms=\{HOLD_INTERVAL_MS\}/);
@@ -47,7 +49,11 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   const keyBlock = experience.match(
     /export const MARKET_CATEGORY_KEYS: MarketCategoryKey\[\] = \[([\s\S]*?)\];/,
   );
-  assert.ok(keyBlock, "MARKET_CATEGORY_KEYS must remain the canonical typewriter source");
+  assert.ok(keyBlock, "MARKET_CATEGORY_KEYS must remain the canonical core typewriter source");
   const keys = [...keyBlock[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(keys.length, 28, "all 28 canonical marketplace categories must be typed");
+  assert.equal(keys.length, 28, "all 28 canonical core marketplace categories must be typed");
+
+  const growthSlugs = [...growth.matchAll(/slug:\s*"([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(growthSlugs.length, 5, "all five approved growth categories must join the typewriter");
+  assert.equal(keys.length + growthSlugs.length, 33, "search must type 33 real category names in total");
 });
