@@ -196,7 +196,7 @@ function PhoneNumberField({
   );
 }
 
-function AuthTabs() {
+function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
   const { t } = useLanguage();
   return (
     <Tabs defaultValue="email">
@@ -211,10 +211,10 @@ function AuthTabs() {
         </TabsTrigger>
       </TabsList>
       <TabsContent value="email" className="mt-6">
-        <EmailSignIn />
+        <EmailSignIn idPrefix={idPrefix} />
       </TabsContent>
       <TabsContent value="register" className="mt-6">
-        <Register />
+        <Register idPrefix={idPrefix} />
       </TabsContent>
     </Tabs>
   );
@@ -532,7 +532,7 @@ function AuthPage() {
               <p className="mt-2 text-sm text-muted-foreground">{t("auth.subtitle")}</p>
               <div className="mt-3 h-px w-12 bg-gold" />
               <div className="mt-8">
-                <AuthTabs />
+                <AuthTabs idPrefix="desktop-" />
               </div>
             </div>
           </div>
@@ -542,7 +542,7 @@ function AuthPage() {
   );
 }
 
-function EmailSignIn() {
+function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -701,23 +701,23 @@ function EmailSignIn() {
           : "Email sign-in is for existing accounts and never creates a new account automatically."}
       </p>
       <div className="space-y-2">
-        <Label htmlFor="email">{t("auth.email")}</Label>
+        <Label htmlFor={`${idPrefix}email`}>{t("auth.email")}</Label>
         <Input
-          id="email"
+          id={`${idPrefix}email`}
           type="email"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           disabled={loading || step === "code"}
           aria-invalid={Boolean(errorMessage) && step === "email"}
-          aria-describedby="email-otp-feedback"
+          aria-describedby={`${idPrefix}email-otp-feedback`}
           required
         />
       </div>
       {step === "code" ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <Label htmlFor="email-otp">{t("auth.otp")}</Label>
+            <Label htmlFor={`${idPrefix}email-otp`}>{t("auth.otp")}</Label>
             <button
               type="button"
               onClick={editEmail}
@@ -729,7 +729,7 @@ function EmailSignIn() {
           </div>
           <Input
             ref={otpRef}
-            id="email-otp"
+            id={`${idPrefix}email-otp`}
             name="email-otp"
             type="text"
             inputMode="numeric"
@@ -744,14 +744,18 @@ function EmailSignIn() {
             pattern="[0-9]{6}"
             dir="ltr"
             aria-invalid={Boolean(errorMessage)}
-            aria-describedby="email-otp-feedback"
+            aria-describedby={`${idPrefix}email-otp-feedback`}
             className="h-12 text-center font-mono text-xl font-black tracking-[0.5em]"
             required
           />
         </div>
       ) : null}
 
-      <div id="email-otp-feedback" className="min-h-5 text-xs leading-5" aria-live="polite">
+      <div
+        id={`${idPrefix}email-otp-feedback`}
+        className="min-h-5 text-xs leading-5"
+        aria-live="polite"
+      >
         {errorMessage ? (
           <p role="alert" className="font-semibold text-destructive">
             {errorMessage}
@@ -789,7 +793,7 @@ function EmailSignIn() {
   );
 }
 
-function Register() {
+function Register({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -870,9 +874,9 @@ function Register() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="name">{t("auth.name")}</Label>
+        <Label htmlFor={`${idPrefix}name`}>{t("auth.name")}</Label>
         <Input
-          id="name"
+          id={`${idPrefix}name`}
           autoComplete="name"
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -882,9 +886,9 @@ function Register() {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="r-email">{t("auth.email")}</Label>
+        <Label htmlFor={`${idPrefix}r-email`}>{t("auth.email")}</Label>
         <Input
-          id="r-email"
+          id={`${idPrefix}r-email`}
           type="email"
           autoComplete="email"
           value={email}
@@ -895,9 +899,9 @@ function Register() {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="r-phone">{t("auth.phone")}</Label>
+        <Label htmlFor={`${idPrefix}r-phone`}>{t("auth.phone")}</Label>
         <PhoneNumberField
-          id="r-phone"
+          id={`${idPrefix}r-phone`}
           countryIso={countryIso}
           onCountryChange={setCountryIso}
           localNumber={localPhone}
@@ -911,9 +915,9 @@ function Register() {
         </p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="r-password">{t("auth.password")}</Label>
+        <Label htmlFor={`${idPrefix}r-password`}>{t("auth.password")}</Label>
         <Input
-          id="r-password"
+          id={`${idPrefix}r-password`}
           type="password"
           autoComplete="new-password"
           value={password}

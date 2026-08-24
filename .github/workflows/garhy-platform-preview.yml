@@ -142,6 +142,15 @@ jobs:
             --cwd "$STOREFRONT_DIR" \
             --token "$VERCEL_TOKEN"
 
+      - name: Verify live WooCommerce release boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          . "$STOREFRONT_DIR/.vercel/.env.preview.local"
+          set +a
+          node scripts/verify-storefront-commerce.mjs
+
       - name: Deploy Preview with first-deployment bootstrap guard
         id: deploy
         shell: bash

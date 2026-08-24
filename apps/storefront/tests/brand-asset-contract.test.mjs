@@ -35,7 +35,7 @@ test("the compressed GARHY primary image replaces every legacy storefront brand 
   }
 
   const staleReferences = [];
-  for (const file of collectTextFiles("src")) {
+  for (const file of [...collectTextFiles("src"), ...collectTextFiles("public")]) {
     const source = readFileSync(file, "utf8");
     for (const asset of LEGACY_BRAND_ASSETS) {
       if (source.includes(asset)) staleReferences.push(`${relative(".", file)} -> ${asset}`);

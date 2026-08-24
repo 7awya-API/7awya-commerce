@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const requiredWidths = [1440, 1024, 768, 430, 390, 320] as const;
 const MOBILE_LCP_BUDGET_MS = 2_500;
-const MOBILE_CLS_BUDGET = 0.1;
+const MOBILE_CLS_BUDGET = 0.05;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
 const CANONICAL_MARKET_CODES = [
@@ -56,14 +56,7 @@ function watchClientRuntime(page: Page) {
 
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
-    const text = message.text();
-    if (
-      text.includes('Failed to load resource') ||
-      text.includes('Refused to apply style') ||
-      text.includes('Loading module')
-    ) {
-      issues.push(`console: ${text}`);
-    }
+    issues.push(`console: ${message.text()}`);
   });
 
   return issues;
@@ -213,12 +206,12 @@ test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsAp
   await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
 
   await page.locator('[data-hana-nav-trigger]').click();
-  await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /Hana AI/ })).toBeVisible();
   const quickContact = page.locator('[data-gt-bot-whatsapp]');
   await expect(quickContact).toBeVisible();
   await expect(quickContact).toHaveAttribute('href', /wa\.me\/96876642688/);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeHidden();
+  await expect(page.getByRole('dialog', { name: /Hana AI/ })).toBeHidden();
 });
 
 test('explicit English desktop storefront becomes LTR and keeps the continuous marketplace chrome', async ({
@@ -285,8 +278,8 @@ test('registration exposes all canonical phone-code markets', async ({ page }) =
   await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
 
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveCount(3);
-  await tabs.nth(2).click();
+  await expect(tabs).toHaveCount(2);
+  await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 
   const phoneCountry = page.locator('#r-phone-country');
   const phoneInput = page.locator('#r-phone');
@@ -505,6 +498,10 @@ test('mobile performance stays inside release budgets under throttling', async (
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
   await expectMobileChrome(page);
   await page.waitForTimeout(1_200);
+  await page.locator('[data-global-smart-search-trigger]:visible').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
   expect(runtimeIssues).toEqual([]);
 
   const snapshot = await page.evaluate(() => {

@@ -68,7 +68,7 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
 
   await hana.click();
-  const dialog = page.getByRole('dialog', { name: 'GT BOT' });
+  const dialog = page.getByRole('dialog', { name: /Hana AI/ });
   await expect(dialog).toBeVisible();
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(1);
 

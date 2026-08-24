@@ -16,7 +16,7 @@ test('Hana desktop navigation opens one focus-managed panel with no floating dup
   await trigger.focus();
   await trigger.press('Enter');
 
-  const dialog = page.getByRole('dialog', { name: 'GT BOT' });
+  const dialog = page.getByRole('dialog', { name: /Hana AI/ });
   await expect(dialog).toBeVisible();
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: /إغلاق GT BOT|Close GT BOT/ })).toBeFocused();

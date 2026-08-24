@@ -165,35 +165,12 @@ function RootShell({ children }: { children: ReactNode }) {
               transform: none !important;
             }
 
-            /* High-fidelity mobile hero stage: the supplied 1536px source is
-               served byte-for-byte as a CSS background. No blur, filter or
-               secondary raster processing sits between the artwork and card. */
-            [data-reference-mobile-home] .gt-mobile-masthead {
-              background-color: #082a61 !important;
-              background-image: url("/assets/gt-mobile-commerce-stage.jpg") !important;
-              background-position: center center !important;
-              background-repeat: no-repeat !important;
-              background-size: cover !important;
-            }
-
-            [data-reference-mobile-home] .gt-mobile-masthead::before,
-            [data-reference-mobile-home] .gt-mobile-masthead::after {
-              content: none !important;
-              display: none !important;
-            }
-
             [data-reference-mobile-home] [data-home-auto-hero] {
-              background-color: #082a61 !important;
-              background-image: url("/assets/gt-mobile-commerce-stage.jpg") !important;
-              background-position: center center !important;
-              background-repeat: no-repeat !important;
-              background-size: cover !important;
               -webkit-touch-callout: none;
               user-select: none;
             }
 
-            /* Keep the card distinctly above the artwork while allowing the
-               native-detail background to remain visibly present. */
+            /* Keep every hero card on a stable, crisp compositor surface. */
             [data-reference-mobile-home] [data-home-hero-card] {
               border: 1px solid rgb(255 255 255 / 24%) !important;
               background: linear-gradient(

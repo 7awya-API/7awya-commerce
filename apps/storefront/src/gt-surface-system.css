@@ -188,6 +188,34 @@ html[data-gt-appearance="night"] {
   opacity: 0.28;
 }
 
+/* The mobile campaign hero is a code-generated commerce surface. The subtle
+   grid remains stable behind cross-fading cards and never introduces a raster
+   stretch, flicker or theme-incompatible layer. */
+[data-home-auto-hero] {
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 84% 4%, var(--gt-aurora-glow), transparent 58%),
+    linear-gradient(132deg, var(--gt-aurora-start), var(--gt-aurora-mid) 58%, var(--gt-aurora-end));
+}
+
+[data-home-auto-hero]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 31px, var(--gt-pattern-metal) 32px),
+    repeating-linear-gradient(0deg, transparent 0 31px, var(--gt-pattern-metal) 32px);
+  opacity: 0.2;
+  mask-image: linear-gradient(115deg, #000, transparent 76%);
+}
+
+[data-home-auto-hero] > * {
+  position: relative;
+  z-index: 1;
+}
+
 .gt-surface-ice {
   background:
     radial-gradient(circle at 12% 0%, rgb(103 213 255 / 14%), transparent 18rem),

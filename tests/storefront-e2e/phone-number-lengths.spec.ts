@@ -30,8 +30,8 @@ const MARKET_CODES = [
 async function openRegistration(page: Page) {
   await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveCount(3);
-  await tabs.nth(2).click();
+  await expect(tabs).toHaveCount(2);
+  await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 }
 
 test('phone input enforces canonical market digit limits', async ({ page }) => {

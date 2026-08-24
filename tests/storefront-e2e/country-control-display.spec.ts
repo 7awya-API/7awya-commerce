@@ -40,8 +40,8 @@ test('selected phone country shows only flag and dial code while the menu keeps 
   await openMobileAuth(page);
 
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveCount(3);
-  await tabs.nth(2).click();
+  await expect(tabs).toHaveCount(2);
+  await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 
   const countrySelect = page.locator('#r-phone-country');
   const countryDisplay = countrySelect.locator('xpath=..').locator('[data-phone-country-display]');

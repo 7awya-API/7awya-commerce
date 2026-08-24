@@ -53,4 +53,5 @@ test("mobile masthead has a high-DPR source without a duplicate CSS background",
   assert.match(root, /imageSrcSet/);
   assert.match(root, /imageSizes: "100vw"/);
   assert.doesNotMatch(themeContract, /url\("\/assets\/gt-mobile-header/);
+  assert.doesNotMatch(root, /gt-mobile-commerce-stage\.jpg/);
 });

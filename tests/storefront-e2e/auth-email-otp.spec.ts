@@ -25,14 +25,19 @@ test('email OTP UI supports mobile autofill, sanitized errors and no query-strin
   await page.goto('/auth');
   await page.getByRole('button', { name: /تسجيل الدخول.*إنشاء حساب|Login.*Sign up/ }).click();
 
-  const form = page.locator('[data-email-otp-form]');
+  const renderedIds = await page.locator('[id]').evaluateAll((elements) =>
+    elements.map((element) => element.id).filter(Boolean),
+  );
+  expect(new Set(renderedIds).size).toBe(renderedIds.length);
+
+  const form = page.locator('[data-email-otp-form]:visible');
   await expect(form).toBeVisible();
   await expect(form).toHaveAttribute('data-otp-step', 'code');
-  const otp = page.locator('#email-otp');
+  const otp = page.locator('#email-otp:visible');
   await expect(otp).toHaveAttribute('inputmode', 'numeric');
   await expect(otp).toHaveAttribute('autocomplete', 'one-time-code');
   await expect(otp).toHaveAttribute('maxlength', '6');
-  await expect(page.locator('[data-otp-resend]')).toBeDisabled();
+  await expect(page.locator('[data-otp-resend]:visible')).toBeDisabled();
 
   const requestPromise = page.waitForRequest('**/auth/v1/verify');
   await otp.fill('123456');
@@ -61,7 +66,7 @@ test('auth exposes separate login and registration paths without an unavailable 
   await expect(page.locator('[data-email-otp-form]')).toBeVisible();
 
   await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
-  await expect(page.locator('#r-phone-country')).toBeAttached();
-  await expect(page.locator('#r-password')).toHaveAttribute('minlength', '8');
+  await expect(page.locator('#desktop-r-phone-country')).toBeAttached();
+  await expect(page.locator('#desktop-r-password')).toHaveAttribute('minlength', '8');
   await expect(page.locator('[data-email-otp-form]')).toBeHidden();
 });

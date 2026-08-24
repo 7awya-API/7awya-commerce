@@ -41,7 +41,10 @@ test("email sign-in uses real existing-account Supabase OTP with bounded resend 
   assert.doesNotMatch(authRoute, /signInWithPassword|type: "sms"|function PhoneSignIn/);
 
   assert.match(authRoute, /supabase\.auth\.signUp/);
-  assert.match(authRoute, /<Register \/>/);
+  assert.match(authRoute, /<Register idPrefix=\{idPrefix\} \/>/);
+  assert.match(authRoute, /<AuthTabs idPrefix="desktop-" \/>/);
+  assert.match(authRoute, /id=\{`\$\{idPrefix\}email`\}/);
+  assert.match(authRoute, /id=\{`\$\{idPrefix\}r-phone`\}/);
   assert.match(authRoute, /لا ينشئ حسابًا جديدًا تلقائيًا/);
   assert.match(authRoute, /never creates a new account automatically/);
 

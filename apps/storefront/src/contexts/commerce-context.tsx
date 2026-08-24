@@ -268,7 +268,10 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       const baseValue = Number.isFinite(amount) ? amount : 0;
       const value = conversionRate ? baseValue * conversionRate : baseValue;
       const currencyCode = conversionRate ? country.currency : storeCurrencyCode;
-      const locale = conversionRate ? country.locale : undefined;
+      // Keep the initial server render and browser hydration deterministic.
+      // The market locale is explicit even before WooCommerce currency data
+      // arrives, rather than inheriting different host/browser defaults.
+      const locale = country.locale;
       if (currencyCode && /^[A-Z]{3}$/.test(currencyCode)) {
         try {
           return new Intl.NumberFormat(locale, {
