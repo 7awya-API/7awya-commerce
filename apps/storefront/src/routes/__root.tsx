@@ -122,8 +122,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image", content: socialImage },
         { property: "og:image:secure_url", content: socialImage },
         { property: "og:image:type", content: "image/webp" },
-        { property: "og:image:width", content: "384" },
-        { property: "og:image:height", content: "384" },
+        { property: "og:image:width", content: "256" },
+        { property: "og:image:height", content: "256" },
         { property: "og:image:alt", content: "GARHY TECH — GT Marketplace" },
         { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: "GARHY TECH — GT Marketplace" },
@@ -194,8 +194,8 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* The supplied square GARHY TECH artwork is a quiet identity layer on
-             the account/auth surface. The artwork itself is never blurred. */
+          /* Keep account/auth identity coherent using the production GARHY TECH
+             brand asset. The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
             isolation: isolate;
@@ -208,11 +208,11 @@ function RootShell({ children }: { children: ReactNode }) {
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: url("/assets/gt-logo-square-auth.webp");
+            background-image: url("/assets/garhy-primary-brand.webp");
             background-repeat: no-repeat;
             background-position: 50% 18%;
-            background-size: min(74vw, 680px);
-            opacity: 0.055;
+            background-size: min(46vw, 320px);
+            opacity: 0.045;
           }
 
           [data-reference-account-guest] > * {
@@ -232,14 +232,6 @@ function RootShell({ children }: { children: ReactNode }) {
               user-select: none;
             }
 
-            /* Intentional premium background for the engineered shortcut card. */
-            [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
-              background:
-                radial-gradient(circle at 84% 18%, rgb(80 166 255 / 30%), transparent 34%),
-                radial-gradient(circle at 12% 88%, rgb(54 98 209 / 24%), transparent 38%),
-                linear-gradient(132deg, #06152f 0%, #0a2e67 54%, #0b58b8 100%) !important;
-            }
-
             /* Keep every hero card on a stable, crisp compositor surface. */
             [data-reference-mobile-home] [data-home-hero-card] {
               border: 1px solid rgb(255 255 255 / 24%) !important;
@@ -256,6 +248,7 @@ function RootShell({ children }: { children: ReactNode }) {
               -webkit-backdrop-filter: none !important;
             }
 
+            /* Intentional premium background for the engineered shortcut card. */
             [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
               background:
                 radial-gradient(circle at 84% 18%, rgb(80 166 255 / 30%), transparent 34%),
