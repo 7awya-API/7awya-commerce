@@ -28,18 +28,18 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
     $routes     = gt_marketplace_communications_email_routes();
     $heading_id = wp_unique_id( 'gt-communications-title-' );
     $route_icons = array(
-        'finance@garhy.ai'      => 'business',
-        'founder@garhy.ai'      => 'founder',
-        'abuse@garhy.ai'        => 'security',
-        'careers@garhy.ai'      => 'business',
-        'noreply@garhy.ai'      => 'mail',
-        'privacy@garhy.ai'      => 'security',
-        'support@garhy.ai'      => 'support',
-        'security@garhy.ai'     => 'security',
-        'business@garhy.ai'     => 'business',
-        'legal@garhy.ai'        => 'mail',
-        'partnerships@garhy.ai' => 'business',
-        'notifications@garhy.ai'=> 'mail',
+        'finance@garhy.ai'       => 'business',
+        'founder@garhy.ai'       => 'founder',
+        'abuse@garhy.ai'         => 'security',
+        'careers@garhy.ai'       => 'business',
+        'noreply@garhy.ai'       => 'mail',
+        'privacy@garhy.ai'       => 'security',
+        'support@garhy.ai'       => 'support',
+        'security@garhy.ai'      => 'security',
+        'business@garhy.ai'      => 'business',
+        'legal@garhy.ai'         => 'mail',
+        'partnerships@garhy.ai'  => 'business',
+        'notifications@garhy.ai' => 'mail',
     );
 
     ob_start();
