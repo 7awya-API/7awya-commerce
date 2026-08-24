@@ -3,9 +3,7 @@ import { Home, LayoutGrid, MessageCircle, ShoppingCart, Tag, UserRound } from "l
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { openHanaPanel } from "@/lib/hana-panel";
-
-const OMAN_WHATSAPP = "96876642688";
-const OMAN_PHONE_DISPLAY = "+968 7664 2688";
+import { PRIMARY_PHONE_DISPLAY, PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 
 export function MobileBottomNav() {
   const { t, locale } = useLanguage();
@@ -51,10 +49,10 @@ export function MobileBottomNav() {
       kind: "whatsapp" as const,
       key: "whatsapp",
       label: arabic ? "واتساب" : "WhatsApp",
-      href: `https://wa.me/${OMAN_WHATSAPP}`,
+      href: `https://wa.me/${PRIMARY_WHATSAPP}`,
       accessibleLabel: arabic
-        ? `واتساب GARHY TECH على ${OMAN_PHONE_DISPLAY}`
-        : `GARHY TECH WhatsApp at ${OMAN_PHONE_DISPLAY}`,
+        ? `واتساب GARHY TECH على ${PRIMARY_PHONE_DISPLAY}`
+        : `GARHY TECH WhatsApp at ${PRIMARY_PHONE_DISPLAY}`,
     },
     {
       kind: "link" as const,

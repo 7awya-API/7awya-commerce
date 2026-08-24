@@ -35,7 +35,7 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
 
   const whatsapp = page.locator('[data-whatsapp-nav-trigger]');
   await expect(whatsapp).toBeVisible();
-  await expect(whatsapp).toHaveAttribute('href', 'https://wa.me/96876642688');
+  await expect(whatsapp).toHaveAttribute('href', 'https://wa.me/201222339088');
   await expect(whatsapp.locator('[data-whatsapp-nav-icon]')).toBeVisible();
 
   const [portraitBox, labelBox, navBox] = await Promise.all([

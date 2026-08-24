@@ -3,9 +3,9 @@ import { LockKeyhole, MessageCircle, Search, ShoppingBag, UserRound, X } from "l
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
+import { PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
 
-const OMAN_WHATSAPP = "96876642688";
 const SUPPORT_MESSAGE =
   "مرحبًا GARHY TECH، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GT Marketplace.";
 
@@ -21,7 +21,7 @@ export function GTBotPanel() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const arabic = locale.startsWith("ar");
-  const whatsappHref = `https://wa.me/${OMAN_WHATSAPP}?text=${encodeURIComponent(SUPPORT_MESSAGE)}`;
+  const whatsappHref = `https://wa.me/${PRIMARY_WHATSAPP}?text=${encodeURIComponent(SUPPORT_MESSAGE)}`;
 
   useEffect(() => {
     const handleOpen = () => {
