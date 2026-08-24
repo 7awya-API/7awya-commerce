@@ -254,18 +254,29 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
 });
 
 test("Hana owns intentional responsive navigation entry points without a floating duplicate", async () => {
-  const [gtBot, hanaEvents, rootRoute, footer, logo, brandCss, bottomNav, header, contactDirectory] =
-    await Promise.all([
-      source("components/common/gt-bot-float.tsx"),
-      source("lib/hana-panel.ts"),
-      source("routes/__root.tsx"),
-      source("components/layout/site-footer.tsx"),
-      source("components/common/logo.tsx"),
-      readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
-      source("components/layout/mobile-bottom-nav.tsx"),
-      source("components/layout/site-header.tsx"),
-      source("lib/contact-directory.ts"),
-    ]);
+  const [
+    gtBot,
+    hanaEvents,
+    rootRoute,
+    footer,
+    globalDirectory,
+    logo,
+    brandCss,
+    bottomNav,
+    header,
+    contactDirectory,
+  ] = await Promise.all([
+    source("components/common/gt-bot-float.tsx"),
+    source("lib/hana-panel.ts"),
+    source("routes/__root.tsx"),
+    source("components/layout/site-footer.tsx"),
+    source("components/layout/contact-directory-footer.tsx"),
+    source("components/common/logo.tsx"),
+    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
+    source("components/layout/mobile-bottom-nav.tsx"),
+    source("components/layout/site-header.tsx"),
+    source("lib/contact-directory.ts"),
+  ]);
 
   assert.match(gtBot, /data-gt-bot-panel/);
   assert.match(hanaEvents, /export const HANA_OPEN_EVENT = "gt:hana-open"/);
@@ -293,6 +304,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 
   assert.match(rootRoute, /<GTBotPanel \/>/);
+  assert.match(rootRoute, /<ContactDirectoryFooter \/>/);
   assert.doesNotMatch(rootRoute, /WhatsAppFloat/);
   assert.equal(
     existsSync(path.join(srcRoot, "components/common/whatsapp-float.tsx")),
@@ -300,10 +312,12 @@ test("Hana owns intentional responsive navigation entry points without a floatin
     "standalone WhatsApp launcher must be removed",
   );
 
-  assert.match(footer, /data-contact-directory/);
-  assert.match(footer, /CONTACT_DEPARTMENTS/);
-  assert.match(footer, /PRIMARY_PHONE_E164/);
-  assert.match(footer, /PRIMARY_WHATSAPP/);
+  assert.doesNotMatch(footer, /data-contact-directory/);
+  assert.match(globalDirectory, /data-contact-directory/);
+  assert.match(globalDirectory, /data-global-contact-directory/);
+  assert.match(globalDirectory, /CONTACT_DEPARTMENTS/);
+  assert.match(globalDirectory, /PRIMARY_PHONE_E164/);
+  assert.match(globalDirectory, /PRIMARY_WHATSAPP/);
   assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
   assert.match(contactDirectory, /PRIMARY_PHONE_DISPLAY = "\+20 122 233 9088"/);
   assert.match(contactDirectory, /PRIMARY_WHATSAPP = "201222339088"/);
