@@ -13,6 +13,7 @@ import { type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
 import { GTBotPanel } from "@/components/common/gt-bot-float";
+import { ContactDirectoryFooter } from "@/components/layout/contact-directory-footer";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
@@ -346,6 +347,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppProviders>
         <Outlet />
+        <ContactDirectoryFooter />
         <GTBotPanel />
         <MobileBottomNav />
       </AppProviders>
