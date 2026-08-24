@@ -18,7 +18,7 @@ export function ContactDirectoryFooter() {
       data-contact-directory
       data-global-contact-directory
     >
-      <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8 lg:py-10">
+      <div className="mx-auto max-w-7xl px-4 pt-9 pb-[calc(7rem_+_env(safe-area-inset-bottom))] sm:px-6 md:py-10 lg:px-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.24em] text-blue-300">
