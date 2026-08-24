@@ -21,6 +21,27 @@ const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech"
 const canonicalOrigin = "https://garhy.ai";
 const socialImage = `${canonicalOrigin}/assets/garhy-primary-brand.webp`;
 
+function canonicalForPath(pathname?: string) {
+  const rawPath = pathname?.startsWith("/") ? pathname : "/";
+  if (rawPath === rebrandingPath) return rebrandingCanonical;
+  if (rawPath === "/") return canonicalOrigin;
+  const normalizedPath = rawPath.replace(/\/+$/, "") || "/";
+  return `${canonicalOrigin}${normalizedPath}`;
+}
+
+function shouldNoIndex(pathname?: string) {
+  const path = pathname?.startsWith("/") ? pathname : "/";
+  return (
+    path === "/auth" ||
+    path === "/cart" ||
+    path === "/checkout" ||
+    path === "/search" ||
+    path === "/wishlist" ||
+    path.startsWith("/account") ||
+    path.startsWith("/admin")
+  );
+}
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -73,8 +94,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: ({ matches }) => {
-    const pathname = matches[matches.length - 1]?.pathname;
-    const canonicalHref = pathname === rebrandingPath ? rebrandingCanonical : canonicalOrigin;
+    const pathname = matches[matches.length - 1]?.pathname ?? "/";
+    const canonicalHref = canonicalForPath(pathname);
+    const noIndex = shouldNoIndex(pathname);
 
     return {
       meta: [
@@ -87,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           content:
             "GARHY TECH GT Marketplace منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
         },
-        { name: "robots", content: "index, follow" },
+        { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow" },
         { property: "og:title", content: "GARHY TECH — GT Marketplace" },
         {
           property: "og:description",
@@ -100,8 +122,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image", content: socialImage },
         { property: "og:image:secure_url", content: socialImage },
         { property: "og:image:type", content: "image/webp" },
-        { property: "og:image:width", content: "256" },
-        { property: "og:image:height", content: "256" },
+        { property: "og:image:width", content: "384" },
+        { property: "og:image:height", content: "384" },
         { property: "og:image:alt", content: "GARHY TECH — GT Marketplace" },
         { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: "GARHY TECH — GT Marketplace" },
@@ -158,6 +180,46 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         <style>{`
+          /* Search and other primary modal surfaces avoid full-screen backdrop
+             filtering. This preserves the same geometry while removing an
+             expensive compositor operation from the critical interaction path. */
+          [role="dialog"][aria-modal="true"] {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+          }
+
+          [role="dialog"][aria-modal="true"] > .glass-strong {
+            background: color-mix(in srgb, var(--background) 97%, transparent) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+          }
+
+          /* The supplied square GARHY TECH artwork is a quiet identity layer on
+             the account/auth surface. The artwork itself is never blurred. */
+          [data-reference-account-guest] {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+          }
+
+          [data-reference-account-guest]::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: url("/assets/gt-logo-square-auth.webp");
+            background-repeat: no-repeat;
+            background-position: 50% 18%;
+            background-size: min(74vw, 680px);
+            opacity: 0.055;
+          }
+
+          [data-reference-account-guest] > * {
+            position: relative;
+            z-index: 1;
+          }
+
           @media (max-width: 767px) {
             [data-reference-mobile-categories] section,
             [data-reference-mobile-categories] section [style*="opacity"] {
@@ -168,6 +230,14 @@ function RootShell({ children }: { children: ReactNode }) {
             [data-reference-mobile-home] [data-home-auto-hero] {
               -webkit-touch-callout: none;
               user-select: none;
+            }
+
+            /* Intentional premium background for the engineered shortcut card. */
+            [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
+              background:
+                radial-gradient(circle at 84% 18%, rgb(80 166 255 / 30%), transparent 34%),
+                radial-gradient(circle at 12% 88%, rgb(54 98 209 / 24%), transparent 38%),
+                linear-gradient(132deg, #06152f 0%, #0a2e67 54%, #0b58b8 100%) !important;
             }
 
             /* Keep every hero card on a stable, crisp compositor surface. */
@@ -184,6 +254,13 @@ function RootShell({ children }: { children: ReactNode }) {
                 0 16px 36px -26px rgb(1 10 30 / 82%) !important;
               backdrop-filter: none !important;
               -webkit-backdrop-filter: none !important;
+            }
+
+            [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
+              background:
+                radial-gradient(circle at 84% 18%, rgb(80 166 255 / 30%), transparent 34%),
+                radial-gradient(circle at 12% 88%, rgb(54 98 209 / 24%), transparent 38%),
+                linear-gradient(132deg, #06152f 0%, #0a2e67 54%, #0b58b8 100%) !important;
             }
 
             [data-reference-mobile-home] [data-home-hero-card] h1,
