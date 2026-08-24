@@ -28,22 +28,37 @@ const LEGACY_OMAN_NUMBER = "96876642688";
 const EGYPT_NUMBER = "201222339088";
 
 test("GARHY public contact directory uses the Egyptian phone and all approved department routes", async () => {
-  const [directory, footer, bottomNav, bot, channels, emails, hub, coreAssistant, override] =
-    await Promise.all([
-      readStorefront("lib/contact-directory.ts"),
-      readStorefront("components/layout/site-footer.tsx"),
-      readStorefront("components/layout/mobile-bottom-nav.tsx"),
-      readStorefront("components/common/gt-bot-float.tsx"),
-      readRepo("wp-content/themes/gt-marketplace-theme/inc/communications/channels.php"),
-      readRepo("wp-content/themes/gt-marketplace-theme/inc/communications/emails.php"),
-      readRepo("wp-content/themes/gt-marketplace-theme/inc/communications/hub.php"),
-      readRepo("wp-content/plugins/gt-marketplace-core/src/Api/StoreAssistantController.php"),
-      readRepo("wp-content/mu-plugins/gt-contact-channel-override.php"),
-    ]);
+  const [
+    directory,
+    globalDirectory,
+    footer,
+    rootRoute,
+    bottomNav,
+    bot,
+    channels,
+    emails,
+    hub,
+    coreAssistant,
+    override,
+  ] = await Promise.all([
+    readStorefront("lib/contact-directory.ts"),
+    readStorefront("components/layout/contact-directory-footer.tsx"),
+    readStorefront("components/layout/site-footer.tsx"),
+    readStorefront("routes/__root.tsx"),
+    readStorefront("components/layout/mobile-bottom-nav.tsx"),
+    readStorefront("components/common/gt-bot-float.tsx"),
+    readRepo("wp-content/themes/gt-marketplace-theme/inc/communications/channels.php"),
+    readRepo("wp-content/themes/gt-marketplace-theme/inc/communications/emails.php"),
+    readRepo("wp-content/themes/gt-marketplace-theme/inc/communications/hub.php"),
+    readRepo("wp-content/plugins/gt-marketplace-core/src/Api/StoreAssistantController.php"),
+    readRepo("wp-content/mu-plugins/gt-contact-channel-override.php"),
+  ]);
 
   const publicContactSources = [
     directory,
+    globalDirectory,
     footer,
+    rootRoute,
     bottomNav,
     bot,
     channels,
@@ -57,9 +72,12 @@ test("GARHY public contact directory uses the Egyptian phone and all approved de
   assert.match(publicContactSources, new RegExp(EGYPT_NUMBER));
   assert.match(directory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
   assert.match(directory, /PRIMARY_WHATSAPP = "201222339088"/);
-  assert.match(footer, /data-contact-directory/);
-  assert.match(footer, /data-primary-phone-link/);
-  assert.match(footer, /data-primary-whatsapp-link/);
+  assert.match(globalDirectory, /data-contact-directory/);
+  assert.match(globalDirectory, /data-global-contact-directory/);
+  assert.match(globalDirectory, /data-primary-phone-link/);
+  assert.match(globalDirectory, /data-primary-whatsapp-link/);
+  assert.match(rootRoute, /<ContactDirectoryFooter \/>/);
+  assert.doesNotMatch(footer, /data-contact-directory/);
   assert.doesNotMatch(bot, /data-gt-bot-float|data-gt-bot-dragging/);
   assert.match(bot, /Global Hana panel with no standalone launcher/);
 
