@@ -251,6 +251,7 @@ function AuthPage() {
 
   useEffect(() => {
     if (!mobileAuthOpen) return;
+    const mobileAuthTrigger = mobileAuthTriggerRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => mobileAuthCloseRef.current?.focus());
@@ -285,12 +286,16 @@ function AuthPage() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      mobileAuthTriggerRef.current?.focus();
+      mobileAuthTrigger?.focus();
     };
   }, [mobileAuthOpen]);
 
   const openMobileAuth = () => {
-    window.history.pushState({ ...window.history.state, gtAuthOverlay: true }, "", window.location.href);
+    window.history.pushState(
+      { ...window.history.state, gtAuthOverlay: true },
+      "",
+      window.location.href,
+    );
     setMobileAuthOpen(true);
   };
 
@@ -592,9 +597,7 @@ function EmailSignIn() {
     const normalized = normalizeEmail(email);
     setErrorMessage("");
     if (!isValidEmail(normalized)) {
-      setErrorMessage(
-        arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.",
-      );
+      setErrorMessage(arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.");
       return;
     }
 
@@ -646,9 +649,7 @@ function EmailSignIn() {
     setErrorMessage("");
     if (!new RegExp(`^\\d{${EMAIL_OTP_LENGTH}}$`).test(otp)) {
       setErrorMessage(
-        arabic
-          ? "أدخل الرمز كاملًا من 6 أرقام."
-          : "Enter the complete six-digit code.",
+        arabic ? "أدخل الرمز كاملًا من 6 أرقام." : "Enter the complete six-digit code.",
       );
       return;
     }
@@ -808,9 +809,7 @@ function Register() {
     event.preventDefault();
     const normalizedEmail = normalizeEmail(email);
     if (name.trim().length < 2) {
-      return toast.error(
-        lang === "ar" ? "أدخل اسمك الكامل." : "Enter your full name.",
-      );
+      return toast.error(lang === "ar" ? "أدخل اسمك الكامل." : "Enter your full name.");
     }
     if (!isValidEmail(normalizedEmail)) {
       return toast.error(

@@ -8,6 +8,4 @@
  * merely because a build system failed to expose a VITE_ variable.
  */
 export const GT_SUPABASE_URL = "https://mtbnoqqfhpplpgzzgnth.supabase.co";
-export const GT_SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_mR0iW24StACr6OLlxveCKA_1G4ypqF4";
-
+export const GT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mR0iW24StACr6OLlxveCKA_1G4ypqF4";

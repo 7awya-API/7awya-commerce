@@ -59,13 +59,17 @@ function normalizeRule(rule) {
 }
 
 function matchesDesired(rule) {
+  const fromValue = rule?.action_parameters?.from_value;
   return (
     rule?.ref === desiredRule.ref &&
     rule.description === desiredRule.description &&
     rule.action === desiredRule.action &&
     rule.expression === desiredRule.expression &&
     rule.enabled === true &&
-    JSON.stringify(rule.action_parameters) === JSON.stringify(desiredRule.action_parameters)
+    fromValue?.status_code === desiredRule.action_parameters.from_value.status_code &&
+    fromValue?.target_url?.expression ===
+      desiredRule.action_parameters.from_value.target_url.expression &&
+    fromValue?.preserve_query_string === true
   );
 }
 
@@ -92,19 +96,24 @@ if (!entrypoint && apply) {
   });
 }
 
-const existing = (entrypoint?.rules || []).find(
+const existingIndex = (entrypoint?.rules || []).findIndex(
   (rule) => rule.ref === desiredRule.ref || rule.description === desiredRule.description,
 );
+const existing = existingIndex >= 0 ? entrypoint.rules[existingIndex] : null;
 const normalizedExisting = existing ? normalizeRule(existing) : null;
-const change = matchesDesired(normalizedExisting)
-  ? null
-  : existing
-    ? { type: 'update', id: existing.id }
-    : { type: 'create', id: null };
+const change =
+  matchesDesired(normalizedExisting) && existingIndex === 0
+    ? null
+    : existing
+      ? { type: 'update', id: existing.id }
+      : { type: 'create', id: null };
 
 if (apply && change) {
   if (!entrypoint) throw new Error('GARHY_CLOUDFLARE_REDIRECT_ENTRYPOINT_CREATE_FAILED');
-  const body = { ...desiredRule, enabled: true };
+  // The canonical-host rule must run before any historic redirect that could
+  // otherwise terminate the phase with a 301. Reordering is narrow and does
+  // not replace or delete any existing rule.
+  const body = { ...desiredRule, enabled: true, position: { before: '' } };
   if (change.type === 'create') {
     await cloudflare(`/zones/${zone.id}/rulesets/${entrypoint.id}/rules`, {
       method: 'POST',
@@ -119,8 +128,9 @@ if (apply && change) {
   entrypoint = await cloudflare(`/zones/${zone.id}/rulesets/phases/${PHASE}/entrypoint`);
 }
 
-const liveRule = (entrypoint?.rules || []).map(normalizeRule).find((rule) => rule.ref === desiredRule.ref);
-const verified = matchesDesired(liveRule);
+const liveRules = (entrypoint?.rules || []).map(normalizeRule);
+const liveRule = liveRules.find((rule) => rule.ref === desiredRule.ref);
+const verified = matchesDesired(liveRule) && liveRules[0]?.ref === desiredRule.ref;
 if (apply && !verified) throw new Error('GARHY_CLOUDFLARE_REDIRECT_VERIFY_FAILED');
 
 const evidence = {

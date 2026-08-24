@@ -119,8 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           as: "image",
           type: "image/webp",
           media: "(max-width: 767px)",
-          imageSrcSet:
-            "/assets/gt-mobile-header.webp 512w, /assets/gt-mobile-header-hd.webp 1774w",
+          imageSrcSet: "/assets/gt-mobile-header.webp 512w, /assets/gt-mobile-header-hd.webp 1774w",
           imageSizes: "100vw",
         },
         { rel: "stylesheet", href: appCss },

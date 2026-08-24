@@ -251,14 +251,17 @@ if (wafEntrypoint?.__garhyForbidden === true) {
   };
 }
 
-const redirectProbe = await runtimeProbe('/__garhy-canonical-redirect-probe?source=release-audit', {
-  headers: {
-    'user-agent':
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36',
+const redirectProbe = await runtimeProbe(
+  '/__garhy-canonical-redirect-probe?source=release-audit',
+  {
+    headers: {
+      'user-agent':
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36',
+    },
   },
-}, `www.${zoneName}`);
-const expectedRedirectLocation =
-  `https://${zoneName}/__garhy-canonical-redirect-probe?source=release-audit`;
+  `www.${zoneName}`,
+);
+const expectedRedirectLocation = `https://${zoneName}/__garhy-canonical-redirect-probe?source=release-audit`;
 if (redirectProbe.status !== 308 || redirectProbe.location !== expectedRedirectLocation) {
   fail(
     `www-canonical-redirect=${redirectProbe.status}:` +

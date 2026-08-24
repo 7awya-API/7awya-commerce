@@ -65,5 +65,6 @@ test("auth modal traps visible keyboard focus and follows browser history", asyn
   assert.match(authRoute, /event\.key !== "Tab"/);
   assert.match(authRoute, /window\.history\.pushState/);
   assert.match(authRoute, /window\.addEventListener\("popstate"/);
-  assert.match(authRoute, /mobileAuthTriggerRef\.current\?\.focus\(\)/);
+  assert.match(authRoute, /const mobileAuthTrigger = mobileAuthTriggerRef\.current/);
+  assert.match(authRoute, /mobileAuthTrigger\?\.focus\(\)/);
 });
