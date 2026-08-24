@@ -143,13 +143,11 @@ test('visual QA captures auth and OTP surfaces in Arabic and English', async ({ 
     await page.evaluate(() => {
       window.sessionStorage.setItem(
         'gt.auth.email-otp.pending.v1',
-        JSON.stringify({ email: 'visual.qa@garhy.ai', resendAt: Date.now() + 60_000 }),
+        JSON.stringify({ email: 'visual.qa@example.com', resendAt: Date.now() + 60_000 }),
       );
     });
     await usePresentation(page, 'day', locale);
-    await page
-      .getByRole('button', { name: /تسجيل الدخول.*إنشاء حساب|Login.*Sign up/ })
-      .click();
+    await page.getByRole('button', { name: /تسجيل الدخول.*إنشاء حساب|Login.*Sign up/ }).click();
     await expect(page.locator('[data-email-otp-form]:visible')).toHaveAttribute(
       'data-otp-step',
       'code',

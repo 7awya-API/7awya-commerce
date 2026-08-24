@@ -25,9 +25,9 @@ test('email OTP UI supports mobile autofill, sanitized errors and no query-strin
   await page.goto('/auth');
   await page.getByRole('button', { name: /تسجيل الدخول.*إنشاء حساب|Login.*Sign up/ }).click();
 
-  const renderedIds = await page.locator('[id]').evaluateAll((elements) =>
-    elements.map((element) => element.id).filter(Boolean),
-  );
+  const renderedIds = await page
+    .locator('[id]')
+    .evaluateAll((elements) => elements.map((element) => element.id).filter(Boolean));
   expect(new Set(renderedIds).size).toBe(renderedIds.length);
 
   const form = page.locator('[data-email-otp-form]:visible');
