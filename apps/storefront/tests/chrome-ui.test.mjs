@@ -127,10 +127,9 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(bottomNav, /data-whatsapp-nav-trigger/);
   assert.match(bottomNav, /const OMAN_WHATSAPP = "96876642688"/);
   assert.match(bottomNav, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
-  assert.match(
-    bottomNav,
-    /document\.querySelector<HTMLButtonElement>\("\[data-gt-bot-float\] > button"\)/,
-  );
+  assert.match(bottomNav, /openHanaPanel/);
+  assert.match(bottomNav, /aria-controls="gt-bot-storefront-dialog"/);
+  assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
 
@@ -253,22 +252,24 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
 
-test("Hana owns the centered mobile navigation and canonical GT BOT support entry points", async () => {
-  const [gtBot, rootRoute, footer, logo, brandCss, bottomNav] = await Promise.all([
+test("Hana owns intentional responsive navigation entry points without a floating duplicate", async () => {
+  const [gtBot, hanaEvents, rootRoute, footer, logo, brandCss, bottomNav, header] = await Promise.all([
     source("components/common/gt-bot-float.tsx"),
+    source("lib/hana-panel.ts"),
     source("routes/__root.tsx"),
     source("components/layout/site-footer.tsx"),
     source("components/common/logo.tsx"),
     readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
     source("components/layout/mobile-bottom-nav.tsx"),
+    source("components/layout/site-header.tsx"),
   ]);
 
-  assert.match(gtBot, /data-gt-bot-float/);
-  assert.match(gtBot, /data-gt-bot-dragging/);
-  assert.match(gtBot, /const POSITION_STORAGE_KEY = "gt\.hana\.position\.v1"/);
-  assert.match(gtBot, /const HOLD_TO_DRAG_MS = 380/);
-  assert.match(gtBot, /setPointerCapture/);
-  assert.match(gtBot, /clampPoint/);
+  assert.match(gtBot, /data-gt-bot-panel/);
+  assert.match(hanaEvents, /export const HANA_OPEN_EVENT = "gt:hana-open"/);
+  assert.match(hanaEvents, /window\.dispatchEvent\(new Event\(HANA_OPEN_EVENT\)\)/);
+  assert.match(gtBot, /window\.addEventListener\(HANA_OPEN_EVENT/);
+  assert.doesNotMatch(gtBot, /data-gt-bot-float|data-gt-bot-dragging/);
+  assert.doesNotMatch(gtBot, /setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
   assert.match(gtBot, /const OMAN_WHATSAPP = "96876642688"/);
   assert.match(gtBot, /data-gt-bot-whatsapp/);
   assert.match(gtBot, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
@@ -280,13 +281,15 @@ test("Hana owns the centered mobile navigation and canonical GT BOT support entr
   assert.match(bottomNav, /key: "hana"/);
   assert.match(bottomNav, /key: "whatsapp"/);
   assert.match(bottomNav, /data-whatsapp-nav-icon/);
+  assert.match(bottomNav, /openHanaPanel/);
+  assert.match(header, /data-hana-desktop-trigger/);
+  assert.match(header, /openHanaPanel/);
 
   assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
-  assert.match(brandCss, /@media \(max-width: 767px\)/);
-  assert.match(brandCss, /\[data-gt-bot-float\] > button \{\s*display: none !important;/);
+  assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 
-  assert.match(rootRoute, /<GTBotFloat \/>/);
+  assert.match(rootRoute, /<GTBotPanel \/>/);
   assert.doesNotMatch(rootRoute, /WhatsAppFloat/);
   assert.equal(
     existsSync(path.join(srcRoot, "components/common/whatsapp-float.tsx")),

@@ -1,4 +1,5 @@
 import process from "node:process";
+import { GT_SUPABASE_URL } from "@/integrations/supabase/public-config";
 
 // Server-side response hardening. Applied from the request middleware
 // (src/start.ts) and the Nitro fetch boundary (src/server.ts) so every
@@ -18,8 +19,7 @@ function isVercelPreview(): boolean {
 }
 
 function supabaseOrigin(): string {
-  const url = process.env.SUPABASE_URL;
-  if (!url) return "";
+  const url = process.env.SUPABASE_URL || GT_SUPABASE_URL;
   try {
     return new URL(url).origin;
   } catch {

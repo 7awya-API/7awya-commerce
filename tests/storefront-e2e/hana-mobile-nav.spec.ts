@@ -20,7 +20,7 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   const hana = page.locator('[data-hana-nav-trigger]');
   await expect(hana).toBeVisible();
   await expect(hana).toHaveAttribute('aria-haspopup', 'dialog');
-  await expect(hana).not.toHaveAttribute('aria-controls', /.+/);
+  await expect(hana).toHaveAttribute('aria-controls', 'gt-bot-storefront-dialog');
 
   const portraitShell = hana.locator('[data-hana-nav-portrait]');
   const portraitImage = portraitShell.locator('img');
@@ -64,12 +64,13 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   expect(labelBox.y).toBeGreaterThanOrEqual(portraitBox.y + portraitBox.height + 4);
   expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(navBox.y + navBox.height - 4);
 
-  const legacyFloatingTrigger = page.locator('[data-gt-bot-float] > button');
-  await expect(legacyFloatingTrigger).toBeHidden();
+  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+  await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
 
   await hana.click();
   const dialog = page.getByRole('dialog', { name: 'GT BOT' });
   await expect(dialog).toBeVisible();
+  await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(1);
 
   const dialogBox = await dialog.boundingBox();
   expect(dialogBox).not.toBeNull();

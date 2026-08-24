@@ -68,3 +68,12 @@ export const authGuardRateLimit = createRateLimit({
   limit: 120,
   windowMs: 60_000,
 });
+
+// This is defense in depth in front of Supabase Auth's provider-side limits.
+// The UI also applies a resend cooldown, but neither client state nor a single
+// server instance is treated as the authoritative abuse-control boundary.
+export const authOtpRequestRateLimit = createRateLimit({
+  name: "auth-email-otp",
+  limit: 5,
+  windowMs: 10 * 60_000,
+});

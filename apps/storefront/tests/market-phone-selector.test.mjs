@@ -110,5 +110,6 @@ test("auth phone selector matches the same 24 canonical commerce markets", async
   assert.match(auth, /phone_dial_code: country\.dialCode/);
 
   const phoneFieldUsages = (auth.match(/<PhoneNumberField/g) || []).length;
-  assert.equal(phoneFieldUsages, 2, "phone selector must be shared by phone sign-in and registration");
+  assert.equal(phoneFieldUsages, 1, "phone selector must remain available for explicit registration");
+  assert.doesNotMatch(auth, /function PhoneSignIn|type: "sms"/);
 });

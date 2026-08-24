@@ -6,6 +6,8 @@ const token = process.env.CLOUDFLARE_API_TOKEN;
 const zoneName = process.env.GARHY_CLOUDFLARE_ZONE || 'garhy.ai';
 const evidencePath = process.argv[2] || '/tmp/garhy-cloudflare-evidence.json';
 const wafPhase = 'http_request_firewall_custom';
+const redirectPhase = 'http_request_dynamic_redirect';
+const requiredRedirectRef = 'garhy_www_to_apex_308_v1';
 const requiredWafRefs = [
   'garhy_block_sensitive_source_probes_v1',
   'garhy_block_unused_xmlrpc_v1',
@@ -37,12 +39,12 @@ function fail(message) {
   throw new Error(`GARHY_CLOUDFLARE_AUDIT_FAIL:${message}`);
 }
 
-async function runtimeProbe(path, options = {}) {
+async function runtimeProbe(path, options = {}, hostname = zoneName) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20_000);
 
   try {
-    const response = await fetch(`https://${zoneName}${path}`, {
+    const response = await fetch(`https://${hostname}${path}`, {
       redirect: 'manual',
       signal: controller.signal,
       ...options,
@@ -147,10 +149,14 @@ if (zone.name !== zoneName || zone.status !== 'active') {
   fail(`zone-state=${zone.name}:${zone.status}`);
 }
 
-const [records, settings, wafEntrypoint] = await Promise.all([
+const [records, settings, wafEntrypoint, redirectEntrypoint] = await Promise.all([
   api(`/zones/${zone.id}/dns_records?per_page=500`),
   api(`/zones/${zone.id}/settings`),
   api(`/zones/${zone.id}/rulesets/phases/${wafPhase}/entrypoint`, {
+    allow404: true,
+    allow403: true,
+  }),
+  api(`/zones/${zone.id}/rulesets/phases/${redirectPhase}/entrypoint`, {
     allow404: true,
     allow403: true,
   }),
@@ -245,6 +251,54 @@ if (wafEntrypoint?.__garhyForbidden === true) {
   };
 }
 
+const redirectProbe = await runtimeProbe('/__garhy-canonical-redirect-probe?source=release-audit', {
+  headers: {
+    'user-agent':
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36',
+  },
+}, `www.${zoneName}`);
+const expectedRedirectLocation =
+  `https://${zoneName}/__garhy-canonical-redirect-probe?source=release-audit`;
+if (redirectProbe.status !== 308 || redirectProbe.location !== expectedRedirectLocation) {
+  fail(
+    `www-canonical-redirect=${redirectProbe.status}:` +
+      `${redirectProbe.location || 'missing-location'}`,
+  );
+}
+
+let redirectEvidence;
+if (redirectEntrypoint?.__garhyForbidden === true) {
+  redirectEvidence = {
+    verificationMode: 'runtime-probe',
+    apiRulesetReadable: false,
+    phase: redirectPhase,
+    requiredRef: requiredRedirectRef,
+    probe: redirectProbe,
+  };
+} else {
+  if (!redirectEntrypoint) fail('missing-canonical-redirect-entrypoint');
+  const rule = (redirectEntrypoint.rules || []).find(
+    (candidate) => candidate.ref === requiredRedirectRef,
+  );
+  if (!rule || rule.enabled === false) fail(`missing-redirect-rule=${requiredRedirectRef}`);
+  if (rule.action !== 'redirect') fail('canonical-redirect-action');
+  if (rule.action_parameters?.from_value?.status_code !== 308) {
+    fail('canonical-redirect-status');
+  }
+  if (rule.action_parameters?.from_value?.preserve_query_string !== true) {
+    fail('canonical-redirect-query-policy');
+  }
+  redirectEvidence = {
+    verificationMode: 'ruleset-api-and-runtime',
+    apiRulesetReadable: true,
+    phase: redirectPhase,
+    rulesetId: redirectEntrypoint.id,
+    requiredRef: requiredRedirectRef,
+    rule,
+    probe: redirectProbe,
+  };
+}
+
 const evidence = {
   schemaVersion: 3,
   checkedAt: new Date().toISOString(),
@@ -283,6 +337,7 @@ const evidence = {
     hsts,
   },
   waf: wafEvidence,
+  canonicalRedirect: redirectEvidence,
   mail: {
     mx: mx.map(({ name, content, priority }) => ({
       name,
@@ -306,6 +361,6 @@ await writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
 console.log(
   `GARHY_CLOUDFLARE_AUDIT=PASS zone=${zoneName} ` +
     `dns=${records.length} waf=${requiredWafRefs.length} ` +
-    `wafMode=${wafEvidence.verificationMode} ` +
+    `wafMode=${wafEvidence.verificationMode} redirect=308 ` +
     `mx=${mx.length} dkim=${dkim.length}`,
 );

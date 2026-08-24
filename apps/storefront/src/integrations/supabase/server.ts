@@ -9,6 +9,7 @@
  * Cookie writes (Set-Cookie) are returned as headers you can append to the response.
  */
 import { createServerClient } from "@supabase/ssr";
+import { GT_SUPABASE_PUBLISHABLE_KEY, GT_SUPABASE_URL } from "./public-config";
 import type { Database } from "./types";
 
 /** Parse a Cookie header string into the array shape @supabase/ssr expects. */
@@ -40,8 +41,8 @@ export type SerializedCookie = {
  * @returns An object with `supabase` client and `cookiesToSet` array for response headers.
  */
 export function createSupabaseServerClient(request: Request) {
-  const url = process.env.SUPABASE_URL || "";
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY || "";
+  const url = process.env.SUPABASE_URL || GT_SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || GT_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
     throw new Error(`Missing Supabase env vars: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY`);

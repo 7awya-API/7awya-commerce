@@ -74,4 +74,8 @@ webhook-signature: v1,...
 
 This route intentionally does **not** accept the WordPress/WooCommerce Bearer token. It is authenticated using the Standard Webhooks signature created by Supabase Auth and verified against `SUPABASE_HOOK_SECRETS` using the raw request body.
 
+The reviewed `magiclink` action renders the numeric six-digit token through the
+`otp` template. The storefront verifies that token with Supabase Auth using the
+email OTP type; the worker never logs or stores the code.
+
 Unsupported auth-email actions fail closed until a reviewed GARHY TECH template and flow exist.

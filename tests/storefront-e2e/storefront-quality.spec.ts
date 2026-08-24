@@ -210,10 +210,9 @@ test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsAp
   await expectNoHorizontalPageOverflow(page);
   expect(runtimeIssues).toEqual([]);
 
-  const bot = page.locator('[data-gt-bot-float]');
-  await expect(bot).toBeVisible();
+  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /فتح GT BOT|Open GT BOT/ }).click();
+  await page.locator('[data-hana-nav-trigger]').click();
   await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeVisible();
   const quickContact = page.locator('[data-gt-bot-whatsapp]');
   await expect(quickContact).toBeVisible();
@@ -241,7 +240,8 @@ test('explicit English desktop storefront becomes LTR and keeps the continuous m
   await expectMarqueeNeverBlank(page);
   await expectMarketplaceDesktop(page);
   await expectNoHorizontalPageOverflow(page);
-  await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+  await expect(page.locator('[data-hana-desktop-trigger]')).toBeVisible();
   expect(runtimeIssues).toEqual([]);
 });
 
@@ -538,12 +538,13 @@ for (const width of requiredWidths) {
 
     await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
     await expectNoHorizontalPageOverflow(page);
-    await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+    await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
 
     if (width < 768) {
       await expectMobileChrome(page);
     } else {
       await expectDesktopMarquee(page);
+      await expect(page.locator('[data-hana-desktop-trigger]')).toBeVisible();
     }
 
     expect(runtimeIssues).toEqual([]);

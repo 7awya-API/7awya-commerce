@@ -66,6 +66,13 @@ Browser-safe authentication configuration:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
+The canonical GT Marketplace project also has a checked-in browser-public
+fallback in `src/integrations/supabase/public-config.ts`. This contains only a
+Supabase project URL and modern `sb_publishable_` key—never a service-role or
+secret key—so `/auth` remains functional when a build system does not expose
+`VITE_` values. Environment variables still take precedence for isolated
+Previews.
+
 The `SUPABASE_SERVICE_ROLE_KEY` must be stored only in deployment secrets/environment configuration. It must never use a `VITE_` prefix.
 
 ## Validation

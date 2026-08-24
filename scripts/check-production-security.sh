@@ -14,6 +14,7 @@ required=(
   wp-content/mu-plugins/gt-marketplace-security.php
   deploy/cloudflare-security-baseline.md
   scripts/cloudflare-security-hardening.mjs
+  scripts/cloudflare-canonical-redirect.mjs
   scripts/cloudflare-release-audit.mjs
   deploy/wordpress-production-hardening.md
   deploy/production/Dockerfile
@@ -99,6 +100,10 @@ grep -Fq 'order.status_changed' wp-content/plugins/gt-marketplace-core/src/Integ
 grep -Fq 'gt_supabase_idempotency_conflict' tests/unit/Integrations/Supabase/WebhookClientTest.php
 grep -Fq 'IdempotencyConflictIsNotRetried' tests/unit/Integrations/WooCommerce/SupabaseOrderEventExporterTest.php
 grep -Fq 'garhy_block_sensitive_source_probes_v1' scripts/cloudflare-security-hardening.mjs
+grep -Fq 'garhy_www_to_apex_308_v1' scripts/cloudflare-canonical-redirect.mjs
+grep -Fq "const PHASE = 'http_request_dynamic_redirect'" scripts/cloudflare-canonical-redirect.mjs
+grep -Fq 'status_code: 308' scripts/cloudflare-canonical-redirect.mjs
+grep -Fq 'preserve_query_string: true' scripts/cloudflare-canonical-redirect.mjs
 grep -Fq 'lower(http.request.uri.path.extension) in {"php" "php3" "php4" "php5" "php7" "php8" "phtml" "phar"}' scripts/cloudflare-security-hardening.mjs
 grep -Fq 'lower(http.request.uri.path) ne "/wp-admin/admin-ajax.php"' scripts/cloudflare-security-hardening.mjs
 grep -Fq 'lower(http.request.uri.path) ne "/wp-admin/admin-post.php"' scripts/cloudflare-security-hardening.mjs

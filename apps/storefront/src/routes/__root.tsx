@@ -12,7 +12,7 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
-import { GTBotFloat } from "@/components/common/gt-bot-float";
+import { GTBotPanel } from "@/components/common/gt-bot-float";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
@@ -115,10 +115,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       links: [
         {
           rel: "preload",
-          href: "/assets/gt-mobile-header.webp",
+          href: "/assets/gt-mobile-header-hd.webp",
           as: "image",
           type: "image/webp",
           media: "(max-width: 767px)",
+          imageSrcSet:
+            "/assets/gt-mobile-header.webp 512w, /assets/gt-mobile-header-hd.webp 1774w",
+          imageSizes: "100vw",
         },
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
@@ -297,7 +300,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppProviders>
         <Outlet />
-        <GTBotFloat />
+        <GTBotPanel />
         <MobileBottomNav />
       </AppProviders>
     </QueryClientProvider>

@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { GT_SUPABASE_PUBLISHABLE_KEY, GT_SUPABASE_URL } from "./public-config";
 import type { Database } from "./types";
 
 /**
@@ -34,8 +35,11 @@ function serverEnv(name: "SUPABASE_URL" | "SUPABASE_PUBLISHABLE_KEY"): string {
 
 function getSupabasePublicConfig() {
   return {
-    url: import.meta.env.VITE_SUPABASE_URL || serverEnv("SUPABASE_URL"),
-    key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || serverEnv("SUPABASE_PUBLISHABLE_KEY"),
+    url: import.meta.env.VITE_SUPABASE_URL || serverEnv("SUPABASE_URL") || GT_SUPABASE_URL,
+    key:
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      serverEnv("SUPABASE_PUBLISHABLE_KEY") ||
+      GT_SUPABASE_PUBLISHABLE_KEY,
   };
 }
 

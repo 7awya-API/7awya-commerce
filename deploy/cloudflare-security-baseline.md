@@ -9,6 +9,11 @@ This document is the required cutover baseline for `garhy.ai`. Apply it only aft
 3. Lower the existing DNS TTL before the planned cutover.
 4. Add the apex and `www` records in Cloudflare as proxied records only after the origin health checks pass.
 5. Verify homepage, catalogue, cart, checkout, account, webhooks, cron, email, and admin access.
+
+The canonical host redirect is managed separately from DNS and WAF rules by
+`scripts/cloudflare-canonical-redirect.mjs`. It owns one idempotent dynamic
+redirect rule: `www.garhy.ai` returns HTTP 308 to the same path and query on
+`https://garhy.ai`. The script never mutates DNS or mail records.
 6. Keep the previous origin available for rollback until logs, orders, and payments are verified.
 7. Remove the obsolete Vercel association only after the WordPress origin is serving production successfully.
 

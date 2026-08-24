@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
+import { openHanaPanel } from "@/lib/hana-panel";
 
 export function SiteHeader() {
   const { t, locale } = useLanguage();
@@ -38,12 +39,16 @@ export function SiteHeader() {
     <>
       <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
         <img
-          src="/assets/gt-mobile-header.webp"
+          src="/assets/gt-mobile-header-hd.webp"
+          srcSet="/assets/gt-mobile-header.webp 512w, /assets/gt-mobile-header-hd.webp 1774w"
+          sizes="100vw"
           alt=""
-          width="512"
-          height="256"
+          width="1774"
+          height="887"
           loading="eager"
           fetchPriority="high"
+          decoding="async"
+          draggable={false}
           data-mobile-masthead-image
         />
       </div>
@@ -187,6 +192,17 @@ export function SiteHeader() {
             <span className="ms-auto hidden text-xs text-muted-foreground lg:inline-flex">
               {ui.general.oneStorefront}
             </span>
+            <button
+              type="button"
+              onClick={openHanaPanel}
+              aria-haspopup="dialog"
+              aria-controls="gt-bot-storefront-dialog"
+              data-hana-desktop-trigger
+              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 px-3 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+              Hana AI
+            </button>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
         </div>

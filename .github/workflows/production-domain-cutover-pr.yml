@@ -173,6 +173,9 @@ jobs:
           node scripts/cloudflare-security-hardening.mjs \
             --apply \
             --evidence=/tmp/garhy-cloudflare-waf-apply.json
+          node scripts/cloudflare-canonical-redirect.mjs \
+            --apply \
+            --evidence=/tmp/garhy-cloudflare-redirect-apply.json
           node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-precutover.json
 
       - name: Promote exact Preview and verify immutable production provenance
@@ -353,6 +356,7 @@ jobs:
             /tmp/garhy-source-commit.json
             /tmp/garhy-release-manifest.json
             /tmp/garhy-cloudflare-waf-apply.json
+            /tmp/garhy-cloudflare-redirect-apply.json
             /tmp/garhy-cloudflare-precutover.json
             /tmp/garhy-cloudflare-postcutover.json
             /tmp/vercel-target-deployment.json

@@ -64,7 +64,7 @@ test('maps Supabase signup to the reviewed verification template', () => {
   assert.equal(target.searchParams.get('redirect_to'), 'https://garhy.ai/account');
 });
 
-test('maps recovery and reauthentication and rejects unsupported auth actions', () => {
+test('maps recovery, email sign-in OTP and reauthentication and rejects unsupported auth actions', () => {
   const recovery = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com' },
     email_data: {
@@ -74,6 +74,13 @@ test('maps recovery and reauthentication and rejects unsupported auth actions', 
     },
   });
   assert.equal(recovery?.template, 'password_reset');
+
+  const signInOtp = mapSupabaseAuthEmail(authEnv, {
+    user: { email: 'user@example.com', user_metadata: { full_name: 'Ahmed' } },
+    email_data: { email_action_type: 'magiclink', token: '654321' },
+  });
+  assert.equal(signInOtp?.template, 'otp');
+  assert.equal(signInOtp?.data.code, '654321');
 
   const otp = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com' },
@@ -87,6 +94,12 @@ test('maps recovery and reauthentication and rejects unsupported auth actions', 
     email_data: { email_action_type: 'reauthentication', token: '12345x' },
   });
   assert.equal(malformedOtp, null);
+
+  const malformedSignInOtp = mapSupabaseAuthEmail(authEnv, {
+    user: { email: 'user@example.com' },
+    email_data: { email_action_type: 'magiclink', token: '65432x' },
+  });
+  assert.equal(malformedSignInOtp, null);
 
   const unsupported = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com' },

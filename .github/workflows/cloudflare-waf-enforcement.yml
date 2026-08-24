@@ -14,7 +14,9 @@ concurrency:
 
 jobs:
   enforce-waf:
-    if: contains(github.event.head_commit.message, '[production-cutover]')
+    if: >-
+      contains(github.event.head_commit.message, '[production-cutover]') ||
+      contains(github.event.head_commit.message, '[edge-hardening]')
     runs-on: ubuntu-latest
     environment: Preview
     timeout-minutes: 15
@@ -47,6 +49,14 @@ jobs:
           node scripts/cloudflare-security-hardening.mjs \
             --apply \
             --evidence=/tmp/garhy-cloudflare-waf-apply.json
+
+      - name: Enforce canonical www 308 redirect
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/cloudflare-canonical-redirect.mjs \
+            --apply \
+            --evidence=/tmp/garhy-cloudflare-redirect-apply.json
 
       - name: Prove DNS TLS mail and WAF at runtime
         shell: bash

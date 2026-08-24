@@ -47,6 +47,12 @@ jobs:
           exit 1
       - name: Run TypeScript checks
         run: npm run typecheck
+      - name: Validate transactional email worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix apps/email-worker --ignore-scripts --no-audit --no-fund
+          npm --prefix apps/email-worker run check
       - name: Block high-severity runtime dependency findings
         run: npm audit --omit=dev --audit-level=high
       - name: Block critical development-tool findings
