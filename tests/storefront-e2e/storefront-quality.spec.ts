@@ -32,7 +32,7 @@ const CANONICAL_MARKET_CODES = [
   'TW',
 ] as const;
 const MARKETPLACE_CATEGORY_COUNT = 33;
-const OMAN_SUPPORT_WHATSAPP = 'https://wa.me/96876642688';
+const GARHY_SUPPORT_WHATSAPP = 'https://wa.me/201222339088';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -77,7 +77,7 @@ async function expectMobileChrome(page: Page) {
   await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeVisible();
   await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveAttribute(
     'href',
-    OMAN_SUPPORT_WHATSAPP,
+    GARHY_SUPPORT_WHATSAPP,
   );
   await expect(page.locator('[data-garhy-marquee-viewport]')).toBeHidden();
 }
@@ -209,7 +209,7 @@ test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsAp
   await expect(page.getByRole('dialog', { name: /Hana AI/ })).toBeVisible();
   const quickContact = page.locator('[data-gt-bot-whatsapp]');
   await expect(quickContact).toBeVisible();
-  await expect(quickContact).toHaveAttribute('href', /wa\.me\/96876642688/);
+  await expect(quickContact).toHaveAttribute('href', /wa\.me\/201222339088/);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: /Hana AI/ })).toBeHidden();
 });
@@ -247,7 +247,6 @@ test('mobile market selector exposes all 24 canonical GT Marketplace markets', a
   const trigger = page.locator('[data-garhy-market-trigger]:visible');
   await expect(trigger).toHaveCount(1);
   await trigger.click();
-
   const selector = page.locator('[data-garhy-market-selector]');
   await expect(selector).toBeVisible();
   await expect(selector).toHaveAttribute(
