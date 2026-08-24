@@ -71,10 +71,131 @@ const categories = [
   count: products.length,
 }));
 
-const server = createServer((request, response) => {
+const carts = new Map();
+let cartSequence = 0;
+
+function readCartToken(request) {
+  const supplied = String(request.headers['cart-token'] || '').trim();
+  if (supplied && carts.has(supplied)) return supplied;
+  const token = `gt-e2e-cart-${++cartSequence}`;
+  carts.set(token, new Map());
+  return token;
+}
+
+async function readJsonBody(request) {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  if (chunks.length === 0) return {};
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+function cartPayload(token) {
+  const lines = carts.get(token) || new Map();
+  const items = [...lines.entries()].flatMap(([productId, quantity]) => {
+    const product = products.find((candidate) => candidate.id === productId);
+    if (!product) return [];
+    return [
+      {
+        key: `line-${product.id}`,
+        id: product.id,
+        quantity,
+        name: product.name,
+        permalink: `https://woocommerce.test/product/${product.slug}`,
+        images: product.images,
+        prices: {
+          currency_code: product.prices.currency_code,
+          currency_symbol: 'SAR',
+          currency_minor_unit: product.prices.currency_minor_unit,
+          price: product.prices.price,
+          regular_price: product.prices.regular_price,
+        },
+      },
+    ];
+  });
+  const totalItems = items.reduce(
+    (sum, item) => sum + Number(item.prices.price) * item.quantity,
+    0,
+  );
+
+  return {
+    items,
+    needs_shipping: items.length > 0,
+    has_calculated_shipping: false,
+    shipping_rates: [],
+    payment_methods: ['cod'],
+    totals: {
+      currency_code: 'SAR',
+      currency_symbol: 'SAR',
+      currency_minor_unit: 2,
+      total_items: String(totalItems),
+      total_shipping: '0',
+      total_price: String(totalItems),
+    },
+  };
+}
+
+function sendJson(response, status, payload, extraHeaders = {}) {
+  response.writeHead(status, {
+    'access-control-allow-origin': '*',
+    'cache-control': 'no-store',
+    'content-type': 'application/json; charset=utf-8',
+    ...extraHeaders,
+  });
+  response.end(JSON.stringify(payload));
+}
+
+const server = createServer(async (request, response) => {
   const url = new URL(request.url || '/', `http://${host}:${port}`);
   const apiPath = url.pathname.replace(/^\/wp-json\/wc\/store\/v1\/?/, '');
   let payload;
+
+  if (apiPath === 'cart' || apiPath.startsWith('cart/')) {
+    const token = readCartToken(request);
+    const lines = carts.get(token);
+
+    try {
+      if (apiPath === 'cart/add-item' && request.method === 'POST') {
+        const body = await readJsonBody(request);
+        const productId = Number(body.id);
+        const quantity = Math.max(1, Math.floor(Number(body.quantity) || 1));
+        if (!products.some((product) => product.id === productId)) {
+          sendJson(response, 400, { code: 'invalid_product', message: 'Invalid product.' });
+          return;
+        }
+        lines.set(productId, (lines.get(productId) || 0) + quantity);
+      } else if (apiPath === 'cart/update-item' && request.method === 'POST') {
+        const body = await readJsonBody(request);
+        const productId = Number(String(body.key || '').replace(/^line-/, ''));
+        const quantity = Math.max(1, Math.floor(Number(body.quantity) || 1));
+        if (!lines.has(productId)) {
+          sendJson(response, 404, { code: 'missing_line', message: 'Cart line not found.' });
+          return;
+        }
+        lines.set(productId, quantity);
+      } else if (apiPath === 'cart/remove-item' && request.method === 'POST') {
+        const body = await readJsonBody(request);
+        const productId = Number(String(body.key || '').replace(/^line-/, ''));
+        lines.delete(productId);
+      } else if (apiPath === 'cart/items' && request.method === 'DELETE') {
+        lines.clear();
+      } else if (
+        !(
+          (apiPath === 'cart' && request.method === 'GET') ||
+          ((apiPath === 'cart/update-customer' || apiPath === 'cart/select-shipping-rate') &&
+            request.method === 'POST')
+        )
+      ) {
+        sendJson(response, 404, { code: 'not_found' });
+        return;
+      }
+    } catch {
+      sendJson(response, 400, { code: 'invalid_json', message: 'Invalid JSON request.' });
+      return;
+    }
+
+    sendJson(response, 200, cartPayload(token), { 'cart-token': token });
+    return;
+  }
 
   if (apiPath === 'products/categories') {
     payload = categories;
@@ -88,18 +209,13 @@ const server = createServer((request, response) => {
     const slug = decodeURIComponent(apiPath.slice('products/'.length));
     payload = products.find((product) => product.slug === slug) || null;
   } else {
-    response.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
-    response.end(JSON.stringify({ code: 'not_found' }));
+    sendJson(response, 404, { code: 'not_found' });
     return;
   }
 
-  response.writeHead(payload === null ? 404 : 200, {
-    'access-control-allow-origin': '*',
-    'cache-control': 'no-store',
-    'content-type': 'application/json; charset=utf-8',
+  sendJson(response, payload === null ? 404 : 200, payload, {
     'x-wp-total': String(Array.isArray(payload) ? payload.length : payload ? 1 : 0),
   });
-  response.end(JSON.stringify(payload));
 });
 
 server.listen(port, host, () => {

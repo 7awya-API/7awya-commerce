@@ -38,9 +38,9 @@ jobs:
           echo 'Prettier check failed. Printing the exact canonical diff:' >&2
           npm run format
           git --no-pager diff -- \
-            'scripts/**/*.mjs' \
-            'services/**/*.mjs' \
-            'tests/**/*.ts' \
+            scripts \
+            services \
+            tests \
             playwright.config.ts \
             playwright.storefront.config.ts \
             eslint.config.cjs

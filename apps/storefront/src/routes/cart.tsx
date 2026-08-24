@@ -87,6 +87,8 @@ function CartPage() {
                   {lines.map((l) => (
                     <motion.li
                       key={l.id}
+                      data-cart-line
+                      data-cart-line-key={l.id}
                       layout
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -126,7 +128,7 @@ function CartPage() {
                             type="button"
                             onClick={() => remove(l.id)}
                             className="rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            aria-label="Remove"
+                            aria-label={lang === "ar" ? "إزالة المنتج" : "Remove item"}
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -136,13 +138,14 @@ function CartPage() {
                             <button
                               type="button"
                               onClick={() => setQty(l.id, l.qty - 1)}
-                              aria-label="Decrease"
+                              aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
                               className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
                             <motion.span
                               key={l.qty}
+                              data-cart-line-quantity
                               initial={{ scale: 0.7 }}
                               animate={{ scale: 1 }}
                               className="w-8 text-center text-xs font-bold md:text-sm"
@@ -152,7 +155,7 @@ function CartPage() {
                             <button
                               type="button"
                               onClick={() => setQty(l.id, l.qty + 1)}
-                              aria-label="Increase"
+                              aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
                               className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Plus className="h-3.5 w-3.5" />
