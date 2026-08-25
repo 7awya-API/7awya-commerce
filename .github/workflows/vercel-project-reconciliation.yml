@@ -32,37 +32,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           api='https://api.vercel.com/v9/projects'
           auth=(-H "Authorization: Bearer ${VERCEL_TOKEN}" -H 'Content-Type: application/json')
 
           curl --fail --silent --show-error "${auth[@]}" \
             "${api}/${CANONICAL_ID}?teamId=${TEAM_ID}" > /tmp/canonical-before.json
 
-          node <<'NODE'
-          const fs = require('node:fs');
-          const p = JSON.parse(fs.readFileSync('/tmp/canonical-before.json', 'utf8'));
-          if (p.id !== process.env.CANONICAL_ID) throw new Error(`canonical id mismatch: ${p.id}`);
-          if (![process.env.LEGACY_NAME, process.env.CANONICAL_NAME].includes(p.name)) {
-            throw new Error(`unexpected canonical project name: ${p.name}`);
-          }
-          if (p.accountId !== process.env.TEAM_ID) throw new Error(`team mismatch: ${p.accountId}`);
-          NODE
+          node -e "const p=require('/tmp/canonical-before.json'); if(p.id!==process.env.CANONICAL_ID) throw new Error('canonical id mismatch: '+p.id); if(![process.env.LEGACY_NAME,process.env.CANONICAL_NAME].includes(p.name)) throw new Error('unexpected canonical project name: '+p.name); if(p.accountId!==process.env.TEAM_ID) throw new Error('team mismatch: '+p.accountId);"
 
           accidental_code="$(curl --silent --show-error --output /tmp/accidental.json --write-out '%{http_code}' \
             "${auth[@]}" "${api}/${ACCIDENTAL_ID}?teamId=${TEAM_ID}")"
 
           if [ "$accidental_code" = '200' ]; then
-            node <<'NODE'
-            const fs = require('node:fs');
-            const p = JSON.parse(fs.readFileSync('/tmp/accidental.json', 'utf8'));
-            if (p.id !== process.env.ACCIDENTAL_ID) throw new Error(`unexpected duplicate id: ${p.id}`);
-            if (p.name !== process.env.CANONICAL_NAME) throw new Error(`unexpected duplicate name: ${p.name}`);
-            if (p.accountId !== process.env.TEAM_ID) throw new Error(`duplicate team mismatch: ${p.accountId}`);
-            if (p.latestDeployment) throw new Error('refusing to delete duplicate with a deployment');
-            if (Array.isArray(p.domains) && p.domains.length) throw new Error('refusing to delete duplicate with domains');
-            if (p.link) throw new Error('refusing to delete duplicate with a Git link');
-            NODE
+            node -e "const p=require('/tmp/accidental.json'); if(p.id!==process.env.ACCIDENTAL_ID) throw new Error('unexpected duplicate id: '+p.id); if(p.name!==process.env.CANONICAL_NAME) throw new Error('unexpected duplicate name: '+p.name); if(p.accountId!==process.env.TEAM_ID) throw new Error('duplicate team mismatch: '+p.accountId); if(p.latestDeployment) throw new Error('refusing to delete duplicate with a deployment'); if(Array.isArray(p.domains)&&p.domains.length) throw new Error('refusing to delete duplicate with domains'); if(p.link) throw new Error('refusing to delete duplicate with a Git link');"
 
             delete_code="$(curl --silent --show-error --output /tmp/delete.json --write-out '%{http_code}' \
               -X DELETE "${auth[@]}" "${api}/${ACCIDENTAL_ID}?teamId=${TEAM_ID}")"
@@ -94,20 +76,4 @@ jobs:
             exit 1
           }
 
-          node <<'NODE'
-          const fs = require('node:fs');
-          const before = JSON.parse(fs.readFileSync('/tmp/canonical-before.json', 'utf8'));
-          const after = JSON.parse(fs.readFileSync('/tmp/canonical-after.json', 'utf8'));
-          if (after.id !== process.env.CANONICAL_ID) throw new Error(`canonical id changed: ${after.id}`);
-          if (after.name !== process.env.CANONICAL_NAME) throw new Error(`rename failed: ${after.name}`);
-          if (after.accountId !== process.env.TEAM_ID) throw new Error(`team changed: ${after.accountId}`);
-          const beforeDomains = [...(before.domains || [])].sort();
-          const afterDomains = [...(after.domains || [])].sort();
-          if (JSON.stringify(beforeDomains) !== JSON.stringify(afterDomains)) {
-            throw new Error(`domain set changed during rename: before=${beforeDomains} after=${afterDomains}`);
-          }
-          const beforeLink = before.link ? JSON.stringify(before.link) : null;
-          const afterLink = after.link ? JSON.stringify(after.link) : null;
-          if (beforeLink !== afterLink) throw new Error('Git link changed during rename');
-          console.log(`VERCEL_PROJECT_RECONCILIATION=PASS id=${after.id} name=${after.name}`);
-          NODE
+          node -e "const before=require('/tmp/canonical-before.json'); const after=require('/tmp/canonical-after.json'); if(after.id!==process.env.CANONICAL_ID) throw new Error('canonical id changed: '+after.id); if(after.name!==process.env.CANONICAL_NAME) throw new Error('rename failed: '+after.name); if(after.accountId!==process.env.TEAM_ID) throw new Error('team changed: '+after.accountId); const b=[...(before.domains||[])].sort(); const a=[...(after.domains||[])].sort(); if(JSON.stringify(b)!==JSON.stringify(a)) throw new Error('domain set changed during rename'); const bl=before.link?JSON.stringify(before.link):null; const al=after.link?JSON.stringify(after.link):null; if(bl!==al) throw new Error('Git link changed during rename'); console.log('VERCEL_PROJECT_RECONCILIATION=PASS id='+after.id+' name='+after.name);"
