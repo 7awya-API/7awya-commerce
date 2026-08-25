@@ -47,7 +47,10 @@ export function ContactCenter() {
                 </span>
               </span>
             </span>
-            <ArrowUpRight className="h-4 w-4 text-brand transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+            <ArrowUpRight
+              className="h-4 w-4 text-brand transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </a>
 
           <a
@@ -68,7 +71,10 @@ export function ContactCenter() {
                 </span>
               </span>
             </span>
-            <ArrowUpRight className="h-4 w-4 text-emerald-700 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+            <ArrowUpRight
+              className="h-4 w-4 text-emerald-700 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </a>
         </div>
 
@@ -102,9 +108,15 @@ export function ContactCenter() {
               <p className="mt-1.5 min-h-10 text-sm leading-6 text-muted-foreground">
                 {ar ? department.description.ar : department.description.en}
               </p>
-              <p className="mt-4 flex items-center justify-between gap-2 text-sm font-semibold text-brand" dir="ltr">
+              <p
+                className="mt-4 flex items-center justify-between gap-2 text-sm font-semibold text-brand"
+                dir="ltr"
+              >
                 <span className="min-w-0 truncate">{department.email}</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </p>
             </a>
           ))}
