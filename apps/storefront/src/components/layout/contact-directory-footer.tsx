@@ -57,7 +57,10 @@ export function ContactDirectoryFooter() {
                 </span>
               </span>
             </span>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-blue-200 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-blue-200 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </a>
 
           <a
@@ -78,7 +81,10 @@ export function ContactDirectoryFooter() {
                 </span>
               </span>
             </span>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-emerald-200 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+            <ArrowUpRight
+              className="h-4 w-4 shrink-0 text-emerald-200 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </a>
         </div>
 
@@ -112,7 +118,10 @@ export function ContactDirectoryFooter() {
                 <span className="min-w-0 truncate text-[10px] font-bold text-blue-200" dir="ltr">
                   {department.email}
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </span>
             </a>
           ))}
