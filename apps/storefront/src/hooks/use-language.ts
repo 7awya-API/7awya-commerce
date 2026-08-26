@@ -14,15 +14,16 @@ function baseLanguage(value?: string | null): StorefrontLanguage {
 function readExplicitLanguagePreference(): StorefrontLanguage | null {
   if (typeof window === "undefined") return null;
 
+  // A bare rw_lang value is an unambiguous direct UI choice. Prefer it over a
+  // previously persisted explicit preference so imports, tests and older builds
+  // can intentionally replace the language before the next page load.
+  const direct = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  if (direct === "ar" || direct === "en") return direct;
+
   const explicit = window.localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY);
   if (explicit === "ar" || explicit === "en") return explicit;
 
-  // Older storefront builds persisted a direct user toggle as the bare "ar"/"en"
-  // value in rw_lang, while market hydration writes region locales such as ar-SA.
-  // Capture only the unambiguous legacy user choice before CommerceProvider can
-  // hydrate the market and rewrite rw_lang.
-  const legacy = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  return legacy === "ar" || legacy === "en" ? legacy : null;
+  return null;
 }
 
 export function useLanguage() {

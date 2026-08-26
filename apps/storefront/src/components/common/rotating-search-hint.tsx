@@ -4,6 +4,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience, MARKET_CATEGORY_KEYS } from "@/lib/commerce/market-experience";
 
 const TYPE_INTERVAL_MS = 72;
+const FIRST_CHARACTER_DELAY_MS = 360;
 const DELETE_INTERVAL_MS = 36;
 const HOLD_INTERVAL_MS = 1250;
 const NEXT_CATEGORY_GAP_MS = 180;
@@ -36,7 +37,8 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
       return undefined;
     }
 
-    let delay = TYPE_INTERVAL_MS;
+    let delay =
+      phase === "typing" && visibleLength === 0 ? FIRST_CHARACTER_DELAY_MS : TYPE_INTERVAL_MS;
     let next: () => void;
 
     if (phase === "typing") {
