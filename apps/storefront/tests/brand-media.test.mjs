@@ -26,16 +26,20 @@ test("GARHY TECH primary WebP is compressed and legacy brand media is absent", a
   await assert.rejects(access(path.join(assetsRoot, "intro")));
 });
 
-test("mobile masthead has a high-DPR source without a duplicate CSS background", async () => {
-  const [asset, header, root, themeContract] = await Promise.all([
+test("mobile masthead has a responsive high-DPR source without a duplicate CSS background", async () => {
+  const [asset, compactAsset, header, homeRoute, themeContract] = await Promise.all([
     readFile(path.join(assetsRoot, "gt-mobile-header-hd.webp")),
+    readFile(path.join(assetsRoot, "gt-mobile-header.webp")),
     readFile(path.resolve("src/components/layout/site-header.tsx"), "utf8"),
-    readFile(path.resolve("src/routes/__root.tsx"), "utf8"),
+    readFile(path.resolve("src/routes/index.tsx"), "utf8"),
     readFile(path.resolve("src/night-surface-contract.css"), "utf8"),
   ]);
 
   assert.equal(asset.subarray(0, 4).toString("ascii"), "RIFF");
   assert.equal(asset.subarray(8, 12).toString("ascii"), "WEBP");
+  assert.equal(compactAsset.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.equal(compactAsset.subarray(8, 12).toString("ascii"), "WEBP");
+  assert.ok(compactAsset.byteLength < asset.byteLength, "compact masthead must be lighter than HD");
   assert.ok(asset.byteLength >= 100_000, "HD masthead must retain visible detail");
   assert.ok(asset.byteLength <= 220_000, `HD masthead is ${asset.byteLength} bytes`);
 
@@ -46,12 +50,16 @@ test("mobile masthead has a high-DPR source without a duplicate CSS background",
   assert.equal(width, 1774);
   assert.equal(height, 887);
 
+  assert.match(header, /gt-mobile-header\.webp 887w/);
   assert.match(header, /gt-mobile-header-hd\.webp 1774w/);
+  assert.match(header, /srcSet=\{MOBILE_MASTHEAD_SRC_SET\}/);
+  assert.match(header, /sizes="100vw"/);
   assert.match(header, /width="1774"/);
   assert.match(header, /height="887"/);
   assert.match(header, /fetchPriority="high"/);
-  assert.match(root, /imageSrcSet/);
-  assert.match(root, /imageSizes: "100vw"/);
+  assert.match(homeRoute, /imageSrcSet: MOBILE_MASTHEAD_SRC_SET/);
+  assert.match(homeRoute, /imageSizes: "100vw"/);
+  assert.match(homeRoute, /media: "\(max-width: 767px\)"/);
   assert.doesNotMatch(themeContract, /url\("\/assets\/gt-mobile-header/);
-  assert.doesNotMatch(root, /gt-mobile-commerce-stage\.jpg/);
+  assert.doesNotMatch(homeRoute, /gt-mobile-commerce-stage\.jpg/);
 });
