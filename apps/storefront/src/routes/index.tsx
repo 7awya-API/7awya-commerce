@@ -9,7 +9,23 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
+const MOBILE_MASTHEAD_SRC_SET =
+  "/assets/gt-mobile-header.webp 887w, /assets/gt-mobile-header-hd.webp 1774w";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    links: [
+      {
+        rel: "preload",
+        href: "/assets/gt-mobile-header.webp",
+        as: "image",
+        type: "image/webp",
+        media: "(max-width: 767px)",
+        imageSrcSet: MOBILE_MASTHEAD_SRC_SET,
+        imageSizes: "100vw",
+      },
+    ],
+  }),
   loader: () => getHomePageData(),
   component: HomePage,
 });
