@@ -40,8 +40,6 @@ export function SiteHeader() {
       <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
         <img
           src="/assets/gt-mobile-header-hd.webp"
-          srcSet="/assets/gt-mobile-header.webp 512w, /assets/gt-mobile-header-hd.webp 1774w"
-          sizes="100vw"
           alt=""
           width="1774"
           height="887"
