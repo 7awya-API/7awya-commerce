@@ -27,6 +27,9 @@ import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
 import { openHanaPanel } from "@/lib/hana-panel";
 
+const MOBILE_MASTHEAD_SRC_SET =
+  "/assets/gt-mobile-header.webp 887w, /assets/gt-mobile-header-hd.webp 1774w";
+
 export function SiteHeader() {
   const { t, locale } = useLanguage();
   const ui = getMarketUi(locale);
@@ -52,7 +55,9 @@ export function SiteHeader() {
     <>
       <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
         <img
-          src="/assets/gt-mobile-header-hd.webp"
+          src="/assets/gt-mobile-header.webp"
+          srcSet={MOBILE_MASTHEAD_SRC_SET}
+          sizes="100vw"
           alt=""
           width="1774"
           height="887"
