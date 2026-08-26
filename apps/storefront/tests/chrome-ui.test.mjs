@@ -84,7 +84,9 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
     source("components/providers.tsx"),
   ]);
 
-  assert.match(header, /<MobileDeliveryHeader onSearch=\{\(\) => setSearchOpen\(true\)\} \/>/);
+  assert.match(header, /<MobileDeliveryHeader onSearch=\{openSearch\} \/>/);
+  assert.match(header, /window\.requestAnimationFrame\(\(\) =>/);
+  assert.match(header, /window\.requestAnimationFrame\(\(\) => setSearchOpen\(true\)\)/);
   assert.match(header, /hidden md:block/);
   assert.match(header, /hidden h-\[76px\].*md:flex/);
   assert.match(header, /<CountrySwitcher compact \/>/);
