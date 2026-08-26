@@ -6,6 +6,7 @@ legacy_tld='tech'
 blocked="${brand}.${legacy_tld}"
 canonical='https://garhy.ai'
 www_canonical='https://www.garhy.ai'
+wordpress_origin='https://wp.garhy.ai'
 legacy_snapshot='projects/invitations/mostafa-amira-2026/legacy-source/**'
 
 approved_emails=(
@@ -45,9 +46,14 @@ for file in "${required[@]}"; do
   }
 done
 
-# Only the canonical www alias is allowed as a garhy.ai subdomain. It exists
-# solely to redirect permanently to the apex. Any other active subdomain URL
-# remains a policy violation.
+# Public identity remains apex-only with the canonical www redirect alias.
+# wp.garhy.ai is the dedicated origin-only WordPress/WooCommerce hostname used
+# behind Cloudflare Tunnel. It is not a customer-facing canonical URL.
+approved_subdomain_urls=(
+  "$www_canonical"
+  "$wordpress_origin"
+)
+
 mapfile -t discovered_subdomain_urls < <(
   git grep -IhoE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
     . \
@@ -58,7 +64,15 @@ mapfile -t discovered_subdomain_urls < <(
 )
 
 for url in "${discovered_subdomain_urls[@]}"; do
-  if [[ "$url" != "$www_canonical" ]]; then
+  approved=false
+  for allowed in "${approved_subdomain_urls[@]}"; do
+    if [[ "$url" == "$allowed" ]]; then
+      approved=true
+      break
+    fi
+  done
+
+  if [[ "$approved" != true ]]; then
     printf 'ERROR: unapproved garhy.ai subdomain found: %s\n' "$url" >&2
     exit 1
   fi
