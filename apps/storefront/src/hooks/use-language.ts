@@ -38,6 +38,30 @@ export function useLanguage() {
   const lang = baseLanguage(locale);
   const dir = isRTL(locale) ? "rtl" : "ltr";
 
+  // Market hydration is allowed to suggest a locale, but it must never replace
+  // an explicit Arabic/English choice. Re-assert that choice if another provider
+  // changes i18n while the visitor preference is active.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const enforceExplicitPreference = (nextLanguage: string) => {
+      const persistedExplicit = window.localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY);
+      const explicit =
+        explicitPreferenceRef.current ??
+        (persistedExplicit === "ar" || persistedExplicit === "en" ? persistedExplicit : null);
+      if (!explicit) return;
+
+      window.localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, explicit);
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, explicit);
+
+      const next = baseLanguage(resolveSupportedLocale(nextLanguage));
+      if (next !== explicit) void i18n.changeLanguage(explicit);
+    };
+
+    i18n.on("languageChanged", enforceExplicitPreference);
+    return () => i18n.off("languageChanged", enforceExplicitPreference);
+  }, [i18n]);
+
   // Market selection and UI language are independent. An explicit visitor choice
   // always wins, even if commerce hydration updates rw_lang to the market locale.
   useEffect(() => {
@@ -45,9 +69,8 @@ export function useLanguage() {
 
     const persistedExplicit = window.localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY);
     const explicit =
-      persistedExplicit === "ar" || persistedExplicit === "en"
-        ? persistedExplicit
-        : explicitPreferenceRef.current;
+      explicitPreferenceRef.current ??
+      (persistedExplicit === "ar" || persistedExplicit === "en" ? persistedExplicit : null);
     const stored = explicit ?? window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
     if (!stored) return;
 

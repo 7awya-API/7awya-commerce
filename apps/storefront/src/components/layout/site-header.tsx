@@ -35,6 +35,19 @@ export function SiteHeader() {
   const cart = useCart();
   const wish = useWishlist();
 
+  // Mounting the animated search dialog is deliberately deferred by one paint.
+  // This keeps the tap/click interaction responsive on throttled mobile CPUs
+  // without changing the search surface or its behavior after it opens.
+  const openSearch = () => {
+    if (typeof window === "undefined") {
+      setSearchOpen(true);
+      return;
+    }
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setSearchOpen(true));
+    });
+  };
+
   return (
     <>
       <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
@@ -61,7 +74,7 @@ export function SiteHeader() {
           <AnnouncementMarquee />
         </div>
 
-        <MobileDeliveryHeader onSearch={() => setSearchOpen(true)} />
+        <MobileDeliveryHeader onSearch={openSearch} />
 
         <div className="mx-auto hidden h-[76px] max-w-7xl items-center gap-3 px-6 md:flex lg:px-8">
           <Logo />
@@ -69,7 +82,7 @@ export function SiteHeader() {
           <div className="mx-auto min-w-0 max-w-2xl flex-1">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={openSearch}
               className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-white px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-all hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
               aria-label={t("nav.search")}
               data-global-smart-search-trigger

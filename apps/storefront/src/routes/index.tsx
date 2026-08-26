@@ -10,6 +10,17 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    links: [
+      {
+        rel: "preload",
+        href: "/assets/gt-mobile-header-hd.webp",
+        as: "image",
+        type: "image/webp",
+        media: "(max-width: 767px)",
+      },
+    ],
+  }),
   loader: () => getHomePageData(),
   component: HomePage,
 });
