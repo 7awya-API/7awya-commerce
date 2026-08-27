@@ -54,8 +54,8 @@ export default defineConfig(({ command, mode }) => {
         // Route the bundled server entry through src/server.ts (SSR error wrapper).
         server: { entry: "server" },
       }),
-      // Nitro emits the standalone Node server (.output/server/index.mjs) on build.
-      ...(command === "build" ? [nitro({ preset: "node-server" })] : []),
+      // Preview-only deployment compatibility: let Nitro auto-detect Vercel.
+      ...(command === "build" ? [nitro()] : []),
       viteReact(),
     ],
     server: {
@@ -64,7 +64,7 @@ export default defineConfig(({ command, mode }) => {
       allowedHosts: true,
       watch: {
         ignored: ["**/node_modules/**", "**/.git/**", "**/.cache/**", "**/.output/**"],
-        awaitWriteFinish: { stabilityThreshold: 1000, pollInterval: 100 },
+        awaitWriteFinish: { stabilityThreshold: 1000, pollInterval: 1000 },
       },
     },
   };
