@@ -2,9 +2,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "./types";
 
 /**
- * Minimal WebSocket shim for Node.js 20 SSR.
- * @supabase/realtime-js throws when globalThis.WebSocket is absent.
- * Auth REST operations (getSession, signIn) are unaffected.
+ * Minimal WebSocket shim for SSR.
  */
 function getWsTransport(): typeof WebSocket | undefined {
   if (typeof globalThis.WebSocket !== "undefined") return undefined;
@@ -29,17 +27,17 @@ function getWsTransport(): typeof WebSocket | undefined {
 }
 
 function createSupabaseClient() {
-  const url = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
+  // Historical visual preview only. The old deployment depended on Supabase
+  // variables that are intentionally not restored. Use an inert placeholder so
+  // public storefront rendering can proceed without reconnecting old auth/data.
+  const url =
+    import.meta.env.VITE_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    "https://historical-preview.invalid";
   const key =
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || "";
-
-  if (!url || !key) {
-    const missing = [
-      ...(!url ? ["SUPABASE_URL"] : []),
-      ...(!key ? ["SUPABASE_PUBLISHABLE_KEY"] : []),
-    ];
-    throw new Error(`Missing Supabase env var(s): ${missing.join(", ")}`);
-  }
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    "historical-preview-placeholder-key";
 
   const wsTransport = getWsTransport();
 
@@ -47,8 +45,8 @@ function createSupabaseClient() {
     ...(wsTransport ? { realtime: { transport: wsTransport } } : {}),
     auth: {
       storage: typeof window !== "undefined" ? localStorage : undefined,
-      persistSession: true,
-      autoRefreshToken: true,
+      persistSession: false,
+      autoRefreshToken: false,
     },
   });
 }
