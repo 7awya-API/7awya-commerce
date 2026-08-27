@@ -20,8 +20,6 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-// h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} â€” try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(
   response: Response,
   requestId: string,
@@ -36,6 +34,7 @@ async function normalizeCatastrophicSsrResponse(
   }
 
   const captured = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
+  console.error("[historical-preview:ssr.catastrophic]", serializeError(captured));
   logError("ssr.catastrophic", { requestId, error: serializeError(captured) });
   const errorResponse = new Response(renderErrorPage(), {
     status: 500,
@@ -52,6 +51,7 @@ export default {
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response, requestId);
     } catch (error) {
+      console.error("[historical-preview:ssr.fetch.unhandled]", serializeError(error));
       logError("ssr.fetch.unhandled", { requestId, error: serializeError(error) });
       const response = new Response(renderErrorPage(), {
         status: 500,
