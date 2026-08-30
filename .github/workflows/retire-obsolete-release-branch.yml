@@ -1,0 +1,42 @@
+name: Retire verified obsolete release branch
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  retire:
+    if: github.event.pull_request.head.ref == 'release/garhy-zero-drift-20260820'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify parent branch state and remove branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node <<'NODE'
+          const token = process.env.GITHUB_TOKEN;
+          const head = process.env.HEAD_SHA;
+          const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' };
+          async function api(path) {
+            const r = await fetch('https://api.github.com' + path, { headers });
+            const data = await r.json();
+            if (!r.ok) throw new Error('GitHub verification request failed');
+            return data;
+          }
+          const commit = await api('/repos/Garhy-tech/gt-marketplace-wordpress/commits/' + head);
+          const parent = commit.parents?.[0]?.sha;
+          if (!parent) throw new Error('Missing parent commit');
+          const comparison = await api('/repos/Garhy-tech/gt-marketplace-wordpress/compare/main...' + parent);
+          if (comparison.ahead_by !== 0) throw new Error('Branch parent contains unique work; stop');
+          console.log(JSON.stringify({ outcome: 'verified', aheadBy: comparison.ahead_by, behindBy: comparison.behind_by }));
+          const deleted = await fetch('https://api.github.com/repos/Garhy-tech/gt-marketplace-wordpress/git/refs/heads/release/garhy-zero-drift-20260820', {
+            method: 'DELETE', headers
+          });
+          if (!deleted.ok) throw new Error('Branch deletion failed');
+          console.log(JSON.stringify({ outcome: 'deleted' }));
+          NODE
