@@ -61,7 +61,10 @@ before(
     // Reuse an already-running server (e.g. SMOKE_BASE_URL or a dev workflow).
     if (await probe(`${BASE_URL}/`)) return;
 
-    serverProc = spawn("npm", ["run", "dev"], {
+    // Bind explicitly to loopback. Vite otherwise enumerates every network
+    // interface for a wildcard host, which is unnecessary for local smoke
+    // tests and can fail inside restricted CI/sandbox runtimes.
+    serverProc = spawn("npm", ["run", "dev", "--", "--host", "127.0.0.1"], {
       stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env },
       detached: true,
