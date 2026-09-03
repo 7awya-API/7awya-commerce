@@ -67,7 +67,7 @@ jobs:
             exit 1
           fi
 
-          package_manager="$(node -p "require('./$STOREFRONT_DIR/package.json').packageManager || ''")"
+          package_manager="$(node -p "require('./$STOREFRONT_DIR/package.json').packageManager || '')"
           test "$package_manager" = 'pnpm@10.28.0' || {
             echo "Unexpected storefront packageManager: $package_manager" >&2
             exit 1
@@ -125,8 +125,7 @@ jobs:
             --yes \
             --project "$VERCEL_PROJECT_ID" \
             --scope "$VERCEL_TEAM_SLUG" \
-            --cwd "$STOREFRONT_DIR" \
-            --token "$VERCEL_TOKEN"
+            --cwd .
 
       - name: Pull Preview configuration
         shell: bash
@@ -139,15 +138,14 @@ jobs:
             --yes \
             --environment=preview \
             --scope "$VERCEL_TEAM_SLUG" \
-            --cwd "$STOREFRONT_DIR" \
-            --token "$VERCEL_TOKEN"
+            --cwd .
 
       - name: Verify live WooCommerce release boundary
         shell: bash
         run: |
           set -euo pipefail
           set -a
-          . "$STOREFRONT_DIR/.vercel/.env.preview.local"
+          . .vercel/.env.preview.local
           set +a
           node scripts/verify-storefront-commerce.mjs
 
@@ -167,8 +165,7 @@ jobs:
               --force \
               --yes \
               --scope "$VERCEL_TEAM_SLUG" \
-              --cwd "$STOREFRONT_DIR" \
-              --token "$VERCEL_TOKEN" | tail -n 1
+              --cwd . | tail -n 1
           }
 
           candidate_url="$(deploy_once)"
