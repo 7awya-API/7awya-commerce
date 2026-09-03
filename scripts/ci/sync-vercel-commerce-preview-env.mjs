@@ -120,8 +120,7 @@ const productionStoreBase = await productionValue('GT_WOOCOMMERCE_STORE_API_BASE
 const productionApiBase = await productionValue('GT_WORDPRESS_API_BASE', 'api');
 
 const canonicalStoreBase =
-  productionStoreBase ||
-  (productionOrigin ? `${productionOrigin}/wp-json/wc/store/v1` : null);
+  productionStoreBase || (productionOrigin ? `${productionOrigin}/wp-json/wc/store/v1` : null);
 const canonicalWordPressApiBase =
   productionApiBase || (productionOrigin ? `${productionOrigin}/wp-json` : null);
 
