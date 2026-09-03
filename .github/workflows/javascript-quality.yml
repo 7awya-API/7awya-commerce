@@ -47,7 +47,8 @@ jobs:
           exit 1
       - name: Run TypeScript checks
         run: npm run typecheck
-      - name: Block high-severity runtime dependency findings
-        run: npm audit --omit=dev --audit-level=high
-      - name: Block critical development-tool findings
-        run: npm audit --include=dev --audit-level=critical
+
+      # Dependency vulnerability audits intentionally live in
+      # security-analysis.yml. The final release gate requires both workflows
+      # on the same source SHA, so duplicating npm audit here adds registry
+      # flakiness without adding a separate security boundary.
