@@ -55,7 +55,8 @@ jobs:
           set -euo pipefail
           npm ci --prefix apps/email-worker --ignore-scripts --no-audit --no-fund
           npm --prefix apps/email-worker run check
-      - name: Block high-severity runtime dependency findings
-        run: npm audit --omit=dev --audit-level=high
-      - name: Block critical development-tool findings
-        run: npm audit --include=dev --audit-level=critical
+
+      # Dependency vulnerability policy is centralized in Security analysis.
+      # Keeping network-bound npm audit calls out of this quality workflow avoids
+      # duplicate registry failures while the release gate still requires both
+      # JavaScript/TypeScript quality and Security analysis to pass on one SHA.
