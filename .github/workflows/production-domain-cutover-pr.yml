@@ -16,15 +16,17 @@ concurrency:
 jobs:
   cutover:
     if: >-
-      github.event.pull_request.number == 59 &&
       github.base_ref == 'main' &&
-      github.head_ref == 'release/garhy-domain-20260823' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      startsWith(github.head_ref, 'release/garhy-') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      contains(github.event.pull_request.body || '', 'PRODUCTION_DOMAIN_CUTOVER_APPROVED=YES')
     runs-on: ubuntu-latest
     environment: Preview
     timeout-minutes: 75
     env:
-      GARHY_PR_NUMBER: '59'
+      GARHY_PR_NUMBER: ${{ github.event.pull_request.number }}
+      GARHY_HEAD_REF: ${{ github.head_ref }}
       GARHY_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
       GARHY_VERCEL_PROJECT_ID: prj_F4A5JOuIRx8b4wpezcnrayTE03jB
       GARHY_VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
@@ -70,18 +72,22 @@ jobs:
           const fs = require('node:fs');
           const pr = JSON.parse(fs.readFileSync('/tmp/garhy-pr.json', 'utf8'));
           const commit = JSON.parse(fs.readFileSync('/tmp/garhy-source-commit.json', 'utf8'));
+          const expectedPr = Number(process.env.GARHY_PR_NUMBER);
           const ok =
-            pr.number === 59 &&
+            Number.isInteger(expectedPr) &&
+            pr.number === expectedPr &&
             pr.state === 'open' &&
             pr.merged === false &&
+            pr.draft === false &&
             pr.base?.ref === 'main' &&
-            pr.head?.ref === 'release/garhy-domain-20260823' &&
+            pr.head?.ref === process.env.GARHY_HEAD_REF &&
+            String(pr.head?.ref || '').startsWith('release/garhy-') &&
             pr.head?.sha === process.env.GARHY_SOURCE_SHA &&
             String(pr.body || '').includes('PRODUCTION_DOMAIN_CUTOVER_APPROVED=YES') &&
             String(commit.commit?.message || '').includes('[production-cutover]');
           if (!ok) throw new Error('PRODUCTION_APPROVAL_NOT_BOUND_TO_HEAD');
           NODE
-          echo "PRODUCTION_APPROVAL=PASS source=${GARHY_SOURCE_SHA}"
+          echo "PRODUCTION_APPROVAL=PASS pr=${GARHY_PR_NUMBER} source=${GARHY_SOURCE_SHA}"
 
       - name: Wait for exact-source Final Release Gate
         id: final_gate
@@ -99,9 +105,10 @@ jobs:
             match="$(node <<'NODE'
           const fs = require('node:fs');
           const payload = JSON.parse(fs.readFileSync('/tmp/package-runs.json', 'utf8'));
+          const expectedPr = Number(process.env.GARHY_PR_NUMBER);
           const run = (payload.workflow_runs || []).find((candidate) =>
             (candidate.pull_requests || []).some((pr) =>
-              pr.number === 59 && pr.head?.sha === process.env.GARHY_SOURCE_SHA,
+              pr.number === expectedPr && pr.head?.sha === process.env.GARHY_SOURCE_SHA,
             ),
           );
           if (!run) process.exit(2);
