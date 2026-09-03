@@ -19,6 +19,8 @@ Physical consolidation commit:
 
 `224856aa069fc7763f5f349addc3522837594007`
 
+The consolidation commit was created during the historical integration phase. Its storefront content is now tracked directly in the canonical repository; there is no permanent `integration/tanstack-storefront` branch dependency.
+
 The consolidated storefront was materialized from the reviewed and sanitized TanStack source. The source snapshot passed dependency installation, TypeScript typecheck, ESLint/Prettier validation, and a production `vite build` before consolidation.
 
 The storefront integration uses WooCommerce for catalog data, cart state, customer/shipping updates, checkout/order creation, payment-method eligibility, and store-currency formatting. Supabase may remain only for explicitly approved secondary responsibilities and must not become a parallel commerce source of truth.
@@ -42,11 +44,11 @@ Do **not** create another Vercel project from the Import Repository screen.
 
 The existing Vercel project `gt-marketplace` is the only customer-facing storefront project that should survive.
 
-Final Vercel Git configuration:
+Canonical Vercel Git configuration:
 
 - Repository: `Garhy-tech/gt-marketplace-wordpress`
-- Preview branch: `integration/tanstack-storefront`
-- Production branch: `main` after integration approval
+- Preview source: pull-request branches validated by the repository Preview workflows; no permanent preview branch is required
+- Production source: `main`, promoted only through the explicit exact-SHA release process
 - Root Directory: `apps/storefront`
 - Framework: TanStack Start
 - Build Command: automatic
@@ -54,4 +56,4 @@ Final Vercel Git configuration:
 
 WordPress, WooCommerce, PHP, Docker, backup tooling, the protected WordPress origin, and the email Worker remain outside the Vercel storefront build root.
 
-See `docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md` for the production invariant and remaining promotion gates.
+See `docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md` for the production invariant and release gates.
