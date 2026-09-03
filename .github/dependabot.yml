@@ -5,11 +5,19 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /apps/storefront
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
   - package-ecosystem: composer
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
