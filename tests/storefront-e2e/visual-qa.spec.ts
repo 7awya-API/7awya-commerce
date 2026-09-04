@@ -169,14 +169,23 @@ test('high-DPR mobile masthead selects the sharp production source', async ({ br
     await page.goto('/');
     const image = page.locator('[data-mobile-masthead-image]');
     await expect(image).toBeVisible();
-    const media = await image.evaluate((element: HTMLImageElement) => ({
-      currentSrc: element.currentSrc,
-      naturalWidth: element.naturalWidth,
-      renderedWidth: element.getBoundingClientRect().width,
-    }));
+    const media = await image.evaluate(async (element: HTMLImageElement) => {
+      const response = await fetch(element.currentSrc, { cache: 'force-cache' });
+      if (!response.ok) throw new Error(`Failed to fetch masthead source: ${response.status}`);
+      const bitmap = await createImageBitmap(await response.blob());
+      const result = {
+        currentSrc: element.currentSrc,
+        sourceWidth: bitmap.width,
+        sourceHeight: bitmap.height,
+        renderedWidth: element.getBoundingClientRect().width,
+      };
+      bitmap.close();
+      return result;
+    });
     expect(media.currentSrc).toContain('/assets/gt-mobile-header-hd.webp');
-    expect(media.naturalWidth).toBeGreaterThanOrEqual(1_700);
-    expect(media.naturalWidth / media.renderedWidth).toBeGreaterThanOrEqual(4);
+    expect(media.sourceWidth).toBeGreaterThanOrEqual(1_700);
+    expect(media.sourceHeight).toBeGreaterThanOrEqual(800);
+    expect(media.sourceWidth / media.renderedWidth).toBeGreaterThanOrEqual(4);
     await page.screenshot({
       path: 'storefront-test-results/visual-mobile-masthead-high-dpr-390.png',
     });
