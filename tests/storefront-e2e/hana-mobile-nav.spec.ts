@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const HANA_AI_URL = 'https://garhy-gpt-oss-cloud.vercel.app/';
-
-test('Hana AI is the centered seventh-navigation focal action and routes to the production assistant', async ({
+test('Hana AI is the centered seventh-navigation focal action and routes to the canonical assistant', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -69,7 +67,8 @@ test('Hana AI is the centered seventh-navigation focal action and routes to the 
   await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
 
-  await page.route('https://garhy-gpt-oss-cloud.vercel.app/**', async (route) => {
+  const hanaUrl = new URL('/hana', page.url()).toString();
+  await page.route('**/hana', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'text/html',
@@ -77,7 +76,7 @@ test('Hana AI is the centered seventh-navigation focal action and routes to the 
     });
   });
 
-  await Promise.all([page.waitForURL(HANA_AI_URL), hana.click()]);
-  await expect(page).toHaveURL(HANA_AI_URL);
+  await Promise.all([page.waitForURL(hanaUrl), hana.click()]);
+  await expect(page).toHaveURL(hanaUrl);
   await expect(page).toHaveTitle('Hana GARHY TECH');
 });
