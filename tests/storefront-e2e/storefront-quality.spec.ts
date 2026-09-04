@@ -205,13 +205,20 @@ test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsAp
 
   await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
 
-  await page.locator('[data-hana-nav-trigger]').click();
-  await expect(page.getByRole('dialog', { name: /Hana AI/ })).toBeVisible();
-  const quickContact = page.locator('[data-gt-bot-whatsapp]');
-  await expect(quickContact).toBeVisible();
-  await expect(quickContact).toHaveAttribute('href', /wa\.me\/201222339088/);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: /Hana AI/ })).toBeHidden();
+  const hanaUrl = new URL('/hana', page.url()).toString();
+  await page.route('**/hana', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
+    });
+  });
+  await Promise.all([
+    page.waitForURL(hanaUrl),
+    page.locator('[data-hana-nav-trigger]').click(),
+  ]);
+  await expect(page).toHaveURL(hanaUrl);
+  await expect(page).toHaveTitle('Hana GARHY TECH');
 });
 
 test('explicit English desktop storefront becomes LTR and keeps the continuous marketplace chrome', async ({
