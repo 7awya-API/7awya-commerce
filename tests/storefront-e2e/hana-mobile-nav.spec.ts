@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana AI is the centered seventh-navigation focal action with canonical WhatsApp support', async ({
+const HANA_AI_URL = 'https://garhy-gpt-oss-cloud.vercel.app/';
+
+test('Hana AI is the centered seventh-navigation focal action and routes to the production assistant', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -67,17 +69,15 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
 
-  await hana.click();
-  const dialog = page.getByRole('dialog', { name: /Hana AI/ });
-  await expect(dialog).toBeVisible();
-  await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(1);
+  await page.route('https://garhy-gpt-oss-cloud.vercel.app/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
+    });
+  });
 
-  const dialogBox = await dialog.boundingBox();
-  expect(dialogBox).not.toBeNull();
-  if (!dialogBox) throw new Error('Hana dialog has no bounding box');
-
-  expect(dialogBox.x).toBeGreaterThanOrEqual(11);
-  expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(379);
-  expect(dialogBox.y).toBeGreaterThanOrEqual(11);
-  expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(navBox.y + 1);
+  await Promise.all([page.waitForURL(HANA_AI_URL), hana.click()]);
+  await expect(page).toHaveURL(HANA_AI_URL);
+  await expect(page).toHaveTitle('Hana GARHY TECH');
 });
