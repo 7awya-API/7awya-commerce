@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana desktop navigation opens one focus-managed panel with no floating duplicate', async ({
-  page,
-}) => {
+const HANA_AI_URL = 'https://garhy-gpt-oss-cloud.vercel.app/';
+
+test('Hana desktop navigation routes to the canonical production assistant', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/');
 
@@ -13,24 +13,17 @@ test('Hana desktop navigation opens one focus-managed panel with no floating dup
   await expect(trigger).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
   await expect(trigger).toHaveAttribute('aria-controls', 'gt-bot-storefront-dialog');
+
+  await page.route('https://garhy-gpt-oss-cloud.vercel.app/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
+    });
+  });
+
   await trigger.focus();
-  await trigger.press('Enter');
-
-  const dialog = page.getByRole('dialog', { name: /Hana AI/ });
-  await expect(dialog).toBeVisible();
-  await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: /إغلاق GT BOT|Close GT BOT/ })).toBeFocused();
-
-  const dialogBox = await dialog.boundingBox();
-  expect(dialogBox).not.toBeNull();
-  if (!dialogBox) throw new Error('GT BOT panel has no bounding box');
-  expect(dialogBox.x).toBeGreaterThanOrEqual(11);
-  expect(dialogBox.y).toBeGreaterThanOrEqual(11);
-  expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(1013);
-  expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(889);
-
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-  await expect(trigger).toBeFocused();
-  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+  await Promise.all([page.waitForURL(HANA_AI_URL), trigger.press('Enter')]);
+  await expect(page).toHaveURL(HANA_AI_URL);
+  await expect(page).toHaveTitle('Hana GARHY TECH');
 });
