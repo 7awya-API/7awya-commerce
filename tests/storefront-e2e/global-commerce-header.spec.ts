@@ -49,7 +49,9 @@ for (const viewport of [
     await expect(toggle.locator('[data-language-active="true"]')).toHaveText('EN');
 
     if (viewport.width >= 768) {
-      await expect(page.getByText('A faster store. Clearer categories. Simpler shopping.')).toBeVisible();
+      await expect(
+        page.getByText('A faster store. Clearer categories. Simpler shopping.'),
+      ).toBeVisible();
     } else {
       await expect(page.getByText('Shop through a faster, clearer marketplace')).toBeVisible();
     }
