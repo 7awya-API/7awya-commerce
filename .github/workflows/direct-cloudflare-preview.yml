@@ -1,17 +1,13 @@
 name: GARHY TECH direct review Preview
 
 on:
-  pull_request:
-    paths:
-      - 'apps/storefront/**'
-      - '.github/workflows/direct-cloudflare-preview.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: garhy-direct-review-preview-${{ github.event.pull_request.number || github.ref }}
+  group: garhy-direct-review-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -173,7 +169,7 @@ jobs:
             echo '✅ Home, /auth, PWA manifest and canonical GARHY/Hana assets returned HTTP 200 through the public edge.'
             echo '✅ Canonical WebP social metadata is present in rendered HTML.'
             echo '✅ VERCEL_ENV=preview keeps noindex/noarchive/no-store response policy active.'
-            echo 'ℹ️ This review tunnel is temporary and automatically closes with the workflow runner.'
+            echo 'ℹ️ This review tunnel is manual, temporary and automatically closes with the workflow runner.'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish direct Preview URL
@@ -183,11 +179,11 @@ jobs:
           path: /tmp/garhy-direct-preview-url.txt
           retention-days: 1
 
-      - name: Keep direct Preview available for review
+      - name: Keep direct Preview available for manual review
         env:
           PREVIEW_URL: ${{ steps.tunnel.outputs.url }}
         shell: bash
         run: |
           echo "GARHY_DIRECT_PREVIEW_URL=$PREVIEW_URL"
-          echo 'Keeping review tunnel alive for up to 90 minutes.'
+          echo 'Keeping on-demand review tunnel alive for up to 90 minutes.'
           sleep 5400
