@@ -213,10 +213,7 @@ test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsAp
       body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
     });
   });
-  await Promise.all([
-    page.waitForURL(hanaUrl),
-    page.locator('[data-hana-nav-trigger]').click(),
-  ]);
+  await Promise.all([page.waitForURL(hanaUrl), page.locator('[data-hana-nav-trigger]').click()]);
   await expect(page).toHaveURL(hanaUrl);
   await expect(page).toHaveTitle('Hana GARHY TECH');
 });
