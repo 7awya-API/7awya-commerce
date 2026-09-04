@@ -229,10 +229,12 @@ async function auditVercelLive(inventory) {
 
   const expectedById = new Map(inventory.vercel.projects.map((project) => [project.id, project]));
   const live = payload.projects || [];
+  const untracked = [];
+
   for (const project of live) {
     const expected = expectedById.get(project.id);
     if (!expected) {
-      fail(`unknown Vercel project ${project.name} (${project.id})`);
+      untracked.push(project);
       continue;
     }
     assert(
@@ -251,7 +253,14 @@ async function auditVercelLive(inventory) {
     }
   }
 
-  notes.push(`Vercel live inventory checked: ${live.length} projects`);
+  if (untracked.length) {
+    notes.push(
+      `Vercel team has ${untracked.length} project(s) outside this scoped platform inventory; they are not treated as storefront drift`,
+    );
+  }
+  notes.push(
+    `Vercel scoped inventory checked: ${expectedById.size} tracked project(s) across ${live.length} team project(s)`,
+  );
   return live;
 }
 
