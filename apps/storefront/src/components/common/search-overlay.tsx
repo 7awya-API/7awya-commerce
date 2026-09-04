@@ -264,7 +264,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[60] bg-foreground/40 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] bg-foreground/55"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -276,7 +276,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             exit={{ y: -8, opacity: 0 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
-            className="mx-auto mt-3 max-h-[92vh] w-[min(100%-1rem,720px)] overflow-hidden rounded-2xl glass-strong sm:mt-10"
+            className="mx-auto mt-3 max-h-[92vh] w-[min(100%-1rem,720px)] overflow-hidden rounded-2xl bg-background shadow-2xl sm:mt-10"
             dir={dir}
           >
             <form
