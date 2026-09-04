@@ -119,6 +119,12 @@ type WooResult<T> = {
   total: number | null;
 };
 
+type CachedWooResult = {
+  freshUntil: number;
+  staleUntil: number;
+  value: WooResult<unknown>;
+};
+
 /* ============================================================
    MAP HELPERS
 ============================================================ */
@@ -214,6 +220,13 @@ function mapWooBrand(brand: WooStoreBrand): CatalogBrand {
    to the browser or embedded in the storefront bundle.
 ============================================================ */
 
+const WOO_READ_CACHE_TTL_MS = 15_000;
+const WOO_STALE_IF_ERROR_MS = 5 * 60_000;
+const WOO_MAX_ATTEMPTS = 3;
+const WOO_RETRY_BASE_MS = 300;
+const WOO_MAX_RETRY_DELAY_MS = 3_000;
+const wooReadCache = new Map<string, CachedWooResult>();
+
 function resolveStoreApiBase(): string {
   const explicit = process.env.GT_WOOCOMMERCE_STORE_API_BASE?.trim();
   const wordpressOrigin = process.env.GT_WORDPRESS_ORIGIN?.trim();
@@ -248,37 +261,125 @@ function resolveStoreApiBase(): string {
   return url.toString().replace(/\/$/, "");
 }
 
+function sleep(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function retryDelayMilliseconds(response: Response, attempt: number): number {
+  const retryAfter = response.headers.get("retry-after")?.trim();
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(seconds * 1_000, WOO_MAX_RETRY_DELAY_MS);
+    }
+
+    const date = Date.parse(retryAfter);
+    if (Number.isFinite(date)) {
+      return Math.max(0, Math.min(date - Date.now(), WOO_MAX_RETRY_DELAY_MS));
+    }
+  }
+
+  return Math.min(WOO_RETRY_BASE_MS * 2 ** attempt, WOO_MAX_RETRY_DELAY_MS);
+}
+
+function cachedWooResult<T>(endpoint: string, allowStale = false): WooResult<T> | null {
+  const entry = wooReadCache.get(endpoint);
+  if (!entry) return null;
+  const deadline = allowStale ? entry.staleUntil : entry.freshUntil;
+  if (Date.now() >= deadline) {
+    if (Date.now() >= entry.staleUntil) wooReadCache.delete(endpoint);
+    return null;
+  }
+  return entry.value as WooResult<T>;
+}
+
+function rememberWooResult<T>(endpoint: string, value: WooResult<T>): void {
+  const now = Date.now();
+  wooReadCache.set(endpoint, {
+    freshUntil: now + WOO_READ_CACHE_TTL_MS,
+    staleUntil: now + WOO_STALE_IF_ERROR_MS,
+    value: value as WooResult<unknown>,
+  });
+}
+
 async function wooGet<T>(path: string, params: Record<string, string> = {}): Promise<WooResult<T>> {
   const base = resolveStoreApiBase();
   if (!base) return { data: [] as T, total: 0 };
 
   const query = new URLSearchParams(params);
   const endpoint = `${base}/${path.replace(/^\//, "")}${query.size ? `?${query.toString()}` : ""}`;
+  const fresh = cachedWooResult<T>(endpoint);
+  if (fresh) return fresh;
 
-  try {
-    const response = await fetch(endpoint, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
+  let lastStatus: number | null = null;
 
-    if (!response.ok) {
-      const body = await response.text().catch(() => "");
+  for (let attempt = 0; attempt < WOO_MAX_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      });
+
+      lastStatus = response.status;
+
       if (response.status === 404) return { data: null as T, total: 0 };
-      console.error(`[catalog] Woo Store API ${response.status} for ${path}:`, body.slice(0, 500));
+
+      if (response.status === 429 || response.status >= 500) {
+        if (attempt < WOO_MAX_ATTEMPTS - 1) {
+          await sleep(retryDelayMilliseconds(response, attempt));
+          continue;
+        }
+
+        const stale = cachedWooResult<T>(endpoint, true);
+        if (stale) {
+          console.warn(`[catalog] Woo Store API ${response.status} for ${path}; serving stale data.`);
+          return stale;
+        }
+
+        console.warn(
+          `[catalog] Woo Store API ${response.status} for ${path} after ${WOO_MAX_ATTEMPTS} attempts; returning empty data.`,
+        );
+        return { data: [] as T, total: 0 };
+      }
+
+      if (!response.ok) {
+        console.error(
+          `[catalog] Woo Store API ${response.status} for ${path}; content-type=${response.headers.get("content-type") ?? "unknown"}.`,
+        );
+        return { data: [] as T, total: 0 };
+      }
+
+      const totalHeader = response.headers.get("x-wp-total");
+      const parsedTotal = totalHeader === null ? NaN : Number(totalHeader);
+      const value: WooResult<T> = {
+        data: (await response.json()) as T,
+        total: Number.isFinite(parsedTotal) ? parsedTotal : null,
+      };
+      rememberWooResult(endpoint, value);
+      return value;
+    } catch (error) {
+      if (attempt < WOO_MAX_ATTEMPTS - 1) {
+        await sleep(Math.min(WOO_RETRY_BASE_MS * 2 ** attempt, WOO_MAX_RETRY_DELAY_MS));
+        continue;
+      }
+
+      const stale = cachedWooResult<T>(endpoint, true);
+      if (stale) {
+        console.warn(`[catalog] Woo Store API request failed for ${path}; serving stale data.`);
+        return stale;
+      }
+
+      const reason = error instanceof Error ? error.message : "unknown error";
+      console.error(
+        `[catalog] Woo Store API request failed for ${path} after ${WOO_MAX_ATTEMPTS} attempts${lastStatus ? ` (last status ${lastStatus})` : ""}: ${reason}`,
+      );
       return { data: [] as T, total: 0 };
     }
-
-    const totalHeader = response.headers.get("x-wp-total");
-    const parsedTotal = totalHeader === null ? NaN : Number(totalHeader);
-    return {
-      data: (await response.json()) as T,
-      total: Number.isFinite(parsedTotal) ? parsedTotal : null,
-    };
-  } catch (error) {
-    console.error(`[catalog] Woo Store API request failed for ${path}:`, error);
-    return { data: [] as T, total: 0 };
   }
+
+  return { data: [] as T, total: 0 };
 }
 
 async function fetchProducts(
@@ -327,16 +428,19 @@ async function fetchBrands(): Promise<CatalogBrand[]> {
 
 export const getHomePageData = createServerFn({ method: "GET" }).handler(
   async (): Promise<HomePageData> => {
-    const [categories, brands, bestSellers, newArrivals, recommended, trending] = await Promise.all(
-      [
-        fetchCategories(),
-        fetchBrands(),
-        fetchProducts({ order: "desc", orderby: "popularity" }, 8, 0, "best-seller"),
-        fetchProducts({ order: "desc", orderby: "date" }, 8, 0, "new"),
-        fetchProducts({ featured: "true", order: "desc", orderby: "date" }, 8),
-        fetchProducts({ order: "desc", orderby: "rating" }, 8, 0, "trending"),
-      ],
-    );
+    // Keep WooCommerce read concurrency intentionally bounded. A cold home-page
+    // render previously sent six simultaneous Store API requests and could trip
+    // upstream rate limits. Two-at-a-time preserves responsiveness without
+    // stampeding the commerce origin.
+    const [categories, brands] = await Promise.all([fetchCategories(), fetchBrands()]);
+    const [bestSellers, newArrivals] = await Promise.all([
+      fetchProducts({ order: "desc", orderby: "popularity" }, 8, 0, "best-seller"),
+      fetchProducts({ order: "desc", orderby: "date" }, 8, 0, "new"),
+    ]);
+    const [recommended, trending] = await Promise.all([
+      fetchProducts({ featured: "true", order: "desc", orderby: "date" }, 8),
+      fetchProducts({ order: "desc", orderby: "rating" }, 8, 0, "trending"),
+    ]);
 
     return {
       categories,
