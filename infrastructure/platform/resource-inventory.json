@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "canonicalDomain": "garhy.ai",
-  "canonicalRepository": "garhy-tech-hq/gt-marketplace-wordpress",
+  "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
   "publicUrlPolicy": {
     "platform": "https://garhy.ai",
     "commerce": "https://garhy.ai/catalog",
@@ -13,7 +13,7 @@
   "github": {
     "canonical": [
       {
-        "repository": "garhy-tech-hq/gt-marketplace-wordpress",
+        "repository": "Garhy-tech/gt-marketplace-wordpress",
         "role": "GARHY monorepo",
         "status": "canonical-production-source"
       }
@@ -39,7 +39,7 @@
         "name": "gt-marketplace",
         "classification": "CANONICAL",
         "role": "canonical unified web platform",
-        "status": "production-canonical",
+        "status": "canonical-project-production-target-reconciliation-pending",
         "domains": [
           "garhy.ai",
           "www.garhy.ai"
@@ -140,7 +140,7 @@
   },
   "cloudflare": {
     "canonicalZone": "garhy.ai",
-    "status": "production-cutover-verified",
+    "status": "customer-routing-active-production-target-reconciliation-pending",
     "controlPlane": "authenticated-release-audit-via-github-actions",
     "canonicalOrigin": "Vercel project prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
     "apex": "proxied-to-vercel",
