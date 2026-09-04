@@ -38,18 +38,10 @@ export function SiteHeader() {
   const cart = useCart();
   const wish = useWishlist();
 
-  // Mounting the animated search dialog is deliberately deferred by one paint.
-  // This keeps the tap/click interaction responsive on throttled mobile CPUs
-  // without changing the search surface or its behavior after it opens.
-  const openSearch = () => {
-    if (typeof window === "undefined") {
-      setSearchOpen(true);
-      return;
-    }
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => setSearchOpen(true));
-    });
-  };
+  // Open immediately so the next paint can present the dialog in the same
+  // interaction. Deferring this state change through requestAnimationFrame
+  // increases INP/presentation delay on throttled mobile CPUs.
+  const openSearch = () => setSearchOpen(true);
 
   return (
     <>
