@@ -3,7 +3,7 @@ name: Cloudflare WAF enforcement
 on:
   push:
     branches:
-      - release/garhy-domain-20260823
+      - release/garhy-production-reconciliation-20260904
 
 permissions:
   contents: read
