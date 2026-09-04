@@ -36,9 +36,11 @@ test("storefront keeps one marquee engine with deterministic RTL isolation", asy
 });
 
 test("preview caching stays disabled from build through browser and CDN", async () => {
-  const [securityHeaders, workflow, packageJson] = await Promise.all([
+  const [securityHeaders, workflow, previewProxy, previewGuard, packageJson] = await Promise.all([
     read("src/lib/security-headers.ts"),
     read("../../.github/workflows/garhy-platform-preview.yml"),
+    read("../../scripts/ci/garhy-private-preview-proxy.mjs"),
+    read("../../scripts/ci/garhy-vercel-preview-guard.mjs"),
     read("package.json"),
   ]);
 
@@ -49,6 +51,11 @@ test("preview caching stays disabled from build through browser and CDN", async 
   assert.match(workflow, /vercel@\$\{VERCEL_CLI_VERSION\}[\s\S]*deploy[\s\S]*--force/);
   assert.match(workflow, /--env 'GT_COMMERCE_FIXTURE_MODE=1'/);
   assert.match(workflow, /--build-env 'GT_COMMERCE_FIXTURE_MODE=1'/);
+  assert.match(workflow, /find-preview-by-sha/);
+  assert.match(workflow, /api-deployments-free-per-day/);
+  assert.match(workflow, /https:\/\/\*\.trycloudflare\.com/);
+  assert.match(workflow, /X-GARHY-Preview-Key/);
+  assert.match(workflow, /Private Quick Tunnel must reject unauthenticated traffic with 401/);
   assert.match(workflow, /--dump-header "\$headers"/);
   assert.match(workflow, /for token in noindex nofollow noarchive/);
   assert.match(workflow, /Protected Preview is missing x-robots-tag token/);
@@ -59,6 +66,21 @@ test("preview caching stays disabled from build through browser and CDN", async 
     workflow,
     /Preview workflow contains a forbidden Vercel production\/promotion\/domain mutation command/,
   );
+
+  assert.match(previewGuard, /\/v7\/deployments\?projectId=/);
+  assert.match(previewGuard, /sha=\$\{encodeURIComponent\(sha\)\}/);
+  assert.match(previewGuard, /state=READY/);
+  assert.match(previewGuard, /deployment\?\.target !== null/);
+
+  assert.match(previewProxy, /listenHost !== '127\.0\.0\.1'/);
+  assert.match(previewProxy, /upstream\.protocol !== 'http:'/);
+  assert.match(previewProxy, /\['127\.0\.0\.1', 'localhost'\]\.includes\(upstream\.hostname\)/);
+  assert.match(previewProxy, /secret\.length < 48/);
+  assert.match(previewProxy, /timingSafeEqual/);
+  assert.match(previewProxy, /response\.writeHead\([\s\S]*401/);
+  assert.match(previewProxy, /'x-robots-tag': 'noindex, nofollow, noarchive'/);
+  assert.match(previewProxy, /'cache-control': 'no-store'/);
+  assert.match(previewProxy, /HttpOnly; Secure; SameSite=Strict/);
 
   assert.doesNotMatch(packageJson, /workbox|vite-plugin-pwa/i);
   assert.equal(existsSync(path.resolve("public/sw.js")), false);
