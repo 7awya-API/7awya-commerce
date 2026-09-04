@@ -1,0 +1,51 @@
+name: Zero-cost infrastructure policy
+
+on:
+  pull_request:
+  push:
+    branches:
+      - release/garhy-production-reconciliation-20260904
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zero-cost-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Block paid infrastructure mutation from CI
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          matches="$(
+            find .github/workflows -maxdepth 1 -type f \( -name '*.yml' -o -name '*.yaml' \) \
+              ! -name 'zero-cost-policy.yml' -print0 \
+              | xargs -0 -r grep -nE \
+                'terraform[[:space:]]+apply|doctl[[:space:]].*(droplet|compute).*create|droplet-create' \
+              || true
+          )"
+
+          if [[ -n "$matches" ]]; then
+            printf '%s\n' "$matches"
+            echo 'ERROR: paid infrastructure provisioning is forbidden in CI while zero-cost mode is active.' >&2
+            exit 1
+          fi
+
+          echo 'ZERO_COST_POLICY=PASS'
+          echo 'No CI workflow can create/apply paid infrastructure.'
+
+      - name: Confirm production remains explicit and manual
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f deploy/production/infra/main.tf
+          test -f deploy/production/infra/README.md
+          test -f .github/workflows/garhy-platform-preview.yml
+          grep -q 'workflow_dispatch:' .github/workflows/garhy-platform-preview.yml
+          echo 'FREE_PREVIEW_PATH=AVAILABLE'
