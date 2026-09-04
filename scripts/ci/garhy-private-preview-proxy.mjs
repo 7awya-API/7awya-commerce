@@ -141,10 +141,7 @@ function proxyRequest(request, response, cleanPath) {
 
   upstreamRequest.on('error', () => {
     if (!response.headersSent) {
-      response.writeHead(
-        502,
-        previewHeaders({ 'content-type': 'text/plain; charset=utf-8' }),
-      );
+      response.writeHead(502, previewHeaders({ 'content-type': 'text/plain; charset=utf-8' }));
     }
     response.end('GARHY TECH Preview upstream is unavailable.');
   });
