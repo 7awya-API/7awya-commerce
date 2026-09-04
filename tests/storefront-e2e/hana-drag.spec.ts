@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-const HANA_AI_URL = 'https://garhy-gpt-oss-cloud.vercel.app/';
-
 test('Hana desktop navigation routes to the canonical production assistant', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/');
@@ -14,7 +12,8 @@ test('Hana desktop navigation routes to the canonical production assistant', asy
   await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
   await expect(trigger).toHaveAttribute('aria-controls', 'gt-bot-storefront-dialog');
 
-  await page.route('https://garhy-gpt-oss-cloud.vercel.app/**', async (route) => {
+  const hanaUrl = new URL('/hana', page.url()).toString();
+  await page.route('**/hana', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'text/html',
@@ -23,7 +22,7 @@ test('Hana desktop navigation routes to the canonical production assistant', asy
   });
 
   await trigger.focus();
-  await Promise.all([page.waitForURL(HANA_AI_URL), trigger.press('Enter')]);
-  await expect(page).toHaveURL(HANA_AI_URL);
+  await Promise.all([page.waitForURL(hanaUrl), trigger.press('Enter')]);
+  await expect(page).toHaveURL(hanaUrl);
   await expect(page).toHaveTitle('Hana GARHY TECH');
 });
