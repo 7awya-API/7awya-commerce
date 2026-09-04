@@ -157,7 +157,7 @@ async function auditInventory(inventory) {
   assert(inventory.schemaVersion >= 2, 'Resource Inventory schemaVersion must be >= 2');
   assert(inventory.canonicalDomain === 'garhy.ai', 'Canonical domain must be garhy.ai');
   assert(
-    inventory.canonicalRepository === 'garhy-tech-hq/gt-marketplace-wordpress',
+    inventory.canonicalRepository === 'Garhy-tech/gt-marketplace-wordpress',
     'Canonical repository mismatch',
   );
 
