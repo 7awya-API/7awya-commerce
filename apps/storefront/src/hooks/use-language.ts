@@ -67,9 +67,7 @@ export function useLanguage() {
         // microtask runs. Never restore a superseded choice.
         if (readExplicitLanguagePreference() !== explicit) return;
 
-        const active = baseLanguage(
-          resolveSupportedLocale(i18n.resolvedLanguage || i18n.language),
-        );
+        const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
         if (active !== explicit) void i18n.changeLanguage(explicit);
       });
     };
