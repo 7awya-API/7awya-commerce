@@ -738,6 +738,7 @@ export async function checkoutNativeCart(input: {
   shippingAddress: NativeAddress;
   paymentMethod: string;
   customerNote: string;
+  customerId?: string | null;
 }): Promise<NativeCheckoutResult> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
@@ -768,7 +769,7 @@ export async function checkoutNativeCart(input: {
     p_shipping_address: input.shippingAddress,
     p_payment_method_id: input.paymentMethod,
     p_customer_note: input.customerNote,
-    p_customer_id: null,
+    p_customer_id: input.customerId ?? null,
   });
 
   if (!Number.isInteger(Number(result.order_id)) || !result.order_key) {
