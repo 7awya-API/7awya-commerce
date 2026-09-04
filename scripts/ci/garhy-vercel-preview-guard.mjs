@@ -114,14 +114,6 @@ async function assertDomains(projectId) {
   );
 }
 
-async function getDeployment(idOrUrl) {
-  const lookup = String(idOrUrl || '').replace(/^https?:\/\//, '');
-  if (!lookup) throw new Error('Deployment id or URL is required.');
-  return request(
-    `/v13/deployments/${encodeURIComponent(lookup)}?teamId=${encodeURIComponent(teamId)}`,
-  );
-}
-
 function validateDeploymentIdentity(deployment, projectId) {
   const id = deploymentId(deployment);
   if (!/^dpl_/.test(id || '')) throw new Error(`Unexpected deployment id: ${id || '<missing>'}`);
@@ -138,6 +130,44 @@ function validateDeploymentIdentity(deployment, projectId) {
     );
   }
   return id;
+}
+
+async function findPreviewBySha(projectId, sha) {
+  if (!/^prj_/.test(projectId || '')) throw new Error('A valid project id is required.');
+  if (!/^[0-9a-f]{40}$/i.test(sha || '')) throw new Error('A full Git SHA is required.');
+
+  const result = await request(
+    `/v7/deployments?projectId=${encodeURIComponent(projectId)}` +
+      `&sha=${encodeURIComponent(sha)}&state=READY&limit=20&teamId=${encodeURIComponent(teamId)}`,
+  );
+  if (!result.response.ok) {
+    throw new Error(
+      `Unable to list exact-SHA deployments: HTTP ${result.response.status} ${JSON.stringify(result.data)}`,
+    );
+  }
+
+  for (const deployment of result.data?.deployments || []) {
+    if (deployment?.target !== null && typeof deployment?.target !== 'undefined') continue;
+    if (deployment?.name !== projectName) continue;
+    const metadataSha = deployment?.meta?.githubCommitSha;
+    if (metadataSha && String(metadataSha).toLowerCase() !== sha.toLowerCase()) continue;
+
+    const id = validateDeploymentIdentity(deployment, projectId);
+    const url = deployment?.url ? `https://${deployment.url}` : '';
+    if (!url) continue;
+    console.log(JSON.stringify({ found: true, id, projectId, sha, url, target: null }));
+    return;
+  }
+
+  console.log(JSON.stringify({ found: false, projectId, sha, url: null, target: null }));
+}
+
+async function getDeployment(idOrUrl) {
+  const lookup = String(idOrUrl || '').replace(/^https?:\/\//, '');
+  if (!lookup) throw new Error('Deployment id or URL is required.');
+  return request(
+    `/v13/deployments/${encodeURIComponent(lookup)}?teamId=${encodeURIComponent(teamId)}`,
+  );
 }
 
 async function inspectDeployment(idOrUrl, projectId) {
@@ -237,6 +267,9 @@ switch (command) {
     break;
   case 'assert-domains':
     await assertDomains(args[0]);
+    break;
+  case 'find-preview-by-sha':
+    await findPreviewBySha(args[0], args[1]);
     break;
   case 'inspect-deployment':
     await inspectDeployment(args[0], args[1]);
