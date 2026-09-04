@@ -134,7 +134,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(bottomNav, /PRIMARY_WHATSAPP/);
   assert.match(bottomNav, /@\/lib\/contact-directory/);
   assert.match(bottomNav, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
-  assert.match(bottomNav, /openHanaPanel/);
+  assert.match(bottomNav, /href="\/hana"/);
   assert.match(bottomNav, /aria-controls="gt-bot-storefront-dialog"/);
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
@@ -303,7 +303,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(bottomNav, /data-whatsapp-nav-icon/);
   assert.match(bottomNav, /openHanaPanel/);
   assert.match(header, /data-hana-desktop-trigger/);
-  assert.match(header, /openHanaPanel/);
+  assert.match(header, /href="\/hana"/);
 
   assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
