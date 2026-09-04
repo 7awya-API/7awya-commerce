@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { isRTL, resolveSupportedLocale } from "@/lib/i18n";
 
@@ -14,84 +14,92 @@ function baseLanguage(value?: string | null): StorefrontLanguage {
 function readExplicitLanguagePreference(): StorefrontLanguage | null {
   if (typeof window === "undefined") return null;
 
-  // A bare rw_lang value is an unambiguous direct UI choice. Prefer it over a
-  // previously persisted explicit preference so imports, tests and older builds
-  // can intentionally replace the language before the next page load.
-  const direct = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  if (direct === "ar" || direct === "en") return direct;
-
   const explicit = window.localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY);
-  if (explicit === "ar" || explicit === "en") return explicit;
+  return explicit === "ar" || explicit === "en" ? explicit : null;
+}
 
-  return null;
+function readStoredLanguageFallback(): StorefrontLanguage | null {
+  if (typeof window === "undefined") return null;
+
+  const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  return stored === "ar" || stored === "en" ? stored : null;
+}
+
+function persistExplicitLanguage(target: StorefrontLanguage) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, target);
+  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, target);
+}
+
+function syncDocumentLanguage(target: StorefrontLanguage) {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = target;
+  document.documentElement.dir = target === "ar" ? "rtl" : "ltr";
 }
 
 export function useLanguage() {
   const { i18n, t } = useTranslation();
-  const explicitPreferenceRef = useRef<StorefrontLanguage | null>(null);
-
-  if (typeof window !== "undefined" && explicitPreferenceRef.current === null) {
-    explicitPreferenceRef.current = readExplicitLanguagePreference();
-  }
-
   const locale = resolveSupportedLocale(i18n.resolvedLanguage || i18n.language);
   const lang = baseLanguage(locale);
   const dir = isRTL(locale) ? "rtl" : "ltr";
 
-  // Market hydration is allowed to suggest a locale, but it must never replace
-  // an explicit Arabic/English choice. Re-assert that choice if another provider
-  // changes i18n while the visitor preference is active.
+  // Every hook instance reads the same dedicated explicit-preference key. This
+  // avoids stale per-component copies fighting each other when i18n emits a
+  // languageChanged event. Market hydration may suggest a locale through
+  // rw_lang, but it cannot replace an explicit AR/EN visitor choice.
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const enforceExplicitPreference = (nextLanguage: string) => {
-      const persistedExplicit = window.localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY);
-      const explicit =
-        explicitPreferenceRef.current ??
-        (persistedExplicit === "ar" || persistedExplicit === "en" ? persistedExplicit : null);
+      const explicit = readExplicitLanguagePreference();
       if (!explicit) return;
 
-      window.localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, explicit);
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, explicit);
 
       const next = baseLanguage(resolveSupportedLocale(nextLanguage));
-      if (next !== explicit) void i18n.changeLanguage(explicit);
+      if (next === explicit) {
+        syncDocumentLanguage(explicit);
+        return;
+      }
+
+      queueMicrotask(() => {
+        // A second click may have changed the explicit preference before this
+        // microtask runs. Never restore a superseded choice.
+        if (readExplicitLanguagePreference() !== explicit) return;
+
+        const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
+        if (active !== explicit) void i18n.changeLanguage(explicit);
+      });
     };
 
     i18n.on("languageChanged", enforceExplicitPreference);
     return () => i18n.off("languageChanged", enforceExplicitPreference);
   }, [i18n]);
 
-  // Market selection and UI language are independent. An explicit visitor choice
-  // always wins, even if commerce hydration updates rw_lang to the market locale.
+  // Restore an explicit visitor choice after hydration. rw_lang remains a
+  // legacy/market fallback only when no explicit UI-language choice exists.
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const persistedExplicit = window.localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY);
-    const explicit =
-      explicitPreferenceRef.current ??
-      (persistedExplicit === "ar" || persistedExplicit === "en" ? persistedExplicit : null);
-    const stored = explicit ?? window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (!stored) return;
-
-    const target = resolveSupportedLocale(stored);
-    const active = resolveSupportedLocale(i18n.resolvedLanguage || i18n.language);
+    const explicit = readExplicitLanguagePreference();
+    const target = explicit ?? readStoredLanguageFallback();
+    if (!target) return;
 
     if (explicit) {
-      window.localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, explicit);
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, explicit);
+      syncDocumentLanguage(explicit);
     }
 
+    const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
     if (active !== target) void i18n.changeLanguage(target);
   }, [i18n, locale]);
 
   const setLang = async (value: string) => {
     const target = baseLanguage(resolveSupportedLocale(value));
-    explicitPreferenceRef.current = target;
 
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, target);
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, target);
+      persistExplicitLanguage(target);
+      syncDocumentLanguage(target);
     }
 
     await i18n.changeLanguage(target);
