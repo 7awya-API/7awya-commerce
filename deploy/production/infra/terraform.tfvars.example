@@ -1,0 +1,16 @@
+cloudflare_account_id = "0123456789abcdef0123456789abcdef"
+cloudflare_zone_id    = "0123456789abcdef0123456789abcdef"
+
+# Must not be garhy.ai or www.garhy.ai.
+origin_hostname = "wp-origin.garhy.ai"
+
+ssh_public_key = "ssh-ed25519 REPLACE_WITH_OPERATOR_PUBLIC_KEY garhy-production"
+
+# Restrict SSH to operator/VPN addresses only. Universal CIDRs are rejected.
+ssh_allowed_cidrs = [
+  "203.0.113.10/32",
+]
+
+droplet_region = "fra1"
+droplet_size   = "s-2vcpu-4gb"
+droplet_image  = "ubuntu-24-04-x64"
