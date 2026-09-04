@@ -1,5 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+
+import {
+  GT_SUPABASE_PUBLISHABLE_KEY,
+  GT_SUPABASE_URL,
+} from "@/integrations/supabase/public-config";
 
 const addressSchema = z.object({
   first_name: z.string().trim().min(1).max(100),
@@ -37,6 +44,41 @@ export type CheckoutResult = {
   redirectUrl: string;
 };
 
+async function optionalAuthenticatedUserId(): Promise<string | null> {
+  const request = getRequest();
+  const authorization = request?.headers.get("authorization")?.trim() || "";
+  if (!authorization) return null;
+  if (!authorization.startsWith("Bearer ")) {
+    throw new Error("Unauthorized checkout session.");
+  }
+
+  const token = authorization.slice("Bearer ".length).trim();
+  if (!token || token.length > 8192) {
+    throw new Error("Unauthorized checkout session.");
+  }
+
+  const supabaseUrl = process.env.SUPABASE_URL || GT_SUPABASE_URL;
+  const publishableKey =
+    process.env.SUPABASE_PUBLISHABLE_KEY || GT_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !publishableKey) {
+    throw new Error("Authenticated checkout is temporarily unavailable.");
+  }
+
+  const client = createClient(supabaseUrl, publishableKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  const { data, error } = await client.auth.getClaims(token);
+  const userId = data?.claims?.sub;
+  if (error || typeof userId !== "string" || !userId) {
+    throw new Error("Unauthorized checkout session.");
+  }
+  return userId;
+}
+
 export const processStoreCheckout = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -50,19 +92,23 @@ export const processStoreCheckout = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<CheckoutResult> => {
     // GARHY-native payment adapters are deliberately explicit. The current
-    // native backend only accepts methods marked headless_supported and not
-    // requiring unimplemented browser fields. Never forward arbitrary payment
-    // data until a reviewed GARHY adapter owns that contract.
+    // backend accepts only methods marked headless_supported and not requiring
+    // unimplemented provider-specific browser fields.
     if (data.paymentData.length > 0) {
       throw new Error("This payment method requires a GARHY payment adapter that is not enabled.");
     }
 
-    const commerce = await import("@/lib/commerce/native-commerce.server");
+    const [commerce, customerId] = await Promise.all([
+      import("@/lib/commerce/native-commerce.server"),
+      optionalAuthenticatedUserId(),
+    ]);
+
     return commerce.checkoutNativeCart({
       cartToken: data.cartToken,
       billingAddress: data.billingAddress,
       shippingAddress: data.shippingAddress,
       paymentMethod: data.paymentMethod,
       customerNote: data.customerNote,
+      customerId,
     });
   });
