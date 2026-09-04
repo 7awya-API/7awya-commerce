@@ -71,9 +71,7 @@ export function useLanguage() {
       }
 
       queueMicrotask(() => {
-        const active = baseLanguage(
-          resolveSupportedLocale(i18n.resolvedLanguage || i18n.language),
-        );
+        const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
         if (active !== explicit) void i18n.changeLanguage(explicit);
       });
     };
