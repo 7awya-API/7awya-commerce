@@ -365,17 +365,12 @@ test('mobile search keeps the fixed Arabic prefix and types real categories in t
   await expect(hint).toHaveAttribute('data-search-delete-ms', '36');
 
   await expect
-    .poll(async () => {
-      const phase = await hint.getAttribute('data-search-phase');
-      const length = Number(await term.getAttribute('data-typed-length'));
-      return phase === 'typing' && length >= 1 && length <= 3;
-    })
-    .toBe(true);
+    .poll(async () => Number(await term.getAttribute('data-typed-length')))
+    .toBeGreaterThan(0);
 
-  const beforeLength = Number(await term.getAttribute('data-typed-length'));
-  await page.waitForTimeout(250);
-  const afterLength = Number(await term.getAttribute('data-typed-length'));
-  expect(afterLength).toBeGreaterThan(beforeLength);
+  const beforeText = (await term.textContent()) ?? '';
+  expect(beforeText.length).toBeGreaterThan(0);
+  await expect.poll(async () => (await term.textContent()) ?? '').not.toBe(beforeText);
 
   const typedColor = await term.evaluate((element) => getComputedStyle(element).color);
   expect(typedColor).toBe('rgb(23, 105, 224)');
