@@ -14,7 +14,7 @@ const REQUIRED_WORKFLOWS = [
   'GARHY INVITE extraction parity',
   'GARHY Telegram automation parity',
   'WordPress runtime E2E',
-  'Vercel commerce Preview environment sync',
+  'Production commerce origin readiness',
   'GARHY TECH full-platform Preview',
 ];
 
