@@ -85,8 +85,12 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   ]);
 
   assert.match(header, /<MobileDeliveryHeader onSearch=\{openSearch\} \/>/);
-  assert.match(header, /window\.requestAnimationFrame\(\(\) =>/);
-  assert.match(header, /window\.requestAnimationFrame\(\(\) => setSearchOpen\(true\)\)/);
+  assert.match(header, /const openSearch = \(\) => setSearchOpen\(true\);/);
+  assert.doesNotMatch(
+    header,
+    /window\.requestAnimationFrame\(/,
+    "search opening must not add frame-delayed INP presentation latency",
+  );
   assert.match(header, /hidden md:block/);
   assert.match(header, /hidden h-\[76px\].*md:flex/);
   assert.match(header, /<CountrySwitcher compact \/>/);

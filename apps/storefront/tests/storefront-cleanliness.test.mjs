@@ -47,17 +47,17 @@ test("preview caching stays disabled from build through browser and CDN", async 
   assert.match(securityHeaders, /headers\.set\("Vercel-CDN-Cache-Control", "no-store"\)/);
 
   assert.match(workflow, /vercel@\$\{VERCEL_CLI_VERSION\}[\s\S]*deploy[\s\S]*--force/);
-  assert.match(workflow, /header_value\(\)/);
-  assert.match(workflow, /header_value 'cache-control'/);
-  assert.match(workflow, /header_value 'cdn-cache-control'/);
-  assert.match(workflow, /cache-control is missing no-store/);
-  assert.match(workflow, /cdn-cache-control is missing no-store/);
-  assert.match(workflow, /x-robots-tag is missing/);
-  assert.match(workflow, /x-vercel-cache is missing/);
-  assert.match(workflow, /protected Preview HTML was served as HIT/);
-  assert.doesNotMatch(
+  assert.match(workflow, /--env 'GT_COMMERCE_FIXTURE_MODE=1'/);
+  assert.match(workflow, /--build-env 'GT_COMMERCE_FIXTURE_MODE=1'/);
+  assert.match(workflow, /--dump-header "\$headers"/);
+  assert.match(workflow, /for token in noindex nofollow noarchive/);
+  assert.match(workflow, /Protected Preview is missing x-robots-tag token/);
+  assert.match(workflow, /grep -Fq 'no-store'/);
+  assert.match(workflow, /Protected Preview is missing Cache-Control: no-store/);
+  assert.match(workflow, /assert-preview/);
+  assert.match(
     workflow,
-    /grep -Eiq '\^vercel-cdn-cache-control:\[\[:space:\]\]\*no-store\$'/,
+    /Preview workflow contains a forbidden Vercel production\/promotion\/domain mutation command/,
   );
 
   assert.doesNotMatch(packageJson, /workbox|vite-plugin-pwa/i);
@@ -79,7 +79,11 @@ test("storefront ignore rules contain no accidental duplicates", async () => {
     seen.add(rule);
   }
 
-  assert.deepEqual([...duplicates], [], `duplicate .gitignore rules: ${[...duplicates].join(", ")}`);
+  assert.deepEqual(
+    [...duplicates],
+    [],
+    `duplicate .gitignore rules: ${[...duplicates].join(", ")}`,
+  );
 });
 
 test("GARHY project registry exposes only approved GT, GARHY TECH, and GARHY INVITE work", async () => {
@@ -121,10 +125,30 @@ test("GARHY environment contract has one owner per key and no service-role brows
   assert.equal(contract.policy.canonicalDomain, "garhy.ai");
   assert.equal(contract.policy.secretValuesInRepository, false);
   assert.equal(new Set(names).size, names.length, "environment variable names must be unique");
+  const serviceRoleEntries = variables.filter((entry) => /service[_-]?role/i.test(entry.name));
   assert.equal(
-    variables.some((entry) => /service[_-]?role/i.test(entry.name)),
+    serviceRoleEntries.length,
+    1,
+    "GARHY commerce must have exactly one service-role contract",
+  );
+  const [serviceRole] = serviceRoleEntries;
+  assert.equal(serviceRole.name, "SUPABASE_SERVICE_ROLE_KEY");
+  assert.equal(serviceRole.owner, "storefront-commerce-server");
+  assert.equal(serviceRole.runtime, "storefront-server");
+  assert.equal(serviceRole.scope, "server-secret");
+  assert.equal(serviceRole.visibility, "secret");
+  assert.equal(serviceRole.required, true);
+  assert.deepEqual(serviceRole.environments, ["production"]);
+  assert.equal(
+    variables.some(
+      (entry) =>
+        /service[_-]?role/i.test(entry.name) &&
+        (entry.name.startsWith("VITE_") ||
+          entry.runtime === "storefront-browser" ||
+          entry.visibility === "public-browser-config"),
+    ),
     false,
-    "service-role credentials must not be part of the platform environment contract",
+    "service-role credentials must never have a browser-readable contract path",
   );
 
   for (const entry of variables) {
