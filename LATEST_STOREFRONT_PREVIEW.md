@@ -1,1 +1,0 @@
-Temporary preview trigger for the latest GARHY TECH storefront development. Source head: e267862503d9ce359f511d893877ff9163898b2b. Do not merge.
