@@ -334,7 +334,9 @@ async function wooGet<T>(path: string, params: Record<string, string> = {}): Pro
 
         const stale = cachedWooResult<T>(endpoint, true);
         if (stale) {
-          console.warn(`[catalog] Woo Store API ${response.status} for ${path}; serving stale data.`);
+          console.warn(
+            `[catalog] Woo Store API ${response.status} for ${path}; serving stale data.`,
+          );
           return stale;
         }
 
