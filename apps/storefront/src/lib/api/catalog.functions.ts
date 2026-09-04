@@ -66,8 +66,7 @@ export function toProduct(product: CatalogProduct, lang: string): Product {
     title: locale === "ar" ? product.title_ar : product.title_en,
     brand: product.brand_name ?? undefined,
     price: Number(product.price),
-    compareAt:
-      product.compare_at_price !== null ? Number(product.compare_at_price) : undefined,
+    compareAt: product.compare_at_price !== null ? Number(product.compare_at_price) : undefined,
     image: product.image_url,
     imageAlt: locale === "ar" ? product.title_ar : product.title_en,
     rating: product.rating,

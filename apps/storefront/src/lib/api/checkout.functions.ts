@@ -17,12 +17,21 @@ const addressSchema = z.object({
   city: z.string().trim().min(1).max(120),
   state: z.string().trim().max(120).default(""),
   postcode: z.string().trim().max(40).default(""),
-  country: z.string().trim().length(2).transform((value) => value.toUpperCase()),
+  country: z
+    .string()
+    .trim()
+    .length(2)
+    .transform((value) => value.toUpperCase()),
   phone: z.string().trim().max(40).default(""),
 });
 
 const billingAddressSchema = addressSchema.extend({
-  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  email: z
+    .string()
+    .trim()
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
 });
 
 const paymentDataValueSchema = z.union([z.string(), z.boolean(), z.number()]);
@@ -58,8 +67,7 @@ async function optionalAuthenticatedUserId(): Promise<string | null> {
   }
 
   const supabaseUrl = process.env.SUPABASE_URL || GT_SUPABASE_URL;
-  const publishableKey =
-    process.env.SUPABASE_PUBLISHABLE_KEY || GT_SUPABASE_PUBLISHABLE_KEY;
+  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || GT_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !publishableKey) {
     throw new Error("Authenticated checkout is temporarily unavailable.");
   }

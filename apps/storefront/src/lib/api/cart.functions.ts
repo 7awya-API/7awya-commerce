@@ -54,7 +54,11 @@ const customerAddressSchema = z.object({
   city: z.string().trim().min(1).max(120),
   state: z.string().trim().max(120).default(""),
   postcode: z.string().trim().max(40).default(""),
-  country: z.string().trim().length(2).transform((value) => value.toUpperCase()),
+  country: z
+    .string()
+    .trim()
+    .length(2)
+    .transform((value) => value.toUpperCase()),
   phone: z.string().trim().max(40).default(""),
   email: z.string().trim().email().max(254).optional(),
 });

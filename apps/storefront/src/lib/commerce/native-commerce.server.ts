@@ -270,40 +270,57 @@ function fixtureImage(label: string): string {
 }
 
 const fixtureCategories: NativeCatalogCategory[] = [
-  { id: "1", slug: "electronics", name_ar: "إلكترونيات — QA", name_en: "Electronics — QA", display_order: 1 },
-  { id: "2", slug: "automotive", name_ar: "سيارات — QA", name_en: "Automotive — QA", display_order: 2 },
-  { id: "3", slug: "agriculture", name_ar: "زراعة — QA", name_en: "Agriculture — QA", display_order: 3 },
+  {
+    id: "1",
+    slug: "electronics",
+    name_ar: "إلكترونيات — QA",
+    name_en: "Electronics — QA",
+    display_order: 1,
+  },
+  {
+    id: "2",
+    slug: "automotive",
+    name_ar: "سيارات — QA",
+    name_en: "Automotive — QA",
+    display_order: 2,
+  },
+  {
+    id: "3",
+    slug: "agriculture",
+    name_ar: "زراعة — QA",
+    name_en: "Agriculture — QA",
+    display_order: 3,
+  },
 ];
 
 const fixtureBrands: NativeCatalogBrand[] = [
   { id: "1", slug: "garhy-tech-qa", name: "GARHY TECH QA", logo_url: null },
 ];
 
-const fixtureProducts: Array<NativeCatalogProduct & { stock: number; requiresShipping: boolean; category: string }> = Array.from(
-  { length: 8 },
-  (_, index) => ({
-    id: String(index + 1),
-    slug: `garhy-native-qa-${index + 1}`,
-    title_ar: `منتج GARHY للاختبار ${index + 1}`,
-    title_en: `GARHY native QA product ${index + 1}`,
-    brand_name: "GARHY TECH QA",
-    price: 49 + index * 7,
-    compare_at_price: index % 3 === 0 ? 69 + index * 7 : null,
-    image_url: fixtureImage(String(index + 1)),
-    gallery_urls: [],
-    rating: 0,
-    review_count: 0,
-    badge: index === 0 ? "new" : null,
-    free_shipping: false,
-    fast_delivery: false,
-    automotive_verification: null,
-    description_ar: "بيانات اختبار معزولة وليست بيانات تجارية حقيقية.",
-    description_en: "Isolated QA fixture data; not commercial production data.",
-    stock: 25,
-    requiresShipping: true,
-    category: fixtureCategories[index % fixtureCategories.length]!.slug,
-  }),
-);
+const fixtureProducts: Array<
+  NativeCatalogProduct & { stock: number; requiresShipping: boolean; category: string }
+> = Array.from({ length: 8 }, (_, index) => ({
+  id: String(index + 1),
+  slug: `garhy-native-qa-${index + 1}`,
+  title_ar: `منتج GARHY للاختبار ${index + 1}`,
+  title_en: `GARHY native QA product ${index + 1}`,
+  brand_name: "GARHY TECH QA",
+  price: 49 + index * 7,
+  compare_at_price: index % 3 === 0 ? 69 + index * 7 : null,
+  image_url: fixtureImage(String(index + 1)),
+  gallery_urls: [],
+  rating: 0,
+  review_count: 0,
+  badge: index === 0 ? "new" : null,
+  free_shipping: false,
+  fast_delivery: false,
+  automotive_verification: null,
+  description_ar: "بيانات اختبار معزولة وليست بيانات تجارية حقيقية.",
+  description_en: "Isolated QA fixture data; not commercial production data.",
+  stock: 25,
+  requiresShipping: true,
+  category: fixtureCategories[index % fixtureCategories.length]!.slug,
+}));
 
 function mapProduct(row: ProductRow): NativeCatalogProduct {
   return {
@@ -358,12 +375,14 @@ export async function listNativeBrands(): Promise<NativeCatalogBrand[]> {
   return rows.map((row) => ({ ...row, id: String(row.id) }));
 }
 
-export async function listNativeProducts(options: {
-  segment?: ProductSegment;
-  categorySlug?: string;
-  limit?: number;
-  offset?: number;
-} = {}): Promise<{ products: NativeCatalogProduct[]; total: number }> {
+export async function listNativeProducts(
+  options: {
+    segment?: ProductSegment;
+    categorySlug?: string;
+    limit?: number;
+    offset?: number;
+  } = {},
+): Promise<{ products: NativeCatalogProduct[]; total: number }> {
   const segment = options.segment ?? "all";
   const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 24)));
   const offset = Math.max(0, Math.floor(options.offset ?? 0));
@@ -371,10 +390,16 @@ export async function listNativeProducts(options: {
   if (fixtureMode()) {
     let rows = fixtureProducts.slice();
     if (options.categorySlug) rows = rows.filter((row) => row.category === options.categorySlug);
-    if (segment === "best-seller") rows = rows.slice(0, 4).map((row) => ({ ...row, badge: "best-seller" as const }));
-    if (segment === "new") rows = rows.slice().reverse().map((row) => ({ ...row, badge: "new" as const }));
+    if (segment === "best-seller")
+      rows = rows.slice(0, 4).map((row) => ({ ...row, badge: "best-seller" as const }));
+    if (segment === "new")
+      rows = rows
+        .slice()
+        .reverse()
+        .map((row) => ({ ...row, badge: "new" as const }));
     if (segment === "recommended") rows = rows.slice(2);
-    if (segment === "trending") rows = rows.slice(1, 6).map((row) => ({ ...row, badge: "trending" as const }));
+    if (segment === "trending")
+      rows = rows.slice(1, 6).map((row) => ({ ...row, badge: "trending" as const }));
     const total = rows.length;
     return { products: rows.slice(offset, offset + limit), total };
   }
@@ -542,18 +567,21 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
 
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const needsShipping = items.some((item) => byId.get(item.product_id)?.requires_shipping === true);
-  const country = String(cart.shipping_address?.country ?? "").trim().toUpperCase();
-  const shippingRows = needsShipping && /^[A-Z]{2}$/.test(country)
-    ? await restRows<ShippingRateRow>("commerce_shipping_rates", {
-        select:
-          "id,country_code,name_ar,name_en,description_ar,description_en,delivery_time_ar,delivery_time_en,price,currency_code,is_active",
-        country_code: `eq.${country}`,
-        currency_code: `eq.${cart.currency_code}`,
-        is_active: "eq.true",
-        order: "display_order.asc,id.asc",
-        limit: "100",
-      })
-    : [];
+  const country = String(cart.shipping_address?.country ?? "")
+    .trim()
+    .toUpperCase();
+  const shippingRows =
+    needsShipping && /^[A-Z]{2}$/.test(country)
+      ? await restRows<ShippingRateRow>("commerce_shipping_rates", {
+          select:
+            "id,country_code,name_ar,name_en,description_ar,description_en,delivery_time_ar,delivery_time_en,price,currency_code,is_active",
+          country_code: `eq.${country}`,
+          currency_code: `eq.${cart.currency_code}`,
+          is_active: "eq.true",
+          order: "display_order.asc,id.asc",
+          limit: "100",
+        })
+      : [];
   const shippingRates = shippingRows.map<NativeShippingRate>((rate) => ({
     packageId: 0,
     rateId: String(rate.id),
@@ -744,7 +772,8 @@ export async function checkoutNativeCart(input: {
   if (fixtureMode()) {
     const snapshot = await buildNativeCartSnapshot(token);
     if (!snapshot.lines.length) throw new Error("Cart is empty.");
-    if (snapshot.needsShipping && !fixtureShipping.get(token)) throw new Error("Shipping rate is required.");
+    if (snapshot.needsShipping && !fixtureShipping.get(token))
+      throw new Error("Shipping rate is required.");
     if (input.paymentMethod !== "cod") throw new Error("Payment method unavailable.");
     fixtureCarts.set(token, new Map());
     fixtureOrderSequence += 1;
