@@ -8,7 +8,7 @@ The Preview exists to verify the complete current customer-facing TanStack Start
 
 ## Source
 
-- Repository: `garhy-tech-hq/gt-marketplace-wordpress`
+- Repository: `Garhy-tech/gt-marketplace-wordpress`
 - Storefront app root: `apps/storefront`
 - Stack: TanStack Start + React 19 + Nitro
 - Commerce authority: WordPress + WooCommerce
