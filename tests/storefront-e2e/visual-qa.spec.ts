@@ -12,6 +12,7 @@ async function usePresentation(
   await page.evaluate(
     ({ appearance, language }) => {
       window.localStorage.setItem('theme', appearance);
+      window.localStorage.setItem('gt.ui-language.v1', language);
       window.localStorage.setItem('rw_lang', language);
     },
     { appearance: mode, language: locale },
