@@ -9,39 +9,17 @@ if (!token || !projectId || !teamId) {
 }
 
 const API = 'https://api.vercel.com';
-const managedKeys = new Set(['GT_WORDPRESS_ORIGIN', 'GT_WOOCOMMERCE_STORE_API_BASE']);
-const forbiddenHosts = new Set(['garhy.ai', 'www.garhy.ai']);
+const managedKeys = new Set([
+  'SUPABASE_URL',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'GT_COMMERCE_CURRENCY',
+  'GT_COMMERCE_FIXTURE_MODE',
+]);
 
 function targetsOf(env) {
   if (Array.isArray(env?.target)) return env.target;
   if (typeof env?.target === 'string') return [env.target];
   return [];
-}
-
-function parseCleanHttps(value, kind) {
-  const normalized = String(value ?? '').trim();
-  if (!normalized) return null;
-
-  let parsed;
-  try {
-    parsed = new URL(normalized);
-  } catch {
-    return null;
-  }
-
-  if (
-    parsed.protocol !== 'https:' ||
-    parsed.username ||
-    parsed.password ||
-    parsed.search ||
-    parsed.hash ||
-    forbiddenHosts.has(parsed.hostname.toLowerCase())
-  ) {
-    return null;
-  }
-
-  if (kind === 'origin' && parsed.pathname !== '/' && parsed.pathname !== '') return null;
-  return parsed.toString().replace(/\/$/, '');
 }
 
 async function api(path) {
@@ -50,6 +28,7 @@ async function api(path) {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
     },
+    signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {
     throw new Error(`PRODUCTION_COMMERCE_READINESS:VERCEL_HTTP_${response.status}`);
@@ -70,29 +49,63 @@ async function decryptedValue(env) {
   const detail = await api(
     `/v1/projects/${encodeURIComponent(projectId)}/env/${encodeURIComponent(env.id)}?teamId=${encodeURIComponent(teamId)}`,
   );
-  return typeof detail?.value === 'string' ? detail.value : '';
+  return typeof detail?.value === 'string' ? detail.value.trim() : '';
 }
 
-async function productionValue(key, kind) {
+async function productionValue(key) {
   const candidates = productionEntries.filter((env) => env.key === key);
   for (const env of candidates) {
-    const parsed = parseCleanHttps(await decryptedValue(env), kind);
-    if (parsed) return parsed;
+    const value = await decryptedValue(env);
+    if (value) return value;
   }
-  return null;
+  return '';
 }
 
-const productionOrigin = await productionValue('GT_WORDPRESS_ORIGIN', 'origin');
-const productionStoreBase = await productionValue('GT_WOOCOMMERCE_STORE_API_BASE', 'api');
+const supabaseUrlValue = await productionValue('SUPABASE_URL');
+const serviceRoleValue = await productionValue('SUPABASE_SERVICE_ROLE_KEY');
+const currencyValue = await productionValue('GT_COMMERCE_CURRENCY');
+const fixtureModeValue = await productionValue('GT_COMMERCE_FIXTURE_MODE');
 
-if (!productionOrigin && !productionStoreBase) {
-  throw new Error('PRODUCTION_COMMERCE_READINESS:NO_VALID_PRODUCTION_WOOCOMMERCE_ENDPOINT');
+if (/^(1|true|yes)$/i.test(fixtureModeValue)) {
+  throw new Error('PRODUCTION_COMMERCE_READINESS:FIXTURE_MODE_FORBIDDEN_IN_PRODUCTION');
 }
 
-if (productionOrigin) process.env.GT_WORDPRESS_ORIGIN = productionOrigin;
-if (productionStoreBase) process.env.GT_WOOCOMMERCE_STORE_API_BASE = productionStoreBase;
+if (!supabaseUrlValue || !serviceRoleValue) {
+  throw new Error('PRODUCTION_COMMERCE_READINESS:NO_VALID_NATIVE_COMMERCE_SERVER_CONFIG');
+}
+
+let supabaseUrl;
+try {
+  supabaseUrl = new URL(supabaseUrlValue);
+} catch {
+  throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_SUPABASE_URL');
+}
+
+if (
+  supabaseUrl.protocol !== 'https:' ||
+  supabaseUrl.username ||
+  supabaseUrl.password ||
+  supabaseUrl.search ||
+  supabaseUrl.hash ||
+  (supabaseUrl.pathname !== '/' && supabaseUrl.pathname !== '')
+) {
+  throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_SUPABASE_ORIGIN');
+}
+
+if (serviceRoleValue.length < 20) {
+  throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_SERVICE_ROLE_CONFIGURATION');
+}
+
+const currency = (currencyValue || 'OMR').toUpperCase();
+if (!/^[A-Z]{3}$/.test(currency)) {
+  throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_COMMERCE_CURRENCY');
+}
+
+process.env.SUPABASE_URL = supabaseUrl.toString().replace(/\/$/, '');
+process.env.SUPABASE_SERVICE_ROLE_KEY = serviceRoleValue;
+process.env.GT_COMMERCE_CURRENCY = currency;
+delete process.env.GT_COMMERCE_FIXTURE_MODE;
 
 await import('../verify-storefront-commerce.mjs');
 
-const source = productionStoreBase ? 'explicit-store-api' : 'derived-from-wordpress-origin';
-console.log(`PRODUCTION_COMMERCE_READINESS=PASS source=${source}`);
+console.log(`PRODUCTION_COMMERCE_READINESS=PASS source=garhy-native-supabase currency=${currency}`);
