@@ -80,14 +80,14 @@ jobs:
             exit 1
           }
 
-      - name: Require all 12 release workflows green on one source HEAD
+      - name: Require all 13 release workflows green on one source HEAD
         run: >-
           node scripts/release-gate.mjs
           --evidence /tmp/garhy-ci-evidence.json
           --timeout-minutes 45
           --poll-seconds 15
 
-      - name: Require zero-drift Vercel project inventory
+      - name: Require zero drift for tracked Vercel platform resources
         shell: bash
         run: |
           set -euo pipefail
@@ -104,21 +104,30 @@ jobs:
           const inventory = JSON.parse(fs.readFileSync('infrastructure/platform/resource-inventory.json', 'utf8'));
           const live = JSON.parse(fs.readFileSync('/tmp/vercel-projects.json', 'utf8'));
           const expectedProjects = inventory.vercel?.projects || [];
-          const expected = expectedProjects.map((project) => project.id).sort();
-          const actual = (live.projects || []).map((project) => project.id).sort();
-          if (JSON.stringify(expected) !== JSON.stringify(actual)) {
-            console.error(`BLOCKED: Vercel project inventory drift. expected=${expected.join(',')} actual=${actual.join(',')}`);
-            process.exit(1);
-          }
-          if (!expected.includes('prj_F4A5JOuIRx8b4wpezcnrayTE03jB') || !expected.includes('prj_7r5uJUxlMQ6odx99vehYHYBIXJC3')) {
+          const liveProjects = live.projects || [];
+          const liveById = new Map(liveProjects.map((project) => [project.id, project]));
+
+          const expectedIds = new Set(expectedProjects.map((project) => project.id));
+          if (!expectedIds.has('prj_F4A5JOuIRx8b4wpezcnrayTE03jB') || !expectedIds.has('prj_7r5uJUxlMQ6odx99vehYHYBIXJC3')) {
             console.error('BLOCKED: canonical or rollback Vercel project is missing from the approved inventory.');
             process.exit(1);
           }
-          const expectedById = new Map(expectedProjects.map((project) => [project.id, project]));
-          for (const project of live.projects || []) {
-            const approved = expectedById.get(project.id);
-            if (!approved || approved.name !== project.name) {
-              console.error(`BLOCKED: Vercel project identity drift for ${project.id}. expected=${approved?.name || 'untracked'} actual=${project.name}`);
+
+          for (const approved of expectedProjects) {
+            const project = liveById.get(approved.id);
+            if (approved.classification === 'DELETE') {
+              if (project) {
+                console.error(`BLOCKED: project classified DELETE still exists: ${approved.name} (${approved.id}).`);
+                process.exit(1);
+              }
+              continue;
+            }
+            if (!project) {
+              console.error(`BLOCKED: tracked Vercel project is missing: ${approved.name} (${approved.id}).`);
+              process.exit(1);
+            }
+            if (approved.name !== project.name) {
+              console.error(`BLOCKED: Vercel project identity drift for ${project.id}. expected=${approved.name} actual=${project.name}`);
               process.exit(1);
             }
             if (project.accountId !== inventory.vercel.teamId) {
@@ -126,6 +135,9 @@ jobs:
               process.exit(1);
             }
           }
+
+          const untracked = liveProjects.filter((project) => !expectedIds.has(project.id));
+          console.log(`VERCEL_SCOPED_INVENTORY tracked=${expectedProjects.length} teamTotal=${liveProjects.length} untracked=${untracked.length}`);
           NODE
 
           for retired_id in \
@@ -366,8 +378,8 @@ jobs:
             echo
             echo "Vercel Preview deployment: $GARHY_VERCEL_DEPLOYMENT_ID"
             echo
-            echo '✅ 12/12 mandatory workflows passed on one source HEAD.'
-            echo '✅ Vercel active inventory matches the exact approved project set; canonical + rollback anchors are preserved.'
+            echo '✅ 13/13 mandatory workflows passed on one source HEAD.'
+            echo '✅ All tracked Vercel platform resources match approved identities; unrelated team applications do not create false storefront drift.'
             echo '✅ Preview deployment is bound to the exact tested PR merge SHA.'
             echo '✅ WordPress backup/restore proof passed.'
             echo '✅ GT-Marketplace and GARHY INVITE Supabase evidence is fresh and green.'
