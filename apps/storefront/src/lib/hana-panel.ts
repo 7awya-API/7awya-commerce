@@ -1,10 +1,9 @@
-export const HANA_AI_URL = "https://garhy-gpt-oss-cloud.vercel.app/";
+export const HANA_AI_URL = "/hana";
 export const HANA_OPEN_EVENT = "gt:hana-open";
 
 /**
- * Primary Hana entry point. The real assistant is deployed as its own
- * production application, so storefront triggers navigate to that canonical
- * surface instead of opening the legacy in-store panel.
+ * Primary Hana entry point. The real assistant is exposed through the
+ * canonical GARHY TECH namespace and proxied by the production edge.
  */
 export function openHanaPanel(): void {
   if (typeof window === "undefined") return;
