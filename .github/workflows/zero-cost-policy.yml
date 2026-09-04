@@ -23,9 +23,16 @@ jobs:
         run: |
           set -euo pipefail
 
-          if grep -RInE --include='*.yml' --include='*.yaml' \
-            'terraform[[:space:]]+apply|doctl[[:space:]].*(droplet|compute).*create|droplet-create' \
-            .github/workflows; then
+          matches="$(
+            find .github/workflows -maxdepth 1 -type f \( -name '*.yml' -o -name '*.yaml' \) \
+              ! -name 'zero-cost-policy.yml' -print0 \
+              | xargs -0 -r grep -nE \
+                'terraform[[:space:]]+apply|doctl[[:space:]].*(droplet|compute).*create|droplet-create' \
+              || true
+          )"
+
+          if [[ -n "$matches" ]]; then
+            printf '%s\n' "$matches"
             echo 'ERROR: paid infrastructure provisioning is forbidden in CI while zero-cost mode is active.' >&2
             exit 1
           fi
