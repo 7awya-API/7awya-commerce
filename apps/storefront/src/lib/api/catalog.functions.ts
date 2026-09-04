@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { Product } from "@/contexts/commerce-context";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
+import { logWarn } from "@/lib/observability";
 
 export type CatalogCategory = {
   id: string;
@@ -82,45 +83,77 @@ async function service() {
   return import("@/lib/commerce/native-commerce.server");
 }
 
+function emptyHomePageData(): HomePageData {
+  return {
+    categories: [],
+    brands: [],
+    flashDeals: [],
+    bestSellers: [],
+    newArrivals: [],
+    recommended: [],
+    trending: [],
+  };
+}
+
+async function safePublicCatalogRead<T>(
+  operation: string,
+  fallback: T,
+  read: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await read();
+  } catch {
+    // Public discovery must remain renderable during a commerce outage or a
+    // deliberately clean local environment. We do not log provider payloads or
+    // credentials here. Release readiness and all commerce mutations remain
+    // fail-closed, so this availability fallback cannot make Production green.
+    logWarn("commerce.catalog.read_unavailable", { operation });
+    return fallback;
+  }
+}
+
 export const getHomePageData = createServerFn({ method: "GET" }).handler(
-  async (): Promise<HomePageData> => {
-    const commerce = await service();
-    const [categories, brands] = await Promise.all([
-      commerce.listNativeCategories(),
-      commerce.listNativeBrands(),
-    ]);
+  async (): Promise<HomePageData> =>
+    safePublicCatalogRead("home", emptyHomePageData(), async () => {
+      const commerce = await service();
+      const [categories, brands] = await Promise.all([
+        commerce.listNativeCategories(),
+        commerce.listNativeBrands(),
+      ]);
 
-    // Read concurrency remains intentionally bounded. GARHY owns the backend,
-    // but the storefront should still avoid generating unnecessary origin load.
-    const [bestSellers, newArrivals] = await Promise.all([
-      commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),
-      commerce.listNativeProducts({ segment: "new", limit: 8 }),
-    ]);
-    const [recommended, trending] = await Promise.all([
-      commerce.listNativeProducts({ segment: "recommended", limit: 8 }),
-      commerce.listNativeProducts({ segment: "trending", limit: 8 }),
-    ]);
+      // Read concurrency remains intentionally bounded. GARHY owns the backend,
+      // but the storefront should still avoid generating unnecessary origin load.
+      const [bestSellers, newArrivals] = await Promise.all([
+        commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),
+        commerce.listNativeProducts({ segment: "new", limit: 8 }),
+      ]);
+      const [recommended, trending] = await Promise.all([
+        commerce.listNativeProducts({ segment: "recommended", limit: 8 }),
+        commerce.listNativeProducts({ segment: "trending", limit: 8 }),
+      ]);
 
-    return {
-      categories,
-      brands,
-      // GARHY does not synthesize promotions. This remains empty until an
-      // administrator configures an authoritative promotion contract.
-      flashDeals: [],
-      bestSellers: bestSellers.products,
-      newArrivals: newArrivals.products,
-      recommended: recommended.products,
-      trending: trending.products,
-    };
-  },
+      return {
+        categories,
+        brands,
+        // GARHY does not synthesize promotions. This remains empty until an
+        // administrator configures an authoritative promotion contract.
+        flashDeals: [],
+        bestSellers: bestSellers.products,
+        newArrivals: newArrivals.products,
+        recommended: recommended.products,
+        trending: trending.products,
+      };
+    }),
 );
 
 export const getProductBySlug = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().trim().min(1).max(200) }))
-  .handler(async ({ data }): Promise<CatalogProduct | null> => {
-    const commerce = await service();
-    return commerce.findNativeProductBySlug(data.slug);
-  });
+  .handler(async ({ data }): Promise<CatalogProduct | null> =>
+    safePublicCatalogRead("product", null, async () => {
+      const commerce = await service();
+      return commerce.findNativeProductBySlug(data.slug);
+    }),
+  );
 
 export const getCatalogProducts = createServerFn({ method: "GET" })
   .validator(
@@ -130,19 +163,22 @@ export const getCatalogProducts = createServerFn({ method: "GET" })
       offset: z.number().int().min(0).default(0),
     }),
   )
-  .handler(async ({ data }): Promise<{ products: CatalogProduct[]; total: number }> => {
-    const commerce = await service();
-    return commerce.listNativeProducts({
-      segment: "all",
-      categorySlug: data.category,
-      limit: data.limit,
-      offset: data.offset,
-    });
-  });
+  .handler(async ({ data }): Promise<{ products: CatalogProduct[]; total: number }> =>
+    safePublicCatalogRead("catalog", { products: [], total: 0 }, async () => {
+      const commerce = await service();
+      return commerce.listNativeProducts({
+        segment: "all",
+        categorySlug: data.category,
+        limit: data.limit,
+        offset: data.offset,
+      });
+    }),
+  );
 
 export const getNavCategories = createServerFn({ method: "GET" }).handler(
-  async (): Promise<CatalogCategory[]> => {
-    const commerce = await service();
-    return commerce.listNativeCategories();
-  },
+  async (): Promise<CatalogCategory[]> =>
+    safePublicCatalogRead("navigation", [], async () => {
+      const commerce = await service();
+      return commerce.listNativeCategories();
+    }),
 );
