@@ -3,7 +3,7 @@
   "policy": {
     "secretValuesInRepository": false,
     "publicPrefixMeansBrowserReadable": true,
-    "canonicalRepository": "garhy-tech-hq/gt-marketplace-wordpress",
+    "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
     "canonicalDomain": "garhy.ai",
     "allowedScopes": [
       "browser-public",
