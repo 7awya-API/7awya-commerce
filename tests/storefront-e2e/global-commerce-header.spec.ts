@@ -30,8 +30,12 @@ for (const viewport of [
   test(`language toggle switches AR to EN and back at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(() => {
-      window.localStorage.removeItem('gt.ui-language.v1');
-      window.localStorage.removeItem('rw_lang');
+      // Seed an explicit Arabic visitor choice. The Playwright browser locale is
+      // en-US, so commerce hydration will independently detect the US market and
+      // attempt an English market locale. This proves the UI-language preference
+      // remains authoritative across that competing hydration path.
+      window.localStorage.setItem('gt.ui-language.v1', 'ar');
+      window.localStorage.setItem('rw_lang', 'ar');
     });
     await page.goto('/');
 
@@ -39,6 +43,7 @@ for (const viewport of [
     const toggle = page.locator('[data-global-language-toggle]:visible').first();
 
     await expect(toggle).toBeVisible();
+    await expect(html).toHaveAttribute('lang', /^ar(?:-|$)/);
     await expect(html).toHaveAttribute('dir', 'rtl');
 
     await toggle.click();
