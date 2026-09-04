@@ -30,3 +30,10 @@ deploy/production/secrets/*
 deploy/production/vendor/*
 !deploy/production/vendor/README.md
 deploy/production/backups/
+
+# Terraform local/runtime files. Keep state and operator variables out of Git.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!deploy/production/infra/terraform.tfvars.example

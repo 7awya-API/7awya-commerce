@@ -1,0 +1,44 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - ca-certificates
+  - curl
+  - jq
+  - rsync
+  - unzip
+  - openssl
+  - ufw
+  - fail2ban
+  - docker.io
+  - docker-compose-v2
+
+users:
+  - default
+  - name: gtdeploy
+    gecos: GARHY TECH production deploy
+    groups:
+      - sudo
+      - docker
+    shell: /bin/bash
+    sudo:
+      - ALL=(ALL) NOPASSWD:ALL
+
+ssh_pwauth: false
+disable_root: false
+
+runcmd:
+  - [bash, -lc, "install -d -m 0700 -o gtdeploy -g gtdeploy /home/gtdeploy/.ssh"]
+  - [bash, -lc, "test -s /root/.ssh/authorized_keys && cp /root/.ssh/authorized_keys /home/gtdeploy/.ssh/authorized_keys"]
+  - [bash, -lc, "chown gtdeploy:gtdeploy /home/gtdeploy/.ssh/authorized_keys && chmod 0600 /home/gtdeploy/.ssh/authorized_keys"]
+  - [bash, -lc, "sed -ri 's/^[#[:space:]]*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config"]
+  - [bash, -lc, "sed -ri 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config"]
+  - [bash, -lc, "sshd -t && systemctl restart ssh"]
+  - [bash, -lc, "systemctl enable --now docker fail2ban"]
+  - [bash, -lc, "ufw default deny incoming"]
+  - [bash, -lc, "ufw default allow outgoing"]
+  - [bash, -lc, "ufw allow 22/tcp"]
+  - [bash, -lc, "ufw --force enable"]
+  - [bash, -lc, "install -d -m 0750 -o gtdeploy -g gtdeploy /srv/gt-marketplace/current"]
+  - [bash, -lc, "touch /var/lib/gt-marketplace-bootstrap-ready && chmod 0644 /var/lib/gt-marketplace-bootstrap-ready"]
