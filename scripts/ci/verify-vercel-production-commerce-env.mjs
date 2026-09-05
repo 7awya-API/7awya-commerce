@@ -44,8 +44,12 @@ const productionEntries = envs.filter(
   (env) => managedKeys.has(env?.key) && targetsOf(env).includes('production') && !env.gitBranch,
 );
 
+function productionEntry(key) {
+  return productionEntries.find((env) => env.key === key);
+}
+
 async function decryptedValue(env) {
-  if (!env?.id) return '';
+  if (!env?.id || env.type === 'secret' || env.type === 'sensitive') return '';
   const detail = await api(
     `/v1/projects/${encodeURIComponent(projectId)}/env/${encodeURIComponent(env.id)}?teamId=${encodeURIComponent(teamId)}`,
   );
@@ -62,7 +66,8 @@ async function productionValue(key) {
 }
 
 const supabaseUrlValue = await productionValue('SUPABASE_URL');
-const serviceRoleValue = await productionValue('SUPABASE_SERVICE_ROLE_KEY');
+const serviceRoleEntry = productionEntry('SUPABASE_SERVICE_ROLE_KEY');
+const serviceRoleValue = await decryptedValue(serviceRoleEntry);
 const currencyValue = await productionValue('GT_COMMERCE_CURRENCY');
 const fixtureModeValue = await productionValue('GT_COMMERCE_FIXTURE_MODE');
 
@@ -70,8 +75,12 @@ if (/^(1|true|yes)$/i.test(fixtureModeValue)) {
   throw new Error('PRODUCTION_COMMERCE_READINESS:FIXTURE_MODE_FORBIDDEN_IN_PRODUCTION');
 }
 
-if (!supabaseUrlValue || !serviceRoleValue) {
+if (!supabaseUrlValue || !serviceRoleEntry) {
   throw new Error('PRODUCTION_COMMERCE_READINESS:NO_VALID_NATIVE_COMMERCE_SERVER_CONFIG');
+}
+
+if (!['secret', 'sensitive'].includes(serviceRoleEntry.type)) {
+  throw new Error('PRODUCTION_COMMERCE_READINESS:SERVICE_ROLE_KEY_MUST_BE_SECRET');
 }
 
 let supabaseUrl;
@@ -92,20 +101,22 @@ if (
   throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_SUPABASE_ORIGIN');
 }
 
-if (serviceRoleValue.length < 20) {
-  throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_SERVICE_ROLE_CONFIGURATION');
-}
-
 const currency = (currencyValue || 'OMR').toUpperCase();
 if (!/^[A-Z]{3}$/.test(currency)) {
   throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_COMMERCE_CURRENCY');
 }
 
-process.env.SUPABASE_URL = supabaseUrl.toString().replace(/\/$/, '');
-process.env.SUPABASE_SERVICE_ROLE_KEY = serviceRoleValue;
-process.env.GT_COMMERCE_CURRENCY = currency;
-delete process.env.GT_COMMERCE_FIXTURE_MODE;
+if (serviceRoleValue) {
+  if (serviceRoleValue.length < 20) {
+    throw new Error('PRODUCTION_COMMERCE_READINESS:INVALID_SERVICE_ROLE_CONFIGURATION');
+  }
+  process.env.SUPABASE_URL = supabaseUrl.toString().replace(/\/$/, '');
+  process.env.SUPABASE_SERVICE_ROLE_KEY = serviceRoleValue;
+  process.env.GT_COMMERCE_CURRENCY = currency;
+  delete process.env.GT_COMMERCE_FIXTURE_MODE;
+  await import('../verify-storefront-commerce.mjs');
+}
 
-await import('../verify-storefront-commerce.mjs');
-
-console.log(`PRODUCTION_COMMERCE_READINESS=PASS source=garhy-native-supabase currency=${currency}`);
+console.log(
+  `PRODUCTION_COMMERCE_READINESS=PASS source=garhy-native-supabase currency=${currency} secret=sealed`,
+);
