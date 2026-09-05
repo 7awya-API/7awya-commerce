@@ -15,6 +15,7 @@ const REQUIRED_WORKFLOWS = [
   'GARHY Telegram automation parity',
   'Production commerce origin readiness',
   'GARHY TECH full-platform Preview',
+  'WordPress runtime E2E',
 ];
 
 function option(name, fallback = null) {
