@@ -261,7 +261,10 @@ const redirectProbe = await runtimeProbe(
   `www.${zoneName}`,
 );
 const expectedRedirectLocation = `https://${zoneName}/__garhy-canonical-redirect-probe?source=release-audit`;
-if (![301, 308].includes(redirectProbe.status) || redirectProbe.location !== expectedRedirectLocation) {
+if (
+  ![301, 308].includes(redirectProbe.status) ||
+  redirectProbe.location !== expectedRedirectLocation
+) {
   fail(
     `www-canonical-redirect=${redirectProbe.status}:` +
       `${redirectProbe.location || 'missing-location'}`,
