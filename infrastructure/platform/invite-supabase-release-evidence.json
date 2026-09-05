@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "checkedAt": "2026-08-23T20:48:46Z",
+  "schemaVersion": 2,
+  "checkedAt": "2026-09-05T13:15:51Z",
   "projectRef": "zuvcvsrmrhgybgwkuvfo",
   "projectName": "Mostafa-Amira-Wedding",
   "status": "ACTIVE_HEALTHY",
@@ -49,14 +49,14 @@
       "Published event state is required before public event or invitation data is returned.",
       "RSVP attendance, locale, guest count and message size are bounded.",
       "Analytics event names are allowlisted and properties are size-bounded.",
-      "Direct table access remains denied to anon and authenticated roles."
+      "Direct table access remains denied to anon and authenticated roles on the reviewed invitation tables."
     ]
   },
   "securityAudit": {
     "pass": true,
     "blockingFindings": 0,
     "advisorFindingsReviewed": true,
-    "advisorContext": "RLS-with-no-policy INFO findings remain intentional deny-by-default table boundaries. SECURITY DEFINER WARN findings correspond exactly to the reviewed public invitation RPC contract. The temporary anonymous storage INSERT policy was removed before this release audit; storage.objects now has zero policies, so the public asset bucket is readable by bucket configuration but has no anonymous object-write policy.",
+    "advisorContext": "Fresh Security Advisor results contain intentional deny-by-default RLS INFO findings and expected token-scoped SECURITY DEFINER WARN findings for the reviewed invitation RPC boundary. Storage objects has zero policies.",
     "unexpectedAnonymousSecurityDefinerFunctions": 0,
     "browserServiceRoleExposure": false,
     "securityHardeningMigration": {
