@@ -198,7 +198,7 @@ jobs:
             --header 'Accept: application/vnd.github+json' \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${PREVIEW_RUN_ID}/artifacts?per_page=100" \
             > /tmp/preview-artifacts.json
-          artifact_id="$(node -e "const p=require('/tmp/preview-artifacts.json'); const a=p.artifacts.find(x=>x.name.startsWith('garhy-platform-preview-')); if(!a) process.exit(1); process.stdout.write(String(a.id));")"
+          artifact_id="$(node -e "const p=require('/tmp/preview-artifacts.json'); const a=p.artifacts.find(x=>x.name.startsWith('garhy-native-platform-preview-')); if(!a) process.exit(1); process.stdout.write(String(a.id));")"
           curl --fail --location --silent --show-error \
             --header "Authorization: Bearer ${GITHUB_TOKEN}" \
             --header 'Accept: application/vnd.github+json' \
