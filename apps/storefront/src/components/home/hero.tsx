@@ -44,7 +44,7 @@ export function Hero() {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black tracking-[.12em] text-white/80 backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                GARHY TECH · GT MARKETPLACE
+                GARHY TECH · GToneMARKET
               </span>
 
               <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[54px]">

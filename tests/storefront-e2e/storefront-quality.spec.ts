@@ -242,7 +242,7 @@ test('explicit English desktop storefront becomes LTR and keeps the continuous m
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile market selector exposes all 24 canonical GT Marketplace markets', async ({ page }) => {
+test('mobile market selector exposes all 24 canonical GToneMARKET markets', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });

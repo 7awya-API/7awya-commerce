@@ -14,7 +14,7 @@ export function SiteFooter() {
           <Link
             to="/"
             className="inline-flex items-center gap-3"
-            aria-label="GARHY TECH GT Marketplace"
+            aria-label="GARHY TECH GToneMARKET"
           >
             <img
               src="/assets/garhy-primary-brand.webp"
@@ -31,7 +31,7 @@ export function SiteFooter() {
                 GARHY <span className="text-blue-300">TECH</span>
               </span>
               <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-white/65">
-                GT Marketplace
+                GToneMARKET
               </span>
             </span>
           </Link>
@@ -62,7 +62,7 @@ export function SiteFooter() {
           <span suppressHydrationWarning>
             © {year} GARHY TECH. {t("footer.rights")}.
           </span>
-          <span>GT Marketplace · WordPress + WooCommerce</span>
+          <span>GToneMARKET · WordPress + WooCommerce</span>
         </div>
       </div>
     </footer>
