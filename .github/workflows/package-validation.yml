@@ -213,8 +213,8 @@ jobs:
           deployment_commit="$(node -p "require('/tmp/preview-evidence/garhy-platform-deployment.json').deployment.meta.githubCommitSha")"
           project_id="$(node -p "require('/tmp/preview-evidence/garhy-platform-deployment.json').projectId")"
           target="$(node -p "String(require('/tmp/preview-evidence/garhy-platform-deployment.json').target)")"
-          test "$deployment_commit" = "$GITHUB_SHA" || {
-            echo "Preview deployment SHA mismatch: deployment=$deployment_commit release=$GITHUB_SHA" >&2
+          test "$deployment_commit" = "$GARHY_HEAD_SHA" || {
+            echo "Preview deployment SHA mismatch: deployment=$deployment_commit source=$GARHY_HEAD_SHA" >&2
             exit 1
           }
           test "$project_id" = "$GARHY_VERCEL_PROJECT_ID"
@@ -343,7 +343,7 @@ jobs:
           manifest.evidence.wordpressBackupRestore = backupRestore;
           manifest.evidence.sameShaVerified =
             manifest.gitSha === process.env.GITHUB_SHA &&
-            preview.deployment?.meta?.githubCommitSha === process.env.GITHUB_SHA &&
+            preview.deployment?.meta?.githubCommitSha === process.env.GARHY_HEAD_SHA &&
             ci.headSha === process.env.GARHY_HEAD_SHA;
 
           if (!manifest.evidence.sameShaVerified) {
@@ -383,7 +383,7 @@ jobs:
             echo
             echo '✅ 13/13 mandatory workflows passed on one source HEAD.'
             echo '✅ All tracked Vercel platform resources match approved identities; unrelated team applications do not create false storefront drift.'
-            echo '✅ Preview deployment is bound to the exact tested PR merge SHA.'
+            echo '✅ Preview deployment is bound to the exact approved source HEAD.'
             echo '✅ WordPress backup/restore proof passed.'
             echo '✅ GT-Marketplace and GARHY INVITE Supabase evidence is fresh and green.'
             echo '✅ Cloudflare DNS/TLS/mail control-plane audit passed.'
