@@ -1,25 +1,23 @@
 {
-  "schemaVersion": 1,
-  "checkedAt": "2026-08-23T20:48:31Z",
+  "schemaVersion": 2,
+  "checkedAt": "2026-09-05T13:10:59Z",
   "projectRef": "mtbnoqqfhpplpgzzgnth",
-  "projectName": "GT-Marketplace",
+  "projectName": "GToneMARKET",
   "status": "ACTIVE_HEALTHY",
   "region": "eu-west-3",
   "postgresVersion": "17.6.1.155",
   "sqlReachable": true,
   "schemaAudit": {
     "pass": true,
-    "publicApplicationTables": 0,
+    "publicApplicationTables": 10,
     "publicViews": 0,
-    "integrationTables": 5,
+    "rlsEnabledOnAllPublicTables": true,
+    "anonDirectTableGrants": false,
+    "authenticatedDirectTableGrants": false,
     "integrationAnonUsage": false,
     "integrationAuthenticatedUsage": false,
-    "integrationServiceRoleOnly": true,
-    "legacyMarketplaceTables": 15,
     "legacyMarketplaceAnonUsage": false,
     "legacyMarketplaceAuthenticatedUsage": false,
-    "legacyMarketplaceServiceRoleOnly": true,
-    "legacyMarketplaceForceRls": true,
     "storageBuckets": 0,
     "publicSecurityDefinerFunctions": 1,
     "publicSecurityDefinerFunction": {
@@ -30,30 +28,31 @@
       "fixedSearchPath": "pg_catalog, integration"
     },
     "latestMigration": {
-      "version": "20260802161040",
-      "name": "enforce_webhook_idempotency_integrity"
+      "version": "20260905011656",
+      "name": "garhy_native_checkout_idempotency"
     },
     "noProductionMigrationInThisReleaseCandidate": true
   },
   "securityAudit": {
     "pass": true,
     "securityAdvisorLintCount": 0,
+    "informationalAdvisorCount": 10,
+    "blockingAdvisorCount": 0,
     "anonOrAuthenticatedUsageOnPrivateSchemas": false,
     "browserServiceRoleExposure": false,
     "notes": [
-      "Supabase Security Advisor returned zero findings in the fresh release audit.",
-      "The public schema contains no application tables or views.",
-      "The only public SECURITY DEFINER RPC is service_role-only and uses a fixed search_path.",
-      "Private integration and legacy_marketplace schemas deny USAGE and table access to anon and authenticated roles.",
-      "Supabase Storage has no configured buckets in this project.",
-      "The project was woken from hibernation with read-only service requests before this audit; no database mutation was used to wake it."
+      "Fresh read-only audit confirmed all public commerce tables have RLS enabled.",
+      "No direct table grants exist for anon or authenticated roles across public, integration, or legacy_marketplace.",
+      "Supabase Security Advisor findings are INFO-only RLS-with-no-policy notices, matching the intentional deny-by-default boundary.",
+      "The only public SECURITY DEFINER RPC remains service_role-only.",
+      "No storage buckets are configured."
     ]
   },
   "performanceAudit": {
     "pass": true,
     "blockingFindings": 0,
     "informationalOnly": true,
-    "note": "Unused-index INFO findings in private integration/legacy_marketplace schemas are non-blocking; no indexes were removed because low traffic is not proof of redundancy."
+    "note": "Performance advisor findings are informational; no indexes were changed during release audit."
   },
   "auditMode": "read-only",
   "dataMutationPerformed": false
