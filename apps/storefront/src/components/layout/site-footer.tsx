@@ -62,7 +62,7 @@ export function SiteFooter() {
           <span suppressHydrationWarning>
             © {year} GARHY TECH. {t("footer.rights")}.
           </span>
-          <span>GToneMARKET · WordPress + WooCommerce</span>
+          <span>GToneMARKET · GARHY Native Commerce</span>
         </div>
       </div>
     </footer>
