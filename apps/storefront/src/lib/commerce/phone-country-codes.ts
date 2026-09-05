@@ -10,7 +10,7 @@ export type PhoneCountryCode = {
   stripLeadingZero?: boolean;
 };
 
-// Authentication choices mirror the canonical GT Marketplace markets. England
+// Authentication choices mirror the canonical GToneMARKET markets. England
 // is represented by GB/United Kingdom so +44 is not duplicated under a fake ISO code.
 export const PHONE_COUNTRY_CODES: PhoneCountryCode[] = [
   {

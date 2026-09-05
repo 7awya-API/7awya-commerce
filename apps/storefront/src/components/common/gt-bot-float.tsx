@@ -7,7 +7,7 @@ import { PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
 
 const SUPPORT_MESSAGE =
-  "مرحبًا GARHY TECH، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GT Marketplace.";
+  "مرحبًا GARHY TECH، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GToneMARKET.";
 
 /**
  * Global Hana panel with no standalone launcher. Mobile and desktop navigation

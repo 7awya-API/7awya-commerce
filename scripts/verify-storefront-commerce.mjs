@@ -1,139 +1,119 @@
 #!/usr/bin/env node
 
-const explicitBase = process.env.GT_WOOCOMMERCE_STORE_API_BASE?.trim();
-const wordpressOrigin = process.env.GT_WORDPRESS_ORIGIN?.trim();
-const configuredBase =
-  explicitBase ||
-  (wordpressOrigin ? `${wordpressOrigin.replace(/\/$/, '')}/wp-json/wc/store/v1` : '');
+const rawUrl = process.env.SUPABASE_URL?.trim();
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
-if (!configuredBase) {
-  throw new Error(
-    'GT_COMMERCE_RELEASE_BLOCKED:MISSING_GT_WOOCOMMERCE_STORE_API_BASE_OR_GT_WORDPRESS_ORIGIN',
-  );
+if (!rawUrl || !serviceRoleKey) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:MISSING_SUPABASE_SERVER_CONFIGURATION');
 }
 
-let parsedBase;
+let supabaseUrl;
 try {
-  parsedBase = new URL(configuredBase);
+  supabaseUrl = new URL(rawUrl);
 } catch {
-  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:INVALID_STORE_API_URL');
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:INVALID_SUPABASE_URL');
 }
 
 if (
-  parsedBase.protocol !== 'https:' ||
-  parsedBase.username ||
-  parsedBase.password ||
-  parsedBase.search ||
-  parsedBase.hash
+  supabaseUrl.protocol !== 'https:' ||
+  supabaseUrl.username ||
+  supabaseUrl.password ||
+  supabaseUrl.search ||
+  supabaseUrl.hash ||
+  (supabaseUrl.pathname !== '/' && supabaseUrl.pathname !== '')
 ) {
-  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:STORE_API_MUST_BE_CLEAN_HTTPS');
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:SUPABASE_URL_MUST_BE_CLEAN_HTTPS_ORIGIN');
 }
 
-if (['garhy.ai', 'www.garhy.ai'].includes(parsedBase.hostname.toLowerCase())) {
-  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:STOREFRONT_HOST_CANNOT_BE_WORDPRESS_ORIGIN');
+if (serviceRoleKey.length < 20) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:INVALID_SUPABASE_SERVICE_ROLE_CONFIGURATION');
 }
 
-const base = parsedBase.toString().replace(/\/$/, '');
-const MAX_ATTEMPTS = 7;
-const REQUEST_TIMEOUT_MS = 10_000;
-const MAX_BACKOFF_MS = 5_000;
-
-function sleep(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+if (/^(1|true|yes)$/i.test(process.env.GT_COMMERCE_FIXTURE_MODE?.trim() || '')) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:FIXTURE_MODE_FORBIDDEN');
 }
 
-function retryDelay(response, attempt) {
-  const retryAfter = response?.headers?.get('retry-after')?.trim();
-  if (retryAfter) {
-    const seconds = Number(retryAfter);
-    if (Number.isFinite(seconds) && seconds >= 0) {
-      return Math.min(seconds * 1_000, MAX_BACKOFF_MS);
-    }
+const base = supabaseUrl.toString().replace(/\/$/, '');
+const controller = new AbortController();
+const timeout = setTimeout(() => controller.abort(), 10_000);
 
-    const date = Date.parse(retryAfter);
-    if (Number.isFinite(date)) {
-      return Math.max(0, Math.min(date - Date.now(), MAX_BACKOFF_MS));
-    }
-  }
-
-  return Math.min(500 * 2 ** Math.max(0, attempt - 1), MAX_BACKOFF_MS);
+let response;
+try {
+  response = await fetch(`${base}/rest/v1/rpc/garhy_commerce_health`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-cache',
+    },
+    body: '{}',
+    cache: 'no-store',
+    redirect: 'error',
+    signal: controller.signal,
+  });
+} catch (error) {
+  const reason = error?.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_FAILURE';
+  throw new Error(`GT_COMMERCE_RELEASE_BLOCKED:NATIVE_HEALTH_${reason}`);
+} finally {
+  clearTimeout(timeout);
 }
 
-async function readJson(path, validate) {
-  let lastTransientReason = 'UNKNOWN';
-
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-    try {
-      const response = await fetch(`${base}/${path}`, {
-        headers: { Accept: 'application/json', 'cache-control': 'no-cache' },
-        redirect: 'error',
-        signal: controller.signal,
-      });
-
-      if (response.status === 429 || response.status >= 500) {
-        lastTransientReason = `HTTP_${response.status}`;
-        if (attempt < MAX_ATTEMPTS) {
-          await sleep(retryDelay(response, attempt));
-          continue;
-        }
-        throw new Error(lastTransientReason);
-      }
-
-      if (!response.ok) {
-        throw new Error(`HTTP_${response.status}`);
-      }
-
-      const raw = await response.text();
-      if (Buffer.byteLength(raw) > 2_000_000) throw new Error('RESPONSE_TOO_LARGE');
-
-      let value;
-      try {
-        value = JSON.parse(raw);
-      } catch {
-        throw new Error('INVALID_JSON');
-      }
-      if (!validate(value)) throw new Error('INVALID_RESPONSE_CONTRACT');
-      return value;
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : 'UNKNOWN';
-      const isNetworkTransient =
-        error instanceof TypeError ||
-        error?.name === 'AbortError' ||
-        reason === 'fetch failed' ||
-        reason === 'This operation was aborted';
-      const isHttpTransient = /^HTTP_(429|5\d\d)$/.test(reason);
-
-      if ((isNetworkTransient || isHttpTransient) && attempt < MAX_ATTEMPTS) {
-        lastTransientReason = reason;
-        await sleep(retryDelay(null, attempt));
-        continue;
-      }
-
-      throw new Error(`GT_COMMERCE_RELEASE_BLOCKED:${path}:${reason}`);
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-
-  throw new Error(`GT_COMMERCE_RELEASE_BLOCKED:${path}:${lastTransientReason}`);
+if (!response.ok) {
+  throw new Error(`GT_COMMERCE_RELEASE_BLOCKED:NATIVE_HEALTH_HTTP_${response.status}`);
 }
 
-const products = await readJson('products?per_page=1', Array.isArray);
-await readJson('products/categories?per_page=1&hide_empty=true', Array.isArray);
-const cart = await readJson(
-  'cart',
-  (value) =>
-    value !== null &&
-    typeof value === 'object' &&
-    Array.isArray(value.items) &&
-    value.totals !== null &&
-    typeof value.totals === 'object',
-);
+const raw = await response.text();
+if (Buffer.byteLength(raw) > 100_000) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:NATIVE_HEALTH_RESPONSE_TOO_LARGE');
+}
+
+let parsed;
+try {
+  parsed = JSON.parse(raw);
+} catch {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:NATIVE_HEALTH_INVALID_JSON');
+}
+
+const health = Array.isArray(parsed) ? parsed[0] : parsed;
+const integer = (value) => Number.isInteger(Number(value)) && Number(value) >= 0;
+
+if (
+  !health ||
+  typeof health !== 'object' ||
+  Number(health.schema_version) !== 1 ||
+  !integer(health.active_products) ||
+  !integer(health.active_categories) ||
+  !integer(health.eligible_payment_methods) ||
+  !integer(health.shippable_products) ||
+  !integer(health.active_shipping_rates)
+) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:NATIVE_HEALTH_INVALID_CONTRACT');
+}
+
+const activeProducts = Number(health.active_products);
+const activeCategories = Number(health.active_categories);
+const eligiblePaymentMethods = Number(health.eligible_payment_methods);
+const shippableProducts = Number(health.shippable_products);
+const activeShippingRates = Number(health.active_shipping_rates);
+
+if (activeProducts < 1) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:NO_ACTIVE_PRODUCTS');
+}
+if (activeCategories < 1) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:NO_ACTIVE_CATEGORIES');
+}
+if (eligiblePaymentMethods < 1) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:NO_ELIGIBLE_PAYMENT_METHOD');
+}
+if (shippableProducts > 0 && activeShippingRates < 1) {
+  throw new Error('GT_COMMERCE_RELEASE_BLOCKED:NO_ACTIVE_SHIPPING_RATE');
+}
 
 console.log(
-  `GT_COMMERCE_RELEASE_PROBE=PASS host=${parsedBase.hostname} ` +
-    `productsReturned=${products.length} cartItems=${cart.items.length}`,
+  `GT_COMMERCE_RELEASE_PROBE=PASS host=${supabaseUrl.hostname} schema=1 ` +
+    `products=${activeProducts} categories=${activeCategories} ` +
+    `paymentMethods=${eligiblePaymentMethods} shippableProducts=${shippableProducts} ` +
+    `shippingRates=${activeShippingRates}`,
 );

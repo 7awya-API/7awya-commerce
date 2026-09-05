@@ -12,10 +12,10 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 export const Route = createFileRoute("/catalog/")({
   head: () => ({
     meta: [
-      { title: "Catalog — GT Marketplace by GARHY TECH" },
+      { title: "Catalog — GToneMARKET by GARHY TECH" },
       {
         name: "description",
-        content: "Browse the GT Marketplace catalog powered by WordPress and WooCommerce.",
+        content: "Browse the GToneMARKET catalog powered by WordPress and WooCommerce.",
       },
     ],
   }),
@@ -43,7 +43,7 @@ function CatalogIndex() {
       </div>
 
       <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
-        <PageHeader eyebrow="GT Marketplace" title={t("catalog.title")} />
+        <PageHeader eyebrow="GToneMARKET" title={t("catalog.title")} />
         <p className="mb-8 max-w-2xl text-sm leading-6 text-muted-foreground">
           {copy.universe.subtitle}
         </p>

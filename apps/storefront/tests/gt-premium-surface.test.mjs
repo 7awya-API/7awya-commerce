@@ -49,7 +49,10 @@ test("continuous motion is limited to discovery and campaign rails while product
   assert.match(discovery, /railMotionState = "reduced"/);
   assert.match(discovery, /railLoopCount/);
   assert.match(discovery, /dir="ltr"/);
-  assert.doesNotMatch(discovery, /data-continuous-product-rail|ProductMotionRail|useContinuousRail\(18/);
+  assert.doesNotMatch(
+    discovery,
+    /data-continuous-product-rail|ProductMotionRail|useContinuousRail\(18/,
+  );
   assert.doesNotMatch(discovery, /setInterval/);
   assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
 
@@ -82,16 +85,22 @@ test("agriculture, irrigation, cars and automotive parts live in the central sou
 });
 
 test("automotive verification claims require a complete evidence record", async () => {
-  const [verification, catalog, productCard] = await Promise.all([
+  const [verification, catalog, nativeCommerce, productCard] = await Promise.all([
     read("lib/commerce/automotive-verification.ts"),
     read("lib/api/catalog.functions.ts"),
+    read("lib/commerce/native-commerce.server.ts"),
     read("components/commerce/product-card.tsx"),
   ]);
   assert.match(verification, /sourceReference/);
   assert.match(verification, /verifiedAt/);
   assert.match(verification, /verifiedBy/);
   assert.match(verification, /if \(!hasVerifiableEvidence\(evidence\)\) return null/);
-  assert.match(catalog, /automotive_verification: null/);
+  assert.match(catalog, /automotive_verification: AutomotiveVerificationEvidence \| null/);
+  assert.match(
+    nativeCommerce,
+    /automotive_verification: null/,
+    "isolated GARHY QA products must never synthesize automotive verification evidence",
+  );
   assert.match(productCard, /getAutomotiveVerificationClaim/);
   assert.match(productCard, /data-automotive-verification/);
 });

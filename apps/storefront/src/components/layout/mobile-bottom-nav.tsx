@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { Home, LayoutGrid, MessageCircle, ShoppingCart, Tag, UserRound } from "lucide-react";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
-import { openHanaPanel } from "@/lib/hana-panel";
 import { PRIMARY_PHONE_DISPLAY, PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 
 export function MobileBottomNav() {
@@ -85,12 +84,9 @@ export function MobileBottomNav() {
           if (item.kind === "hana") {
             return (
               <li key={item.key} className="relative min-w-0" data-mobile-nav-item={item.key}>
-                <button
-                  type="button"
-                  onClick={openHanaPanel}
+                <a
+                  href="/hana"
                   aria-label={item.triggerLabel}
-                  aria-haspopup="dialog"
-                  aria-controls="gt-bot-storefront-dialog"
                   data-hana-nav-trigger
                   className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d13f85]/35 focus-visible:ring-offset-2"
                 >
@@ -116,7 +112,7 @@ export function MobileBottomNav() {
                   >
                     Hana AI
                   </span>
-                </button>
+                </a>
               </li>
             );
           }

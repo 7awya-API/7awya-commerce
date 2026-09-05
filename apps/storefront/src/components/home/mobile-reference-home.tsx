@@ -67,8 +67,8 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    eyebrowAr: "GT MARKETPLACE",
-    eyebrowEn: "GT MARKETPLACE",
+    eyebrowAr: "GToneMARKET",
+    eyebrowEn: "GToneMARKET",
     titleAr: "تسوّق من واجهة أسرع وأوضح",
     titleEn: "Shop through a faster, clearer marketplace",
     bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",

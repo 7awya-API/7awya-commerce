@@ -1,21 +1,37 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import {
+  GT_SUPABASE_PUBLISHABLE_KEY,
+  GT_SUPABASE_URL,
+} from "@/integrations/supabase/public-config";
+
 const addressSchema = z.object({
-  first_name: z.string().min(1).max(100),
-  last_name: z.string().max(100).default(""),
-  company: z.string().max(200).default(""),
-  address_1: z.string().min(1).max(300),
-  address_2: z.string().max(300).default(""),
-  city: z.string().min(1).max(120),
-  state: z.string().max(120).default(""),
-  postcode: z.string().max(40).default(""),
-  country: z.string().length(2),
-  phone: z.string().max(40).default(""),
+  first_name: z.string().trim().min(1).max(100),
+  last_name: z.string().trim().max(100).default(""),
+  company: z.string().trim().max(200).default(""),
+  address_1: z.string().trim().min(1).max(300),
+  address_2: z.string().trim().max(300).default(""),
+  city: z.string().trim().min(1).max(120),
+  state: z.string().trim().max(120).default(""),
+  postcode: z.string().trim().max(40).default(""),
+  country: z
+    .string()
+    .trim()
+    .length(2)
+    .transform((value) => value.toUpperCase()),
+  phone: z.string().trim().max(40).default(""),
 });
 
 const billingAddressSchema = addressSchema.extend({
-  email: z.string().email().max(254),
+  email: z
+    .string()
+    .trim()
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
 });
 
 const paymentDataValueSchema = z.union([z.string(), z.boolean(), z.number()]);
@@ -37,48 +53,38 @@ export type CheckoutResult = {
   redirectUrl: string;
 };
 
-type WooCheckoutResponse = {
-  order_id: number;
-  order_key: string;
-  status: string;
-  payment_result?: {
-    payment_status?: string;
-    redirect_url?: string;
-  } | null;
-};
-
-function resolveStoreApiBase(): string {
-  const explicit = process.env.GT_WOOCOMMERCE_STORE_API_BASE?.trim();
-  const wordpressOrigin = process.env.GT_WORDPRESS_ORIGIN?.trim();
-  const raw =
-    explicit ||
-    (wordpressOrigin ? `${wordpressOrigin.replace(/\/$/, "")}/wp-json/wc/store/v1` : "");
-
-  if (!raw) throw new Error("WooCommerce Store API is not configured.");
-
-  const url = new URL(raw);
-  const localDevelopmentHost =
-    url.hostname === "localhost" ||
-    url.hostname === "127.0.0.1" ||
-    url.hostname === "::1" ||
-    url.hostname.endsWith(".test");
-
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && localDevelopmentHost)) {
-    throw new Error("WooCommerce Store API must use HTTPS outside local development.");
+async function optionalAuthenticatedUserId(): Promise<string | null> {
+  const request = getRequest();
+  const authorization = request?.headers.get("authorization")?.trim() || "";
+  if (!authorization) return null;
+  if (!authorization.startsWith("Bearer ")) {
+    throw new Error("Unauthorized checkout session.");
   }
 
-  return url.toString().replace(/\/$/, "");
-}
-
-function safeCheckoutError(status: number, body: string): Error {
-  try {
-    const parsed = JSON.parse(body) as { message?: string; code?: string };
-    const message = parsed.message?.trim();
-    if (message) return new Error(message);
-  } catch {
-    // Do not leak arbitrary upstream HTML or infrastructure details.
+  const token = authorization.slice("Bearer ".length).trim();
+  if (!token || token.length > 8192) {
+    throw new Error("Unauthorized checkout session.");
   }
-  return new Error(`WooCommerce checkout failed with status ${status}.`);
+
+  const supabaseUrl = process.env.SUPABASE_URL || GT_SUPABASE_URL;
+  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || GT_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !publishableKey) {
+    throw new Error("Authenticated checkout is temporarily unavailable.");
+  }
+
+  const client = createClient(supabaseUrl, publishableKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  const { data, error } = await client.auth.getClaims(token);
+  const userId = data?.claims?.sub;
+  if (error || typeof userId !== "string" || !userId) {
+    throw new Error("Unauthorized checkout session.");
+  }
+  return userId;
 }
 
 export const processStoreCheckout = createServerFn({ method: "POST" })
@@ -87,43 +93,30 @@ export const processStoreCheckout = createServerFn({ method: "POST" })
       cartToken: z.string().min(1).max(4096),
       billingAddress: billingAddressSchema,
       shippingAddress: addressSchema,
-      paymentMethod: z.string().min(1).max(120),
+      paymentMethod: z.string().trim().min(1).max(120),
       paymentData: paymentDataSchema,
-      customerNote: z.string().max(1000).default(""),
+      customerNote: z.string().trim().max(1000).default(""),
     }),
   )
   .handler(async ({ data }): Promise<CheckoutResult> => {
-    const base = resolveStoreApiBase();
-    const response = await fetch(`${base}/checkout`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        "Cart-Token": data.cartToken,
-      },
-      cache: "no-store",
-      body: JSON.stringify({
-        billing_address: data.billingAddress,
-        shipping_address: data.shippingAddress,
-        customer_note: data.customerNote,
-        payment_method: data.paymentMethod,
-        payment_data: data.paymentData,
-      }),
-    });
-
-    const body = await response.text();
-    if (!response.ok) throw safeCheckoutError(response.status, body);
-
-    const checkout = JSON.parse(body) as WooCheckoutResponse;
-    if (!Number.isInteger(checkout.order_id) || !checkout.order_key) {
-      throw new Error("WooCommerce returned an invalid checkout response.");
+    // GARHY-native payment adapters are deliberately explicit. The current
+    // backend accepts only methods marked headless_supported and not requiring
+    // unimplemented provider-specific browser fields.
+    if (data.paymentData.length > 0) {
+      throw new Error("This payment method requires a GARHY payment adapter that is not enabled.");
     }
 
-    return {
-      orderId: checkout.order_id,
-      orderKey: checkout.order_key,
-      status: checkout.status,
-      paymentStatus: checkout.payment_result?.payment_status ?? "",
-      redirectUrl: checkout.payment_result?.redirect_url ?? "",
-    };
+    const [commerce, customerId] = await Promise.all([
+      import("@/lib/commerce/native-commerce.server"),
+      optionalAuthenticatedUserId(),
+    ]);
+
+    return commerce.checkoutNativeCart({
+      cartToken: data.cartToken,
+      billingAddress: data.billingAddress,
+      shippingAddress: data.shippingAddress,
+      paymentMethod: data.paymentMethod,
+      customerNote: data.customerNote,
+      customerId,
+    });
   });

@@ -25,7 +25,6 @@ import { Button } from "@/components/ui/button";
 import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
-import { openHanaPanel } from "@/lib/hana-panel";
 
 const MOBILE_MASTHEAD_SRC_SET =
   "/assets/gt-mobile-header.webp 887w, /assets/gt-mobile-header-hd.webp 1774w";
@@ -38,18 +37,10 @@ export function SiteHeader() {
   const cart = useCart();
   const wish = useWishlist();
 
-  // Mounting the animated search dialog is deliberately deferred by one paint.
-  // This keeps the tap/click interaction responsive on throttled mobile CPUs
-  // without changing the search surface or its behavior after it opens.
-  const openSearch = () => {
-    if (typeof window === "undefined") {
-      setSearchOpen(true);
-      return;
-    }
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => setSearchOpen(true));
-    });
-  };
+  // Open immediately so the next paint can present the dialog in the same
+  // interaction. Deferring this state change through requestAnimationFrame
+  // increases INP/presentation delay on throttled mobile CPUs.
+  const openSearch = () => setSearchOpen(true);
 
   return (
     <>
@@ -72,7 +63,7 @@ export function SiteHeader() {
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl"
         role="banner"
-        aria-label="GARHY TECH GT Marketplace navigation"
+        aria-label="GARHY TECH GToneMARKET navigation"
         data-global-commerce-header
       >
         <div className="hidden md:block">
@@ -208,17 +199,14 @@ export function SiteHeader() {
             <span className="ms-auto hidden text-xs text-muted-foreground lg:inline-flex">
               {ui.general.oneStorefront}
             </span>
-            <button
-              type="button"
-              onClick={openHanaPanel}
-              aria-haspopup="dialog"
-              aria-controls="gt-bot-storefront-dialog"
+            <a
+              href="/hana"
               data-hana-desktop-trigger
               className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 px-3 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
               Hana AI
-            </button>
+            </a>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
         </div>

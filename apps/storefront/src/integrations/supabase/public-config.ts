@@ -1,5 +1,5 @@
 /**
- * Browser-public Supabase configuration for the canonical GT Marketplace
+ * Browser-public Supabase configuration for the canonical GToneMARKET
  * project. Supabase publishable keys are intentionally safe to ship to a
  * browser; authorization remains enforced by Auth and Postgres RLS.
  *

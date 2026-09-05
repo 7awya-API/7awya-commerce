@@ -85,8 +85,12 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   ]);
 
   assert.match(header, /<MobileDeliveryHeader onSearch=\{openSearch\} \/>/);
-  assert.match(header, /window\.requestAnimationFrame\(\(\) =>/);
-  assert.match(header, /window\.requestAnimationFrame\(\(\) => setSearchOpen\(true\)\)/);
+  assert.match(header, /const openSearch = \(\) => setSearchOpen\(true\);/);
+  assert.doesNotMatch(
+    header,
+    /window\.requestAnimationFrame\(/,
+    "search opening must not add frame-delayed INP presentation latency",
+  );
   assert.match(header, /hidden md:block/);
   assert.match(header, /hidden h-\[76px\].*md:flex/);
   assert.match(header, /<CountrySwitcher compact \/>/);
@@ -130,8 +134,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(bottomNav, /PRIMARY_WHATSAPP/);
   assert.match(bottomNav, /@\/lib\/contact-directory/);
   assert.match(bottomNav, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
-  assert.match(bottomNav, /openHanaPanel/);
-  assert.match(bottomNav, /aria-controls="gt-bot-storefront-dialog"/);
+  assert.match(bottomNav, /href="\/hana"/);
+  assert.match(bottomNav, /href="\/hana"/);
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
@@ -297,9 +301,9 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(bottomNav, /key: "hana"/);
   assert.match(bottomNav, /key: "whatsapp"/);
   assert.match(bottomNav, /data-whatsapp-nav-icon/);
-  assert.match(bottomNav, /openHanaPanel/);
+  assert.match(bottomNav, /href="\/hana"/);
   assert.match(header, /data-hana-desktop-trigger/);
-  assert.match(header, /openHanaPanel/);
+  assert.match(header, /href="\/hana"/);
 
   assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);

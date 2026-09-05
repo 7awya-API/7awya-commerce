@@ -338,7 +338,7 @@ function AuthPage() {
 
             <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
               <Sparkles className="h-3 w-3" aria-hidden />
-              GARHY TECH · GT MARKETPLACE
+              GARHY TECH · GToneMARKET
             </span>
 
             <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">

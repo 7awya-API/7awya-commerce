@@ -53,29 +53,14 @@ jobs:
             exit 1
           fi
 
-      - name: Start production-like storefront locally
+      - name: Start production-like GARHY native storefront
         shell: bash
         run: |
           set -euo pipefail
-          node tests/storefront-e2e/support/woo-store-api-fixture.mjs > storefront-woo-fixture.log 2>&1 &
-          echo $! > /tmp/storefront-woo-fixture.pid
-
-          for attempt in $(seq 1 20); do
-            if curl --fail --silent --show-error http://127.0.0.1:4175/wp-json/wc/store/v1/products > /tmp/storefront-products.json; then
-              break
-            fi
-            sleep 1
-          done
-
-          if [ ! -s /tmp/storefront-products.json ]; then
-            echo 'WooCommerce Store API fixture did not become ready.' >&2
-            cat storefront-woo-fixture.log >&2 || true
-            exit 1
-          fi
-
           (
             cd apps/storefront
-            GT_WOOCOMMERCE_STORE_API_BASE=http://127.0.0.1:4175/wp-json/wc/store/v1 \
+            GT_COMMERCE_FIXTURE_MODE=1 \
+              GT_COMMERCE_CURRENCY=OMR \
               HOST=127.0.0.1 \
               PORT=4173 \
               node scripts/serve-built-e2e.mjs > ../../storefront-server.log 2>&1
@@ -90,10 +75,15 @@ jobs:
           done
 
           if [ ! -s /tmp/storefront-home.html ]; then
-            echo 'Storefront production-like harness did not become ready.' >&2
+            echo 'GARHY native storefront production-like harness did not become ready.' >&2
             cat storefront-server.log >&2 || true
             exit 1
           fi
+
+          grep -Fq 'GARHY TECH' /tmp/storefront-home.html || {
+            echo 'Canonical GARHY storefront identity was not rendered.' >&2
+            exit 1
+          }
 
       - name: Verify built client assets are actually served
         shell: bash
@@ -168,7 +158,6 @@ jobs:
             storefront-test-results/
             storefront-build.log
             storefront-server.log
-            storefront-woo-fixture.log
 
       - name: Stop local storefront
         if: always()
@@ -176,7 +165,4 @@ jobs:
         run: |
           if [ -f /tmp/storefront-server.pid ]; then
             kill "$(cat /tmp/storefront-server.pid)" 2>/dev/null || true
-          fi
-          if [ -f /tmp/storefront-woo-fixture.pid ]; then
-            kill "$(cat /tmp/storefront-woo-fixture.pid)" 2>/dev/null || true
           fi

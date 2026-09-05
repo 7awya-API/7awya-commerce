@@ -104,14 +104,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "theme-color", content: "#1769e0" },
-        { title: "GARHY TECH | GT Marketplace — تقنية تُلهم. جودة تُوثق." },
+        { title: "GARHY TECH | GToneMARKET — تقنية تُلهم. جودة تُوثق." },
         {
           name: "description",
           content:
-            "GARHY TECH GT Marketplace منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
+            "GARHY TECH GToneMARKET منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
         },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow" },
-        { property: "og:title", content: "GARHY TECH — GT Marketplace" },
+        { property: "og:title", content: "GARHY TECH — GToneMARKET" },
         {
           property: "og:description",
           content: "تقنية تُلهم. جودة تُوثق. منصة ذكية للتسوق والتقنية والخدمات الرقمية.",
@@ -125,15 +125,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/webp" },
         { property: "og:image:width", content: "256" },
         { property: "og:image:height", content: "256" },
-        { property: "og:image:alt", content: "GARHY TECH — GT Marketplace" },
+        { property: "og:image:alt", content: "GARHY TECH — GToneMARKET" },
         { name: "twitter:card", content: "summary" },
-        { name: "twitter:title", content: "GARHY TECH — GT Marketplace" },
+        { name: "twitter:title", content: "GARHY TECH — GToneMARKET" },
         {
           name: "twitter:description",
           content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY TECH.",
         },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "GARHY TECH — GT Marketplace" },
+        { name: "twitter:image:alt", content: "GARHY TECH — GToneMARKET" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
