@@ -614,7 +614,7 @@ function ProductManagerPage() {
                       form.titleAr.trim() ||
                       form.titleEn.trim() ||
                       form.sku.trim() ||
-                      form.brandName.trim(),
+                      form.brandName.trim()
                     )
                   }
                   className="mt-3 min-h-10 border-brand/30 bg-background text-brand hover:bg-brand-soft"
