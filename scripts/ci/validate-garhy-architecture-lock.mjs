@@ -22,18 +22,22 @@ const expectedHosts = new Set([
   'www.garhy.ai',
 ]);
 
-if (lock.schemaVersion !== 1) fail('schemaVersion must remain 1 until an explicit migration updates the validator.');
+if (lock.schemaVersion !== 1)
+  fail('schemaVersion must remain 1 until an explicit migration updates the validator.');
 if (lock.status !== 'LOCKED') fail('status must be LOCKED.');
-if (lock.canonicalOrganizationTarget !== 'garhy-tech-hq') fail('canonical organization target drifted.');
+if (lock.canonicalOrganizationTarget !== 'garhy-tech-hq')
+  fail('canonical organization target drifted.');
 if (lock.repositoryStrategy !== 'hybrid') fail('repository strategy must remain hybrid.');
-if (lock.identity?.canonicalIssuerHost !== 'id.garhy.tech') fail('canonical identity issuer must be id.garhy.tech.');
+if (lock.identity?.canonicalIssuerHost !== 'id.garhy.tech')
+  fail('canonical identity issuer must be id.garhy.tech.');
 
 const actualHosts = Object.keys(lock.canonicalSurfaces ?? {});
 for (const host of expectedHosts) {
   if (!actualHosts.includes(host)) fail(`missing canonical surface: ${host}`);
 }
 for (const host of actualHosts) {
-  if (!expectedHosts.has(host)) fail(`unexpected canonical surface added without validator migration: ${host}`);
+  if (!expectedHosts.has(host))
+    fail(`unexpected canonical surface added without validator migration: ${host}`);
 }
 
 if (lock.canonicalSurfaces?.['garhy.tech']?.role !== 'garhy-tech-corporate-platform-entry') {
@@ -69,9 +73,12 @@ if ((lock.destructiveCleanupGate?.checks?.length ?? 0) < 12) {
 const conflict = lock.migrationExceptions?.find(
   (item) => item.id === 'garhy-ai-marketplace-domain-conflict-20260906',
 );
-if (!conflict) fail('known garhy.ai marketplace domain conflict must remain tracked until explicitly resolved.');
+if (!conflict)
+  fail('known garhy.ai marketplace domain conflict must remain tracked until explicitly resolved.');
 
 if (!process.exitCode) {
   console.log('ARCHITECTURE LOCK PASS');
-  console.log(`Validated ${actualHosts.length} canonical surfaces and ${requiredInvariants.length} invariants.`);
+  console.log(
+    `Validated ${actualHosts.length} canonical surfaces and ${requiredInvariants.length} invariants.`,
+  );
 }
