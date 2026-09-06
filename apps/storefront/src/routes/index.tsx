@@ -70,6 +70,23 @@ function HomePage() {
       <SiteHeader />
 
       <main className="bg-background md:min-h-screen" style={runtimeStyle}>
+        <style>{`
+          [data-commerce-product-card] {
+            background-color: var(--gt-product-card-background-color, var(--card));
+            background-image: var(--gt-product-card-background-image, none);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+          }
+          [data-marketplace-category] {
+            background-color: var(--gt-category-card-background-color, var(--card));
+            background-image: var(--gt-category-card-background-image, none);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+          }
+        `}</style>
+
         <MobileReferenceHome data={data} />
 
         <div className="md:hidden">
