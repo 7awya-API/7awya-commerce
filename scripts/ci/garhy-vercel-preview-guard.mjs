@@ -3,10 +3,14 @@
 const token = process.env.VERCEL_TOKEN;
 const teamId = process.env.VERCEL_TEAM_ID;
 const projectName = process.env.VERCEL_PROJECT_NAME || 'gt-marketplace';
+const configuredProjectId = process.env.VERCEL_PROJECT_ID || '';
 const allowedGarhyDomains = new Set(['garhy.ai', 'www.garhy.ai']);
 
 if (!token) throw new Error('VERCEL_TOKEN is required.');
 if (!teamId) throw new Error('VERCEL_TEAM_ID is required.');
+if (configuredProjectId && !/^prj_/.test(configuredProjectId)) {
+  throw new Error(`Unexpected configured Vercel project id: ${configuredProjectId}`);
+}
 
 async function request(path, options = {}) {
   const response = await fetch(`https://api.vercel.com${path}`, {
@@ -46,14 +50,24 @@ function assertProjectIdentity(project) {
   if (!/^prj_/.test(project?.id || '')) {
     throw new Error(`Unexpected Vercel project id: ${project?.id || '<missing>'}`);
   }
+  if (configuredProjectId && project.id !== configuredProjectId) {
+    throw new Error(
+      `Canonical Vercel project id mismatch: expected ${configuredProjectId}, got ${project.id}`,
+    );
+  }
 }
 
 async function resolveProject() {
+  const lookupIdentifier = configuredProjectId || projectName;
   const lookup = await request(
-    `/v9/projects/${encodeURIComponent(projectName)}?teamId=${encodeURIComponent(teamId)}`,
+    `/v9/projects/${encodeURIComponent(lookupIdentifier)}?teamId=${encodeURIComponent(teamId)}`,
   );
   let created = false;
   let project = lookup.data;
+
+  if (lookup.response.status === 404 && configuredProjectId) {
+    throw new Error(`Canonical Vercel project ${configuredProjectId} was not found.`);
+  }
 
   if (lookup.response.status === 404) {
     const create = await request(`/v11/projects?teamId=${encodeURIComponent(teamId)}`, {
@@ -72,7 +86,7 @@ async function resolveProject() {
     project = create.data;
   } else if (!lookup.response.ok) {
     throw new Error(
-      `Unable to resolve ${projectName}: HTTP ${lookup.response.status} ${JSON.stringify(lookup.data)}`,
+      `Unable to resolve ${lookupIdentifier}: HTTP ${lookup.response.status} ${JSON.stringify(lookup.data)}`,
     );
   }
 
