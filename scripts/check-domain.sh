@@ -6,6 +6,10 @@ legacy_tld='tech'
 blocked="${brand}.${legacy_tld}"
 canonical='https://garhy.ai'
 legacy_snapshot='projects/invitations/mostafa-amira-2026/legacy-source/**'
+architecture_doc='docs/architecture/GARHY-ARCHITECTURE-LOCK.md'
+architecture_lock='config/garhy-architecture-lock.json'
+architecture_validator='scripts/ci/validate-garhy-architecture-lock.mjs'
+architecture_workflow='.github/workflows/architecture-lock.yml'
 
 approved_emails=(
   'abuse@garhy.ai'
@@ -23,11 +27,22 @@ approved_emails=(
   'support@garhy.ai'
 )
 
+# IMPORTANT: this script is the Marketplace's migration-time domain guard,
+# not the global GARHY architecture authority. The architecture lock files are
+# deliberately excluded so they can describe the target separation while the
+# Marketplace still carries its current pre-cutover garhy.ai assumptions.
+#
 # The exact legacy snapshot is immutable migration evidence and can contain
-# historical domain references. Active code and all migration control files
-# outside this boundary remain subject to the repository identity policy.
-if git grep -nIF -- "$blocked" -- . ":!${legacy_snapshot}"; then
-  printf 'ERROR: prohibited legacy domain found in tracked files.\n' >&2
+# historical domain references. Active Marketplace code outside these explicit
+# governance/evidence boundaries remains subject to the current product policy.
+if git grep -nIF -- "$blocked" -- \
+  . \
+  ":!${legacy_snapshot}" \
+  ":!${architecture_doc}" \
+  ":!${architecture_lock}" \
+  ":!${architecture_validator}" \
+  ":!${architecture_workflow}"; then
+  printf 'ERROR: prohibited legacy domain found in Marketplace tracked files.\n' >&2
   exit 1
 fi
 
@@ -39,7 +54,7 @@ required=(
 
 for file in "${required[@]}"; do
   grep -Fq "$canonical" "$file" || {
-    printf 'ERROR: canonical domain missing from %s\n' "$file" >&2
+    printf 'ERROR: current Marketplace canonical domain missing from %s\n' "$file" >&2
     exit 1
   }
 done
@@ -47,8 +62,12 @@ done
 if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
   . \
   ':!scripts/check-domain.sh' \
-  ":!${legacy_snapshot}"; then
-  printf 'ERROR: unapproved garhy.ai subdomain found.\n' >&2
+  ":!${legacy_snapshot}" \
+  ":!${architecture_doc}" \
+  ":!${architecture_lock}" \
+  ":!${architecture_validator}" \
+  ":!${architecture_workflow}"; then
+  printf 'ERROR: unapproved garhy.ai subdomain found in Marketplace tracked files.\n' >&2
   exit 1
 fi
 
@@ -59,6 +78,10 @@ mapfile -t discovered_emails < <(
   git grep -IhoE '[[:alnum:]_][[:alnum:]._%+-]*@garhy\.ai' -- \
     . \
     ":!${legacy_snapshot}" \
+    ":!${architecture_doc}" \
+    ":!${architecture_lock}" \
+    ":!${architecture_validator}" \
+    ":!${architecture_workflow}" \
     | tr '[:upper:]' '[:lower:]' \
     | sort -u \
     || true
@@ -80,4 +103,4 @@ for email in "${discovered_emails[@]}"; do
   fi
 done
 
-printf 'Domain policy: PASS\n'
+printf 'Marketplace domain policy: PASS (migration-time scope)\n'

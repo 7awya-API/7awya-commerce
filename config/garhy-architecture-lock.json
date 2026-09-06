@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "status": "LOCKED",
+  "effectiveDate": "2026-09-06",
+  "canonicalOrganizationTarget": "garhy-tech-hq",
+  "repositoryStrategy": "hybrid",
+  "canonicalSurfaces": {
+    "garhy.tech": {
+      "role": "garhy-tech-corporate-platform-entry",
+      "owner": "GARHY TECH",
+      "canonical": true,
+      "forbiddenFinalRoles": ["garhy-ai", "marketplace-clone"]
+    },
+    "www.garhy.tech": {
+      "role": "redirect-or-alias-to-garhy.tech",
+      "canonical": false
+    },
+    "app.garhy.tech": {
+      "role": "garhy-control-center",
+      "canonical": true
+    },
+    "id.garhy.tech": {
+      "role": "central-identity-oidc",
+      "canonical": true
+    },
+    "api.garhy.tech": {
+      "role": "shared-platform-api-gateway",
+      "canonical": true
+    },
+    "garhy.ai": {
+      "role": "garhy-ai",
+      "owner": "GARHY AI",
+      "canonical": true,
+      "forbiddenFinalRoles": ["gt-marketplace", "garhy-tech-corporate-clone"]
+    },
+    "www.garhy.ai": {
+      "role": "redirect-or-alias-to-garhy.ai",
+      "canonical": false
+    }
+  },
+  "identity": {
+    "canonicalIssuerHost": "id.garhy.tech",
+    "protocols": ["OAuth2", "OIDC"],
+    "requiredControls": [
+      "authorization-code-pkce",
+      "mfa",
+      "passkeys-where-supported",
+      "session-revocation",
+      "rbac",
+      "audit-logging",
+      "trusted-redirect-registry"
+    ]
+  },
+  "repositoryClassifications": [
+    "KEEP",
+    "REFACTOR",
+    "MERGE",
+    "MIGRATE",
+    "ARCHIVE",
+    "DELETE-CANDIDATE"
+  ],
+  "destructiveCleanupGate": {
+    "mode": "deny-unless-all-applicable-pass",
+    "checks": [
+      "source-ownership-verified",
+      "replacement-production-verified",
+      "domain-mapping-verified",
+      "data-ownership-verified",
+      "backup-recovery-verified",
+      "rollback-verified",
+      "dependencies-reviewed",
+      "traffic-impact-reviewed",
+      "ci-cd-verified",
+      "environment-secrets-verified",
+      "observability-health-verified",
+      "deletion-target-uniquely-identified"
+    ]
+  },
+  "migrationExceptions": [
+    {
+      "id": "garhy-ai-marketplace-domain-conflict-20260906",
+      "status": "OPEN",
+      "currentState": "garhy.ai and www.garhy.ai are associated with the GT Marketplace Vercel project",
+      "targetState": "garhy.ai and www.garhy.ai are owned exclusively by verified GARHY AI production",
+      "cutoverRule": "replacement-first-no-avoidable-downtime"
+    }
+  ],
+  "invariants": [
+    "garhy.tech-and-garhy.ai-must-not-be-duplicate-sites",
+    "garhy.ai-must-not-have-marketplace-as-final-owner",
+    "one-canonical-control-center",
+    "one-canonical-identity-boundary",
+    "no-blind-repository-merges",
+    "no-destructive-cleanup-with-unknown-gate-items",
+    "no-production-pass-without-direct-verification"
+  ]
+}
