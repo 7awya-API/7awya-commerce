@@ -1,5 +1,3 @@
-import { Link } from "@tanstack/react-router";
-
 import { useLanguage } from "@/hooks/use-language";
 import type { PublishedAnnouncement } from "@/lib/commerce/store-presentation.server";
 
@@ -52,13 +50,12 @@ export function StoreAnnouncementBars({ announcements }: { announcements: Publis
               }}
             >
               {item.link_url ? (
-                <Link
-                  to={item.link_url.startsWith("/") ? item.link_url : undefined}
-                  href={item.link_url.startsWith("/") ? undefined : item.link_url}
+                <a
+                  href={item.link_url}
                   className="inline-flex min-w-1/2 items-center justify-around focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
                 >
                   {content}
-                </Link>
+                </a>
               ) : (
                 <span className="inline-flex min-w-1/2 items-center justify-around">{content}</span>
               )}
