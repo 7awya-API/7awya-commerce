@@ -610,7 +610,7 @@ function ProductManagerPage() {
                   onClick={() => void generateCopy()}
                   disabled={
                     aiWriting ||
-                    !Boolean(
+                    !(
                       form.titleAr.trim() ||
                       form.titleEn.trim() ||
                       form.sku.trim() ||
