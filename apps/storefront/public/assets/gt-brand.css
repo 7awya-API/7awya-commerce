@@ -218,3 +218,38 @@ html[dir="rtl"] .gt-product-ticker-track {
     transition: none;
   }
 }
+
+/* Storefront gesture contract: a vertical page scroll must start from literally
+   any horizontal rail/card surface. Horizontal swiping remains available. */
+.touch-pan-x,
+.gt-continuous-viewport,
+[data-reference-commerce-rail-track],
+[data-product-scroll-rail],
+[data-page-scroll-safe] {
+  touch-action: pan-x pan-y pinch-zoom !important;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+[data-gt-premium-discovery],
+[data-merchandising-rails],
+[data-reference-mobile-home] {
+  min-width: 0;
+}
+
+[data-gt-premium-discovery] h2,
+[data-merchandising-rails] h2,
+[data-reference-mobile-home] h2 {
+  text-wrap: balance;
+}
+
+@media (max-width: 359px) {
+  [data-gt-premium-discovery] h2,
+  [data-merchandising-rails] h2 {
+    font-size: 0.9375rem;
+  }
+}
