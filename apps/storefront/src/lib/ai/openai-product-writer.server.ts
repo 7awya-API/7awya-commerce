@@ -77,7 +77,9 @@ const outputJsonSchema = {
  * credential to the browser. The model is constrained to facts supplied by the
  * administrator and must not invent specifications, warranties or claims.
  */
-export async function generateProductCopy(input: ProductWriterInput): Promise<GeneratedProductCopy> {
+export async function generateProductCopy(
+  input: ProductWriterInput,
+): Promise<GeneratedProductCopy> {
   const model = getModel();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45_000);
@@ -107,8 +109,7 @@ export async function generateProductCopy(input: ProductWriterInput): Promise<Ge
             existing_description_ar: input.existingDescriptionAr || null,
             existing_description_en: input.existingDescriptionEn || null,
           },
-          task:
-            "Improve the product titles only when useful and write clear Arabic and English descriptions suitable for a premium marketplace product page. Descriptions should be 2-4 short paragraphs, factual, scannable and free of unsupported claims.",
+          task: "Improve the product titles only when useful and write clear Arabic and English descriptions suitable for a premium marketplace product page. Descriptions should be 2-4 short paragraphs, factual, scannable and free of unsupported claims.",
         }),
         text: {
           verbosity: "low",

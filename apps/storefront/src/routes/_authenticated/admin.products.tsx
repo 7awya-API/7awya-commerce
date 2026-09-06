@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 import {
+  generateCommerceProductCopy,
   getCommerceStudioSnapshot,
   saveCommerceProduct,
   type CommerceAdminProduct,
@@ -122,6 +123,7 @@ function ProductManagerPage() {
   const [form, setForm] = useState<ProductForm>(EMPTY_FORM);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [aiWriting, setAiWriting] = useState(false);
   const [error, setError] = useState("");
 
   const copy = {
@@ -206,6 +208,47 @@ function ProductManagerPage() {
       toast.error(cause instanceof Error ? cause.message : arabic ? "تعذر الحفظ" : "Save failed");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const generateCopy = async () => {
+    setAiWriting(true);
+    try {
+      const generated = await generateCommerceProductCopy({
+        data: {
+          productId: form.id,
+          titleAr: form.titleAr,
+          titleEn: form.titleEn,
+          brandName: form.brandName,
+          sku: form.sku,
+          price: Number(form.price || 0),
+          currencyCode: form.currencyCode.toUpperCase(),
+          descriptionAr: form.descriptionAr,
+          descriptionEn: form.descriptionEn,
+        },
+      });
+      setForm((current) => ({
+        ...current,
+        titleAr: generated.titleAr,
+        titleEn: generated.titleEn,
+        descriptionAr: generated.descriptionAr,
+        descriptionEn: generated.descriptionEn,
+      }));
+      toast.success(
+        arabic
+          ? "تم توليد المحتوى داخل المسودة — راجعه ثم احفظ"
+          : "AI copy generated in draft — review before saving",
+      );
+    } catch (cause) {
+      toast.error(
+        cause instanceof Error
+          ? cause.message
+          : arabic
+            ? "تعذر توليد محتوى المنتج"
+            : "Unable to generate product copy",
+      );
+    } finally {
+      setAiWriting(false);
     }
   };
 
@@ -558,9 +601,33 @@ function ProductManagerPage() {
                 </p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   {arabic
-                    ? "واجهة الوصف جاهزة للربط بمزوّد AI آمن من السيرفر. لن يتم إرسال بيانات المنتج إلى مزود خارجي قبل تفعيل مفتاح API صراحةً."
-                    : "The copy workflow is ready for a server-side AI provider. Product data will not be sent externally until an API credential is explicitly enabled."}
+                    ? "ينشئ عنوانًا ووصفًا احترافيًا بالعربية والإنجليزية داخل المسودة فقط. لا يتم الحفظ أو النشر إلا بعد مراجعتك."
+                    : "Generates premium Arabic and English titles and descriptions in the draft only. Nothing is saved or published until you review it."}
                 </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void generateCopy()}
+                  disabled={
+                    aiWriting ||
+                    !Boolean(
+                      form.titleAr.trim() ||
+                      form.titleEn.trim() ||
+                      form.sku.trim() ||
+                      form.brandName.trim(),
+                    )
+                  }
+                  className="mt-3 min-h-10 border-brand/30 bg-background text-brand hover:bg-brand-soft"
+                >
+                  <Sparkles className={`h-4 w-4 ${aiWriting ? "animate-pulse" : ""}`} />
+                  {aiWriting
+                    ? arabic
+                      ? "جارٍ التوليد..."
+                      : "Generating..."
+                    : arabic
+                      ? "توليد وصف المنتج"
+                      : "Generate product copy"}
+                </Button>
               </div>
             </div>
           </div>

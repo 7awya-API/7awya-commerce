@@ -77,6 +77,26 @@ const productInputSchema = z.object({
   status: productStatusSchema.default("draft"),
 });
 
+const productWriterInputSchema = z
+  .object({
+    productId: z.string().regex(/^\d+$/).optional(),
+    titleAr: z.string().trim().max(240).default(""),
+    titleEn: z.string().trim().max(240).default(""),
+    brandName: z.string().trim().max(180).default(""),
+    sku: z.string().trim().max(120).default(""),
+    price: z.number().finite().min(0).max(100_000_000).optional(),
+    currencyCode: z
+      .string()
+      .trim()
+      .regex(/^[A-Z]{3}$/)
+      .default("OMR"),
+    descriptionAr: z.string().trim().max(8_000).default(""),
+    descriptionEn: z.string().trim().max(8_000).default(""),
+  })
+  .refine((value) => Boolean(value.titleAr || value.titleEn || value.sku || value.brandName), {
+    message: "Add a product name, SKU or brand before generating AI copy.",
+  });
+
 const visualValueSchema = z.object({
   imageUrl: httpsUrlSchema.default(""),
   backgroundColor: z.string().trim().max(32).default(""),
@@ -311,6 +331,32 @@ export const saveCommerceProduct = createServerFn({ method: "POST" })
       { status: product.status, slug: product.slug },
     );
     return product;
+  });
+
+export const generateCommerceProductCopy = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .validator(productWriterInputSchema)
+  .handler(async ({ data, context }) => {
+    const ai = await import("@/lib/ai/openai-product-writer.server");
+    const generated = await ai.generateProductCopy({
+      titleAr: data.titleAr,
+      titleEn: data.titleEn,
+      brandName: data.brandName,
+      sku: data.sku,
+      price: data.price,
+      currencyCode: data.currencyCode,
+      existingDescriptionAr: data.descriptionAr,
+      existingDescriptionEn: data.descriptionEn,
+    });
+
+    await audit(
+      context.userId,
+      "product.ai_copy_generated",
+      "commerce_product",
+      data.productId ?? "draft",
+      { model: generated.model },
+    );
+    return generated;
   });
 
 export const saveVisualSlotDraft = createServerFn({ method: "POST" })
