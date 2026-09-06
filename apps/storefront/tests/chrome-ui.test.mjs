@@ -309,8 +309,8 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
   assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 
-  assert.match(rootRoute, /<GTBotPanel \/>/);
-  assert.match(rootRoute, /<ContactDirectoryFooter \/>/);
+  assert.match(rootRoute, /<DeferredGlobalUI \/>/);
+  assert.doesNotMatch(rootRoute, /<GTBotPanel \/>|<ContactDirectoryFooter \/>/);
   assert.doesNotMatch(rootRoute, /WhatsAppFloat/);
   assert.equal(
     existsSync(path.join(srcRoot, "components/common/whatsapp-float.tsx")),

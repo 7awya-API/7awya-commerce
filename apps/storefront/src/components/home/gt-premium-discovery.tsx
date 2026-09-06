@@ -64,6 +64,7 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
   const paused = useRef(false);
   const interacting = useRef(false);
   const reducedMotion = useRef(false);
+  const visible = useRef(false);
   const resumeTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -96,6 +97,11 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
     };
 
     const tick = (now: number) => {
+      if (!visible.current) {
+        frame = 0;
+        return;
+      }
+
       const elapsed = Math.min(now - last, 48);
       last = now;
       const actualScrollLeft = node.scrollLeft;
@@ -126,17 +132,44 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
       frame = window.requestAnimationFrame(tick);
     };
 
-    initialize();
-    frame = window.requestAnimationFrame(tick);
-    const onVisibilityChange = () => {
+    const start = () => {
+      if (!visible.current || frame) return;
       last = performance.now();
-      position = node.scrollLeft;
-      lastAppliedScrollLeft = node.scrollLeft;
+      initialize();
+      frame = window.requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (!frame) return;
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible.current = Boolean(entry?.isIntersecting);
+        if (visible.current) start();
+        else {
+          node.dataset.railMotionState = "offscreen";
+          stop();
+        }
+      },
+      { rootMargin: "180px 0px", threshold: 0.01 },
+    );
+    observer.observe(node);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stop();
+        return;
+      }
+      if (visible.current) start();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
+
     return () => {
+      observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.cancelAnimationFrame(frame);
+      stop();
     };
   }, [reverse, speedPxPerSecond]);
 

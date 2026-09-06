@@ -128,20 +128,16 @@ export const getHomePageData = createServerFn({ method: "GET" }).handler(
         },
       );
 
-      const [categories, brands] = await Promise.all([
-        commerce.listNativeCategories(),
-        commerce.listNativeBrands(),
-      ]);
-
-      const [bestSellers, newArrivals] = await Promise.all([
-        commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),
-        commerce.listNativeProducts({ segment: "new", limit: 8 }),
-      ]);
-      const [recommended, trending] = await Promise.all([
-        commerce.listNativeProducts({ segment: "recommended", limit: 8 }),
-        commerce.listNativeProducts({ segment: "trending", limit: 8 }),
-      ]);
-      const presentation = await presentationPromise;
+      const [categories, brands, bestSellers, newArrivals, recommended, trending, presentation] =
+        await Promise.all([
+          commerce.listNativeCategories(),
+          commerce.listNativeBrands(),
+          commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),
+          commerce.listNativeProducts({ segment: "new", limit: 8 }),
+          commerce.listNativeProducts({ segment: "recommended", limit: 8 }),
+          commerce.listNativeProducts({ segment: "trending", limit: 8 }),
+          presentationPromise,
+        ]);
 
       return {
         categories,

@@ -76,14 +76,17 @@ test("GARHY public contact directory uses the Egyptian phone and all approved de
   assert.match(globalDirectory, /data-global-contact-directory/);
   assert.match(globalDirectory, /data-primary-phone-link/);
   assert.match(globalDirectory, /data-primary-whatsapp-link/);
-  assert.match(rootRoute, /<ContactDirectoryFooter \/>/);
+  assert.match(rootRoute, /<DeferredGlobalUI \/>/);
   assert.doesNotMatch(footer, /data-contact-directory/);
   assert.doesNotMatch(bot, /data-gt-bot-float|data-gt-bot-dragging/);
   assert.match(bot, /Global Hana panel with no standalone launcher/);
 
   for (const email of EXPECTED_EMAILS) {
     assert.ok(directory.includes(email), `${email} is missing from the storefront directory`);
-    assert.ok(emails.includes(email), `${email} is missing from the WordPress communications routes`);
+    assert.ok(
+      emails.includes(email),
+      `${email} is missing from the WordPress communications routes`,
+    );
   }
 
   assert.match(directory, /Ahmed Atef El Garhy/);

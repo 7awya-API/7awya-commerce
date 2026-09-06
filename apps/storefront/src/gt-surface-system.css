@@ -165,10 +165,31 @@ html[data-gt-appearance="night"] {
   pointer-events: none;
   opacity: 0.52;
   background-image:
-    linear-gradient(30deg, var(--gt-pattern-line) 12%, transparent 12.5%, transparent 87%, var(--gt-pattern-line) 87.5%),
-    linear-gradient(150deg, var(--gt-pattern-line) 12%, transparent 12.5%, transparent 87%, var(--gt-pattern-line) 87.5%),
-    linear-gradient(30deg, var(--gt-pattern-line) 12%, transparent 12.5%, transparent 87%, var(--gt-pattern-line) 87.5%);
-  background-position: 0 0, 0 0, 18px 31px;
+    linear-gradient(
+      30deg,
+      var(--gt-pattern-line) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      var(--gt-pattern-line) 87.5%
+    ),
+    linear-gradient(
+      150deg,
+      var(--gt-pattern-line) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      var(--gt-pattern-line) 87.5%
+    ),
+    linear-gradient(
+      30deg,
+      var(--gt-pattern-line) 12%,
+      transparent 12.5%,
+      transparent 87%,
+      var(--gt-pattern-line) 87.5%
+    );
+  background-position:
+    0 0,
+    0 0,
+    18px 31px;
   background-size: 36px 62px;
   mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 72%) 62%, transparent 100%);
 }
@@ -276,8 +297,18 @@ html[data-gt-appearance="night"] {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 16% 32%, transparent 0 13px, var(--gt-agro-line) 14px 15px, transparent 16px),
-    repeating-linear-gradient(163deg, transparent 0 25px, var(--gt-agro-line) 26px, transparent 27px 42px);
+    radial-gradient(
+      ellipse at 16% 32%,
+      transparent 0 13px,
+      var(--gt-agro-line) 14px 15px,
+      transparent 16px
+    ),
+    repeating-linear-gradient(
+      163deg,
+      transparent 0 25px,
+      var(--gt-agro-line) 26px,
+      transparent 27px 42px
+    );
   opacity: 0.56;
   mask-image: linear-gradient(90deg, #000, transparent 68%);
 }
@@ -297,7 +328,12 @@ html[data-gt-appearance="night"] {
   pointer-events: none;
   background:
     linear-gradient(118deg, transparent 0 35%, var(--gt-auto-line) 35.2% 35.5%, transparent 35.7%),
-    repeating-linear-gradient(90deg, transparent 0 63px, var(--gt-auto-line) 64px, transparent 65px 96px);
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 63px,
+      var(--gt-auto-line) 64px,
+      transparent 65px 96px
+    );
   opacity: 0.66;
 }
 
@@ -344,7 +380,12 @@ html[data-gt-appearance="night"] {
 }
 
 .gt-hero-electric {
-  background: linear-gradient(132deg, var(--gt-aurora-start), var(--gt-aurora-mid), var(--gt-aurora-end));
+  background: linear-gradient(
+    132deg,
+    var(--gt-aurora-start),
+    var(--gt-aurora-mid),
+    var(--gt-aurora-end)
+  );
 }
 
 .gt-hero-engineered {
@@ -492,7 +533,9 @@ html[data-gt-appearance="night"] .gt-campaign-card {
   height: 142px;
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 999px;
-  box-shadow: 0 0 0 19px rgb(255 255 255 / 4%), 0 0 0 38px rgb(255 255 255 / 2.5%);
+  box-shadow:
+    0 0 0 19px rgb(255 255 255 / 4%),
+    0 0 0 38px rgb(255 255 255 / 2.5%);
 }
 
 [data-reference-product-card] {
@@ -629,4 +672,13 @@ html[data-gt-appearance="night"] .gt-interest-card {
   .gt-campaign-card {
     transition: none !important;
   }
+}
+
+/* GT Performance Phase 2: offscreen rendering containment */
+[data-gt-premium-discovery],
+[data-marketplace-universe],
+[data-global-contact-directory],
+[data-site-footer] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }

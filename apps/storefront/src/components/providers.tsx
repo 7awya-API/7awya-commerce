@@ -1,9 +1,7 @@
 import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect, type ReactNode } from "react";
 
-import { CartDrawer } from "@/components/commerce/cart-drawer";
-import { FlyToCart } from "@/components/commerce/fly-to-cart";
-import { Toaster } from "@/components/ui/sonner";
+import { DeferredCommerceEffects } from "@/components/commerce/deferred-commerce-effects";
 import { CommerceProvider } from "@/contexts/commerce-context";
 import "@/gt-surface-system.css";
 import { useLanguage } from "@/hooks/use-language";
@@ -150,9 +148,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <LangSync>
         <CommerceProvider>
           {children}
-          <CartDrawer />
-          <FlyToCart />
-          <Toaster richColors position="top-center" />
+          <DeferredCommerceEffects />
         </CommerceProvider>
       </LangSync>
     </ThemeProvider>

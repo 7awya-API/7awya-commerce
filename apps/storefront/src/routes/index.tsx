@@ -2,11 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 
 import { Hero } from "@/components/home/hero";
-import { GTPremiumDiscovery } from "@/components/home/gt-premium-discovery";
-import { MarketplaceUniverse } from "@/components/home/marketplace-universe";
-import { MerchandisingRails } from "@/components/home/merchandising-rails";
+import { DeferredHomeSections } from "@/components/home/deferred-home-sections";
 import { MobileReferenceHome } from "@/components/home/mobile-reference-home";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { StoreAnnouncementBars } from "@/components/layout/store-announcement-bars";
 import { getHomePageData } from "@/lib/api/catalog.functions";
@@ -89,26 +86,18 @@ function HomePage() {
 
         <MobileReferenceHome data={data} />
 
-        <div className="md:hidden">
-          <GTPremiumDiscovery />
-        </div>
-
         <div className="hidden md:block">
           <Hero visual={heroVisual} />
-          <GTPremiumDiscovery />
-          <MarketplaceUniverse />
-          <MerchandisingRails
-            bestSellers={bestSellers}
-            newArrivals={newArrivals}
-            recommended={recommended}
-            trending={trending}
-          />
         </div>
-      </main>
 
-      <div className="hidden md:block" style={footerStyle}>
-        <SiteFooter />
-      </div>
+        <DeferredHomeSections
+          bestSellers={bestSellers}
+          newArrivals={newArrivals}
+          recommended={recommended}
+          trending={trending}
+          footerStyle={footerStyle}
+        />
+      </main>
     </>
   );
 }
