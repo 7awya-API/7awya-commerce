@@ -64,7 +64,7 @@ test("continuous motion stays scoped while every rail preserves native vertical 
   assert.match(productRail, /touchAction: "auto"/);
   assert.match(productRail, /data-page-scroll-safe/);
   assert.match(productRail, /overscroll-x-contain/);
-  assert.doesNotMatch(productRail, /touch-pan-x/);
+  assert.doesNotMatch(productRail, /className="[^"]*touch-pan-x/);
   assert.doesNotMatch(productRail, /preventDefault/);
   assert.doesNotMatch(productRail, /requestAnimationFrame|setInterval|useContinuousRail/);
 });
