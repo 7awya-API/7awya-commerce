@@ -44,7 +44,7 @@ function deploymentId(deployment) {
 }
 
 function assertProjectIdentity(project) {
-  if (project?.name !== projectName) {
+  if (!configuredProjectId && project?.name !== projectName) {
     throw new Error(`Unexpected Vercel project name: ${project?.name || '<missing>'}`);
   }
   if (!/^prj_/.test(project?.id || '')) {
@@ -91,7 +91,7 @@ async function resolveProject() {
   }
 
   assertProjectIdentity(project);
-  console.log(JSON.stringify({ projectId: project.id, created }));
+  console.log(JSON.stringify({ projectId: project.id, projectName: project.name, created }));
 }
 
 async function assertDomains(projectId) {
@@ -131,7 +131,7 @@ async function assertDomains(projectId) {
 function validateDeploymentIdentity(deployment, projectId) {
   const id = deploymentId(deployment);
   if (!/^dpl_/.test(id || '')) throw new Error(`Unexpected deployment id: ${id || '<missing>'}`);
-  if (deployment?.name !== projectName) {
+  if (!configuredProjectId && deployment?.name !== projectName) {
     throw new Error(`Unexpected deployment project name: ${deployment?.name || '<missing>'}`);
   }
   const resolvedProjectId = projectIdFromDeployment(deployment);
@@ -162,7 +162,7 @@ async function findPreviewBySha(projectId, sha) {
 
   for (const deployment of result.data?.deployments || []) {
     if (deployment?.target !== null && typeof deployment?.target !== 'undefined') continue;
-    if (deployment?.name !== projectName) continue;
+    if (!configuredProjectId && deployment?.name !== projectName) continue;
     const metadataSha = deployment?.meta?.githubCommitSha;
     if (metadataSha && String(metadataSha).toLowerCase() !== sha.toLowerCase()) continue;
 
