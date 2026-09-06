@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   Grid3X3,
   MonitorSmartphone,
@@ -23,7 +22,6 @@ const QUICK_LINKS = [
 export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
   const { locale } = useLanguage();
   const arabic = locale.startsWith("ar");
-  const reducedMotion = useReducedMotion();
   const customBackground = Boolean(visual.imageUrl || visual.backgroundColor);
 
   return (
@@ -109,12 +107,8 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
               </div>
             </div>
 
-            <motion.div
+            <div
               aria-hidden
-              animate={reducedMotion ? undefined : { y: [0, -7, 0], rotate: [0, 1.2, 0] }}
-              transition={
-                reducedMotion ? undefined : { duration: 6.2, repeat: Infinity, ease: "easeInOut" }
-              }
               className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
             >
               <span className="absolute inset-5 rounded-[32px] border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
@@ -129,7 +123,7 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
                 data-primary-brand-image
                 className="relative z-10 h-[230px] w-[230px] rounded-[28px] object-contain shadow-[0_22px_60px_-28px_rgba(0,0,0,.8)]"
               />
-            </motion.div>
+            </div>
           </div>
         </div>
 

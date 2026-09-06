@@ -44,7 +44,7 @@ export function FlyToCart() {
         { transform: `translate3d(${toX}px, ${toY}px, 0) scale(.4)`, opacity: 0.2 },
       ],
       {
-        duration: 850,
+        duration: 420,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "forwards",
       },

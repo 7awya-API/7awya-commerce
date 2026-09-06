@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, CircleDollarSign, Globe2, RefreshCw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -215,7 +214,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         aria-label={copy.label}
         data-garhy-market-trigger
         className={cn(
-          "group inline-flex items-center rounded-full border border-neutral-200 bg-white font-semibold shadow-[0_8px_20px_-18px_rgba(15,23,42,.75)] transition-all hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/25",
+          "group inline-flex items-center rounded-full border border-neutral-200 bg-white font-semibold shadow-[0_8px_20px_-18px_rgba(15,23,42,.75)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/25",
           compact ? "h-9 min-w-0 gap-1.5 px-2" : "h-10 gap-2 px-3",
         )}
       >
@@ -247,15 +246,11 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         />
       </button>
 
-      <AnimatePresence>
+      <>
         {open ? (
-          <motion.div
+          <div
             data-garhy-market-selector-desktop
             data-market-count={COUNTRIES.length}
-            initial={{ opacity: 0, y: 10, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.99 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
             className="absolute end-0 top-full z-[80] mt-2 hidden w-[25rem] overflow-hidden rounded-3xl border border-neutral-200 bg-white text-neutral-950 shadow-[0_24px_60px_-26px_rgba(15,23,42,.45)] sm:block"
             role="dialog"
             aria-labelledby="garhy-market-selector-title-desktop"
@@ -286,35 +281,24 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                 {copy.fxData}
               </a>
             </div>
-          </motion.div>
+          </div>
         ) : null}
-      </AnimatePresence>
+      </>
 
       {mounted
         ? createPortal(
-            <AnimatePresence>
+            <>
               {open ? (
-                <motion.div
-                  className="fixed inset-0 z-[250] sm:hidden"
-                  data-garhy-market-mobile-shell
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.14 }}
-                >
+                <div className="fixed inset-0 z-[250] sm:hidden" data-garhy-market-mobile-shell>
                   <button
                     type="button"
                     aria-label={copy.close}
                     onClick={() => setOpen(false)}
-                    className="absolute inset-0 bg-[#061426]/55 backdrop-blur-[2px]"
+                    className="absolute inset-0 bg-[#061426]/55"
                   />
-                  <motion.section
+                  <section
                     data-garhy-market-selector
                     data-market-count={COUNTRIES.length}
-                    initial={{ y: "100%" }}
-                    animate={{ y: 0 }}
-                    exit={{ y: "100%" }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[30px] border-t border-white/70 bg-[#f8fafc] text-neutral-950 shadow-[0_-24px_70px_-30px_rgba(2,12,27,.75)]"
                     role="dialog"
                     aria-modal="true"
@@ -357,10 +341,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     <div className="border-t border-neutral-200/80 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2.5 text-[10px] font-medium text-neutral-500">
                       {currencyStatus}
                     </div>
-                  </motion.section>
-                </motion.div>
+                  </section>
+                </div>
               ) : null}
-            </AnimatePresence>,
+            </>,
             document.body,
           )
         : null}

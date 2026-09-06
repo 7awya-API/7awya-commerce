@@ -1,6 +1,5 @@
 "use client";
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useCart, useCountry } from "@/contexts/commerce-context";
@@ -41,29 +40,20 @@ export function CartDrawer() {
   };
 
   const side = dir === "rtl" ? "left-0" : "right-0";
-  const slideFrom = dir === "rtl" ? -100 : 100;
 
   return (
-    <AnimatePresence>
+    <>
       {open && (
         <>
-          <motion.div
+          <div
             key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[80] bg-foreground/40 backdrop-blur-sm"
+            className="fixed inset-0 z-[80] bg-foreground/40"
             onClick={() => setOpen(false)}
           />
-          <motion.aside
+          <aside
             key="panel"
-            initial={{ x: `${slideFrom}%` }}
-            animate={{ x: 0 }}
-            exit={{ x: `${slideFrom}%` }}
-            transition={{ type: "spring", stiffness: 320, damping: 36 }}
             className={cn(
-              "fixed top-0 z-[81] flex h-full w-full max-w-md flex-col glass-strong",
+              "fixed top-0 z-[81] flex h-full w-full max-w-md flex-col bg-background shadow-2xl",
               side,
             )}
             aria-label={ui.cart.title}
@@ -111,17 +101,9 @@ export function CartDrawer() {
                 </div>
               ) : (
                 <ul className="divide-y divide-hairline px-5">
-                  <AnimatePresence initial={false}>
+                  <>
                     {lines.map((line) => (
-                      <motion.li
-                        key={line.id}
-                        layout
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, x: dir === "rtl" ? -40 : 40 }}
-                        transition={{ duration: 0.25 }}
-                        className="flex gap-3 py-4"
-                      >
+                      <li key={line.id} className="flex gap-3 py-4">
                         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface">
                           <img
                             src={line.product.image}
@@ -160,15 +142,9 @@ export function CartDrawer() {
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
-                              <motion.span
-                                key={line.qty}
-                                initial={{ scale: 0.7, opacity: 0.5 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ type: "spring", stiffness: 500, damping: 22 }}
-                                className="w-7 text-center text-xs font-bold"
-                              >
+                              <span key={line.qty} className="w-7 text-center text-xs font-bold">
                                 {line.qty}
-                              </motion.span>
+                              </span>
                               <button
                                 type="button"
                                 onClick={() => setQty(line.id, line.qty + 1)}
@@ -178,19 +154,17 @@ export function CartDrawer() {
                                 <Plus className="h-3 w-3" />
                               </button>
                             </div>
-                            <motion.span
+                            <span
                               key={line.qty + ":" + line.product.price}
-                              initial={{ y: -4, opacity: 0 }}
-                              animate={{ y: 0, opacity: 1 }}
                               className="font-display text-sm font-extrabold"
                             >
                               {format(line.product.price * line.qty)}
-                            </motion.span>
+                            </span>
                           </div>
                         </div>
-                      </motion.li>
+                      </li>
                     ))}
-                  </AnimatePresence>
+                  </>
                 </ul>
               )}
             </div>
@@ -229,14 +203,9 @@ export function CartDrawer() {
                 <div className="space-y-1 text-sm">
                   <div className="flex justify-between text-muted-foreground">
                     <span>{ui.cart.subtotal}</span>
-                    <motion.span
-                      key={subtotal}
-                      initial={{ y: -3, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      className="font-semibold text-foreground"
-                    >
+                    <span key={subtotal} className="font-semibold text-foreground">
                       {format(subtotal)}
-                    </motion.span>
+                    </span>
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between text-conversion">
@@ -250,14 +219,9 @@ export function CartDrawer() {
                   </div>
                   <div className="mt-1 flex items-baseline justify-between border-t border-hairline pt-2">
                     <span className="font-display text-sm font-bold">{ui.cart.total}</span>
-                    <motion.span
-                      key={total}
-                      initial={{ y: -3, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      className="font-display text-lg font-extrabold"
-                    >
+                    <span key={total} className="font-display text-lg font-extrabold">
                       {format(total)}
-                    </motion.span>
+                    </span>
                   </div>
                 </div>
 
@@ -276,9 +240,9 @@ export function CartDrawer() {
                 </p>
               </div>
             )}
-          </motion.aside>
+          </aside>
         </>
       )}
-    </AnimatePresence>
+    </>
   );
 }

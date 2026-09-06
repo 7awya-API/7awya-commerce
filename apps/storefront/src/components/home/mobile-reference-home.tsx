@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   BadgePercent,
   Boxes,
@@ -115,12 +114,20 @@ const HERO_SLIDES: HeroSlide[] = [
 export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const reducedMotion = useReducedMotion();
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (reducedMotion) return undefined;
@@ -226,19 +233,13 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           data-home-auto-hero
           data-auto-advance-ms="5000"
         >
-          <AnimatePresence mode="wait" initial={false}>
+          <>
             {HERO_SLIDES.map((slide, index) => {
               if (index !== activeSlide) return null;
               const { Icon } = slide;
               return (
-                <motion.div
+                <div
                   key={slide.key}
-                  initial={reducedMotion ? false : { opacity: 0, x: arabic ? -18 : 18 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={reducedMotion ? undefined : { opacity: 0, x: arabic ? 18 : -18 }}
-                  transition={
-                    reducedMotion ? { duration: 0 } : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
-                  }
                   className={`relative min-h-[166px] overflow-hidden ${slide.surface} px-4 py-4 text-white`}
                   data-home-hero-card
                 >
@@ -283,10 +284,10 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                       </span>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
-          </AnimatePresence>
+          </>
 
           <div
             className="absolute bottom-2.5 start-1/2 z-20 flex -translate-x-1/2 gap-1.5"
@@ -299,7 +300,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 aria-label={`${arabic ? "عرض" : "Slide"} ${index + 1}`}
                 aria-current={index === activeSlide ? "true" : undefined}
                 onClick={() => goToSlide(index)}
-                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${index === activeSlide ? "w-5 bg-white" : "w-1.5 bg-white/45"}`}
+                className={`h-1.5 rounded-full transition-[width,background-color] duration-150 ${index === activeSlide ? "w-5 bg-white" : "w-1.5 bg-white/45"}`}
               />
             ))}
           </div>
@@ -319,17 +320,14 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           {QUICK_CATEGORIES.map(({ slug, ar, en, Icon }, index) => {
             const content = (
               <>
-                <motion.span
-                  whileTap={reducedMotion ? undefined : { scale: 0.92 }}
-                  className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-[#dce8fb] bg-[linear-gradient(145deg,#ffffff,#edf4ff)] text-[#1769e0] shadow-[0_8px_22px_-20px_rgba(23,105,224,.9)]"
-                >
+                <span className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-[#dce8fb] bg-[linear-gradient(145deg,#ffffff,#edf4ff)] text-[#1769e0] shadow-[0_8px_22px_-20px_rgba(23,105,224,.9)]">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                   {index === 7 ? (
                     <span className="absolute -end-0.5 -top-0.5 rounded-full bg-[#1769e0] px-1 py-0.5 text-[6px] font-black text-white">
                       GT
                     </span>
                   ) : null}
-                </motion.span>
+                </span>
                 <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-neutral-750">
                   {arabic ? ar : en}
                 </span>

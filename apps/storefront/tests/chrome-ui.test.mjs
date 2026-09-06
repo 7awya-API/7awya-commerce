@@ -144,7 +144,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /HERO_SLIDES/);
   assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
-  assert.match(mobileHome, /AnimatePresence/);
+  assert.doesNotMatch(mobileHome, /framer-motion/);
   assert.match(mobileHome, /setInterval/);
   assert.match(mobileHome, /5000/);
   assert.match(mobileHome, /data-auto-advance-ms="5000"/);
@@ -157,7 +157,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
-  assert.match(mobileHome, /useReducedMotion/);
+  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
@@ -186,11 +186,11 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
     /Previous image|Next image|الصورة السابقة|الصورة التالية/,
   );
 
-  assert.match(rail, /useReducedMotion/);
+  assert.doesNotMatch(rail, /framer-motion/);
   assert.match(rail, /overflow-x-auto/);
   assert.match(rail, /snap-mandatory/);
   assert.match(rail, /touch-pan-x/);
-  assert.match(rail, /whileInView/);
+  assert.doesNotMatch(rail, /whileInView/);
   assert.doesNotMatch(rail, /repeat: Infinity/);
 
   assert.match(cart, /<MobileReferenceEmptyCart products=\{referenceProducts\} \/>/);

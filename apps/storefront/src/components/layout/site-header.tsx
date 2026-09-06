@@ -61,7 +61,7 @@ export function SiteHeader() {
       </div>
 
       <header
-        className="sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl"
+        className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
         aria-label="GARHY TECH GToneMARKET navigation"
         data-global-commerce-header
@@ -79,7 +79,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={openSearch}
-              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-white px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-all hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-white px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
               aria-label={t("nav.search")}
               data-global-smart-search-trigger
             >

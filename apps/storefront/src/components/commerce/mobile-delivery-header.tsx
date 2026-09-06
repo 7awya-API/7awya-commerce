@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "framer-motion";
 import { LocateFixed, LoaderCircle, MapPin, MapPinned, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -137,31 +136,20 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
   const locationLabel = selected?.label || (arabic ? "حدد موقع التوصيل" : "Set delivery location");
 
   const picker = (
-    <AnimatePresence>
+    <>
       {open ? (
-        <motion.div
-          className="fixed inset-0 z-[260] md:hidden"
-          data-delivery-location-shell
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-        >
+        <div className="fixed inset-0 z-[260] md:hidden" data-delivery-location-shell>
           <button
             type="button"
-            className="absolute inset-0 bg-[#061426]/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#061426]/60"
             aria-label={arabic ? "إغلاق اختيار الموقع" : "Close location picker"}
             onClick={() => setOpen(false)}
           />
-          <motion.section
+          <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="delivery-location-title"
             data-delivery-location-dialog
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[30px] border-t border-white/70 bg-background p-4 pb-[max(18px,env(safe-area-inset-bottom))] text-foreground shadow-[0_-26px_72px_-34px_rgba(2,12,27,.82)]"
           >
             <div
@@ -304,16 +292,16 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
             >
               {arabic ? "تأكيد موقع التوصيل" : "Confirm location"}
             </button>
-          </motion.section>
-        </motion.div>
+          </section>
+        </div>
       ) : null}
-    </AnimatePresence>
+    </>
   );
 
   return (
     <>
       <div
-        className="bg-background/96 px-3 pb-2 pt-2 shadow-[0_8px_24px_-22px_rgba(15,23,42,.55)] backdrop-blur-xl md:hidden"
+        className="bg-background/96 px-3 pb-2 pt-2 shadow-[0_8px_24px_-22px_rgba(15,23,42,.55)] md:hidden"
         data-reference-mobile-header
         data-global-commerce-header
       >

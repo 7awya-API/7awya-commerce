@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Smartphone,
   Gamepad2,
@@ -44,8 +43,6 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   audio: Headphones,
 };
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { lang, locale, dir, t } = useLanguage();
   const copy = getMarketExperience(locale);
@@ -67,24 +64,16 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
   const isEmpty = categories !== null && categories.length === 0;
 
   return (
-    <AnimatePresence>
+    <>
       {open && (
         <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed inset-0 top-0 z-30 bg-foreground/20 backdrop-blur-[2px]"
+          <div
+            className="fixed inset-0 top-0 z-30 bg-foreground/20"
             onClick={onClose}
             aria-hidden
           />
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: EASE }}
-            className="absolute inset-x-0 top-full z-40 glass-strong"
+          <div
+            className="absolute inset-x-0 top-full z-40 bg-background shadow-2xl"
             dir={dir}
             onMouseLeave={onClose}
             role="menu"
@@ -116,27 +105,12 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                   </p>
                 </div>
               ) : (
-                <motion.ul
-                  initial="hidden"
-                  animate="show"
-                  variants={{ hidden: {}, show: { transition: { staggerChildren: 0.025 } } }}
-                  className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4"
-                >
+                <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
                   {categories!.map((category) => {
                     const Icon = CATEGORY_ICONS[category.slug] ?? LayoutGrid;
                     const name = lang === "ar" ? category.name_ar : category.name_en;
                     return (
-                      <motion.li
-                        key={category.id}
-                        variants={{
-                          hidden: { opacity: 0, y: 8 },
-                          show: {
-                            opacity: 1,
-                            y: 0,
-                            transition: { duration: 0.32, ease: EASE },
-                          },
-                        }}
-                      >
+                      <li key={category.id}>
                         <Link
                           to="/catalog/$category"
                           params={{ category: category.slug }}
@@ -155,18 +129,13 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                             </div>
                           </div>
                         </Link>
-                      </motion.li>
+                      </li>
                     );
                   })}
-                </motion.ul>
+                </ul>
               )}
 
-              <motion.aside
-                initial={{ opacity: 0, x: dir === "rtl" ? -12 : 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.35, ease: EASE, delay: 0.1 }}
-                className="relative hidden overflow-hidden rounded-2xl gradient-brand p-6 text-white lg:block"
-              >
+              <aside className="relative hidden overflow-hidden rounded-2xl gradient-brand p-6 text-white lg:block">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.25),transparent_60%)]" />
                 <div className="relative">
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-80">
@@ -184,11 +153,11 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                     {copy.universe.viewAll}
                   </Link>
                 </div>
-              </motion.aside>
+              </aside>
             </div>
-          </motion.div>
+          </div>
         </>
       )}
-    </AnimatePresence>
+    </>
   );
 }

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
 import { MoveHorizontal } from "lucide-react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useLanguage } from "@/hooks/use-language";
@@ -10,7 +9,6 @@ export function MobileReferenceRail({
   titleAr,
   titleEn,
   products,
-  slow = true,
 }: {
   titleAr: string;
   titleEn: string;
@@ -19,7 +17,6 @@ export function MobileReferenceRail({
 }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const reducedMotion = useReducedMotion();
   if (!products.length) return null;
 
   return (
@@ -54,24 +51,9 @@ export function MobileReferenceRail({
         aria-label={arabic ? `تصفح ${titleAr}` : `Browse ${titleEn}`}
       >
         {products.slice(0, 10).map((product, index) => (
-          <motion.div
-            key={product.id}
-            className="shrink-0 snap-start"
-            initial={reducedMotion || index === 0 ? false : { y: 8 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={
-              reducedMotion
-                ? { duration: 0 }
-                : {
-                    duration: slow ? 0.34 : 0.24,
-                    delay: index === 0 ? 0 : Math.min(index * 0.025, 0.16),
-                    ease: [0.22, 1, 0.36, 1],
-                  }
-            }
-          >
+          <div key={product.id} className="shrink-0 snap-start">
             <MobileReferenceProductCard product={product} priority={index === 0} />
-          </motion.div>
+          </div>
         ))}
       </div>
     </section>
