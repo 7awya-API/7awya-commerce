@@ -1,0 +1,47 @@
+name: GT Commerce retarget canonical preview
+
+on:
+  push:
+    branches:
+      - feat/gt-commerce-os-phase12-20260906
+    paths:
+      - .github/workflows/gt-commerce-retarget-canonical-preview.yml
+
+permissions:
+  contents: write
+
+jobs:
+  retarget:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: feat/gt-commerce-os-phase12-20260906
+          fetch-depth: 0
+
+      - name: Retarget canonical Vercel project
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=.github/workflows/garhy-platform-preview.yml
+          old='VERCEL_PROJECT_ID: prj_F4A5JOuIRx8b4wpezcnrayTE03jB'
+          new='VERCEL_PROJECT_ID: prj_tX1T8WAMyzXyY6BBipw9BGhMdGrn'
+          count="$(grep -Fc "$old" "$file")"
+          test "$count" = '1' || {
+            echo "Expected exactly one stale project id, found $count" >&2
+            exit 1
+          }
+          sed -i "s/$old/$new/" "$file"
+          grep -Fq 'VERCEL_PROJECT_NAME: gt-marketplace' "$file"
+          grep -Fq "$new" "$file"
+          rm .github/workflows/gt-commerce-retarget-canonical-preview.yml
+
+      - name: Commit canonical preview target
+        run: |
+          set -euo pipefail
+          git config user.name 'GARHY TECH CI'
+          git config user.email 'founder@garhy.ai'
+          git add -A
+          git commit -m 'fix(deploy): target canonical gt-marketplace preview'
+          git push origin HEAD:feat/gt-commerce-os-phase12-20260906
