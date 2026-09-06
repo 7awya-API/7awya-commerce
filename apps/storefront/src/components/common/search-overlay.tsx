@@ -175,7 +175,10 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 50);
+    const focusTimer = window.setTimeout(
+      () => inputRef.current?.focus({ preventScroll: true }),
+      50,
+    );
     const dataTimer = window.setTimeout(() => {
       try {
         const raw = localStorage.getItem(RECENT_KEY);
@@ -266,9 +269,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <div
       className={`fixed inset-0 z-[60] bg-foreground/55 transition-opacity duration-150 motion-reduce:transition-none ${
-        open
-          ? "visible pointer-events-auto opacity-100"
-          : "invisible pointer-events-none opacity-0"
+        open ? "visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"
       }`}
       onClick={onClose}
       role="dialog"
