@@ -31,11 +31,31 @@ const INTERESTS: readonly InterestCard[] = [
   { key: "fashion", slug: "women-fashion", Icon: Shirt, zone: "commerce" },
   { key: "beauty", slug: "beauty", Icon: Sparkles, zone: "commerce" },
   { key: "agriculturalSeeds", slug: "agricultural-seeds", Icon: Leaf, zone: "agro" },
-  { key: "agriculturalPesticides", slug: "agricultural-pesticides", Icon: Shield, zone: "agro" },
-  { key: "agriculturalMachinery", slug: "agricultural-machinery", Icon: Wrench, zone: "agro" },
-  { key: "irrigationEquipment", slug: "irrigation-equipment", Icon: Droplets, zone: "agro" },
+  {
+    key: "agriculturalPesticides",
+    slug: "agricultural-pesticides",
+    Icon: Shield,
+    zone: "agro",
+  },
+  {
+    key: "agriculturalMachinery",
+    slug: "agricultural-machinery",
+    Icon: Wrench,
+    zone: "agro",
+  },
+  {
+    key: "irrigationEquipment",
+    slug: "irrigation-equipment",
+    Icon: Droplets,
+    zone: "agro",
+  },
   { key: "automotive", slug: "automotive", Icon: Car, zone: "automotive" },
-  { key: "automotiveParts", slug: "automotive-parts", Icon: Wrench, zone: "automotive" },
+  {
+    key: "automotiveParts",
+    slug: "automotive-parts",
+    Icon: Wrench,
+    zone: "automotive",
+  },
 ] as const;
 
 function useContinuousRail(speedPxPerSecond: number, reverse = false) {
@@ -287,30 +307,32 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
             aria-hidden={copy === 1 ? true : undefined}
             inert={copy === 1 ? true : undefined}
           >
-            {campaignSequence.map(({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
-              <Link
-                key={`${copy}-${campaignIndex}-${key}`}
-                to="/catalog"
-                dir={arabic ? "rtl" : "ltr"}
-                aria-hidden={copy === 1 || campaignIndex >= campaigns.length ? true : undefined}
-                tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
-                data-arrowless-card
-                data-campaign={key}
-                className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
-              >
-                <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <span className="relative z-10 min-w-0">
-                  <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
-                    {arabic ? titleAr : titleEn}
-                  </strong>
-                  <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
-                    {arabic ? bodyAr : bodyEn}
+            {campaignSequence.map(
+              ({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
+                <Link
+                  key={`${copy}-${campaignIndex}-${key}`}
+                  to="/catalog"
+                  dir={arabic ? "rtl" : "ltr"}
+                  aria-hidden={copy === 1 || campaignIndex >= campaigns.length ? true : undefined}
+                  tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
+                  data-arrowless-card
+                  data-campaign={key}
+                  className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
+                >
+                  <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
+                    <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                </span>
-              </Link>
-            ))}
+                  <span className="relative z-10 min-w-0">
+                    <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
+                      {arabic ? titleAr : titleEn}
+                    </strong>
+                    <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
+                      {arabic ? bodyAr : bodyEn}
+                    </span>
+                  </span>
+                </Link>
+              ),
+            )}
           </div>
         ))}
       </div>
@@ -327,7 +349,9 @@ export function GTPremiumDiscovery() {
       <section className="gt-surface-section gt-surface-ice py-4 sm:py-5" data-gt-interest-zone>
         <div className="mx-auto mb-3 flex w-full max-w-7xl items-start justify-between gap-3 px-4 sm:items-end sm:px-6 lg:px-8">
           <div className="min-w-0">
-            <span className="text-[9px] font-black tracking-[.14em] text-[#1769e0]">GARHY DISCOVERY</span>
+            <span className="text-[9px] font-black tracking-[.14em] text-[#1769e0]">
+              GARHY DISCOVERY
+            </span>
             <h2 className="mt-1 text-[16px] font-black leading-tight text-foreground sm:text-lg md:text-xl">
               {arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
             </h2>
@@ -339,7 +363,10 @@ export function GTPremiumDiscovery() {
         <InterestRail locale={locale} />
       </section>
 
-      <section className="gt-surface-section gt-surface-electric py-4 sm:py-5" data-gt-campaign-zone>
+      <section
+        className="gt-surface-section gt-surface-electric py-4 sm:py-5"
+        data-gt-campaign-zone
+      >
         <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <span className="text-[9px] font-black tracking-[.14em] text-cyan-200">GT CAMPAIGNS</span>
           <h2 className="mt-1 text-[16px] font-black leading-tight text-white sm:text-lg md:text-xl">
