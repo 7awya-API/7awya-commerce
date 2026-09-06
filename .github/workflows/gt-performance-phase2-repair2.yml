@@ -62,6 +62,22 @@ jobs:
           if old not in text:
               raise SystemExit('Expected timer type marker not found')
           deferred_home.write_text(text.replace(old, new, 1))
+
+          chrome = Path('apps/storefront/tests/chrome-ui.test.mjs')
+          text = chrome.read_text()
+          old = '  assert.match(rootRoute, /<GTBotPanel \\/>/);\n  assert.match(rootRoute, /<ContactDirectoryFooter \\/>/);'
+          new = '  assert.match(rootRoute, /<DeferredGlobalUI \\/>/);\n  assert.doesNotMatch(rootRoute, /<GTBotPanel \\/>|<ContactDirectoryFooter \\/>/);'
+          if old not in text:
+              raise SystemExit('Chrome eager global UI assertions not found')
+          chrome.write_text(text.replace(old, new, 1))
+
+          contact = Path('apps/storefront/tests/contact-directory.test.mjs')
+          text = contact.read_text()
+          old = '  assert.match(rootRoute, /<ContactDirectoryFooter \\/>/);'
+          new = '  assert.match(rootRoute, /<DeferredGlobalUI \\/>/);'
+          if old not in text:
+              raise SystemExit('Contact eager footer assertion not found')
+          contact.write_text(text.replace(old, new, 1))
           PY
 
       - name: Install storefront dependencies
@@ -70,7 +86,7 @@ jobs:
 
       - name: Format phase 2 changes
         working-directory: apps/storefront
-        run: pnpm exec prettier --write src/lib/api/catalog.functions.ts src/routes/__root.tsx src/routes/index.tsx src/components/providers.tsx src/components/layout/deferred-global-ui.tsx src/components/commerce/deferred-commerce-effects.tsx src/components/home/deferred-home-sections.tsx src/components/home/gt-premium-discovery.tsx src/gt-surface-system.css
+        run: pnpm exec prettier --write src/lib/api/catalog.functions.ts src/routes/__root.tsx src/routes/index.tsx src/components/providers.tsx src/components/layout/deferred-global-ui.tsx src/components/commerce/deferred-commerce-effects.tsx src/components/home/deferred-home-sections.tsx src/components/home/gt-premium-discovery.tsx src/gt-surface-system.css tests/chrome-ui.test.mjs tests/contact-directory.test.mjs
 
       - name: Typecheck
         working-directory: apps/storefront
@@ -102,7 +118,7 @@ jobs:
           set -euo pipefail
           git config user.name 'GARHY TECH CI'
           git config user.email 'founder@garhy.ai'
-          git add apps/storefront/src
+          git add apps/storefront/src apps/storefront/tests/chrome-ui.test.mjs apps/storefront/tests/contact-directory.test.mjs
           git diff --cached --quiet && { echo 'No phase 2 changes to commit.' >&2; exit 1; }
           git commit -m 'perf(storefront): defer below-fold work and parallelize home data'
           git push origin HEAD:feat/gt-commerce-os-phase12-20260906
