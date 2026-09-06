@@ -152,7 +152,9 @@ test('all horizontal and moving rails preserve vertical page touch scrolling', a
     const count = await rails.count();
     if (count === 0) continue;
     for (let index = 0; index < Math.min(count, 3); index += 1) {
-      const touchAction = await rails.nth(index).evaluate((element) => getComputedStyle(element).touchAction);
+      const touchAction = await rails
+        .nth(index)
+        .evaluate((element) => getComputedStyle(element).touchAction);
       expect(touchAction, `${selector} must allow vertical page gestures`).toContain('pan-y');
       expect(touchAction, `${selector} must retain horizontal rail gestures`).toContain('pan-x');
     }
