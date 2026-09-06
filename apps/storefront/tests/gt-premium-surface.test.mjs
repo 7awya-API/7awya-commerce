@@ -30,7 +30,7 @@ test("GT Surface System exposes every reusable coded surface without raster back
   assert.doesNotMatch(css, /getContext|WebGLRenderingContext|<canvas/i);
 });
 
-test("continuous motion is limited to discovery and campaign rails while product rails remain user-driven", async () => {
+test("continuous motion stays scoped while every rail preserves page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),
     read("components/commerce/mobile-reference-rail.tsx"),
@@ -44,7 +44,9 @@ test("continuous motion is limited to discovery and campaign rails while product
   assert.match(discovery, /data-continuous-copy/);
   assert.match(discovery, /window\.requestAnimationFrame/);
   assert.match(discovery, /onPointerDown: beginInteraction/);
-  assert.match(discovery, /onTouchStart: beginInteraction/);
+  assert.doesNotMatch(discovery, /onTouchStart: beginInteraction/);
+  assert.match(discovery, /touchAction: "pan-x pan-y pinch-zoom"/);
+  assert.match(discovery, /data-page-scroll-safe/);
   assert.match(discovery, /interacting\.current/);
   assert.match(discovery, /railMotionState = "reduced"/);
   assert.match(discovery, /railLoopCount/);
@@ -59,6 +61,8 @@ test("continuous motion is limited to discovery and campaign rails while product
   assert.match(productRail, /data-reference-commerce-rail-track/);
   assert.match(productRail, /overflow-x-auto/);
   assert.match(productRail, /touch-pan-x/);
+  assert.match(productRail, /touchAction: "pan-x pan-y pinch-zoom"/);
+  assert.match(productRail, /data-page-scroll-safe/);
   assert.match(productRail, /overscroll-x-contain/);
   assert.doesNotMatch(productRail, /requestAnimationFrame|setInterval|useContinuousRail/);
 });
