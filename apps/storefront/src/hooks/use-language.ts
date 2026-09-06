@@ -11,24 +11,42 @@ function baseLanguage(value?: string | null): StorefrontLanguage {
   return value?.toLowerCase().startsWith("ar") ? "ar" : "en";
 }
 
-function readExplicitLanguagePreference(): StorefrontLanguage | null {
+function safeReadStorage(key: string): string | null {
   if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
-  const explicit = window.localStorage.getItem(EXPLICIT_LANGUAGE_STORAGE_KEY);
+function safeWriteStorage(key: string, value: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage is optional in embedded browsers/private contexts. Language
+    // switching must continue in memory even when persistence is unavailable.
+  }
+}
+
+function readExplicitLanguagePreference(): StorefrontLanguage | null {
+  const explicit = safeReadStorage(EXPLICIT_LANGUAGE_STORAGE_KEY);
   return explicit === "ar" || explicit === "en" ? explicit : null;
 }
 
 function readStoredLanguageFallback(): StorefrontLanguage | null {
-  if (typeof window === "undefined") return null;
-
-  const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  return stored === "ar" || stored === "en" ? stored : null;
+  const stored = safeReadStorage(LANGUAGE_STORAGE_KEY);
+  if (!stored) return null;
+  const normalized = stored.toLowerCase();
+  if (normalized === "ar" || normalized.startsWith("ar-")) return "ar";
+  if (normalized === "en" || normalized.startsWith("en-")) return "en";
+  return null;
 }
 
 function persistExplicitLanguage(target: StorefrontLanguage) {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(EXPLICIT_LANGUAGE_STORAGE_KEY, target);
-  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, target);
+  safeWriteStorage(EXPLICIT_LANGUAGE_STORAGE_KEY, target);
+  safeWriteStorage(LANGUAGE_STORAGE_KEY, target);
 }
 
 function syncDocumentLanguage(target: StorefrontLanguage) {
@@ -43,6 +61,17 @@ export function useLanguage() {
   const lang = baseLanguage(locale);
   const dir = isRTL(locale) ? "rtl" : "ltr";
 
+  const changeLanguageSafely = async (target: StorefrontLanguage) => {
+    try {
+      await i18n.changeLanguage(target);
+      syncDocumentLanguage(target);
+    } catch (error) {
+      // Never allow a translation/persistence failure to tear down the route.
+      // The current language remains usable and the user can retry.
+      console.error("[GARHY i18n] language switch failed", error);
+    }
+  };
+
   // Every hook instance reads the same dedicated explicit-preference key. This
   // avoids stale per-component copies fighting each other when i18n emits a
   // languageChanged event. Market hydration may suggest a locale through
@@ -54,7 +83,7 @@ export function useLanguage() {
       const explicit = readExplicitLanguagePreference();
       if (!explicit) return;
 
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, explicit);
+      safeWriteStorage(LANGUAGE_STORAGE_KEY, explicit);
 
       const next = baseLanguage(resolveSupportedLocale(nextLanguage));
       if (next === explicit) {
@@ -62,13 +91,17 @@ export function useLanguage() {
         return;
       }
 
-      queueMicrotask(() => {
+      Promise.resolve().then(() => {
         // A second click may have changed the explicit preference before this
-        // microtask runs. Never restore a superseded choice.
+        // task runs. Never restore a superseded choice.
         if (readExplicitLanguagePreference() !== explicit) return;
 
         const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
-        if (active !== explicit) void i18n.changeLanguage(explicit);
+        if (active !== explicit) {
+          void i18n.changeLanguage(explicit).catch((error) => {
+            console.error("[GARHY i18n] explicit preference restore failed", error);
+          });
+        }
       });
     };
 
@@ -86,23 +119,23 @@ export function useLanguage() {
     if (!target) return;
 
     if (explicit) {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, explicit);
+      safeWriteStorage(LANGUAGE_STORAGE_KEY, explicit);
       syncDocumentLanguage(explicit);
     }
 
     const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
-    if (active !== target) void i18n.changeLanguage(target);
+    if (active !== target) {
+      void i18n.changeLanguage(target).catch((error) => {
+        console.error("[GARHY i18n] stored language restore failed", error);
+      });
+    }
   }, [i18n, locale]);
 
   const setLang = async (value: string) => {
     const target = baseLanguage(resolveSupportedLocale(value));
-
-    if (typeof window !== "undefined") {
-      persistExplicitLanguage(target);
-      syncDocumentLanguage(target);
-    }
-
-    await i18n.changeLanguage(target);
+    persistExplicitLanguage(target);
+    syncDocumentLanguage(target);
+    await changeLanguageSafely(target);
   };
 
   const toggle = () => setLang(lang === "ar" ? "en" : "ar");
