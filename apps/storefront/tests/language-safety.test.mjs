@@ -18,10 +18,10 @@ test("Egypt market locale is registered and AR/EN switching is fail-safe", async
   assert.match(i18nSource, /SUPPORTED_STOREFRONT_LOCALES/);
 
   assert.match(languageHook, /EXPLICIT_LANGUAGE_STORAGE_KEY = "gt\.ui-language\.v1"/);
-  assert.match(languageHook, /safeReadStorage/);
-  assert.match(languageHook, /safeWriteStorage/);
+  assert.match(languageHook, /function safeReadStorage/);
+  assert.match(languageHook, /function safeWriteStorage[\s\S]*?try \{[\s\S]*?window\.localStorage\.setItem/);
+  assert.match(languageHook, /persistExplicitLanguage[\s\S]*?safeWriteStorage/);
   assert.match(languageHook, /i18n\.on\("languageChanged"/);
   assert.match(languageHook, /\.catch\(\(error\)/);
   assert.match(languageHook, /document\.documentElement\.dir/);
-  assert.doesNotMatch(languageHook, /window\.localStorage\.setItem\([^)]*\)\s*;\s*$/m);
 });
