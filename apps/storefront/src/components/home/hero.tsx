@@ -38,7 +38,9 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             customBackground
               ? {
                   backgroundColor: visual.backgroundColor || undefined,
-                  backgroundImage: visual.imageUrl ? `url(${JSON.stringify(visual.imageUrl)})` : undefined,
+                  backgroundImage: visual.imageUrl
+                    ? `url(${JSON.stringify(visual.imageUrl)})`
+                    : undefined,
                   backgroundSize: visual.fit || "cover",
                   backgroundPosition: visual.position || "center",
                   backgroundRepeat: "no-repeat",

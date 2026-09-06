@@ -44,7 +44,12 @@ const optionalLinkSchema = z
 const productInputSchema = z.object({
   id: z.string().regex(/^\d+$/).optional(),
   sku: z.string().trim().max(120).nullable().optional(),
-  slug: z.string().trim().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(180)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   titleAr: z.string().trim().min(1).max(240),
   titleEn: z.string().trim().min(1).max(240),
   descriptionAr: z.string().trim().max(12_000).nullable().optional(),
@@ -52,7 +57,11 @@ const productInputSchema = z.object({
   brandName: z.string().trim().max(180).nullable().optional(),
   price: z.number().finite().min(0).max(100_000_000),
   compareAtPrice: z.number().finite().min(0).max(100_000_000).nullable().optional(),
-  currencyCode: z.string().trim().regex(/^[A-Z]{3}$/).default("OMR"),
+  currencyCode: z
+    .string()
+    .trim()
+    .regex(/^[A-Z]{3}$/)
+    .default("OMR"),
   primaryImageUrl: httpsUrlSchema.default(""),
   galleryUrls: z.array(httpsUrlSchema).max(12).default([]),
   stockQuantity: z.number().int().min(0).max(1_000_000_000).default(0),
@@ -98,11 +107,20 @@ const announcementInputSchema = z.object({
 
 const finalizeMediaSchema = z.object({
   bucket: z.literal("store-media"),
-  path: z.string().trim().min(1).max(800).regex(/^[a-z][a-z0-9-]*\/\d{4}\/\d{2}\/[a-f0-9-]+\.(?:webp|png|jpg|avif)$/),
+  path: z
+    .string()
+    .trim()
+    .min(1)
+    .max(800)
+    .regex(/^[a-z][a-z0-9-]*\/\d{4}\/\d{2}\/[a-f0-9-]+\.(?:webp|png|jpg|avif)$/),
   publicUrl: httpsUrlSchema.refine(Boolean, "Public media URL required"),
   originalFilename: z.string().trim().min(1).max(255),
   mimeType: z.enum(["image/webp", "image/png", "image/jpeg", "image/avif"]),
-  byteSize: z.number().int().min(1).max(12 * 1024 * 1024),
+  byteSize: z
+    .number()
+    .int()
+    .min(1)
+    .max(12 * 1024 * 1024),
   width: z.number().int().min(1).max(20_000).nullable().optional(),
   height: z.number().int().min(1).max(20_000).nullable().optional(),
   kind: mediaKindSchema,
@@ -215,12 +233,20 @@ export const getCommerceStudioSnapshot = createServerFn({ method: "GET" })
         "commerce_categories",
         { select: "id,slug,name_ar,name_en", order: "display_order.asc,id.asc", limit: "250" },
       ),
-      adminSelect<{ id: number; slug: string; name: string; name_ar: string | null; name_en: string | null }>(
-        "commerce_brands",
-        { select: "id,slug,name,name_ar,name_en", order: "display_order.asc,id.asc", limit: "250" },
-      ),
+      adminSelect<{
+        id: number;
+        slug: string;
+        name: string;
+        name_ar: string | null;
+        name_en: string | null;
+      }>("commerce_brands", {
+        select: "id,slug,name,name_ar,name_en",
+        order: "display_order.asc,id.asc",
+        limit: "250",
+      }),
       adminSelect<CommerceVisualSlot>("store_visual_slots", {
-        select: "slot_key,label_ar,label_en,slot_type,draft_value,published_value,updated_at,published_at",
+        select:
+          "slot_key,label_ar,label_en,slot_type,draft_value,published_value,updated_at,published_at",
         order: "slot_key.asc",
         limit: "100",
       }),
@@ -304,7 +330,8 @@ export const publishVisualSlot = createServerFn({ method: "POST" })
   .validator(z.object({ slotKey: z.string().trim().min(1).max(160) }))
   .handler(async ({ data, context }) => {
     const rows = await adminSelect<CommerceVisualSlot>("store_visual_slots", {
-      select: "slot_key,label_ar,label_en,slot_type,draft_value,published_value,updated_at,published_at",
+      select:
+        "slot_key,label_ar,label_en,slot_type,draft_value,published_value,updated_at,published_at",
       slot_key: `eq.${data.slotKey}`,
       limit: "1",
     });
@@ -369,7 +396,12 @@ export const publishStoreAnnouncement = createServerFn({ method: "POST" })
 
 export const createMediaUploadTicket = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
-  .validator(z.object({ kind: mediaKindSchema, mimeType: z.enum(["image/webp", "image/png", "image/jpeg", "image/avif"]) }))
+  .validator(
+    z.object({
+      kind: mediaKindSchema,
+      mimeType: z.enum(["image/webp", "image/png", "image/jpeg", "image/avif"]),
+    }),
+  )
   .handler(async ({ data, context }) => {
     const ticket = await createStoreMediaUploadTicket(data);
     await audit(context.userId, "media.upload_ticket_created", "store_media", ticket.path, {

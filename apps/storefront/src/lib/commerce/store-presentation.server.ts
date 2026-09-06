@@ -69,11 +69,18 @@ export async function getPublishedStorePresentation(): Promise<StorePresentation
   ]);
 
   const visualSlots = Object.fromEntries(
-    visualRows.map((row) => [row.slot_key, row.published_value && typeof row.published_value === "object" ? row.published_value : {}]),
+    visualRows.map((row) => [
+      row.slot_key,
+      row.published_value && typeof row.published_value === "object" ? row.published_value : {},
+    ]),
   );
   const now = Date.now();
   const announcements = announcementRows
-    .filter((row) => (!row.starts_at || Date.parse(row.starts_at) <= now) && (!row.ends_at || Date.parse(row.ends_at) > now))
+    .filter(
+      (row) =>
+        (!row.starts_at || Date.parse(row.starts_at) <= now) &&
+        (!row.ends_at || Date.parse(row.ends_at) > now),
+    )
     .map(({ starts_at: _startsAt, ends_at: _endsAt, ...row }) => row);
 
   return { visualSlots, announcements };

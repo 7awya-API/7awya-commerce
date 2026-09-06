@@ -16,10 +16,17 @@ function targetDimension(kind: string): number {
   return 2200;
 }
 
-async function decodeImage(file: File): Promise<{ source: CanvasImageSource; width: number; height: number; close?: () => void }> {
+async function decodeImage(
+  file: File,
+): Promise<{ source: CanvasImageSource; width: number; height: number; close?: () => void }> {
   if (typeof createImageBitmap === "function") {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+    return {
+      source: bitmap,
+      width: bitmap.width,
+      height: bitmap.height,
+      close: () => bitmap.close(),
+    };
   }
 
   const objectUrl = URL.createObjectURL(file);
@@ -87,9 +94,14 @@ export async function compressStoreImage(file: File, kind: string): Promise<Comp
     // Signed media uploads are capped at 12 MB. A second quality pass is used
     // only for unusually large/high-entropy source images.
     if (blob.size > 12 * 1024 * 1024) blob = await canvasToWebp(canvas, 0.78);
-    if (blob.size > 12 * 1024 * 1024) throw new Error("Optimized image is still larger than 12 MB.");
+    if (blob.size > 12 * 1024 * 1024)
+      throw new Error("Optimized image is still larger than 12 MB.");
 
-    const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 120) || "store-image";
+    const base =
+      file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^a-zA-Z0-9._-]+/g, "-")
+        .slice(0, 120) || "store-image";
     const savedPercent = Math.max(0, Math.round((1 - blob.size / file.size) * 100));
 
     return {

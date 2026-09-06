@@ -1,7 +1,11 @@
 import { useLanguage } from "@/hooks/use-language";
 import type { PublishedAnnouncement } from "@/lib/commerce/store-presentation.server";
 
-export function StoreAnnouncementBars({ announcements }: { announcements: PublishedAnnouncement[] }) {
+export function StoreAnnouncementBars({
+  announcements,
+}: {
+  announcements: PublishedAnnouncement[];
+}) {
   const { locale } = useLanguage();
   const arabic = locale.startsWith("ar");
   if (!announcements.length) return null;
