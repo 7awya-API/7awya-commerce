@@ -136,6 +136,38 @@ test('GT discovery moves continuously while product rails stay user-driven with 
   expect(motionCls).toBeLessThanOrEqual(0.001);
 });
 
+test('all horizontal and moving rails preserve vertical page touch scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const selectors = [
+    '[data-continuous-interest-rail]:visible',
+    '[data-continuous-campaign-rail]:visible',
+    '[data-reference-commerce-rail-track]:visible',
+    '[data-product-scroll-rail]:visible',
+  ];
+
+  for (const selector of selectors) {
+    const rails = page.locator(selector);
+    const count = await rails.count();
+    if (count === 0) continue;
+    for (let index = 0; index < Math.min(count, 3); index += 1) {
+      const touchAction = await rails.nth(index).evaluate((element) => getComputedStyle(element).touchAction);
+      expect(touchAction, `${selector} must allow vertical page gestures`).toContain('pan-y');
+      expect(touchAction, `${selector} must retain horizontal rail gestures`).toContain('pan-x');
+    }
+  }
+
+  const legacyHorizontalMarkers = page.locator('[data-reference-mobile-home] .touch-pan-x');
+  const legacyCount = await legacyHorizontalMarkers.count();
+  for (let index = 0; index < legacyCount; index += 1) {
+    const touchAction = await legacyHorizontalMarkers
+      .nth(index)
+      .evaluate((element) => getComputedStyle(element).touchAction);
+    expect(touchAction).toContain('pan-y');
+  }
+});
+
 test('continuous rail wraps without a visible reset', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -171,7 +203,7 @@ test('continuous rail wraps without a visible reset', async ({ page }) => {
   expect(wrap.finalLoop).toBeGreaterThan(wrap.initialLoop);
 });
 
-test('touch interaction pauses native rail motion and resumes only after interaction settles', async ({
+test('touch pointer interaction pauses native rail motion and resumes only after interaction settles', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -179,9 +211,13 @@ test('touch interaction pauses native rail motion and resumes only after interac
 
   const rail = page.locator('[data-continuous-interest-rail]:visible');
   await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
-  await rail.dispatchEvent('touchstart', {
-    touches: [{ identifier: 1, clientX: 250, clientY: 500 }],
-    changedTouches: [{ identifier: 1, clientX: 250, clientY: 500 }],
+  await rail.dispatchEvent('pointerdown', {
+    pointerId: 1,
+    pointerType: 'touch',
+    isPrimary: true,
+    clientX: 250,
+    clientY: 500,
+    buttons: 1,
   });
   await expect(rail).toHaveAttribute('data-rail-motion-state', 'paused');
 
@@ -193,9 +229,13 @@ test('touch interaction pauses native rail motion and resumes only after interac
   });
   expect(Math.abs(dragged.after - dragged.before)).toBeGreaterThanOrEqual(47);
 
-  await rail.dispatchEvent('touchend', {
-    touches: [],
-    changedTouches: [{ identifier: 1, clientX: 202, clientY: 500 }],
+  await rail.dispatchEvent('pointerup', {
+    pointerId: 1,
+    pointerType: 'touch',
+    isPrimary: true,
+    clientX: 202,
+    clientY: 500,
+    buttons: 0,
   });
   await expect(rail).toHaveAttribute('data-rail-motion-state', 'resuming');
   const settledScroll = await rail.evaluate((element) => element.scrollLeft);
