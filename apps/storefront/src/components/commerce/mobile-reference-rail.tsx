@@ -4,6 +4,7 @@ import { MoveHorizontal } from "lucide-react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useLanguage } from "@/hooks/use-language";
 import type { CatalogProduct } from "@/lib/api/catalog.functions";
+import "@/mobile-touch-scroll.css";
 
 export function MobileReferenceRail({
   titleAr,
@@ -50,7 +51,7 @@ export function MobileReferenceRail({
         dir={arabic ? "rtl" : "ltr"}
         data-reference-commerce-rail-track
         data-page-scroll-safe
-        aria-label={arabic ? `تصفح ${titleAr}` : `Browse ${titleEn}`} 
+        aria-label={arabic ? `تصفح ${titleAr}` : `Browse ${titleEn}`}
       >
         {products.slice(0, 10).map((product, index) => (
           <motion.div
