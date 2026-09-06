@@ -37,3 +37,4 @@ deploy/production/backups/
 *.tfstate.*
 *.tfvars
 !deploy/production/infra/terraform.tfvars.example
+.vercel
