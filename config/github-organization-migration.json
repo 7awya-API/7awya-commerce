@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "status": "LOCKED_FOR_MIGRATION",
+  "snapshotDate": "2026-09-06",
+  "canonicalOrganization": "garhy-tech-hq",
+  "sourceOwners": ["Garhy-tech", "GARHY-TECH-1", "garhy-tech-hq"],
+  "inventory": {
+    "totalRepositories": 8,
+    "alreadyCanonicalOwner": 3,
+    "pendingOwnerTransfer": 5,
+    "garhyTech1Repositories": 0
+  },
+  "connectorCapabilities": {
+    "repositoryRead": true,
+    "repositoryContentWrite": true,
+    "branchAndPullRequestWrite": true,
+    "repositoryTransfer": false,
+    "repositoryCreate": false,
+    "branchProtectionWrite": false,
+    "repositorySecretsRead": false,
+    "repositoryWebhooksRead": false,
+    "organizationMembershipReturned": false
+  },
+  "requiredTransferGate": [
+    "source-repository-identity-verified",
+    "target-name-available-and-unique",
+    "vercel-git-integration-reviewed",
+    "github-actions-reviewed",
+    "repository-and-environment-secret-references-reviewed",
+    "webhooks-and-installed-apps-reviewed",
+    "branch-protection-or-ruleset-plan-reviewed",
+    "deploy-hooks-reviewed",
+    "production-branch-mapping-reviewed",
+    "hardcoded-owner-references-reviewed",
+    "rollback-path-recorded",
+    "post-transfer-ci-and-production-verification-planned"
+  ],
+  "repositories": [
+    {
+      "currentFullName": "Garhy-tech/gt-marketplace-wordpress",
+      "targetFullName": "garhy-tech-hq/gt-marketplace-wordpress",
+      "classification": "REFACTOR",
+      "ownershipState": "PENDING_TRANSFER",
+      "mainProtected": false,
+      "githubActions": "PRESENT_COMPLEX",
+      "secretReferences": ["VERCEL_TOKEN", "CLOUDFLARE_API_TOKEN"],
+      "hardcodedCurrentOwnerReferences": "PRESENT_REQUIRES_OPERATIONAL_VS_PROVENANCE_REVIEW",
+      "vercel": {
+        "gitLinked": true,
+        "projectId": "prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
+        "projectName": "gt.one.store",
+        "linkedOwner": "Garhy-tech",
+        "linkedRepo": "gt-marketplace-wordpress"
+      },
+      "webhooksAndApps": "UNVERIFIED_CONNECTOR_NO_READ_ENDPOINT",
+      "readiness": "BLOCKED",
+      "blockers": [
+        "repository-transfer-action-unavailable",
+        "vercel-git-relink-required",
+        "repository-secret-values-and-environment-secrets-not-readable",
+        "webhooks-and-installed-apps-not-readable",
+        "branch-protection-write-unavailable",
+        "hardcoded-owner-reference-review-required"
+      ]
+    },
+    {
+      "currentFullName": "Garhy-tech/garhy-gpt-oss-cloud",
+      "targetFullName": "garhy-tech-hq/garhy-gpt-oss-cloud",
+      "classification": "REFACTOR",
+      "ownershipState": "PENDING_TRANSFER",
+      "mainProtected": false,
+      "githubActions": "PRESENT_2_WORKFLOWS",
+      "secretReferences": [],
+      "hardcodedCurrentOwnerReferences": "NONE_FOUND_IN_DEFAULT_BRANCH_CODE_SEARCH",
+      "vercel": {
+        "gitLinked": true,
+        "projectId": "prj_HU1CuB2UAPwbLqO9FhzQoGKHVRjm",
+        "projectName": "garhy-gpt-oss-cloud",
+        "linkedOwner": "Garhy-tech",
+        "linkedRepo": "garhy-gpt-oss-cloud"
+      },
+      "webhooksAndApps": "UNVERIFIED_CONNECTOR_NO_READ_ENDPOINT",
+      "readiness": "BLOCKED",
+      "blockers": [
+        "repository-transfer-action-unavailable",
+        "vercel-git-relink-required",
+        "webhooks-and-installed-apps-not-readable",
+        "branch-protection-write-unavailable"
+      ]
+    },
+    {
+      "currentFullName": "Garhy-tech/garhy-tech-telegram-n8n",
+      "targetFullName": "garhy-tech-hq/garhy-tech-telegram-n8n",
+      "classification": "KEEP",
+      "ownershipState": "PENDING_TRANSFER",
+      "mainProtected": false,
+      "githubActions": "PRESENT_1_WORKFLOW",
+      "secretReferences": [],
+      "hardcodedCurrentOwnerReferences": "NONE_FOUND_IN_DEFAULT_BRANCH_CODE_SEARCH",
+      "vercel": {
+        "gitLinked": false,
+        "projectId": null,
+        "projectName": null
+      },
+      "webhooksAndApps": "UNVERIFIED_CONNECTOR_NO_READ_ENDPOINT",
+      "readiness": "BLOCKED",
+      "blockers": [
+        "repository-transfer-action-unavailable",
+        "webhooks-and-installed-apps-not-readable",
+        "branch-protection-write-unavailable"
+      ]
+    },
+    {
+      "currentFullName": "Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING",
+      "targetFullName": "garhy-tech-hq/-GT--MOSTAFA-AMIRA-WEDDING",
+      "classification": "REFACTOR",
+      "ownershipState": "PENDING_TRANSFER",
+      "mainProtected": false,
+      "githubActions": "PRESENT_3_WORKFLOWS",
+      "secretReferences": [],
+      "hardcodedCurrentOwnerReferences": "NONE_FOUND_IN_DEFAULT_BRANCH_CODE_SEARCH",
+      "vercel": {
+        "gitLinked": false,
+        "projectId": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
+        "projectName": "mostafa-amira-2026"
+      },
+      "webhooksAndApps": "UNVERIFIED_CONNECTOR_NO_READ_ENDPOINT",
+      "readiness": "BLOCKED",
+      "blockers": [
+        "repository-transfer-action-unavailable",
+        "webhooks-and-installed-apps-not-readable",
+        "branch-protection-write-unavailable",
+        "production-project-source-mapping-must-remain-verifiable-after-transfer"
+      ]
+    },
+    {
+      "currentFullName": "Garhy-tech/garhy-invite-mohamed-a-2026",
+      "targetFullName": "garhy-tech-hq/garhy-invite-mohamed-a-2026",
+      "classification": "KEEP",
+      "ownershipState": "PENDING_TRANSFER",
+      "mainProtected": false,
+      "githubActions": "NONE_FOUND",
+      "secretReferences": [],
+      "hardcodedCurrentOwnerReferences": "NONE_FOUND_IN_DEFAULT_BRANCH_CODE_SEARCH",
+      "vercel": {
+        "gitLinked": true,
+        "projectId": "prj_y7Vcmuh2Ar1pTBQv5rpleQkLcXhk",
+        "projectName": "garhy-invite-mohamed-a-2026-preview",
+        "linkedOwner": "Garhy-tech",
+        "linkedRepo": "garhy-invite-mohamed-a-2026"
+      },
+      "webhooksAndApps": "UNVERIFIED_CONNECTOR_NO_READ_ENDPOINT",
+      "readiness": "BLOCKED",
+      "blockers": [
+        "repository-transfer-action-unavailable",
+        "vercel-git-relink-required",
+        "webhooks-and-installed-apps-not-readable",
+        "branch-protection-write-unavailable"
+      ]
+    },
+    {
+      "currentFullName": "garhy-tech-hq/bank-transfer-card",
+      "targetFullName": "garhy-tech-hq/bank-transfer-card",
+      "classification": "KEEP",
+      "ownershipState": "CANONICAL_OWNER_PASS",
+      "mainProtected": false,
+      "vercel": {
+        "gitLinked": false,
+        "projectId": "prj_Y6mgWCmrkhrcAgYVmSueGkBghZyB",
+        "projectName": "bank-transfer-card"
+      },
+      "readiness": "OWNERSHIP_COMPLETE_PROTECTION_PENDING"
+    },
+    {
+      "currentFullName": "garhy-tech-hq/islam-khaled-lawyer-site",
+      "targetFullName": "garhy-tech-hq/islam-khaled-lawyer-site",
+      "classification": "KEEP",
+      "ownershipState": "CANONICAL_OWNER_PASS",
+      "mainProtected": false,
+      "vercel": {
+        "gitLinked": false,
+        "projectId": "prj_Qlqv8Gex7aaW8JYJscpVRcN19vdk",
+        "projectName": "islam-khaled-lawyer-site"
+      },
+      "readiness": "OWNERSHIP_COMPLETE_PROTECTION_PENDING"
+    },
+    {
+      "currentFullName": "garhy-tech-hq/ahmed-attia-bank-transfer-card",
+      "targetFullName": "garhy-tech-hq/ahmed-attia-bank-transfer-card",
+      "classification": "KEEP",
+      "ownershipState": "CANONICAL_OWNER_PASS",
+      "mainProtected": false,
+      "vercel": {
+        "gitLinked": false,
+        "projectId": "prj_HBzL9Tca6oDQF9apOI5KQQ0ZKfr5",
+        "projectName": "ahmed-attia-bank-transfer-card"
+      },
+      "readiness": "OWNERSHIP_COMPLETE_PROTECTION_PENDING"
+    }
+  ],
+  "targetRepositoryPolicy": {
+    "defaultBranch": "main",
+    "requirePullRequest": true,
+    "blockForcePush": true,
+    "requireStatusChecks": true,
+    "requireSecurityChecks": true,
+    "requireReviewForProductionChanges": true,
+    "directMainPush": false
+  },
+  "zeroFalsePass": true
+}
