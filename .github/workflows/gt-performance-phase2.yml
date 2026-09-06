@@ -1,0 +1,198 @@
+name: GT performance phase 2
+
+on:
+  push:
+    branches:
+      - feat/gt-commerce-os-phase12-20260906
+    paths:
+      - .github/workflows/gt-performance-phase2.yml
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: feat/gt-commerce-os-phase12-20260906
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: apps/storefront/.nvmrc
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Apply aggressive performance phase 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          python <<'PY'
+          from pathlib import Path
+
+          root = Path('apps/storefront')
+
+          # 1) Public home data: remove two avoidable sequential DB round-trips.
+          catalog = root / 'src/lib/api/catalog.functions.ts'
+          text = catalog.read_text()
+          old = '''      const [categories, brands] = await Promise.all([\n        commerce.listNativeCategories(),\n        commerce.listNativeBrands(),\n      ]);\n\n      const [bestSellers, newArrivals] = await Promise.all([\n        commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),\n        commerce.listNativeProducts({ segment: "new", limit: 8 }),\n      ]);\n      const [recommended, trending] = await Promise.all([\n        commerce.listNativeProducts({ segment: "recommended", limit: 8 }),\n        commerce.listNativeProducts({ segment: "trending", limit: 8 }),\n      ]);\n      const presentation = await presentationPromise;\n'''
+          new = '''      const [\n        categories,\n        brands,\n        bestSellers,\n        newArrivals,\n        recommended,\n        trending,\n        presentation,\n      ] = await Promise.all([\n        commerce.listNativeCategories(),\n        commerce.listNativeBrands(),\n        commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),\n        commerce.listNativeProducts({ segment: "new", limit: 8 }),\n        commerce.listNativeProducts({ segment: "recommended", limit: 8 }),\n        commerce.listNativeProducts({ segment: "trending", limit: 8 }),\n        presentationPromise,\n      ]);\n'''
+          if old not in text:
+              raise SystemExit('catalog sequential read block not found')
+          catalog.write_text(text.replace(old, new, 1))
+
+          # 2) Defer global below-fold chrome and bot code until the browser is idle.
+          deferred_global = root / 'src/components/layout/deferred-global-ui.tsx'
+          deferred_global.write_text('''import { lazy, Suspense, useEffect, useState } from "react";\n\nconst ContactDirectoryFooter = lazy(() =>\n  import("@/components/layout/contact-directory-footer").then((module) => ({\n    default: module.ContactDirectoryFooter,\n  })),\n);\nconst GTBotPanel = lazy(() =>\n  import("@/components/common/gt-bot-float").then((module) => ({ default: module.GTBotPanel })),\n);\n\nfunction useIdleReady(timeout = 700) {\n  const [ready, setReady] = useState(false);\n\n  useEffect(() => {\n    if (typeof window === "undefined") return undefined;\n\n    if ("requestIdleCallback" in window) {\n      const idleId = window.requestIdleCallback(() => setReady(true), { timeout });\n      return () => window.cancelIdleCallback(idleId);\n    }\n\n    const timer = window.setTimeout(() => setReady(true), Math.min(timeout, 250));\n    return () => window.clearTimeout(timer);\n  }, [timeout]);\n\n  return ready;\n}\n\nexport function DeferredGlobalUI() {\n  const ready = useIdleReady();\n  if (!ready) return null;\n\n  return (\n    <Suspense fallback={null}>\n      <ContactDirectoryFooter />\n      <GTBotPanel />\n    </Suspense>\n  );\n}\n''')
+
+          root_route = root / 'src/routes/__root.tsx'
+          text = root_route.read_text()
+          for old_import in [
+              'import { GTBotPanel } from "@/components/common/gt-bot-float";\n',
+              'import { ContactDirectoryFooter } from "@/components/layout/contact-directory-footer";\n',
+          ]:
+              if old_import not in text:
+                  raise SystemExit(f'root import not found: {old_import.strip()}')
+              text = text.replace(old_import, '', 1)
+          anchor = 'import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";\n'
+          if anchor not in text:
+              raise SystemExit('root mobile nav import anchor not found')
+          text = text.replace(
+              anchor,
+              'import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";\n' + anchor,
+              1,
+          )
+          old_render = '''        <Outlet />\n        <ContactDirectoryFooter />\n        <GTBotPanel />\n        <MobileBottomNav />\n'''
+          new_render = '''        <Outlet />\n        <DeferredGlobalUI />\n        <MobileBottomNav />\n'''
+          if old_render not in text:
+              raise SystemExit('root global chrome render block not found')
+          root_route.write_text(text.replace(old_render, new_render, 1))
+
+          # 3) Defer cart drawer, fly-to-cart and toast renderer. Cart state lives in
+          # CommerceProvider, so an immediate cart click is retained and rendered
+          # as soon as the small deferred chunk mounts.
+          effects = root / 'src/components/commerce/deferred-commerce-effects.tsx'
+          effects.write_text('''import { lazy, Suspense, useEffect, useState } from "react";\n\nconst CartDrawer = lazy(() =>\n  import("@/components/commerce/cart-drawer").then((module) => ({ default: module.CartDrawer })),\n);\nconst FlyToCart = lazy(() =>\n  import("@/components/commerce/fly-to-cart").then((module) => ({ default: module.FlyToCart })),\n);\nconst Toaster = lazy(() =>\n  import("@/components/ui/sonner").then((module) => ({ default: module.Toaster })),\n);\n\nexport function DeferredCommerceEffects() {\n  const [ready, setReady] = useState(false);\n\n  useEffect(() => {\n    if ("requestIdleCallback" in window) {\n      const idleId = window.requestIdleCallback(() => setReady(true), { timeout: 350 });\n      return () => window.cancelIdleCallback(idleId);\n    }\n    const timer = window.setTimeout(() => setReady(true), 180);\n    return () => window.clearTimeout(timer);\n  }, []);\n\n  if (!ready) return null;\n  return (\n    <Suspense fallback={null}>\n      <CartDrawer />\n      <FlyToCart />\n      <Toaster richColors position="top-center" />\n    </Suspense>\n  );\n}\n''')
+
+          providers = root / 'src/components/providers.tsx'
+          text = providers.read_text()
+          for old_import in [
+              'import { CartDrawer } from "@/components/commerce/cart-drawer";\n',
+              'import { FlyToCart } from "@/components/commerce/fly-to-cart";\n',
+              'import { Toaster } from "@/components/ui/sonner";\n',
+          ]:
+              if old_import not in text:
+                  raise SystemExit(f'providers import not found: {old_import.strip()}')
+              text = text.replace(old_import, '', 1)
+          provider_anchor = 'import { CommerceProvider } from "@/contexts/commerce-context";\n'
+          if provider_anchor not in text:
+              raise SystemExit('providers anchor not found')
+          text = text.replace(
+              provider_anchor,
+              'import { DeferredCommerceEffects } from "@/components/commerce/deferred-commerce-effects";\n' + provider_anchor,
+              1,
+          )
+          old_effects = '''          {children}\n          <CartDrawer />\n          <FlyToCart />\n          <Toaster richColors position="top-center" />\n'''
+          new_effects = '''          {children}\n          <DeferredCommerceEffects />\n'''
+          if old_effects not in text:
+              raise SystemExit('providers effects render block not found')
+          providers.write_text(text.replace(old_effects, new_effects, 1))
+
+          # 4) Remove giant desktop-only below-fold DOM and modules from mobile's
+          # initial HTML/client dependency graph. Desktop sections mount at idle;
+          # mobile discovery mounts at idle. The above-the-fold hero stays SSR.
+          deferred_home = root / 'src/components/home/deferred-home-sections.tsx'
+          deferred_home.write_text('''import { lazy, Suspense, useEffect, useState, type CSSProperties } from "react";\n\nimport type { CatalogProduct } from "@/lib/api/catalog.functions";\n\nconst GTPremiumDiscovery = lazy(() =>\n  import("@/components/home/gt-premium-discovery").then((module) => ({\n    default: module.GTPremiumDiscovery,\n  })),\n);\nconst MarketplaceUniverse = lazy(() =>\n  import("@/components/home/marketplace-universe").then((module) => ({\n    default: module.MarketplaceUniverse,\n  })),\n);\nconst MerchandisingRails = lazy(() =>\n  import("@/components/home/merchandising-rails").then((module) => ({\n    default: module.MerchandisingRails,\n  })),\n);\nconst SiteFooter = lazy(() =>\n  import("@/components/layout/site-footer").then((module) => ({ default: module.SiteFooter })),\n);\n\ntype DeferredHomeSectionsProps = {\n  bestSellers: CatalogProduct[];\n  newArrivals: CatalogProduct[];\n  recommended: CatalogProduct[];\n  trending: CatalogProduct[];\n  footerStyle: CSSProperties;\n};\n\ntype ViewportMode = "pending" | "mobile" | "desktop";\n\nexport function DeferredHomeSections(props: DeferredHomeSectionsProps) {\n  const [mode, setMode] = useState<ViewportMode>("pending");\n\n  useEffect(() => {\n    const media = window.matchMedia("(min-width: 768px)");\n    let timer: number | null = null;\n    let idleId: number | null = null;\n\n    const cancel = () => {\n      if (timer !== null) window.clearTimeout(timer);\n      if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);\n      timer = null;\n      idleId = null;\n    };\n\n    const schedule = () => {\n      cancel();\n      const nextMode: ViewportMode = media.matches ? "desktop" : "mobile";\n      if ("requestIdleCallback" in window) {\n        idleId = window.requestIdleCallback(() => setMode(nextMode), { timeout: 450 });\n      } else {\n        timer = window.setTimeout(() => setMode(nextMode), 220);\n      }\n    };\n\n    schedule();\n    media.addEventListener("change", schedule);\n    return () => {\n      cancel();\n      media.removeEventListener("change", schedule);\n    };\n  }, []);\n\n  if (mode === "pending") return null;\n\n  return (\n    <Suspense fallback={null}>\n      {mode === "mobile" ? (\n        <div className="md:hidden">\n          <GTPremiumDiscovery />\n        </div>\n      ) : (\n        <>\n          <div className="hidden md:block">\n            <GTPremiumDiscovery />\n            <MarketplaceUniverse />\n            <MerchandisingRails\n              bestSellers={props.bestSellers}\n              newArrivals={props.newArrivals}\n              recommended={props.recommended}\n              trending={props.trending}\n            />\n          </div>\n          <div className="hidden md:block" style={props.footerStyle}>\n            <SiteFooter />\n          </div>\n        </>\n      )}\n    </Suspense>\n  );\n}\n''')
+
+          home = root / 'src/routes/index.tsx'
+          text = home.read_text()
+          for old_import in [
+              'import { GTPremiumDiscovery } from "@/components/home/gt-premium-discovery";\n',
+              'import { MarketplaceUniverse } from "@/components/home/marketplace-universe";\n',
+              'import { MerchandisingRails } from "@/components/home/merchandising-rails";\n',
+              'import { SiteFooter } from "@/components/layout/site-footer";\n',
+          ]:
+              if old_import not in text:
+                  raise SystemExit(f'home import not found: {old_import.strip()}')
+              text = text.replace(old_import, '', 1)
+          hero_anchor = 'import { Hero } from "@/components/home/hero";\n'
+          if hero_anchor not in text:
+              raise SystemExit('home hero import anchor not found')
+          text = text.replace(
+              hero_anchor,
+              hero_anchor + 'import { DeferredHomeSections } from "@/components/home/deferred-home-sections";\n',
+              1,
+          )
+          old_home_sections = '''        <MobileReferenceHome data={data} />\n\n        <div className="md:hidden">\n          <GTPremiumDiscovery />\n        </div>\n\n        <div className="hidden md:block">\n          <Hero visual={heroVisual} />\n          <GTPremiumDiscovery />\n          <MarketplaceUniverse />\n          <MerchandisingRails\n            bestSellers={bestSellers}\n            newArrivals={newArrivals}\n            recommended={recommended}\n            trending={trending}\n          />\n        </div>\n      </main>\n\n      <div className="hidden md:block" style={footerStyle}>\n        <SiteFooter />\n      </div>\n'''
+          new_home_sections = '''        <MobileReferenceHome data={data} />\n\n        <div className="hidden md:block">\n          <Hero visual={heroVisual} />\n        </div>\n\n        <DeferredHomeSections\n          bestSellers={bestSellers}\n          newArrivals={newArrivals}\n          recommended={recommended}\n          trending={trending}\n          footerStyle={footerStyle}\n        />\n      </main>\n'''
+          if old_home_sections not in text:
+              raise SystemExit('home section block not found')
+          home.write_text(text.replace(old_home_sections, new_home_sections, 1))
+
+          # 5) Stop continuous-rail requestAnimationFrame loops when their rails
+          # are outside the viewport. This removes permanent 60fps JS work from
+          # below-the-fold sections while preserving the same interaction model.
+          discovery = root / 'src/components/home/gt-premium-discovery.tsx'
+          text = discovery.read_text()
+          start = text.index('function useContinuousRail(')
+          end = text.index('\nfunction InterestRail', start)
+          replacement = '''function useContinuousRail(speedPxPerSecond: number, reverse = false) {\n  const ref = useRef<HTMLDivElement | null>(null);\n  const copyRef = useRef<HTMLDivElement | null>(null);\n  const paused = useRef(false);\n  const interacting = useRef(false);\n  const reducedMotion = useRef(false);\n  const visible = useRef(false);\n  const resumeTimer = useRef<number | null>(null);\n\n  useEffect(() => {\n    const node = ref.current;\n    const firstCopy = copyRef.current;\n    if (!node || !firstCopy) return undefined;\n\n    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;\n    if (reducedMotion.current) {\n      node.dataset.railMotionState = "reduced";\n      return undefined;\n    }\n\n    let frame = 0;\n    let last = performance.now();\n    let loopCount = 0;\n    let position = node.scrollLeft;\n    let lastAppliedScrollLeft = node.scrollLeft;\n\n    const cycleWidth = () => firstCopy.getBoundingClientRect().width;\n    const initialize = () => {\n      const cycle = cycleWidth();\n      if (cycle <= 0) return false;\n      if (reverse && node.scrollLeft < cycle * 0.25) node.scrollLeft = cycle;\n      position = node.scrollLeft;\n      lastAppliedScrollLeft = node.scrollLeft;\n      node.dataset.railMotionState = paused.current ? "paused" : "running";\n      node.dataset.railLoopCount = String(loopCount);\n      return true;\n    };\n\n    const tick = (now: number) => {\n      if (!visible.current) {\n        frame = 0;\n        return;\n      }\n\n      const elapsed = Math.min(now - last, 48);\n      last = now;\n      const actualScrollLeft = node.scrollLeft;\n      if (Math.abs(actualScrollLeft - lastAppliedScrollLeft) > 0.5) position = actualScrollLeft;\n      const cycle = cycleWidth();\n\n      if (paused.current) {\n        position = actualScrollLeft;\n        lastAppliedScrollLeft = actualScrollLeft;\n      } else if (cycle > 0) {\n        position += (elapsed / 1000) * speedPxPerSecond * (reverse ? -1 : 1);\n        let wrapped = false;\n        while (position >= cycle) {\n          position -= cycle;\n          wrapped = true;\n        }\n        while (position < 0) {\n          position += cycle;\n          wrapped = true;\n        }\n        node.scrollLeft = position;\n        lastAppliedScrollLeft = node.scrollLeft;\n        if (wrapped) {\n          loopCount += 1;\n          node.dataset.railLoopCount = String(loopCount);\n        }\n      }\n      frame = window.requestAnimationFrame(tick);\n    };\n\n    const start = () => {\n      if (!visible.current || frame) return;\n      last = performance.now();\n      initialize();\n      frame = window.requestAnimationFrame(tick);\n    };\n    const stop = () => {\n      if (!frame) return;\n      window.cancelAnimationFrame(frame);\n      frame = 0;\n    };\n\n    const observer = new IntersectionObserver(\n      ([entry]) => {\n        visible.current = Boolean(entry?.isIntersecting);\n        if (visible.current) start();\n        else {\n          node.dataset.railMotionState = "offscreen";\n          stop();\n        }\n      },\n      { rootMargin: "180px 0px", threshold: 0.01 },\n    );\n    observer.observe(node);\n\n    const onVisibilityChange = () => {\n      if (document.hidden) {\n        stop();\n        return;\n      }\n      if (visible.current) start();\n    };\n    document.addEventListener("visibilitychange", onVisibilityChange);\n\n    return () => {\n      observer.disconnect();\n      document.removeEventListener("visibilitychange", onVisibilityChange);\n      stop();\n    };\n  }, [reverse, speedPxPerSecond]);\n\n  useEffect(\n    () => () => {\n      if (resumeTimer.current !== null) window.clearTimeout(resumeTimer.current);\n    },\n    [],\n  );\n\n  const pause = () => {\n    if (reducedMotion.current) return;\n    paused.current = true;\n    if (ref.current) ref.current.dataset.railMotionState = "paused";\n    if (resumeTimer.current !== null) window.clearTimeout(resumeTimer.current);\n  };\n\n  const resume = (delay = 900) => {\n    if (reducedMotion.current || interacting.current) return;\n    if (resumeTimer.current !== null) window.clearTimeout(resumeTimer.current);\n    if (ref.current) ref.current.dataset.railMotionState = "resuming";\n    resumeTimer.current = window.setTimeout(() => {\n      if (interacting.current) return;\n      paused.current = false;\n      if (ref.current) ref.current.dataset.railMotionState = "running";\n    }, delay);\n  };\n\n  const beginInteraction = () => {\n    interacting.current = true;\n    pause();\n  };\n\n  const endInteraction = (delay: number) => {\n    interacting.current = false;\n    resume(delay);\n  };\n\n  return {\n    ref,\n    copyRef,\n    handlers: {\n      onPointerDown: beginInteraction,\n      onPointerUp: () => endInteraction(1100),\n      onPointerCancel: () => endInteraction(650),\n      onScroll: () => {\n        if (paused.current && !interacting.current) resume(1200);\n      },\n      onWheel: () => {\n        pause();\n        resume(1100);\n      },\n      onFocusCapture: beginInteraction,\n      onBlurCapture: () => endInteraction(450),\n    },\n    direction: reverse ? "reverse" : "forward",\n  };\n}\n'''
+          discovery.write_text(text[:start] + replacement + text[end:])
+
+          # 6) Browser can skip layout/paint work for large offscreen regions.
+          surface = root / 'src/gt-surface-system.css'
+          css = surface.read_text()
+          marker = '/* GT Performance Phase 2: offscreen rendering containment */'
+          if marker not in css:
+              css += '''\n\n/* GT Performance Phase 2: offscreen rendering containment */\n[data-gt-premium-discovery],\n[data-marketplace-universe],\n[data-global-contact-directory],\n[data-site-footer] {\n  content-visibility: auto;\n  contain-intrinsic-size: auto 560px;\n}\n'''
+          surface.write_text(css)
+          PY
+
+      - name: Install storefront dependencies
+        working-directory: apps/storefront
+        run: pnpm install --frozen-lockfile
+
+      - name: Format phase 2 changes
+        working-directory: apps/storefront
+        run: pnpm exec prettier --write src/lib/api/catalog.functions.ts src/routes/__root.tsx src/routes/index.tsx src/components/providers.tsx src/components/layout/deferred-global-ui.tsx src/components/commerce/deferred-commerce-effects.tsx src/components/home/deferred-home-sections.tsx src/components/home/gt-premium-discovery.tsx src/gt-surface-system.css
+
+      - name: Typecheck
+        working-directory: apps/storefront
+        run: pnpm run typecheck
+
+      - name: Lint
+        working-directory: apps/storefront
+        run: pnpm run lint
+
+      - name: Test
+        working-directory: apps/storefront
+        run: pnpm run test
+
+      - name: Production build
+        working-directory: apps/storefront
+        run: pnpm run build | tee /tmp/gt-build.log
+
+      - name: Report critical client chunks
+        shell: bash
+        run: |
+          echo '--- largest client JS chunks ---'
+          find apps/storefront/.vercel/output/static/assets -type f -name '*.js' -printf '%s %f\n' | sort -nr | head -20 || true
+          echo '--- critical dependency markers ---'
+          grep -E 'framer-motion|sonner|site-footer|product-card|gt-premium-discovery|marketplace-universe|merchandising' /tmp/gt-build.log || true
+
+      - name: Commit validated phase 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'GARHY TECH CI'
+          git config user.email 'founder@garhy.ai'
+          git add apps/storefront/src
+          git diff --cached --quiet && { echo 'No phase 2 changes to commit.' >&2; exit 1; }
+          git commit -m 'perf(storefront): defer below-fold work and parallelize home data'
+          git push origin HEAD:feat/gt-commerce-os-phase12-20260906
