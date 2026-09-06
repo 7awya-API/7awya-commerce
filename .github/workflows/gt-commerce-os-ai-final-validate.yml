@@ -1,0 +1,71 @@
+name: GT Commerce OS AI final validation
+
+on:
+  push:
+    branches:
+      - feat/gt-commerce-os-phase12-20260906
+    paths:
+      - .github/workflows/gt-commerce-os-ai-final-validate.yml
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: feat/gt-commerce-os-phase12-20260906
+          fetch-depth: 0
+
+      - name: Set up storefront Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: apps/storefront/.nvmrc
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        working-directory: apps/storefront
+        run: pnpm install --frozen-lockfile
+
+      - name: Repair boolean expression
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('apps/storefront/src/routes/_authenticated/admin.products.tsx')
+          text = path.read_text()
+          old = '''form.brandName.trim(),
+                          )'''
+          new = '''form.brandName.trim()
+                          )'''
+          if old not in text:
+              old = '''form.brandName.trim(),
+                    )'''
+              new = '''form.brandName.trim()
+                    )'''
+          if old not in text:
+              raise SystemExit('target expression not found')
+          path.write_text(text.replace(old, new, 1))
+          PY
+
+      - name: Format, typecheck and lint
+        working-directory: apps/storefront
+        run: |
+          pnpm exec prettier --write src/routes/_authenticated/admin.products.tsx
+          pnpm run typecheck
+          pnpm run lint
+
+      - name: Commit validated fix and self-remove
+        shell: bash
+        run: |
+          rm -f .github/workflows/gt-commerce-os-ai-final-validate.yml
+          git config user.name "GARHY TECH CI"
+          git config user.email "founder@garhy.ai"
+          git add -A
+          git commit -m "fix(ai): validate GT Commerce product writer"
+          git push origin HEAD:feat/gt-commerce-os-phase12-20260906
