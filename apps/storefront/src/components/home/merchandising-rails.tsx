@@ -41,13 +41,7 @@ export function MerchandisingRails({
   );
 
   const rails: Rail[] = [
-    {
-      key: "offers",
-      ar: "عروض متاحة الآن",
-      en: "Live offers",
-      products: discounted,
-      accent: "pink",
-    },
+    { key: "offers", ar: "عروض متاحة الآن", en: "Live offers", products: discounted, accent: "pink" },
     { key: "best", ar: "الأكثر مبيعًا", en: "Best sellers", products: bestSellers },
     { key: "new", ar: "وصل حديثًا", en: "New arrivals", products: newArrivals },
     { key: "recommended", ar: "مختارة لك", en: "Selected for you", products: recommended },
@@ -68,7 +62,7 @@ export function MerchandisingRails({
                 : "py-2"
             }
           >
-            <div className="mb-4 flex items-center justify-between gap-3 px-1 sm:px-2">
+            <div className="mb-4 flex items-start justify-between gap-3 px-1 sm:items-center sm:px-2">
               <div className="min-w-0">
                 <span
                   className={
@@ -80,7 +74,7 @@ export function MerchandisingRails({
                   <Sparkles className="h-3 w-3" aria-hidden />
                   GARHY TECH
                 </span>
-                <h2 className="mt-2 text-xl font-black tracking-tight sm:text-2xl">
+                <h2 className="mt-2 text-xl font-black leading-tight tracking-tight sm:text-2xl">
                   {arabic ? rail.ar : rail.en}
                 </h2>
               </div>
@@ -93,7 +87,12 @@ export function MerchandisingRails({
               </Link>
             </div>
 
-            <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 sm:gap-4 sm:px-2">
+            <div
+              className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 sm:gap-4 sm:px-2"
+              style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+              data-product-scroll-rail
+              data-page-scroll-safe
+            >
               {rail.products.slice(0, 10).map((product, index) => (
                 <div
                   key={`${rail.key}-${product.id}`}
