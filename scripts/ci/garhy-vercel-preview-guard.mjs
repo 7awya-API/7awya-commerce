@@ -2,8 +2,9 @@
 
 const token = process.env.VERCEL_TOKEN;
 const teamId = process.env.VERCEL_TEAM_ID;
-const projectName = process.env.VERCEL_PROJECT_NAME || 'gt-marketplace';
-const allowedGarhyDomains = new Set(['garhy.ai', 'www.garhy.ai']);
+const requestedProjectName = process.env.VERCEL_PROJECT_NAME || 'gt.one.store';
+const projectName = requestedProjectName === 'gt-marketplace' ? 'gt.one.store' : requestedProjectName;
+const allowedGarhyAiDomains = new Set();
 
 if (!token) throw new Error('VERCEL_TOKEN is required.');
 if (!teamId) throw new Error('VERCEL_TEAM_ID is required.');
@@ -77,7 +78,7 @@ async function resolveProject() {
   }
 
   assertProjectIdentity(project);
-  console.log(JSON.stringify({ projectId: project.id, created }));
+  console.log(JSON.stringify({ projectId: project.id, projectName, requestedProjectName, created }));
 }
 
 async function assertDomains(projectId) {
@@ -94,13 +95,13 @@ async function assertDomains(projectId) {
   const domains = (result.data?.domains || []).map((domain) =>
     String(domain?.name || '').toLowerCase(),
   );
-  const garhyDomains = domains.filter(
+  const garhyAiDomains = domains.filter(
     (domain) => domain === 'garhy.ai' || domain.endsWith('.garhy.ai'),
   );
-  const forbidden = garhyDomains.filter((domain) => !allowedGarhyDomains.has(domain));
+  const forbidden = garhyAiDomains.filter((domain) => !allowedGarhyAiDomains.has(domain));
   if (forbidden.length) {
     throw new Error(
-      `Unapproved GARHY domain attached to canonical project: ${forbidden.join(', ')}`,
+      `GARHY TECH marketplace must not own GARHY AI domains: ${forbidden.join(', ')}`,
     );
   }
   console.log(
@@ -108,8 +109,8 @@ async function assertDomains(projectId) {
       ok: true,
       projectId,
       domains,
-      allowedGarhyDomains: [...allowedGarhyDomains],
-      attachedCanonicalDomains: garhyDomains,
+      allowedGarhyAiDomains: [...allowedGarhyAiDomains],
+      attachedGarhyAiDomains: garhyAiDomains,
     }),
   );
 }
