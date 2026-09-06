@@ -1,0 +1,224 @@
+name: GT storefront performance pass
+
+on:
+  push:
+    branches:
+      - feat/gt-commerce-os-phase12-20260906
+    paths:
+      - .github/workflows/gt-performance-pass.yml
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: feat/gt-commerce-os-phase12-20260906
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: apps/storefront/.nvmrc
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Apply performance cleanup
+        shell: bash
+        run: |
+          set -euo pipefail
+          python <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('apps/storefront')
+
+          # Router: make navigation preload on real intent and keep successful
+          # preloads reusable for a short window instead of throwing them away.
+          router = root / 'src/router.tsx'
+          router.write_text('''import { QueryClient } from "@tanstack/react-query";\nimport { createRouter } from "@tanstack/react-router";\nimport { routeTree } from "./routeTree.gen";\n\nexport const getRouter = () => {\n  const queryClient = new QueryClient();\n\n  return createRouter({\n    routeTree,\n    context: { queryClient },\n    scrollRestoration: true,\n    defaultPreload: "intent",\n    defaultPreloadDelay: 20,\n    defaultPreloadStaleTime: 30_000,\n    defaultPreloadGcTime: 5 * 60_000,\n    defaultStaleReloadMode: "background",\n  });\n};\n''')
+
+          motion_files = [
+              root / 'src/components/home/hero.tsx',
+              root / 'src/components/home/mobile-reference-home.tsx',
+              root / 'src/components/commerce/mobile-reference-rail.tsx',
+              root / 'src/components/commerce/mobile-delivery-header.tsx',
+              root / 'src/components/commerce/country-switcher.tsx',
+              root / 'src/components/commerce/cart-drawer.tsx',
+              root / 'src/components/layout/mega-menu.tsx',
+          ]
+
+          motion_props = {
+              'initial', 'animate', 'exit', 'transition', 'whileTap', 'whileHover',
+              'whileInView', 'viewport', 'variants', 'layout', 'layoutId'
+          }
+
+          def strip_motion(text: str) -> str:
+              # Drop Framer Motion imports in critical/global UI files.
+              text = re.sub(r'^import\s+\{[^\n]*\}\s+from\s+"framer-motion";\n', '', text, flags=re.M)
+
+              # Remove motion-only props, including multiline object expressions.
+              lines = text.splitlines(keepends=True)
+              out = []
+              i = 0
+              while i < len(lines):
+                  line = lines[i]
+                  stripped = line.lstrip()
+                  matched = None
+                  for prop in motion_props:
+                      if stripped == prop + '\n' or stripped.startswith(prop + '=') or stripped.startswith(prop + ' '):
+                          matched = prop
+                          break
+                  if matched:
+                      balance = line.count('{') - line.count('}')
+                      i += 1
+                      while balance > 0 and i < len(lines):
+                          balance += lines[i].count('{') - lines[i].count('}')
+                          i += 1
+                      continue
+                  out.append(line)
+                  i += 1
+              text = ''.join(out)
+
+              # AnimatePresence becomes a zero-cost fragment; motion.* becomes native tags.
+              text = re.sub(r'<AnimatePresence\b[^>]*>', '<>', text)
+              text = text.replace('</AnimatePresence>', '</>')
+              text = re.sub(r'<(/?)motion\.([A-Za-z][A-Za-z0-9]*)', r'<\1\2', text)
+              return text
+
+          for path in motion_files:
+              before = path.read_text()
+              after = strip_motion(before)
+              if before == after:
+                  raise SystemExit(f'Expected motion cleanup to change {path}')
+              path.write_text(after)
+
+          # Component-specific dead-code cleanup after removing motion props.
+          hero = root / 'src/components/home/hero.tsx'
+          text = hero.read_text().replace('  const reducedMotion = useReducedMotion();\n', '')
+          hero.write_text(text)
+
+          mobile_home = root / 'src/components/home/mobile-reference-home.tsx'
+          text = mobile_home.read_text()
+          text = text.replace(
+              '  const reducedMotion = useReducedMotion();\n',
+              '  const [reducedMotion, setReducedMotion] = useState(false);\n',
+          )
+          marker = '  useEffect(() => {\n    if (reducedMotion) return undefined;\n'
+          insert = '''  useEffect(() => {\n    const media = window.matchMedia("(prefers-reduced-motion: reduce)");\n    const sync = () => setReducedMotion(media.matches);\n    sync();\n    media.addEventListener("change", sync);\n    return () => media.removeEventListener("change", sync);\n  }, []);\n\n'''
+          if marker not in text:
+              raise SystemExit('mobile home interval marker not found')
+          text = text.replace(marker, insert + marker, 1)
+          text = text.replace('duration-300', 'duration-150')
+          mobile_home.write_text(text)
+
+          rail = root / 'src/components/commerce/mobile-reference-rail.tsx'
+          text = rail.read_text()
+          text = text.replace('  slow = true,\n', '')
+          text = text.replace('  const reducedMotion = useReducedMotion();\n', '')
+          rail.write_text(text)
+
+          mega = root / 'src/components/layout/mega-menu.tsx'
+          text = mega.read_text()
+          text = text.replace('const EASE = [0.22, 1, 0.36, 1] as const;\n\n', '')
+          text = text.replace('glass-strong', 'bg-background shadow-2xl')
+          text = text.replace(' backdrop-blur-[2px]', '')
+          mega.write_text(text)
+
+          cart = root / 'src/components/commerce/cart-drawer.tsx'
+          text = cart.read_text()
+          text = text.replace('  const slideFrom = dir === "rtl" ? -100 : 100;\n', '')
+          text = text.replace(' bg-foreground/40 backdrop-blur-sm', ' bg-foreground/40')
+          text = text.replace(' glass-strong', ' bg-background shadow-2xl')
+          cart.write_text(text)
+
+          delivery = root / 'src/components/commerce/mobile-delivery-header.tsx'
+          text = delivery.read_text().replace(' backdrop-blur-[2px]', '')
+          text = text.replace(' backdrop-blur-xl', '')
+          delivery.write_text(text)
+
+          country = root / 'src/components/commerce/country-switcher.tsx'
+          text = country.read_text().replace(' backdrop-blur-[2px]', '')
+          text = text.replace(
+              'transition-all hover:-translate-y-px',
+              'transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px',
+          )
+          country.write_text(text)
+
+          header = root / 'src/components/layout/site-header.tsx'
+          text = header.read_text()
+          text = text.replace(' bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl',
+                              ' bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]')
+          text = text.replace('transition-all hover:-translate-y-px',
+                              'transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px')
+          header.write_text(text)
+
+          bottom = root / 'src/components/layout/mobile-bottom-nav.tsx'
+          text = bottom.read_text().replace(' bg-white/95', ' bg-white').replace(' backdrop-blur-xl', '')
+          bottom.write_text(text)
+
+          fly = root / 'src/components/commerce/fly-to-cart.tsx'
+          text = fly.read_text()
+          if 'duration: 850' not in text:
+              raise SystemExit('fly-to-cart duration marker not found')
+          fly.write_text(text.replace('duration: 850', 'duration: 420', 1))
+
+          # Keep the contract test aligned with the faster, dependency-light implementation.
+          test_file = root / 'tests/chrome-ui.test.mjs'
+          text = test_file.read_text()
+          text = text.replace('  assert.match(mobileHome, /AnimatePresence/);\n',
+                              '  assert.doesNotMatch(mobileHome, /framer-motion/);\n')
+          text = text.replace('  assert.match(mobileHome, /useReducedMotion/);\n',
+                              '  assert.match(mobileHome, /prefers-reduced-motion: reduce/);\n')
+          text = text.replace('  assert.match(rail, /useReducedMotion/);\n',
+                              '  assert.doesNotMatch(rail, /framer-motion/);\n')
+          text = text.replace('  assert.match(rail, /whileInView/);\n',
+                              '  assert.doesNotMatch(rail, /whileInView/);\n')
+          test_file.write_text(text)
+
+          # Hard guard: critical/global home chrome must no longer import Framer Motion.
+          for path in motion_files:
+              if 'framer-motion' in path.read_text():
+                  raise SystemExit(f'framer-motion still present in {path}')
+          PY
+
+      - name: Install storefront dependencies
+        working-directory: apps/storefront
+        run: pnpm install --frozen-lockfile
+
+      - name: Format changed storefront files
+        working-directory: apps/storefront
+        run: pnpm exec prettier --write src/router.tsx src/components/home/hero.tsx src/components/home/mobile-reference-home.tsx src/components/commerce/mobile-reference-rail.tsx src/components/commerce/mobile-delivery-header.tsx src/components/commerce/country-switcher.tsx src/components/commerce/cart-drawer.tsx src/components/layout/mega-menu.tsx src/components/layout/site-header.tsx src/components/layout/mobile-bottom-nav.tsx src/components/commerce/fly-to-cart.tsx tests/chrome-ui.test.mjs
+
+      - name: Typecheck
+        working-directory: apps/storefront
+        run: pnpm run typecheck
+
+      - name: Lint
+        working-directory: apps/storefront
+        run: pnpm run lint
+
+      - name: Test
+        working-directory: apps/storefront
+        run: pnpm run test
+
+      - name: Build and show bundle sizes
+        working-directory: apps/storefront
+        run: pnpm run build
+
+      - name: Commit optimized storefront
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'GARHY TECH CI'
+          git config user.email 'founder@garhy.ai'
+          git add apps/storefront/src apps/storefront/tests/chrome-ui.test.mjs
+          git diff --cached --quiet && { echo 'No optimized changes to commit.' >&2; exit 1; }
+          git commit -m 'perf(storefront): accelerate navigation and critical interactions'
+          git push origin HEAD:feat/gt-commerce-os-phase12-20260906
