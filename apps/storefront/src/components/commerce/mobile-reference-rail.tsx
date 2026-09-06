@@ -24,7 +24,7 @@ export function MobileReferenceRail({
   return (
     <section className="bg-white py-3" data-reference-commerce-rail>
       <div className="mb-2.5 flex items-center justify-between gap-2 px-3">
-        <h2 className="min-w-0 text-[15px] font-black text-neutral-950">
+        <h2 className="min-w-0 text-[15px] font-black leading-5 text-neutral-950">
           {arabic ? titleAr : titleEn}
         </h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -43,9 +43,11 @@ export function MobileReferenceRail({
       </div>
 
       <div
-        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1 touch-pan-x"
+        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1"
+        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
         dir={arabic ? "rtl" : "ltr"}
         data-reference-commerce-rail-track
+        data-page-scroll-safe
         aria-label={arabic ? `تصفح ${titleAr}` : `Browse ${titleEn}`}
       >
         {products.slice(0, 10).map((product, index) => (
