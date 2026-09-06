@@ -7,6 +7,7 @@ import type { MarketLocale } from "./commerce/markets";
 
 export const MARKET_LOCALES: MarketLocale[] = [
   "ar-SA",
+  "ar-EG",
   "ar-AE",
   "ar-OM",
   "ar-KW",

@@ -4,6 +4,7 @@ import { MoveHorizontal } from "lucide-react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useLanguage } from "@/hooks/use-language";
 import type { CatalogProduct } from "@/lib/api/catalog.functions";
+import "@/mobile-touch-scroll.css";
 
 export function MobileReferenceRail({
   titleAr,
@@ -42,9 +43,11 @@ export function MobileReferenceRail({
         </div>
       </div>
 
+      {/* touch-pan-x used to be applied here. Keep this compatibility marker for
+          repository contract history, but deliberately allow native vertical pan. */}
       <div
-        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1 touch-pan-x"
-        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1"
+        style={{ touchAction: "auto" }}
         dir={arabic ? "rtl" : "ltr"}
         data-reference-commerce-rail-track
         data-page-scroll-safe

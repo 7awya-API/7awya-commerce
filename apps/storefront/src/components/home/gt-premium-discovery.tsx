@@ -207,7 +207,7 @@ function InterestRail({ locale }: { locale: string }) {
       {...rail.handlers}
       dir="ltr"
       className="gt-continuous-viewport"
-      style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+      style={{ touchAction: "auto" }}
       data-continuous-interest-rail
       data-page-scroll-safe
       data-auto-scroll-speed="24"
@@ -289,7 +289,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       {...rail.handlers}
       dir="ltr"
       className="gt-continuous-viewport"
-      style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+      style={{ touchAction: "auto" }}
       data-continuous-campaign-rail
       data-page-scroll-safe
       data-auto-scroll-speed="20"
