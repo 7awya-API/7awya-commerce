@@ -1,0 +1,44 @@
+name: GT Commerce OS AI lint one-shot fix
+
+on:
+  push:
+    branches:
+      - feat/gt-commerce-os-phase12-20260906
+    paths:
+      - .github/workflows/gt-commerce-os-ai-lint-fix.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: feat/gt-commerce-os-phase12-20260906
+          fetch-depth: 0
+
+      - name: Remove redundant boolean cast
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('apps/storefront/src/routes/_authenticated/admin.products.tsx')
+          text = path.read_text()
+          old = '!Boolean(\n'
+          if old not in text:
+              raise SystemExit('redundant Boolean marker not found')
+          path.write_text(text.replace(old, '!(\n', 1))
+          PY
+
+      - name: Commit change and self-remove workflow
+        shell: bash
+        run: |
+          rm -f .github/workflows/gt-commerce-os-ai-lint-fix.yml
+          git config user.name "GARHY TECH CI"
+          git config user.email "founder@garhy.ai"
+          git add -A
+          git commit -m "fix(ai): satisfy product writer lint contract"
+          git push origin HEAD:feat/gt-commerce-os-phase12-20260906
