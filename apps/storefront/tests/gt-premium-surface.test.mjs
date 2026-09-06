@@ -30,7 +30,7 @@ test("GT Surface System exposes every reusable coded surface without raster back
   assert.doesNotMatch(css, /getContext|WebGLRenderingContext|<canvas/i);
 });
 
-test("continuous motion stays scoped while every rail preserves page scrolling", async () => {
+test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),
     read("components/commerce/mobile-reference-rail.tsx"),
@@ -45,7 +45,7 @@ test("continuous motion stays scoped while every rail preserves page scrolling",
   assert.match(discovery, /window\.requestAnimationFrame/);
   assert.match(discovery, /onPointerDown: beginInteraction/);
   assert.doesNotMatch(discovery, /onTouchStart: beginInteraction/);
-  assert.match(discovery, /touchAction: "pan-x pan-y pinch-zoom"/);
+  assert.match(discovery, /touchAction: "auto"/);
   assert.match(discovery, /data-page-scroll-safe/);
   assert.match(discovery, /interacting\.current/);
   assert.match(discovery, /railMotionState = "reduced"/);
@@ -57,13 +57,15 @@ test("continuous motion stays scoped while every rail preserves page scrolling",
   );
   assert.doesNotMatch(discovery, /setInterval/);
   assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
+  assert.doesNotMatch(discovery, /preventDefault/);
 
   assert.match(productRail, /data-reference-commerce-rail-track/);
   assert.match(productRail, /overflow-x-auto/);
-  assert.match(productRail, /touch-pan-x/);
-  assert.match(productRail, /touchAction: "pan-x pan-y pinch-zoom"/);
+  assert.match(productRail, /touchAction: "auto"/);
   assert.match(productRail, /data-page-scroll-safe/);
   assert.match(productRail, /overscroll-x-contain/);
+  assert.doesNotMatch(productRail, /touch-pan-x/);
+  assert.doesNotMatch(productRail, /preventDefault/);
   assert.doesNotMatch(productRail, /requestAnimationFrame|setInterval|useContinuousRail/);
 });
 
