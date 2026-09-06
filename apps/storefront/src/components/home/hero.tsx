@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "@/hooks/use-language";
+import type { PublishedVisualValue } from "@/lib/commerce/store-presentation.server";
 
 const QUICK_LINKS = [
   { ar: "الجوالات", en: "Mobiles", Icon: Smartphone },
@@ -19,10 +20,11 @@ const QUICK_LINKS = [
   { ar: "كل الأقسام", en: "All categories", Icon: Grid3X3 },
 ] as const;
 
-export function Hero() {
+export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
   const { locale } = useLanguage();
   const arabic = locale.startsWith("ar");
   const reducedMotion = useReducedMotion();
+  const customBackground = Boolean(visual.imageUrl || visual.backgroundColor);
 
   return (
     <section
@@ -30,7 +32,27 @@ export function Hero() {
       data-brand-hero
     >
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,.75fr)]">
-        <div className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,105,224,.9)] lg:p-9">
+        <div
+          className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,105,224,.9)] lg:p-9"
+          style={
+            customBackground
+              ? {
+                  backgroundColor: visual.backgroundColor || undefined,
+                  backgroundImage: visual.imageUrl ? `url(${JSON.stringify(visual.imageUrl)})` : undefined,
+                  backgroundSize: visual.fit || "cover",
+                  backgroundPosition: visual.position || "center",
+                  backgroundRepeat: "no-repeat",
+                }
+              : undefined
+          }
+        >
+          {customBackground && visual.overlayColor && (visual.overlayOpacity ?? 0) > 0 ? (
+            <span
+              className="pointer-events-none absolute inset-0"
+              aria-hidden
+              style={{ backgroundColor: visual.overlayColor, opacity: visual.overlayOpacity }}
+            />
+          ) : null}
           <span
             className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-cyan-300/18 blur-3xl"
             aria-hidden
