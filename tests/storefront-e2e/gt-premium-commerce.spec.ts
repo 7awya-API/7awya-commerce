@@ -22,6 +22,13 @@ async function setAppearance(page: Page, mode: 'day' | 'sunset' | 'night') {
   await expect.poll(() => page.locator('html').getAttribute('data-gt-appearance')).toBe(mode);
 }
 
+function allowsTwoAxisTouchScrolling(touchAction: string) {
+  return (
+    touchAction === 'manipulation' ||
+    (touchAction.includes('pan-x') && touchAction.includes('pan-y'))
+  );
+}
+
 test('GT discovery moves continuously while product rails stay user-driven with stable geometry', async ({
   page,
 }) => {
@@ -155,8 +162,10 @@ test('all horizontal and moving rails preserve vertical page touch scrolling', a
       const touchAction = await rails
         .nth(index)
         .evaluate((element) => getComputedStyle(element).touchAction);
-      expect(touchAction, `${selector} must allow vertical page gestures`).toContain('pan-y');
-      expect(touchAction, `${selector} must retain horizontal rail gestures`).toContain('pan-x');
+      expect(
+        allowsTwoAxisTouchScrolling(touchAction),
+        `${selector} must allow vertical page gestures while retaining horizontal rail gestures`,
+      ).toBe(true);
     }
   }
 
@@ -166,7 +175,7 @@ test('all horizontal and moving rails preserve vertical page touch scrolling', a
     const touchAction = await legacyHorizontalMarkers
       .nth(index)
       .evaluate((element) => getComputedStyle(element).touchAction);
-    expect(touchAction).toContain('pan-y');
+    expect(allowsTwoAxisTouchScrolling(touchAction)).toBe(true);
   }
 });
 
