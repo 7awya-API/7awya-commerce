@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import process from "node:process";
 import { createClient } from "@supabase/supabase-js";
 
-const MEDIA_BUCKET = "store-media";
+const MEDIA_BUCKET = "store-media" as const;
 const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ["image/webp", "image/png", "image/jpeg", "image/avif"] as const;
 
@@ -54,7 +54,7 @@ function extensionForMime(mimeType: string): string {
 export async function createStoreMediaUploadTicket(input: {
   kind: string;
   mimeType: string;
-}): Promise<{ bucket: string; path: string; token: string; publicUrl: string }> {
+}): Promise<{ bucket: typeof MEDIA_BUCKET; path: string; token: string; publicUrl: string }> {
   if (!(ALLOWED_MIME_TYPES as readonly string[]).includes(input.mimeType)) {
     throw new Error("Unsupported image format.");
   }
