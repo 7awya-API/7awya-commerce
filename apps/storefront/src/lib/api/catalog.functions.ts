@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { Product } from "@/contexts/commerce-context";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
+import type { StorePresentation } from "@/lib/commerce/store-presentation.server";
 import { logWarn } from "@/lib/observability";
 
 export type CatalogCategory = {
@@ -57,6 +58,7 @@ export type HomePageData = {
   newArrivals: CatalogProduct[];
   recommended: CatalogProduct[];
   trending: CatalogProduct[];
+  presentation: StorePresentation;
 };
 
 export function toProduct(product: CatalogProduct, lang: string): Product {
@@ -83,6 +85,10 @@ async function service() {
   return import("@/lib/commerce/native-commerce.server");
 }
 
+function emptyPresentation(): StorePresentation {
+  return { visualSlots: {}, announcements: [] };
+}
+
 function emptyHomePageData(): HomePageData {
   return {
     categories: [],
@@ -92,6 +98,7 @@ function emptyHomePageData(): HomePageData {
     newArrivals: [],
     recommended: [],
     trending: [],
+    presentation: emptyPresentation(),
   };
 }
 
@@ -103,10 +110,6 @@ async function safePublicCatalogRead<T>(
   try {
     return await read();
   } catch {
-    // Public discovery must remain renderable during a commerce outage or a
-    // deliberately clean local environment. We do not log provider payloads or
-    // credentials here. Release readiness and all commerce mutations remain
-    // fail-closed, so this availability fallback cannot make Production green.
     logWarn("commerce.catalog.read_unavailable", { operation });
     return fallback;
   }
@@ -116,13 +119,20 @@ export const getHomePageData = createServerFn({ method: "GET" }).handler(
   async (): Promise<HomePageData> =>
     safePublicCatalogRead("home", emptyHomePageData(), async () => {
       const commerce = await service();
+      const presentationPromise = safePublicCatalogRead(
+        "presentation",
+        emptyPresentation(),
+        async () => {
+          const presentation = await import("@/lib/commerce/store-presentation.server");
+          return presentation.getPublishedStorePresentation();
+        },
+      );
+
       const [categories, brands] = await Promise.all([
         commerce.listNativeCategories(),
         commerce.listNativeBrands(),
       ]);
 
-      // Read concurrency remains intentionally bounded. GARHY owns the backend,
-      // but the storefront should still avoid generating unnecessary origin load.
       const [bestSellers, newArrivals] = await Promise.all([
         commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),
         commerce.listNativeProducts({ segment: "new", limit: 8 }),
@@ -131,17 +141,17 @@ export const getHomePageData = createServerFn({ method: "GET" }).handler(
         commerce.listNativeProducts({ segment: "recommended", limit: 8 }),
         commerce.listNativeProducts({ segment: "trending", limit: 8 }),
       ]);
+      const presentation = await presentationPromise;
 
       return {
         categories,
         brands,
-        // GARHY does not synthesize promotions. This remains empty until an
-        // administrator configures an authoritative promotion contract.
         flashDeals: [],
         bestSellers: bestSellers.products,
         newArrivals: newArrivals.products,
         recommended: recommended.products,
         trending: trending.products,
+        presentation,
       };
     }),
 );
