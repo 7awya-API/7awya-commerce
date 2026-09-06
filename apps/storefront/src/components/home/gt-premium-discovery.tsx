@@ -26,56 +26,16 @@ type InterestCard = {
 };
 
 const INTERESTS: readonly InterestCard[] = [
-  {
-    key: "computers",
-    slug: "electronics",
-    Icon: MonitorSmartphone,
-    zone: "commerce",
-  },
-  {
-    key: "kitchen",
-    slug: "home-kitchen",
-    Icon: Home,
-    zone: "commerce",
-  },
-  {
-    key: "fashion",
-    slug: "women-fashion",
-    Icon: Shirt,
-    zone: "commerce",
-  },
+  { key: "computers", slug: "electronics", Icon: MonitorSmartphone, zone: "commerce" },
+  { key: "kitchen", slug: "home-kitchen", Icon: Home, zone: "commerce" },
+  { key: "fashion", slug: "women-fashion", Icon: Shirt, zone: "commerce" },
   { key: "beauty", slug: "beauty", Icon: Sparkles, zone: "commerce" },
-  {
-    key: "agriculturalSeeds",
-    slug: "agricultural-seeds",
-    Icon: Leaf,
-    zone: "agro",
-  },
-  {
-    key: "agriculturalPesticides",
-    slug: "agricultural-pesticides",
-    Icon: Shield,
-    zone: "agro",
-  },
-  {
-    key: "agriculturalMachinery",
-    slug: "agricultural-machinery",
-    Icon: Wrench,
-    zone: "agro",
-  },
-  {
-    key: "irrigationEquipment",
-    slug: "irrigation-equipment",
-    Icon: Droplets,
-    zone: "agro",
-  },
+  { key: "agriculturalSeeds", slug: "agricultural-seeds", Icon: Leaf, zone: "agro" },
+  { key: "agriculturalPesticides", slug: "agricultural-pesticides", Icon: Shield, zone: "agro" },
+  { key: "agriculturalMachinery", slug: "agricultural-machinery", Icon: Wrench, zone: "agro" },
+  { key: "irrigationEquipment", slug: "irrigation-equipment", Icon: Droplets, zone: "agro" },
   { key: "automotive", slug: "automotive", Icon: Car, zone: "automotive" },
-  {
-    key: "automotiveParts",
-    slug: "automotive-parts",
-    Icon: Wrench,
-    zone: "automotive",
-  },
+  { key: "automotiveParts", slug: "automotive-parts", Icon: Wrench, zone: "automotive" },
 ] as const;
 
 function useContinuousRail(speedPxPerSecond: number, reverse = false) {
@@ -104,7 +64,6 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
     let lastAppliedScrollLeft = node.scrollLeft;
 
     const cycleWidth = () => firstCopy.getBoundingClientRect().width;
-
     const initialize = () => {
       const cycle = cycleWidth();
       if (cycle <= 0) return false;
@@ -119,20 +78,16 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
     const tick = (now: number) => {
       const elapsed = Math.min(now - last, 48);
       last = now;
-
       const actualScrollLeft = node.scrollLeft;
-      if (Math.abs(actualScrollLeft - lastAppliedScrollLeft) > 0.5) {
-        position = actualScrollLeft;
-      }
-
+      if (Math.abs(actualScrollLeft - lastAppliedScrollLeft) > 0.5) position = actualScrollLeft;
       const cycle = cycleWidth();
+
       if (paused.current) {
         position = actualScrollLeft;
         lastAppliedScrollLeft = actualScrollLeft;
       } else if (cycle > 0) {
         position += (elapsed / 1000) * speedPxPerSecond * (reverse ? -1 : 1);
         let wrapped = false;
-
         while (position >= cycle) {
           position -= cycle;
           wrapped = true;
@@ -141,7 +96,6 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
           position += cycle;
           wrapped = true;
         }
-
         node.scrollLeft = position;
         lastAppliedScrollLeft = node.scrollLeft;
         if (wrapped) {
@@ -149,7 +103,6 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
           node.dataset.railLoopCount = String(loopCount);
         }
       }
-
       frame = window.requestAnimationFrame(tick);
     };
 
@@ -209,8 +162,6 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
       onPointerDown: beginInteraction,
       onPointerUp: () => endInteraction(1100),
       onPointerCancel: () => endInteraction(650),
-      onTouchStart: beginInteraction,
-      onTouchEnd: () => endInteraction(1100),
       onScroll: () => {
         if (paused.current && !interacting.current) resume(1200);
       },
@@ -236,7 +187,9 @@ function InterestRail({ locale }: { locale: string }) {
       {...rail.handlers}
       dir="ltr"
       className="gt-continuous-viewport"
+      style={{ touchAction: "pan-x pan-y pinch-zoom" }}
       data-continuous-interest-rail
+      data-page-scroll-safe
       data-auto-scroll-speed="24"
       data-rail-direction={rail.direction}
       data-rail-motion-state="initializing"
@@ -268,7 +221,7 @@ function InterestRail({ locale }: { locale: string }) {
                 <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#1769e0] shadow-sm">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                 </span>
-                <strong className="mt-2 line-clamp-2 min-h-8 text-[9px] font-black leading-4">
+                <strong className="mt-2 line-clamp-2 min-h-9 text-[10px] font-black leading-[1.125rem]">
                   {experience.universe.labels[key]}
                 </strong>
               </Link>
@@ -316,7 +269,9 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       {...rail.handlers}
       dir="ltr"
       className="gt-continuous-viewport"
+      style={{ touchAction: "pan-x pan-y pinch-zoom" }}
       data-continuous-campaign-rail
+      data-page-scroll-safe
       data-auto-scroll-speed="20"
       data-rail-direction={rail.direction}
       data-rail-motion-state="initializing"
@@ -332,32 +287,30 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
             aria-hidden={copy === 1 ? true : undefined}
             inert={copy === 1 ? true : undefined}
           >
-            {campaignSequence.map(
-              ({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
-                <Link
-                  key={`${copy}-${campaignIndex}-${key}`}
-                  to="/catalog"
-                  dir={arabic ? "rtl" : "ltr"}
-                  aria-hidden={copy === 1 || campaignIndex >= campaigns.length ? true : undefined}
-                  tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
-                  data-arrowless-card
-                  data-campaign={key}
-                  className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
-                >
-                  <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
-                    <Icon className="h-5 w-5" aria-hidden />
+            {campaignSequence.map(({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
+              <Link
+                key={`${copy}-${campaignIndex}-${key}`}
+                to="/catalog"
+                dir={arabic ? "rtl" : "ltr"}
+                aria-hidden={copy === 1 || campaignIndex >= campaigns.length ? true : undefined}
+                tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
+                data-arrowless-card
+                data-campaign={key}
+                className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
+              >
+                <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="relative z-10 min-w-0">
+                  <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
+                    {arabic ? titleAr : titleEn}
+                  </strong>
+                  <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
+                    {arabic ? bodyAr : bodyEn}
                   </span>
-                  <span className="relative z-10">
-                    <strong className="block text-[14px] font-black leading-5 md:text-base">
-                      {arabic ? titleAr : titleEn}
-                    </strong>
-                    <span className="mt-1 block max-w-[235px] text-[9px] font-medium leading-4 text-white/75 md:text-[10px]">
-                      {arabic ? bodyAr : bodyEn}
-                    </span>
-                  </span>
-                </Link>
-              ),
-            )}
+                </span>
+              </Link>
+            ))}
           </div>
         ))}
       </div>
@@ -371,27 +324,25 @@ export function GTPremiumDiscovery() {
 
   return (
     <div data-gt-premium-discovery>
-      <section className="gt-surface-section gt-surface-ice py-3" data-gt-interest-zone>
-        <div className="mb-2.5 flex items-end justify-between gap-3 px-3">
-          <div>
-            <span className="text-[8px] font-black tracking-[.14em] text-[#1769e0]">
-              GARHY DISCOVERY
-            </span>
-            <h2 className="mt-0.5 text-[15px] font-black text-foreground md:text-xl">
+      <section className="gt-surface-section gt-surface-ice py-4 sm:py-5" data-gt-interest-zone>
+        <div className="mx-auto mb-3 flex w-full max-w-7xl items-start justify-between gap-3 px-4 sm:items-end sm:px-6 lg:px-8">
+          <div className="min-w-0">
+            <span className="text-[9px] font-black tracking-[.14em] text-[#1769e0]">GARHY DISCOVERY</span>
+            <h2 className="mt-1 text-[16px] font-black leading-tight text-foreground sm:text-lg md:text-xl">
               {arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
             </h2>
           </div>
-          <span className="text-[8px] font-bold text-muted-foreground">
+          <span className="max-w-[44%] shrink-0 text-end text-[9px] font-bold leading-4 text-muted-foreground sm:max-w-none sm:text-[10px]">
             {arabic ? "حركة هادئة · سحب مرن" : "Slow motion · flexible swipe"}
           </span>
         </div>
         <InterestRail locale={locale} />
       </section>
 
-      <section className="gt-surface-section gt-surface-electric py-3" data-gt-campaign-zone>
-        <div className="mb-2.5 px-3">
-          <span className="text-[8px] font-black tracking-[.14em] text-cyan-200">GT CAMPAIGNS</span>
-          <h2 className="mt-0.5 text-[15px] font-black text-white md:text-xl">
+      <section className="gt-surface-section gt-surface-electric py-4 sm:py-5" data-gt-campaign-zone>
+        <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="text-[9px] font-black tracking-[.14em] text-cyan-200">GT CAMPAIGNS</span>
+          <h2 className="mt-1 text-[16px] font-black leading-tight text-white sm:text-lg md:text-xl">
             {arabic ? "اكتشف مناطق المتجر" : "Discover marketplace zones"}
           </h2>
         </div>
