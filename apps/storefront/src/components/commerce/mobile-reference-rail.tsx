@@ -43,8 +43,8 @@ export function MobileReferenceRail({
       </div>
 
       <div
-        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1 touch-pan-x"
-        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+        className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1"
+        style={{ touchAction: "auto" }}
         dir={arabic ? "rtl" : "ltr"}
         data-reference-commerce-rail-track
         data-page-scroll-safe
