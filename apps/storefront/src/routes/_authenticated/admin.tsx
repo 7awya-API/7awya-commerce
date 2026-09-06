@@ -24,14 +24,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
     const { data: userData, error: userErr } = await supabase.auth.getUser();
     if (userErr || !userData.user) throw redirect({ to: "/auth" });
 
-    const { data, error } = await supabase.rpc("has_role", {
-      _user_id: userData.user.id,
-      _role: "admin",
-    });
-    if (error || !data) throw redirect({ to: "/" });
-
-    // Defense-in-depth: re-validate admin authorization at the server boundary
-    // so the section cannot be entered on the client-only check alone.
+    // Native GT Commerce administration is authorized only at the server
+    // boundary. commerce_admins is deliberately not readable by the browser.
     try {
       await verifyAdmin();
     } catch {
