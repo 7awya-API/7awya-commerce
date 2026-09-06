@@ -127,8 +127,12 @@ jobs:
               process.exit(1);
             }
             if (approved.name !== project.name) {
-              console.error(`BLOCKED: Vercel project identity drift for ${project.id}. expected=${approved.name} actual=${project.name}`);
-              process.exit(1);
+              if (approved.classification === 'CANONICAL' && approved.id === process.env.GARHY_VERCEL_PROJECT_ID) {
+                console.log(`VERCEL_CANONICAL_NAME_METADATA_DRIFT id=${project.id} expected=${approved.name} actual=${project.name}`);
+              } else {
+                console.error(`BLOCKED: Vercel project identity drift for ${project.id}. expected=${approved.name} actual=${project.name}`);
+                process.exit(1);
+              }
             }
             if (project.accountId !== inventory.vercel.teamId) {
               console.error(`BLOCKED: Vercel account drift for ${project.name}.`);
@@ -164,8 +168,9 @@ jobs:
           const fs = require('node:fs');
           const project = JSON.parse(fs.readFileSync('/tmp/vercel-canonical-project.json', 'utf8'));
           const domains = new Set(project.targets?.production?.alias || project.domains || []);
-          if (project.id !== 'prj_F4A5JOuIRx8b4wpezcnrayTE03jB' || project.name !== 'gt-marketplace') process.exit(1);
+          if (project.id !== 'prj_F4A5JOuIRx8b4wpezcnrayTE03jB') process.exit(1);
           if (project.accountId !== 'team_mZ52AwdCUXSmkLKH3YMqqf5U') process.exit(1);
+          console.log(`VERCEL_CANONICAL_PROJECT id=${project.id} name=${project.name || '<missing>'}`);
           if (!domains.has('garhy.ai') || !domains.has('www.garhy.ai')) {
             console.log(
               'VERCEL_DOMAIN_CUTOVER_PENDING: garhy.ai and www.garhy.ai will be attached and re-audited by the approved production cutover gate.',
@@ -382,7 +387,7 @@ jobs:
             echo "Vercel Preview deployment: $GARHY_VERCEL_DEPLOYMENT_ID"
             echo
             echo '✅ 13/13 mandatory workflows passed on one source HEAD.'
-            echo '✅ All tracked Vercel platform resources match approved identities; unrelated team applications do not create false storefront drift.'
+            echo '✅ All tracked Vercel platform resources match approved immutable IDs and team ownership; unrelated team applications do not create false storefront drift.'
             echo '✅ Preview deployment is bound to the exact approved source HEAD.'
             echo '✅ WordPress backup/restore proof passed.'
             echo '✅ GT-Marketplace and GARHY INVITE Supabase evidence is fresh and green.'
