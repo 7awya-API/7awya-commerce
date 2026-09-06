@@ -20,7 +20,7 @@ import { AppProviders } from "@/components/providers";
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
 const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
 const canonicalOrigin = "https://garhy.ai";
-const socialImage = `${canonicalOrigin}/assets/garhy-primary-brand.webp`;
+const socialImage = `${canonicalOrigin}/assets/garhy-link-preview.jpg`;
 
 function canonicalForPath(pathname?: string) {
   const rawPath = pathname?.startsWith("/") ? pathname : "/";
@@ -122,9 +122,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:url", content: canonicalHref },
         { property: "og:image", content: socialImage },
         { property: "og:image:secure_url", content: socialImage },
-        { property: "og:image:type", content: "image/webp" },
-        { property: "og:image:width", content: "256" },
-        { property: "og:image:height", content: "256" },
+        { property: "og:image:type", content: "image/jpeg" },
+        { property: "og:image:width", content: "240" },
+        { property: "og:image:height", content: "240" },
         { property: "og:image:alt", content: "GARHY TECH — GToneMARKET" },
         { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: "GARHY TECH — GToneMARKET" },
