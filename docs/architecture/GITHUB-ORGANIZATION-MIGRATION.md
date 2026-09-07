@@ -45,6 +45,8 @@ The remaining Vercel mappings are retained in the machine-readable ledger, inclu
 
 The first PR created after the ownership transfer encountered a GitHub Actions `startup_failure` while the organization payment authorization was failing. The payment authorization was then repaired by the organization owner. Because that failed run cannot be retried, a new commit on the same PR is used as the clean post-payment CI trigger. This condition is not considered resolved until a fresh workflow run starts and completes normally.
 
+A second clean trigger was issued after the payment warning disappeared from the organization billing page, so CI and Vercel can be verified against a settled post-payment state.
+
 ## Remaining hardening
 
 Ownership completion does not remove these pending controls:
