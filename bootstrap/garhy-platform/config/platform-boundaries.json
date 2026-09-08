@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "status": "BOOTSTRAP_READY",
+  "canonicalRepository": "garhy-tech-hq/garhy-platform",
+  "repositoryStrategy": "hybrid",
+  "identity": {
+    "issuer": "https://id.garhy.tech",
+    "protocols": ["OAuth2", "OIDC", "PKCE"],
+    "secondIdentityProviderAllowed": false
+  },
+  "sharedApiOrigin": "https://api.garhy.tech",
+  "controlCenterOrigin": "https://app.garhy.tech",
+  "apps": [
+    "platform",
+    "control-center",
+    "developer",
+    "customer",
+    "shared-services"
+  ],
+  "packages": [
+    "auth",
+    "design-system",
+    "api-client",
+    "shared-types",
+    "observability",
+    "security",
+    "analytics",
+    "config"
+  ],
+  "forbiddenDirectMigrations": [
+    "apps/storefront",
+    "apps/invite",
+    "packages/commerce-core",
+    "packages/studio-core"
+  ],
+  "zeroDuplicateSites": true,
+  "zeroFalsePass": true
+}
