@@ -16,8 +16,8 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
-const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
-const canonicalOrigin = "https://garhy.ai";
+const rebrandingCanonical = "https://store.garhy.tech/rebranding/ma-store-to-garhy-tech";
+const canonicalOrigin = "https://store.garhy.tech";
 const socialImage = `${canonicalOrigin}/assets/og-garhy-tech.jpg`;
 
 function NotFoundComponent() {
