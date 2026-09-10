@@ -15,7 +15,7 @@ function baseEnv(overrides = {}) {
       },
       API_SECRET: 'a'.repeat(32),
       SUPABASE_HOOK_SECRETS: '',
-      SUPABASE_URL: 'https://mtbnoqqfhpplpgzzgnth.supabase.co',
+      SUPABASE_URL: 'https://zuvcvsrmrhgybgwkuvfo.supabase.co',
       AUTH_REDIRECT_ORIGINS: 'https://garhy.ai',
       FROM_EMAIL: 'hello@garhy.ai',
       FROM_NAME: 'GARHY TECH',
