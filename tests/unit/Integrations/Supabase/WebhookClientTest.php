@@ -111,7 +111,7 @@ namespace {
     if ( ! defined( 'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL' ) ) {
         define(
             'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL',
-            'https://mtbnoqqfhpplpgzzgnth.supabase.co/functions/v1/gt-marketplace-ingest'
+            'https://zuvcvsrmrhgybgwkuvfo.supabase.co/functions/v1/gt-marketplace-ingest'
         );
     }
 
@@ -228,7 +228,7 @@ namespace GarhyTech\Marketplace\Tests\Integrations\Supabase {
             self::assertIsArray( $result );
             self::assertTrue( $result['accepted'] );
             self::assertSame(
-                'https://mtbnoqqfhpplpgzzgnth.supabase.co/functions/v1/gt-marketplace-ingest',
+                'https://zuvcvsrmrhgybgwkuvfo.supabase.co/functions/v1/gt-marketplace-ingest',
                 $capturedUrl
             );
             self::assertSame( 0, $capturedArguments['redirection'] );
