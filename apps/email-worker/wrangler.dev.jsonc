@@ -16,7 +16,7 @@
     "REPLY_TO_EMAIL": "hello@garhy.ai",
     "BRAND_DOMAIN": "garhy.ai",
     "ENVIRONMENT": "development",
-    "SUPABASE_URL": "https://mtbnoqqfhpplpgzzgnth.supabase.co",
+    "SUPABASE_URL": "https://zuvcvsrmrhgybgwkuvfo.supabase.co",
     "AUTH_REDIRECT_ORIGINS": "https://garhy.ai",
   },
 }
