@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "canonicalDomain": "garhy.ai",
-  "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
+  "canonicalRepository": "garhy-tech-hq/gt-marketplace-wordpress",
   "publicUrlPolicy": {
     "platform": "https://garhy.ai",
     "commerce": "https://garhy.ai/catalog",
@@ -12,23 +12,11 @@
   },
   "github": {
     "canonical": [
-      {
-        "repository": "Garhy-tech/gt-marketplace-wordpress",
-        "role": "GARHY monorepo",
-        "status": "canonical-production-source"
-      }
+      {"repository":"garhy-tech-hq/gt-marketplace-wordpress","role":"GARHY monorepo","status":"canonical-production-source"}
     ],
     "migrationSources": [
-      {
-        "repository": "Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING",
-        "role": "legacy GARHY INVITE source and standalone production rollback anchor",
-        "status": "imported-parity-verified-retained-for-rollback"
-      },
-      {
-        "repository": "Garhy-tech/garhy-tech-telegram-n8n",
-        "role": "sanitized n8n automation source",
-        "status": "imported-parity-verified-migration-source"
-      }
+      {"repository":"Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING","role":"legacy GARHY INVITE source and standalone production rollback anchor","status":"imported-parity-verified-retained-for-rollback"},
+      {"repository":"Garhy-tech/garhy-tech-telegram-n8n","role":"sanitized n8n automation source","status":"imported-parity-verified-migration-source"}
     ]
   },
   "vercel": {
@@ -39,11 +27,8 @@
         "name": "gt.one.store",
         "classification": "CANONICAL",
         "role": "canonical unified web platform",
-        "status": "canonical-project-production-target-reconciliation-pending",
-        "domains": [
-          "garhy.ai",
-          "www.garhy.ai"
-        ]
+        "status": "production-canonical",
+        "domains": ["garhy.ai","www.garhy.ai"]
       },
       {
         "id": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
@@ -55,92 +40,35 @@
         "purpose": "Rollback anchor while the unified garhy.ai invitation route remains the canonical public experience.",
         "createdAt": "2026-07-26T00:17:19.634Z",
         "removalCondition": "Explicit rollback-anchor retirement approval after continued unified-route stability and data integrity verification."
-      },
-      {
-        "id": "prj_X0xxRydY9uvvHiod6J4u9iVFlqeA",
-        "name": "garhy-tech-banking-hub",
-        "classification": "MANAGED",
-        "role": "independent GARHY-managed application isolated from the garhy.ai storefront domain",
-        "status": "active-production-isolated",
-        "owner": "GARHY TECH",
-        "createdAt": "2026-08-23T05:53:08.356Z",
-        "domains": [
-          "garhy-tech-banking-hub.vercel.app",
-          "garhy-tech-banking-hub-garhy.vercel.app"
-        ]
-      },
-      {
-        "id": "prj_Qlqv8Gex7aaW8JYJscpVRcN19vdk",
-        "name": "islam-khaled-lawyer-site",
-        "classification": "MANAGED",
-        "role": "independent GARHY-managed client application isolated from the garhy.ai storefront domain",
-        "status": "active-production-isolated",
-        "owner": "GARHY TECH",
-        "createdAt": "2026-08-22T10:02:56.088Z",
-        "domains": [
-          "islam-khaled-lawyer-site.vercel.app",
-          "islam-khaled-lawyer-site-garhy.vercel.app"
-        ]
-      },
-      {
-        "id": "prj_Y6mgWCmrkhrcAgYVmSueGkBghZyB",
-        "name": "bank-transfer-card",
-        "classification": "MANAGED",
-        "role": "independent GARHY-managed application isolated from the garhy.ai storefront domain",
-        "status": "active-production-isolated",
-        "owner": "GARHY TECH",
-        "createdAt": "2026-08-21T22:09:56.212Z",
-        "domains": [
-          "bank-transfer-card.vercel.app",
-          "bank-transfer-card-garhy.vercel.app"
-        ]
       }
     ],
-    "retiredProjects": [
-      {
-        "id": "prj_HGH2DP5JwdlXCg1ARTCrVtF3LRsZ",
-        "name": "al-ra3d-tech-buraimi",
-        "status": "permanently-deleted-verified-404"
-      },
-      {
-        "id": "prj_IGvUFSpbw066ZLUfvIezMdZNIFEy",
-        "name": "garhy-invite-v2-preview",
-        "status": "retired-after-parity-verified-404"
-      },
-      {
-        "id": "prj_adnKGd8EkAyi56OR6yojPpeqvpi3",
-        "name": "garhy-invite-rewrite-qa",
-        "status": "retired-after-parity-verified-404"
-      },
-      {
-        "id": "prj_KfL8tBUUxsdIGensMXtfQ7757zQi",
-        "name": "garhy-invite-v2-schema-probe",
-        "status": "retired-after-parity-verified-404"
-      }
-    ],
-    "verifiedActiveProjectCount": 5,
-    "verifiedAt": "2026-09-06T04:10:55Z"
+    "verifiedActiveProjectCount": 2,
+    "verifiedAt": "2026-09-10T02:45:35Z"
   },
   "supabase": {
     "organizationId": "hqhumwhurfzhiqkgqclw",
     "projects": [
       {
-        "id": "mtbnoqqfhpplpgzzgnth",
-        "name": "GT-Marketplace",
-        "role": "GARHY application data/auth project; WooCommerce remains commerce authority",
-        "status": "active-healthy-security-audit-pass"
+        "id": "zuvcvsrmrhgybgwkuvfo",
+        "name": "GARHY TECH PLATFORM",
+        "providerVisibleName": "Mostafa-Amira-Wedding",
+        "role": "single consolidated GARHY TECH data/auth/storage/functions platform",
+        "status": "active-healthy-merged-cutover-in-progress",
+        "canonical": true
       },
       {
-        "id": "zuvcvsrmrhgybgwkuvfo",
-        "name": "Mostafa-Amira-Wedding",
-        "role": "event data source and rollback anchor for Mostafa & Amira 2026",
-        "status": "active-healthy-token-rpc-model-reviewed"
+        "id": "mtbnoqqfhpplpgzzgnth",
+        "name": "GToneMARKET-RETIREMENT-SOURCE",
+        "providerVisibleName": "GToneMARKET",
+        "role": "migration source retained only until runtime and webhook cutover verification",
+        "status": "active-pending-retirement",
+        "canonical": false
       }
     ]
   },
   "cloudflare": {
     "canonicalZone": "garhy.ai",
-    "status": "customer-routing-active-production-target-reconciliation-pending",
+    "status": "production-cutover-verified",
     "controlPlane": "authenticated-release-audit-via-github-actions",
     "canonicalOrigin": "Vercel project prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
     "apex": "proxied-to-vercel",
@@ -149,17 +77,8 @@
     "alwaysUseHttps": true,
     "minimumTlsVersion": "1.2",
     "tls13Enabled": true,
-    "hsts": {
-      "enabled": true,
-      "maxAgeSeconds": 31536000,
-      "includeSubDomains": false,
-      "preload": false
-    },
-    "legacyWorker": {
-      "script": "garhy-marketplace",
-      "status": "permanently-deleted-after-domain-detach-and-burn-in"
-    },
-    "nonWebDnsCanonicalHash": "caae1501c961eb2c3708705e22a5748c466c281dd8de1016e16154a535ba380e",
+    "hsts": {"enabled":true,"maxAgeSeconds":31536000,"includeSubDomains":false,"preload":false},
+    "legacyWorker": {"script":"garhy-marketplace","status":"permanently-deleted-after-domain-detach-and-burn-in"},
     "mutationPolicy": "preserve non-web DNS and reject unreviewed production drift",
     "verifiedAt": "2026-08-20T13:33:00Z"
   }

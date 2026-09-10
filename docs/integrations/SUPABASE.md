@@ -2,12 +2,13 @@
 
 ## Current status
 
-- Supabase project: `GT-Marketplace`
-- Project reference: `mtbnoqqfhpplpgzzgnth`
-- Region: `eu-west-3`
-- Project API URL: `https://mtbnoqqfhpplpgzzgnth.supabase.co`
+- Canonical Supabase project: `GARHY Platform`
+- Canonical project reference: `zuvcvsrmrhgybgwkuvfo`
+- Canonical region: `eu-central-1`
+- Canonical API URL: `https://zuvcvsrmrhgybgwkuvfo.supabase.co`
 - Edge Function: `gt-marketplace-ingest`
-- Runtime state: **prepared but intentionally inactive until the shared webhook secret is configured in both environments**
+- Legacy rollback source: `GToneMARKET` / `mtbnoqqfhpplpgzzgnth` (`eu-west-3`)
+- Runtime cutover state: **source configuration now targets GARHY Platform; keep the legacy source available until production environment variables, webhook authentication, and storefront reads are verified against the canonical project**
 
 No secret, service-role key, database password, or access token is committed to this repository.
 
@@ -59,7 +60,7 @@ Browser roles have no access. The `service_role` database role is used only insi
 WordPress sends requests only to:
 
 ```text
-https://mtbnoqqfhpplpgzzgnth.supabase.co/functions/v1/gt-marketplace-ingest
+https://zuvcvsrmrhgybgwkuvfo.supabase.co/functions/v1/gt-marketplace-ingest
 ```
 
 Required headers:
@@ -97,7 +98,7 @@ Security controls include:
 
 ## WordPress configuration
 
-Set the values through the hosting environment and map them in `wp-config.php` without hardcoding them in source control:
+Set the values through the hosting environment and map them in `wp-config.php` without hardcoding credentials in source control:
 
 ```php
 define(
@@ -111,13 +112,25 @@ define(
 );
 ```
 
-The same secret must be configured as the Supabase Edge Function secret named:
+The same shared secret must be configured as the canonical Supabase Edge Function secret named:
 
 ```text
 GT_MARKETPLACE_WEBHOOK_SECRET
 ```
 
 Do not reuse the Supabase service-role key as the webhook secret.
+
+## Migration verification
+
+Before retiring `GToneMARKET`, verify all of the following against production:
+
+1. Vercel storefront `SUPABASE_URL` and its public/server credentials point to `zuvcvsrmrhgybgwkuvfo`.
+2. WordPress webhook URL resolves to the canonical `gt-marketplace-ingest` function.
+3. A signed non-destructive webhook test is accepted by the canonical function and rejected when signature/timestamp are invalid.
+4. Storefront catalog/account server reads work against GARHY Platform.
+5. Relevant schema/data/function parity remains verified after cutover.
+6. No active runtime request depends on `mtbnoqqfhpplpgzzgnth`.
+7. The legacy project remains available as rollback until an observation window completes.
 
 ## Dispatch contract
 
@@ -139,21 +152,4 @@ do_action(
 );
 ```
 
-Later phases must define event allowlists and data-minimization rules before attaching WooCommerce hooks. Payment credentials, raw payment payloads, authentication secrets, and unnecessary personal data must never be exported.
-
-## Validation deferred to Codex
-
-When a computer environment is available, Codex must:
-
-1. install Composer and npm dependencies;
-2. run PHP syntax, PHPCS, PHPStan, and PHPUnit;
-3. deploy or diff the checked-in Supabase migrations;
-4. verify Edge Function source parity;
-5. configure a temporary non-production webhook secret;
-6. test valid, invalid, replayed, oversized, and duplicate webhook requests;
-7. inspect Edge Function and Postgres logs;
-8. confirm no browser role can access `legacy_marketplace` or `integration`;
-9. confirm WooCommerce remains authoritative;
-10. remove the temporary test secret after validation.
-
-No runtime integration test is currently claimed as passed.
+Event allowlists and data-minimization rules must remain defined before attaching additional WooCommerce hooks. Payment credentials, raw payment payloads, authentication secrets, and unnecessary personal data must never be exported.

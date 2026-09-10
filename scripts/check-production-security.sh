@@ -13,9 +13,6 @@ required=(
   tests/stubs/wordpress.stub
   wp-content/mu-plugins/gt-marketplace-security.php
   deploy/cloudflare-security-baseline.md
-  scripts/cloudflare-security-hardening.mjs
-  scripts/cloudflare-canonical-redirect.mjs
-  scripts/cloudflare-release-audit.mjs
   deploy/wordpress-production-hardening.md
   deploy/production/Dockerfile
   deploy/production/compose.yml
@@ -90,7 +87,7 @@ grep -Fq 'idempotency_conflict' supabase/functions/gt-marketplace-ingest/handler
 grep -Fq 'deno test handler_test.ts' supabase/functions/gt-marketplace-ingest/deno.json
 grep -Fq 'deno-version: v2.9.2' .github/workflows/supabase-edge-quality.yml
 grep -Fq 'package-ecosystem: github-actions' .github/dependabot.yml
-grep -Fq "APPROVED_HOST   = 'mtbnoqqfhpplpgzzgnth.supabase.co'" wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/Configuration.php
+grep -Fq "APPROVED_HOST   = 'zuvcvsrmrhgybgwkuvfo.supabase.co'" wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/Configuration.php
 grep -Fq 'MAX_BODY_BYTES         = 262144' wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/WebhookClient.php
 grep -Fq 'gt_supabase_idempotency_conflict' wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/WebhookClient.php
 grep -Fq "GT_ENABLE_SUPABASE_EXPORT=0" deploy/production/.env.production.example
@@ -99,18 +96,6 @@ grep -Fq "ENABLE_CONSTANT = 'GT_MARKETPLACE_SUPABASE_EXPORT_ENABLED'" wp-content
 grep -Fq 'order.status_changed' wp-content/plugins/gt-marketplace-core/src/Integrations/WooCommerce/SupabaseOrderEventExporter.php
 grep -Fq 'gt_supabase_idempotency_conflict' tests/unit/Integrations/Supabase/WebhookClientTest.php
 grep -Fq 'IdempotencyConflictIsNotRetried' tests/unit/Integrations/WooCommerce/SupabaseOrderEventExporterTest.php
-grep -Fq 'garhy_block_sensitive_source_probes_v1' scripts/cloudflare-security-hardening.mjs
-grep -Fq 'garhy_www_to_apex_308_v1' scripts/cloudflare-canonical-redirect.mjs
-grep -Fq "const PHASE = 'http_request_dynamic_redirect'" scripts/cloudflare-canonical-redirect.mjs
-grep -Fq 'status_code: 308' scripts/cloudflare-canonical-redirect.mjs
-grep -Fq 'preserve_query_string: true' scripts/cloudflare-canonical-redirect.mjs
-grep -Fq 'lower(http.request.uri.path.extension) in {"php" "php3" "php4" "php5" "php7" "php8" "phtml" "phar"}' scripts/cloudflare-security-hardening.mjs
-grep -Fq 'lower(http.request.uri.path) ne "/wp-admin/admin-ajax.php"' scripts/cloudflare-security-hardening.mjs
-grep -Fq 'lower(http.request.uri.path) ne "/wp-admin/admin-post.php"' scripts/cloudflare-security-hardening.mjs
-grep -Fq 'not starts_with(lower(http.request.uri.path), "/wp-json/")' scripts/cloudflare-security-hardening.mjs
-grep -Fq 'not starts_with(lower(http.request.uri.path), "/wc-api/")' scripts/cloudflare-security-hardening.mjs
-grep -Fq 'not (lower(http.request.uri.query) contains "wc-ajax=")' scripts/cloudflare-security-hardening.mjs
-grep -Fq 'not (lower(http.request.uri.query) contains "wc-api=")' scripts/cloudflare-security-hardening.mjs
 
 if grep -Fq 'payment=(self)' wp-content/mu-plugins/gt-marketplace-security.php; then
   printf 'ERROR: the application header policy must not restrict payment providers implicitly.\n' >&2

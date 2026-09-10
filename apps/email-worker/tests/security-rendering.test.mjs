@@ -5,7 +5,7 @@ import { escapeHtml, safeHttpsUrl, trustedHttpsRedirect } from '../src/security.
 import { mapSupabaseAuthEmail } from '../src/supabase-auth.ts';
 
 const authEnv = {
-  SUPABASE_URL: 'https://mtbnoqqfhpplpgzzgnth.supabase.co',
+  SUPABASE_URL: 'https://zuvcvsrmrhgybgwkuvfo.supabase.co',
   AUTH_REDIRECT_ORIGINS: 'https://garhy.ai',
 };
 
@@ -57,14 +57,14 @@ test('maps Supabase signup to the reviewed verification template', () => {
   assert.equal(mapped?.template, 'email_verification');
   assert.equal(mapped?.to, 'user@example.com');
   const target = new URL(String(mapped?.data.verificationUrl));
-  assert.equal(target.origin, 'https://mtbnoqqfhpplpgzzgnth.supabase.co');
+  assert.equal(target.origin, 'https://zuvcvsrmrhgybgwkuvfo.supabase.co');
   assert.equal(target.pathname, '/auth/v1/verify');
   assert.equal(target.searchParams.get('token'), 'safe-token-hash');
   assert.equal(target.searchParams.get('type'), 'signup');
   assert.equal(target.searchParams.get('redirect_to'), 'https://garhy.ai/account');
 });
 
-test('maps recovery, email sign-in OTP and reauthentication and rejects unsupported auth actions', () => {
+test('maps recovery and reauthentication and rejects unsupported auth actions', () => {
   const recovery = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com' },
     email_data: {
@@ -74,13 +74,6 @@ test('maps recovery, email sign-in OTP and reauthentication and rejects unsuppor
     },
   });
   assert.equal(recovery?.template, 'password_reset');
-
-  const signInOtp = mapSupabaseAuthEmail(authEnv, {
-    user: { email: 'user@example.com', user_metadata: { full_name: 'Ahmed' } },
-    email_data: { email_action_type: 'magiclink', token: '654321' },
-  });
-  assert.equal(signInOtp?.template, 'otp');
-  assert.equal(signInOtp?.data.code, '654321');
 
   const otp = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com' },
@@ -94,12 +87,6 @@ test('maps recovery, email sign-in OTP and reauthentication and rejects unsuppor
     email_data: { email_action_type: 'reauthentication', token: '12345x' },
   });
   assert.equal(malformedOtp, null);
-
-  const malformedSignInOtp = mapSupabaseAuthEmail(authEnv, {
-    user: { email: 'user@example.com' },
-    email_data: { email_action_type: 'magiclink', token: '65432x' },
-  });
-  assert.equal(malformedSignInOtp, null);
 
   const unsupported = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com' },

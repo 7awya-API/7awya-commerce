@@ -1,0 +1,35 @@
+name: GARHY Architecture Lock
+
+on:
+  pull_request:
+    paths:
+      - 'config/garhy-architecture-lock.json'
+      - 'docs/architecture/GARHY-ARCHITECTURE-LOCK.md'
+      - 'scripts/ci/validate-garhy-architecture-lock.mjs'
+      - '.github/workflows/architecture-lock.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'config/garhy-architecture-lock.json'
+      - 'docs/architecture/GARHY-ARCHITECTURE-LOCK.md'
+      - 'scripts/ci/validate-garhy-architecture-lock.mjs'
+      - '.github/workflows/architecture-lock.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate architecture invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate architecture lock
+        run: node scripts/ci/validate-garhy-architecture-lock.mjs

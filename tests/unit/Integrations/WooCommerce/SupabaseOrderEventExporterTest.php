@@ -241,7 +241,7 @@ namespace {
     if ( ! defined( 'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL' ) ) {
         define(
             'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL',
-            'https://mtbnoqqfhpplpgzzgnth.supabase.co/functions/v1/gt-marketplace-ingest'
+            'https://zuvcvsrmrhgybgwkuvfo.supabase.co/functions/v1/gt-marketplace-ingest'
         );
     }
 
