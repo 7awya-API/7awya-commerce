@@ -5,7 +5,7 @@ import { escapeHtml, safeHttpsUrl, trustedHttpsRedirect } from '../src/security.
 import { mapSupabaseAuthEmail } from '../src/supabase-auth.ts';
 
 const authEnv = {
-  SUPABASE_URL: 'https://mtbnoqqfhpplpgzzgnth.supabase.co',
+  SUPABASE_URL: 'https://zuvcvsrmrhgybgwkuvfo.supabase.co',
   AUTH_REDIRECT_ORIGINS: 'https://garhy.ai',
 };
 
@@ -57,7 +57,7 @@ test('maps Supabase signup to the reviewed verification template', () => {
   assert.equal(mapped?.template, 'email_verification');
   assert.equal(mapped?.to, 'user@example.com');
   const target = new URL(String(mapped?.data.verificationUrl));
-  assert.equal(target.origin, 'https://mtbnoqqfhpplpgzzgnth.supabase.co');
+  assert.equal(target.origin, 'https://zuvcvsrmrhgybgwkuvfo.supabase.co');
   assert.equal(target.pathname, '/auth/v1/verify');
   assert.equal(target.searchParams.get('token'), 'safe-token-hash');
   assert.equal(target.searchParams.get('type'), 'signup');
