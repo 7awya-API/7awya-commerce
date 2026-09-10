@@ -1,3 +1,4 @@
+// Production sync: canonical store metadata verified 2026-09-10.
 // Release-candidate marker: metadata and visual identity are promotion-safe.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
