@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
@@ -6,6 +6,8 @@ import {
   Instagram,
   Linkedin,
   Loader2,
+  Eye,
+  EyeOff,
   Mail,
   ShieldCheck,
   Sparkles,
@@ -546,249 +548,126 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [resendAt, setResendAt] = useState(0);
-  const [remainingSeconds, setRemainingSeconds] = useState(0);
-  const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const otpRef = useRef<HTMLInputElement>(null);
   const arabic = lang === "ar";
 
-  useEffect(() => {
-    try {
-      const raw = window.sessionStorage.getItem(EMAIL_OTP_PENDING_KEY);
-      if (!raw) return;
-      const pending = JSON.parse(raw) as { email?: unknown; resendAt?: unknown };
-      if (typeof pending.email !== "string" || !isValidEmail(pending.email)) return;
-      setEmail(pending.email);
-      setResendAt(typeof pending.resendAt === "number" ? pending.resendAt : 0);
-      setStep("code");
-      setStatusMessage(
-        arabic
-          ? "أدخل الرمز المكوّن من 6 أرقام الذي أُرسل إلى بريدك."
-          : "Enter the six-digit code sent to your email.",
-      );
-    } catch {
-      window.sessionStorage.removeItem(EMAIL_OTP_PENDING_KEY);
-    }
-  }, [arabic]);
-
-  useEffect(() => {
-    if (step !== "code") return;
-    const tick = () => {
-      setRemainingSeconds(Math.max(0, Math.ceil((resendAt - Date.now()) / 1000)));
-    };
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    const frame = window.requestAnimationFrame(() => otpRef.current?.focus());
-    return () => {
-      window.clearInterval(timer);
-      window.cancelAnimationFrame(frame);
-    };
-  }, [resendAt, step]);
-
-  const genericSentMessage = arabic
-    ? "إذا كان البريد مرتبطًا بحساب، فقد أرسلنا رمزًا من 6 أرقام."
-    : "If the email belongs to an account, we sent a six-digit code.";
-
-  const sendOtp = async () => {
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     const normalized = normalizeEmail(email);
     setErrorMessage("");
     if (!isValidEmail(normalized)) {
       setErrorMessage(arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.");
       return;
     }
-
-    setLoading(true);
-    try {
-      const result = await requestEmailSignInOtp({ data: { email: normalized } });
-      if (!result.accepted) {
-        setErrorMessage(
-          result.reason === "rate_limited"
-            ? arabic
-              ? "تم إرسال طلبات كثيرة. انتظر قليلًا ثم حاول مجددًا."
-              : "Too many requests. Wait a moment, then try again."
-            : arabic
-              ? "تعذر إرسال الرمز الآن. تحقق من الاتصال ثم حاول مجددًا."
-              : "We could not send the code right now. Check your connection and try again.",
-        );
-        return;
-      }
-
-      const nextResendAt = Date.now() + result.resendAfterSeconds * 1000;
-      setEmail(normalized);
-      setOtp("");
-      setResendAt(nextResendAt);
-      setStep("code");
-      setStatusMessage(genericSentMessage);
-      window.sessionStorage.setItem(
-        EMAIL_OTP_PENDING_KEY,
-        JSON.stringify({ email: normalized, resendAt: nextResendAt }),
-      );
-      toast.success(genericSentMessage);
-    } catch (error) {
-      const rateLimited =
-        error instanceof Error && error.message.toLowerCase().includes("too many requests");
-      setErrorMessage(
-        rateLimited
-          ? arabic
-            ? "تم إرسال طلبات كثيرة. انتظر قليلًا ثم حاول مجددًا."
-            : "Too many requests. Wait a moment, then try again."
-          : arabic
-            ? "تعذر الوصول إلى خدمة الدخول. حاول مجددًا بعد قليل."
-            : "The sign-in service is unavailable. Try again shortly.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const verifyOtp = async () => {
-    setErrorMessage("");
-    if (!new RegExp(`^\\d{${EMAIL_OTP_LENGTH}}$`).test(otp)) {
-      setErrorMessage(
-        arabic ? "أدخل الرمز كاملًا من 6 أرقام." : "Enter the complete six-digit code.",
-      );
+    if (!password) {
+      setErrorMessage(arabic ? "أدخل كلمة المرور." : "Enter your password.");
       return;
     }
 
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: normalizeEmail(email),
-        token: otp,
-        type: "email",
+      const { error } = await supabase.auth.signInWithPassword({
+        email: normalized,
+        password,
       });
-      if (error || !data.session) {
-        setErrorMessage(verificationErrorMessage(error, arabic));
+      if (error) {
+        setErrorMessage(
+          error.status === 429
+            ? arabic
+              ? "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا."
+              : "Too many attempts. Wait a moment, then try again."
+            : arabic
+              ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
+              : "Sign-in failed. Check your email and password.",
+        );
         return;
       }
-      window.sessionStorage.removeItem(EMAIL_OTP_PENDING_KEY);
       toast.success(arabic ? "تم تسجيل الدخول بأمان." : "Signed in securely.");
       await navigate({ to: "/account", replace: true });
     } catch {
       setErrorMessage(
         arabic
-          ? "تعذر التحقق الآن. تحقق من الاتصال ثم حاول مجددًا."
-          : "Verification is unavailable. Check your connection and try again.",
+          ? "تعذر الوصول إلى خدمة الدخول. تحقق من الاتصال ثم حاول مجددًا."
+          : "The sign-in service is unavailable. Check your connection and try again.",
       );
     } finally {
       setLoading(false);
     }
   };
 
-  const onSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (step === "email") await sendOtp();
-    else await verifyOtp();
-  };
-
-  const editEmail = () => {
-    window.sessionStorage.removeItem(EMAIL_OTP_PENDING_KEY);
-    setStep("email");
-    setOtp("");
-    setStatusMessage("");
-    setErrorMessage("");
-  };
-
   return (
-    <form onSubmit={onSubmit} className="space-y-4" data-email-otp-form data-otp-step={step}>
-      <p className="text-xs leading-5 text-muted-foreground">
-        {arabic
-          ? "الدخول بالبريد مخصص للحسابات الحالية ولا ينشئ حسابًا جديدًا تلقائيًا."
-          : "Email sign-in is for existing accounts and never creates a new account automatically."}
-      </p>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <div className="space-y-2">
         <Label htmlFor={`${idPrefix}email`}>{t("auth.email")}</Label>
         <Input
           id={`${idPrefix}email`}
+          name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          disabled={loading || step === "code"}
-          aria-invalid={Boolean(errorMessage) && step === "email"}
-          aria-describedby={`${idPrefix}email-otp-feedback`}
+          disabled={loading}
+          aria-invalid={Boolean(errorMessage)}
+          aria-describedby={`${idPrefix}sign-in-error`}
+          maxLength={254}
           required
         />
       </div>
-      {step === "code" ? (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <Label htmlFor={`${idPrefix}email-otp`}>{t("auth.otp")}</Label>
-            <button
-              type="button"
-              onClick={editEmail}
-              disabled={loading}
-              className="text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
-            >
-              {arabic ? "تغيير البريد" : "Change email"}
-            </button>
-          </div>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={`${idPrefix}password`}>{t("auth.password")}</Label>
+          <Link
+            to="/forgot-password"
+            className="text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+          >
+            {arabic ? "هل نسيت كلمة السر؟" : "Forgot password?"}
+          </Link>
+        </div>
+        <div className="relative">
           <Input
-            ref={otpRef}
-            id={`${idPrefix}email-otp`}
-            name="email-otp"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            enterKeyHint="done"
-            value={otp}
-            onChange={(event) =>
-              setOtp(event.target.value.replace(/\D/g, "").slice(0, EMAIL_OTP_LENGTH))
-            }
-            minLength={EMAIL_OTP_LENGTH}
-            maxLength={EMAIL_OTP_LENGTH}
-            pattern="[0-9]{6}"
-            dir="ltr"
+            id={`${idPrefix}password`}
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={loading}
             aria-invalid={Boolean(errorMessage)}
-            aria-describedby={`${idPrefix}email-otp-feedback`}
-            className="h-12 text-center font-mono text-xl font-black tracking-[0.5em]"
+            aria-describedby={`${idPrefix}sign-in-error`}
+            className="pe-12"
+            maxLength={128}
             required
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword((value) => !value)}
+            disabled={loading}
+            aria-label={
+              showPassword
+                ? arabic
+                  ? "إخفاء كلمة المرور"
+                  : "Hide password"
+                : arabic
+                  ? "إظهار كلمة المرور"
+                  : "Show password"
+            }
+            className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+          </button>
         </div>
-      ) : null}
-
-      <div
-        id={`${idPrefix}email-otp-feedback`}
-        className="min-h-5 text-xs leading-5"
-        aria-live="polite"
-      >
-        {errorMessage ? (
-          <p role="alert" className="font-semibold text-destructive">
-            {errorMessage}
-          </p>
-        ) : statusMessage ? (
-          <p role="status" className="text-muted-foreground">
-            {statusMessage}
-          </p>
-        ) : null}
       </div>
-
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-        {step === "email" ? t("auth.sendOtp") : t("auth.verify")}
+      <div id={`${idPrefix}sign-in-error`} className="min-h-5 text-xs" aria-live="polite">
+        {errorMessage ? <p role="alert" className="font-semibold text-destructive">{errorMessage}</p> : null}
+      </div>
+      <Button type="submit" className="min-h-11 w-full" disabled={loading}>
+        {loading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+        {arabic ? "تسجيل الدخول" : "Sign in"}
       </Button>
-
-      {step === "code" ? (
-        <button
-          type="button"
-          onClick={() => void sendOtp()}
-          disabled={loading || remainingSeconds > 0}
-          className="min-h-10 w-full rounded-lg text-xs font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 disabled:cursor-not-allowed disabled:text-muted-foreground"
-          data-otp-resend
-        >
-          {remainingSeconds > 0
-            ? arabic
-              ? `إعادة الإرسال بعد ${remainingSeconds} ث`
-              : `Resend in ${remainingSeconds}s`
-            : arabic
-              ? "إعادة إرسال الرمز"
-              : "Resend code"}
-        </button>
-      ) : null}
     </form>
   );
 }
