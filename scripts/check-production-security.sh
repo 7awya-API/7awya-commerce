@@ -87,7 +87,7 @@ grep -Fq 'idempotency_conflict' supabase/functions/gt-marketplace-ingest/handler
 grep -Fq 'deno test handler_test.ts' supabase/functions/gt-marketplace-ingest/deno.json
 grep -Fq 'deno-version: v2.9.2' .github/workflows/supabase-edge-quality.yml
 grep -Fq 'package-ecosystem: github-actions' .github/dependabot.yml
-grep -Fq "APPROVED_HOST   = 'mtbnoqqfhpplpgzzgnth.supabase.co'" wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/Configuration.php
+grep -Fq "APPROVED_HOST   = 'zuvcvsrmrhgybgwkuvfo.supabase.co'" wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/Configuration.php
 grep -Fq 'MAX_BODY_BYTES         = 262144' wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/WebhookClient.php
 grep -Fq 'gt_supabase_idempotency_conflict' wp-content/plugins/gt-marketplace-core/src/Integrations/Supabase/WebhookClient.php
 grep -Fq "GT_ENABLE_SUPABASE_EXPORT=0" deploy/production/.env.production.example
