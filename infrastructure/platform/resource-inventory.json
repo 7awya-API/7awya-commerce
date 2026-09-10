@@ -11,7 +11,9 @@
     "temporaryProviderAliasesPublic": false
   },
   "github": {
-    "canonical": [{"repository":"garhy-tech-hq/gt-marketplace-wordpress","role":"GARHY monorepo","status":"canonical-production-source"}],
+    "canonical": [
+      {"repository":"garhy-tech-hq/gt-marketplace-wordpress","role":"GARHY monorepo","status":"canonical-production-source"}
+    ],
     "migrationSources": [
       {"repository":"Garhy-tech/-GT--MOSTAFA-AMIRA-WEDDING","role":"legacy GARHY INVITE source and standalone production rollback anchor","status":"imported-parity-verified-retained-for-rollback"},
       {"repository":"Garhy-tech/garhy-tech-telegram-n8n","role":"sanitized n8n automation source","status":"imported-parity-verified-migration-source"}
@@ -20,29 +22,64 @@
   "vercel": {
     "teamId": "team_mZ52AwdCUXSmkLKH3YMqqf5U",
     "projects": [
-      {"id":"prj_F4A5JOuIRx8b4wpezcnrayTE03jB","name":"gt.one.store","classification":"CANONICAL","role":"canonical unified web platform","status":"production-canonical","domains":["garhy.ai","www.garhy.ai"]},
-      {"id":"prj_7r5uJUxlMQ6odx99vehYHYBIXJC3","name":"mostafa-amira-2026","classification":"ROLLBACK","role":"standalone production rollback anchor for flagship invite","status":"keep-until-explicit-retirement"}
-    ]
+      {
+        "id": "prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
+        "name": "gt.one.store",
+        "classification": "CANONICAL",
+        "role": "canonical unified web platform",
+        "status": "production-canonical",
+        "domains": ["garhy.ai","www.garhy.ai"]
+      },
+      {
+        "id": "prj_7r5uJUxlMQ6odx99vehYHYBIXJC3",
+        "name": "mostafa-amira-2026",
+        "classification": "ROLLBACK",
+        "role": "standalone production rollback anchor for flagship invite",
+        "status": "keep-after-unified-route-cutover-until-explicit-retirement",
+        "owner": "GARHY TECH",
+        "purpose": "Rollback anchor while the unified garhy.ai invitation route remains the canonical public experience.",
+        "createdAt": "2026-07-26T00:17:19.634Z",
+        "removalCondition": "Explicit rollback-anchor retirement approval after continued unified-route stability and data integrity verification."
+      }
+    ],
+    "verifiedActiveProjectCount": 2,
+    "verifiedAt": "2026-09-10T02:45:35Z"
   },
   "supabase": {
     "organizationId": "hqhumwhurfzhiqkgqclw",
-    "canonicalProject": {
-      "id": "zuvcvsrmrhgybgwkuvfo",
-      "desiredName": "GARHY TECH PLATFORM",
-      "providerVisibleName": "Mostafa-Amira-Wedding",
-      "role": "single consolidated GARHY TECH data/auth/storage/functions platform",
-      "status": "active-healthy-merged-cutover-in-progress"
-    },
-    "retirementSource": {
-      "id": "mtbnoqqfhpplpgzzgnth",
-      "providerVisibleName": "GToneMARKET",
-      "status": "retained-until-runtime-cutover-and-webhook-secret-parity-verified",
-      "migrationTarget": false
-    }
+    "projects": [
+      {
+        "id": "zuvcvsrmrhgybgwkuvfo",
+        "name": "GARHY TECH PLATFORM",
+        "providerVisibleName": "Mostafa-Amira-Wedding",
+        "role": "single consolidated GARHY TECH data/auth/storage/functions platform",
+        "status": "active-healthy-merged-cutover-in-progress",
+        "canonical": true
+      },
+      {
+        "id": "mtbnoqqfhpplpgzzgnth",
+        "name": "GToneMARKET-RETIREMENT-SOURCE",
+        "providerVisibleName": "GToneMARKET",
+        "role": "migration source retained only until runtime and webhook cutover verification",
+        "status": "active-pending-retirement",
+        "canonical": false
+      }
+    ]
   },
   "cloudflare": {
     "canonicalZone": "garhy.ai",
+    "status": "production-cutover-verified",
+    "controlPlane": "authenticated-release-audit-via-github-actions",
     "canonicalOrigin": "Vercel project prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
-    "mutationPolicy": "preserve non-web DNS and reject unreviewed production drift"
+    "apex": "proxied-to-vercel",
+    "www": "proxied-to-vercel",
+    "sslMode": "full-strict",
+    "alwaysUseHttps": true,
+    "minimumTlsVersion": "1.2",
+    "tls13Enabled": true,
+    "hsts": {"enabled":true,"maxAgeSeconds":31536000,"includeSubDomains":false,"preload":false},
+    "legacyWorker": {"script":"garhy-marketplace","status":"permanently-deleted-after-domain-detach-and-burn-in"},
+    "mutationPolicy": "preserve non-web DNS and reject unreviewed production drift",
+    "verifiedAt": "2026-08-20T13:33:00Z"
   }
 }
