@@ -13,6 +13,9 @@ export default defineConfig({
   use: {
     baseURL: process.env.STOREFRONT_BASE_URL ?? 'http://127.0.0.1:4173',
     locale: 'en-US',
+    reducedMotion: 'no-preference',
+    permissions: ['geolocation'],
+    geolocation: { latitude: 25.2048, longitude: 55.2708 },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'retain-on-failure',

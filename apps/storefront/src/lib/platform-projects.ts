@@ -39,7 +39,7 @@ export interface PlatformProject {
 export const PLATFORM_PROJECTS: readonly PlatformProject[] = [
   {
     slug: "gt-marketplace",
-    name: { ar: "GT Marketplace", en: "GT Marketplace" },
+    name: { ar: "GToneMARKET", en: "GToneMARKET" },
     category: "commerce",
     icon: "store",
     status: "live",

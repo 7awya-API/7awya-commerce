@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowUpRight,
   Baby,
   Boxes,
   CarFront,
@@ -62,12 +61,12 @@ export function Categories({ categories }: { categories: CatalogCategory[] }) {
         {categories.map((category) => {
           const label = lang === "ar" ? category.name_ar : category.name_en;
           const Icon = categoryIcon(category.slug);
-
           return (
             <Link
               key={category.id}
               to="/catalog/$category"
               params={{ category: category.slug }}
+              data-arrowless-card
               className="group relative min-w-[112px] snap-start overflow-hidden rounded-[20px] border border-brand/10 bg-card p-3.5 text-center shadow-[0_10px_28px_-24px_rgba(22,91,255,.42)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-brand/35 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 motion-reduce:transform-none sm:min-w-0"
             >
               <div className="gt-metallic-ring mx-auto grid h-14 w-14 place-items-center text-brand">
@@ -76,10 +75,6 @@ export function Categories({ categories }: { categories: CatalogCategory[] }) {
               <p className="mt-3 line-clamp-2 min-h-9 text-xs font-extrabold leading-5 text-foreground">
                 {label}
               </p>
-              <ArrowUpRight
-                className="absolute end-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground/50 transition-colors group-hover:text-brand rtl:-rotate-90"
-                aria-hidden
-              />
             </Link>
           );
         })}

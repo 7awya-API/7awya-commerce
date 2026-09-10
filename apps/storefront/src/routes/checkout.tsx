@@ -43,11 +43,19 @@ export const Route = createFileRoute("/checkout")({
       { title: "Checkout — GARHY TECH" },
       {
         name: "description",
-        content: "Secure checkout powered by WooCommerce.",
+        content: "Secure checkout powered by GARHY Native Commerce.",
       },
     ],
   }),
-  loader: () => getStorePaymentMethods(),
+  loader: async () => {
+    try {
+      return await getStorePaymentMethods();
+    } catch {
+      // Public checkout rendering degrades safely when commerce is unavailable.
+      // Mutations and final checkout remain fail-closed in the server boundary.
+      return [];
+    }
+  },
   component: CheckoutPage,
 });
 
@@ -131,7 +139,7 @@ function CheckoutPage() {
         if (selected) setShippingRateId(selected.rateId);
       })
       .catch((reason) => {
-        console.error("[checkout] Unable to refresh WooCommerce cart:", reason);
+        console.error("[checkout] Unable to refresh GARHY Native Commerce cart:", reason);
       });
   }, [lines.length]);
 

@@ -19,58 +19,58 @@ if ( ! defined( 'ABSPATH' ) ) {
 function gt_marketplace_communications_email_routes(): array {
     return array(
         array(
+            'group'       => 'finance',
+            'label'       => 'المالية والحسابات · Finance & Accounts',
+            'description' => 'الفواتير والمدفوعات والمطابقات والحسابات المالية.',
+            'email'       => 'finance@garhy.ai',
+        ),
+        array(
             'group'       => 'executive',
             'label'       => 'مكتب المؤسس · Founder Office',
-            'description' => 'الشؤون التنفيذية والمستثمرون والمراسلات الاستراتيجية العليا.',
+            'description' => 'المراسلات التنفيذية والاستراتيجية — Ahmed Atef El Garhy.',
             'email'       => 'founder@garhy.ai',
         ),
         array(
-            'group'       => 'general',
-            'label'       => 'التواصل العام · General Enquiries',
-            'description' => 'نقطة الاتصال الأولى والاستفسارات العامة.',
-            'email'       => 'hello@garhy.ai',
+            'group'       => 'trust',
+            'label'       => 'الإبلاغ عن إساءة · Abuse Reports',
+            'description' => 'الاحتيال والانتحال وإساءة الاستخدام والمحتوى المحظور.',
+            'email'       => 'abuse@garhy.ai',
+        ),
+        array(
+            'group'       => 'people',
+            'label'       => 'الوظائف والمواهب · Careers & Talent',
+            'description' => 'فرص العمل وطلبات التوظيف والتواصل مع فريق المواهب.',
+            'email'       => 'careers@garhy.ai',
+        ),
+        array(
+            'group'       => 'system',
+            'label'       => 'رسائل النظام · System Mail',
+            'description' => 'هوية إرسال آلي للنظام؛ لا تعتمد عليها للحصول على دعم بشري.',
+            'email'       => 'noreply@garhy.ai',
+        ),
+        array(
+            'group'       => 'trust',
+            'label'       => 'الخصوصية والبيانات · Privacy & Data',
+            'description' => 'طلبات الخصوصية وحقوق البيانات والاستفسارات المرتبطة بها.',
+            'email'       => 'privacy@garhy.ai',
+        ),
+        array(
+            'group'       => 'support',
+            'label'       => 'دعم العملاء · Customer Support',
+            'description' => 'مساعدة العملاء والدعم التقني ومتابعة الطلبات.',
+            'email'       => 'support@garhy.ai',
+        ),
+        array(
+            'group'       => 'trust',
+            'label'       => 'الأمن السيبراني · Cybersecurity',
+            'description' => 'الإفصاح المسؤول عن الثغرات والحوادث والمخاطر الأمنية.',
+            'email'       => 'security@garhy.ai',
         ),
         array(
             'group'       => 'commercial',
             'label'       => 'الأعمال · Business',
-            'description' => 'الخدمات المؤسسية والعروض والفرص التجارية.',
+            'description' => 'الخدمات المؤسسية والعروض والفرص والتواصل التجاري.',
             'email'       => 'business@garhy.ai',
-        ),
-        array(
-            'group'       => 'commercial',
-            'label'       => 'الشراكات · Partnerships',
-            'description' => 'الشراكات الاستراتيجية والتكاملات والتعاون المؤسسي.',
-            'email'       => 'partnerships@garhy.ai',
-        ),
-        array(
-            'group'       => 'finance',
-            'label'       => 'المالية · Finance',
-            'description' => 'الفواتير والمدفوعات والمطابقات والحسابات.',
-            'email'       => 'finance@garhy.ai',
-        ),
-        array(
-            'group'       => 'support',
-            'label'       => 'الدعم · Support',
-            'description' => 'دعم العملاء والمساعدة التقنية ومتابعة الطلبات.',
-            'email'       => 'support@garhy.ai',
-        ),
-        array(
-            'group'       => 'people',
-            'label'       => 'الوظائف · Careers',
-            'description' => 'فرص العمل وطلبات التوظيف وشؤون المواهب.',
-            'email'       => 'careers@garhy.ai',
-        ),
-        array(
-            'group'       => 'trust',
-            'label'       => 'الأمن السيبراني · Security',
-            'description' => 'الإفصاح المسؤول عن الثغرات والحوادث الأمنية.',
-            'email'       => 'security@garhy.ai',
-        ),
-        array(
-            'group'       => 'trust',
-            'label'       => 'الخصوصية · Privacy',
-            'description' => 'طلبات الخصوصية وحقوق أصحاب البيانات.',
-            'email'       => 'privacy@garhy.ai',
         ),
         array(
             'group'       => 'governance',
@@ -79,10 +79,16 @@ function gt_marketplace_communications_email_routes(): array {
             'email'       => 'legal@garhy.ai',
         ),
         array(
-            'group'       => 'trust',
-            'label'       => 'الإبلاغ عن إساءة · Abuse',
-            'description' => 'الاحتيال والانتحال وإساءة الاستخدام والمحتوى المحظور.',
-            'email'       => 'abuse@garhy.ai',
+            'group'       => 'commercial',
+            'label'       => 'الشراكات · Partnerships',
+            'description' => 'الشراكات الاستراتيجية والتكاملات وفرص التعاون.',
+            'email'       => 'partnerships@garhy.ai',
+        ),
+        array(
+            'group'       => 'system',
+            'label'       => 'الإشعارات الآلية · Automated Notifications',
+            'description' => 'هوية الإشعارات والتنبيهات الصادرة تلقائيًا من خدمات GARHY TECH.',
+            'email'       => 'notifications@garhy.ai',
         ),
     );
 }

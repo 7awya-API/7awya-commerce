@@ -3,8 +3,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   Baby,
   Camera,
-  ChevronLeft,
-  ChevronRight,
   Dumbbell,
   Gamepad2,
   Headphones,
@@ -22,9 +20,7 @@ import {
 import { useLanguage } from "@/hooks/use-language";
 
 type CategoryTile = readonly [slug: string, ar: string, en: string, Icon: LucideIcon];
-
 type CategoryRow = readonly [ar: string, en: string, slug?: string];
-
 type CategoryGroup = {
   titleAr: string;
   titleEn: string;
@@ -122,7 +118,6 @@ export function MobileReferenceCategories() {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
   const reducedMotion = useReducedMotion();
-  const DirectionIcon = arabic ? ChevronLeft : ChevronRight;
 
   return (
     <div className="bg-[#f3f6fa] pb-24 md:hidden" data-reference-mobile-categories>
@@ -191,6 +186,7 @@ export function MobileReferenceCategories() {
                 <Link
                   to="/catalog/$category"
                   params={{ category: slug }}
+                  data-arrowless-card
                   className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
                 >
                   <span
@@ -201,9 +197,6 @@ export function MobileReferenceCategories() {
                       aria-hidden
                     />
                     <Icon className="relative z-10 h-7 w-7" strokeWidth={1.8} aria-hidden />
-                    <span className="absolute bottom-1.5 end-1.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-white/95 text-[#1769e0] shadow-sm">
-                      <DirectionIcon className="h-3 w-3" aria-hidden />
-                    </span>
                   </span>
                   <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-neutral-800">
                     {arabic ? ar : en}
@@ -222,6 +215,7 @@ export function MobileReferenceCategories() {
                   key={`${groupIndex}-${rowIndex}-${en}`}
                   to="/catalog/$category"
                   params={{ category: target }}
+                  data-arrowless-card
                   className="group flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-[#fafbfc] px-2.5 text-start transition-all active:scale-[.985] active:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
                 >
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#1769e0] shadow-sm">
@@ -230,10 +224,6 @@ export function MobileReferenceCategories() {
                   <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-neutral-700">
                     {arabic ? ar : en}
                   </span>
-                  <DirectionIcon
-                    className="h-3 w-3 shrink-0 text-neutral-500 transition-transform group-active:translate-x-0.5"
-                    aria-hidden
-                  />
                 </Link>
               );
             })}

@@ -1,102 +1,132 @@
-# Headless Storefront Integration
+# GARHY Native Headless Storefront Integration
 
 ## Decision
 
-`Garhy-tech/gt-marketplace-wordpress` is the canonical project repository.
+`Garhy-tech/gt-marketplace-wordpress` remains the canonical project repository during the migration, but WordPress/WooCommerce are no longer the target commerce runtime.
 
-- WordPress and WooCommerce own products, categories, pricing, inventory, customers, orders, coupons, shipping, payment configuration and checkout state.
-- TanStack Start is the customer-facing headless storefront under `apps/storefront`.
-- Vercel hosts only `apps/storefront`.
-- WordPress runs on the protected production origin defined under `deploy/production`.
-- Supabase is limited to explicitly approved secondary responsibilities and must not become a second commerce source of truth.
+The target production boundary is:
+
+```text
+GARHY TECH customer storefront (TanStack Start / Vercel)
+        |
+        | validated server functions only
+        v
+GARHY Native Commerce service boundary
+        |
+        | server-only Supabase REST/RPC using service_role
+        v
+GARHY PostgreSQL commerce schema
+```
+
+GARHY owns the commerce domain: products, categories, brands, pricing, inventory, carts, shipping-rate configuration, payment-method eligibility, checkout, orders and audit records.
+
+WordPress/WooCommerce remain only as a rollback/history boundary until the native migration is validated and approved. They must not be required by the new storefront runtime, Preview, browser E2E or production-readiness probe.
 
 ## Repository layout
 
 ```text
 gt-marketplace-wordpress/
 ├── apps/
-│   └── storefront/             # physically tracked TanStack Start application
+│   └── storefront/                     # TanStack Start customer + server boundary
+│       └── src/lib/commerce/
+│           └── native-commerce.server.ts
 ├── packages/
-│   ├── api-client/
-│   ├── shared-types/
-│   └── design-system/
-├── wp-content/
 ├── supabase/
-├── deploy/
+│   └── migrations/
+│       ├── 20260904033000_garhy_native_commerce_core.sql
+│       └── 20260904040000_garhy_native_commerce_health.sql
+├── infrastructure/platform/
 └── tests/
 ```
 
-`apps/storefront` is now a normal Git directory in the canonical repository. There is no `.gitmodules` dependency and no secondary application repository is required for checkout, build or deployment.
+The repository name is historical and is not an architectural requirement for WordPress. Renaming/restructuring the repository is a separate migration and must not be combined with the commerce cutover.
 
-Physical consolidation commit:
+## Authoritative commerce model
 
-`224856aa069fc7763f5f349addc3522837594007`
+The additive native schema defines dedicated `commerce_*` tables for:
 
-## Runtime boundaries
+- categories and brands;
+- products, price and inventory;
+- shipping rates;
+- payment-method capability configuration;
+- opaque server-managed carts and cart items;
+- orders and immutable order-item snapshots;
+- commerce audit events.
 
-### WordPress/WooCommerce
+No production product, promotion, rating, stock, payment or shipping fixture is seeded by the migration. Production readiness fails closed until authoritative commercial data and at least one eligible payment method are actually configured.
 
-WordPress is the commerce backend and administrative control plane. Public access to the origin should be restricted through Cloudflare/origin controls, and secrets must remain outside Git.
+## Server boundary
 
-### TanStack Start
+Browser code never receives `SUPABASE_SERVICE_ROLE_KEY` and never directly mutates `commerce_*` tables.
 
-The storefront renders catalog, search, account, cart and checkout experiences while consuming authoritative WordPress/WooCommerce APIs. It must not maintain independent product, price, stock, order or promotion tables.
+TanStack `createServerFn` handlers expose bounded commerce contracts and dynamically import `native-commerce.server.ts`, which:
 
-### API strategy
+1. validates and normalizes inputs;
+2. hashes cart tokens with SHA-256 before persistence;
+3. uses the server-only Supabase service-role credential;
+4. delegates inventory-sensitive mutations and checkout to transactional PostgreSQL RPCs;
+5. returns only the fields required by the storefront.
 
-Use:
+The service-role credential is privileged by design and must exist only in the Vercel server environment. It must never use a `VITE_` prefix or be included in browser bundles, logs, artifacts or Git history.
 
-1. WooCommerce Store API for catalog, cart and supported checkout flows.
-2. WordPress REST API for CMS content.
-3. Narrow custom `gt-marketplace` endpoints only where the standard APIs do not safely expose the required capability.
+## Cart and checkout integrity
 
-GraphQL may be introduced later only where measured benefits justify its additional operational and security surface.
+The native database functions enforce:
 
-## Implemented commerce migration
+- active-product checks;
+- positive bounded quantities;
+- stock availability before line mutation;
+- cart token hashing;
+- shipping-rate eligibility by destination country and currency;
+- explicit payment-method eligibility;
+- immutable price/product snapshots on order items;
+- inventory decrement in the same database transaction as order creation;
+- cart conversion after successful order creation;
+- audit-log creation for checkout.
 
-The consolidated storefront now uses WooCommerce for:
+Payment gateways that require browser/provider-specific fields remain disabled until a reviewed GARHY payment adapter owns authorization, callback/webhook verification, idempotency and reconciliation.
 
-- catalog/products/categories/brands and store currency;
-- cart sessions and line-item mutations through Cart-Token;
-- customer address synchronization;
-- shipping-rate retrieval and selection;
-- checkout/order creation;
-- payment-method discovery and headless capability gating.
+## QA fixture boundary
 
-Third-party payment gateways require an explicit reviewed headless adapter before they can be exposed by the storefront.
+`GT_COMMERCE_FIXTURE_MODE=1` exists exclusively for CI and protected Vercel Preview. Fixture products are clearly marked QA data and do not represent commercial truth.
+
+The native server throws if fixture mode is enabled while `VERCEL_ENV=production`. Production readiness also rejects any production fixture-mode configuration.
+
+## Production readiness
+
+The read-only RPC `garhy_commerce_health()` reports counts only; it does not create carts, orders or inventory mutations.
+
+Production promotion must fail when any of these conditions is false:
+
+- native schema health contract is available;
+- at least one active product exists;
+- at least one active category exists;
+- at least one active headless-supported payment method exists;
+- if active products require shipping, at least one active shipping rate exists;
+- Vercel Production has valid server-only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configuration;
+- fixture mode is absent from Production.
 
 ## Security requirements
 
-- Browser clients must never receive WooCommerce consumer secrets, WordPress application passwords, Supabase service-role keys, database credentials, HMAC secrets or Cloudflare origin secrets.
-- Server-side storefront requests must use scoped credentials and allowlisted hosts/paths.
-- Cart and checkout mutations require origin validation, CSRF/session protections, bounded retries and replay-safe handling.
-- PII must not be copied into Supabase without an approved data-minimization contract.
-- Production must use HTTPS only and must not expose the private WordPress origin directly.
+- RLS is enabled and forced on native commerce tables.
+- `public`, `anon` and `authenticated` receive no direct commerce-table privileges.
+- privileged commerce functions are executable only through the service-role boundary.
+- secrets are never committed.
+- checkout must remain server-side and fail closed.
+- payment provider callbacks must be signature verified and idempotent before any gateway is enabled.
+- production logs must not include database responses containing PII or secret material.
+- customer PII must be minimized to fields necessary for fulfillment, payment and legal/accounting obligations.
 
-## Validation status
+## Migration and rollback
 
-Completed before physical consolidation:
+The current release branch remains the rollback anchor while this native work lives on `feat/garhy-native-commerce-20260904` and Draft PR #73.
 
-- dependency installation;
-- TypeScript typecheck;
-- lint/Prettier validation;
-- production TanStack/Vite build.
+The native database migrations are additive. They must not be applied to production until Supabase administrative connectivity is healthy and the migration can be reviewed/applied through the approved migration path.
 
-Vercel platform validation is complete on the canonical integration branch: the existing `gt-marketplace` project is linked to this repository, builds from `apps/storefront`, uses automatic TanStack/Nitro Vercel output, and passes protected Preview HTTP plus browser smoke tests.
+Do not delete legacy WordPress/WooCommerce data or infrastructure as part of the initial native cutover. Decommissioning is a later observation-phase operation after order creation, stock integrity, shipping, payments, callbacks, transactional email, authentication, Arabic RTL, English LTR, backups and restore evidence all pass.
 
-Remaining before production promotion:
+## Public routing
 
-1. Provision the protected WordPress/WooCommerce HTTPS origin on an approved Linux host behind Cloudflare/origin controls.
-2. Configure the verified WordPress/WooCommerce origin environment variables in Vercel without committing secrets.
-3. Validate real catalog, cart, shipping, authentication, checkout, order creation, payment callbacks/webhooks, email, accessibility, caching, backups and rollback against that origin.
-4. Resolve canonical private-repository GitHub Actions runner availability or establish an approved long-term equivalent CI path.
-5. Attach the customer-facing domain and promote to `main` only after every remaining gate passes.
+`garhy.ai` and `www.garhy.ai` remain the customer-facing TanStack storefront on Vercel.
 
-## Production routing
-
-Recommended public routing:
-
-- `garhy.ai` / `www.garhy.ai`: TanStack storefront on Vercel.
-- protected WordPress origin: private/non-public hostname behind Cloudflare/origin restrictions.
-
-DNS must not move until production-like checkout, payment callbacks, transactional email, webhooks, authentication, cache invalidation and rollback are validated.
+There is no WordPress/WooCommerce origin in the target GARHY-native architecture. Commerce server functions communicate outbound to the GARHY Supabase/PostgreSQL backend over HTTPS; no customer-facing database hostname or privileged key is exposed in the browser.

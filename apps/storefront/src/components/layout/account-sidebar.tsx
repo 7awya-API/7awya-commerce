@@ -17,7 +17,21 @@ import {
 import { motion } from "framer-motion";
 import { useLanguage } from "@/hooks/use-language";
 
-type Item = { to: string; label: string; icon: LucideIcon; exact?: boolean };
+type AccountRoute =
+  | "/account"
+  | "/account/orders"
+  | "/wishlist"
+  | "/account/recently-viewed"
+  | "/account/wallet"
+  | "/account/rewards"
+  | "/account/coupons"
+  | "/account/profile"
+  | "/account/addresses"
+  | "/account/notifications"
+  | "/account/security"
+  | "/account/settings";
+
+type Item = { to: AccountRoute; label: string; icon: LucideIcon; exact?: boolean };
 
 export function AccountSidebar() {
   const { t, lang } = useLanguage();

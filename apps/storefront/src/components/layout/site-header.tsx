@@ -26,6 +26,9 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
 
+const MOBILE_MASTHEAD_SRC_SET =
+  "/assets/gt-mobile-header.webp 887w, /assets/gt-mobile-header-hd.webp 1774w";
+
 export function SiteHeader() {
   const { t, locale } = useLanguage();
   const ui = getMarketUi(locale);
@@ -34,19 +37,40 @@ export function SiteHeader() {
   const cart = useCart();
   const wish = useWishlist();
 
+  // Open immediately so the next paint can present the dialog in the same
+  // interaction. Deferring this state change through requestAnimationFrame
+  // increases INP/presentation delay on throttled mobile CPUs.
+  const openSearch = () => setSearchOpen(true);
+
   return (
     <>
+      <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
+        <img
+          src="/assets/gt-mobile-header.webp"
+          srcSet={MOBILE_MASTHEAD_SRC_SET}
+          sizes="100vw"
+          alt=""
+          width="1774"
+          height="887"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          draggable={false}
+          data-mobile-masthead-image
+        />
+      </div>
+
       <header
-        className="sticky top-0 z-50 border-b border-hairline bg-background/95 shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)] backdrop-blur-xl"
+        className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
-        aria-label="GARHY TECH GT Marketplace navigation"
+        aria-label="GARHY TECH GToneMARKET navigation"
         data-global-commerce-header
       >
         <div className="hidden md:block">
           <AnnouncementMarquee />
         </div>
 
-        <MobileDeliveryHeader onSearch={() => setSearchOpen(true)} />
+        <MobileDeliveryHeader onSearch={openSearch} />
 
         <div className="mx-auto hidden h-[76px] max-w-7xl items-center gap-3 px-6 md:flex lg:px-8">
           <Logo />
@@ -54,8 +78,8 @@ export function SiteHeader() {
           <div className="mx-auto min-w-0 max-w-2xl flex-1">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
-              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-white px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-all hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+              onClick={openSearch}
+              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-white px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
               aria-label={t("nav.search")}
               data-global-smart-search-trigger
             >
@@ -175,6 +199,14 @@ export function SiteHeader() {
             <span className="ms-auto hidden text-xs text-muted-foreground lg:inline-flex">
               {ui.general.oneStorefront}
             </span>
+            <a
+              href="/hana"
+              data-hana-desktop-trigger
+              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 px-3 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+              Hana AI
+            </a>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
         </div>

@@ -13,8 +13,9 @@ const REQUIRED_WORKFLOWS = [
   'GARHY INVITE import parity',
   'GARHY INVITE extraction parity',
   'GARHY Telegram automation parity',
-  'WordPress runtime E2E',
+  'Production commerce origin readiness',
   'GARHY TECH full-platform Preview',
+  'WordPress runtime E2E',
 ];
 
 function option(name, fallback = null) {
@@ -122,16 +123,19 @@ while (Date.now() < deadline) {
   );
   if (green) {
     const evidence = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       ok: true,
       repository,
       pullRequest: Number(pullRequest),
       headSha,
       checkedAt: new Date().toISOString(),
+      commerceAuthority: 'garhy-native',
       workflows,
     };
     await writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
-    console.log(`GARHY_RELEASE_GATE=PASS workflows=${workflows.length} headSha=${headSha}`);
+    console.log(
+      `GARHY_RELEASE_GATE=PASS authority=garhy-native workflows=${workflows.length} headSha=${headSha}`,
+    );
     process.exit(0);
   }
 

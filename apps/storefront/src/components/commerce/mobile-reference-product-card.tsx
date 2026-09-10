@@ -1,19 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { Check, Heart, ImageIcon, Plus, Star, Truck, Zap } from "lucide-react";
+import { BadgeCheck, Check, Heart, ImageIcon, Plus, Star, Truck, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart, useCountry, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
+import { getAutomotiveVerificationClaim } from "@/lib/commerce/automotive-verification";
 import { cn } from "@/lib/utils";
 
 export function MobileReferenceProductCard({
   product,
   compact = false,
+  priority = false,
 }: {
   product: CatalogProduct;
   compact?: boolean;
+  priority?: boolean;
 }) {
-  const { lang } = useLanguage();
+  const { lang, locale } = useLanguage();
   const { format } = useCountry();
   const cart = useCart();
   const wishlist = useWishlist();
@@ -25,6 +28,7 @@ export function MobileReferenceProductCard({
     mapped.compareAt && mapped.compareAt > mapped.price
       ? Math.round(((mapped.compareAt - mapped.price) / mapped.compareAt) * 100)
       : 0;
+  const automotiveClaim = getAutomotiveVerificationClaim(mapped.automotiveVerification, locale);
 
   useEffect(
     () => () => {
@@ -43,6 +47,7 @@ export function MobileReferenceProductCard({
   return (
     <article
       data-reference-product-card
+      data-product-card-geometry="mobile-286"
       data-added={added ? "true" : "false"}
       className={cn(
         "relative min-w-0 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-950 shadow-[0_10px_28px_-24px_rgba(23,105,224,.55)] transition-[transform,box-shadow,border-color] duration-200 active:scale-[.985]",
@@ -56,22 +61,26 @@ export function MobileReferenceProductCard({
           aria-label={mapped.title}
           className="block aspect-[.9] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1769e0]/40"
         >
+          <div
+            className="absolute inset-0 grid place-items-center text-neutral-300"
+            aria-hidden
+            data-coded-product-placeholder
+          >
+            <ImageIcon className="h-8 w-8" />
+          </div>
           {mapped.image ? (
             <img
               src={mapped.image}
               alt={mapped.title}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-contain p-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none active:scale-[1.025]"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding={priority ? "sync" : "async"}
+              className="relative h-full w-full object-contain p-1.5 transition-transform duration-300 ease-out motion-reduce:transition-none active:scale-[1.025]"
               onError={(event) => {
                 event.currentTarget.style.display = "none";
               }}
             />
-          ) : (
-            <div className="grid h-full w-full place-items-center text-neutral-300" aria-hidden>
-              <ImageIcon className="h-8 w-8" />
-            </div>
-          )}
+          ) : null}
         </Link>
 
         <div
@@ -125,21 +134,27 @@ export function MobileReferenceProductCard({
         </button>
       </div>
 
-      <div className="px-2 pb-2.5 pt-2">
+      <div className="gt-mobile-product-card-body px-2 pb-2.5 pt-2">
         <Link
           to="/product/$slug"
           params={{ slug: mapped.slug }}
           className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
         >
-          <h3 className="line-clamp-2 min-h-8 text-[10px] font-semibold leading-4 text-neutral-800">
+          <h3
+            className="line-clamp-2 text-[10px] font-semibold leading-4 text-neutral-800"
+            data-product-title-slot
+          >
             {mapped.title || (lang === "ar" ? "منتج GARHY TECH" : "GARHY TECH product")}
           </h3>
         </Link>
 
-        <div className="mt-1 flex flex-wrap items-baseline gap-1">
+        <div
+          className="flex flex-wrap items-baseline gap-1 overflow-hidden"
+          data-product-price-slot
+        >
           <strong className="text-[13px] font-black">{format(mapped.price)}</strong>
           {mapped.compareAt && mapped.compareAt > mapped.price ? (
-            <span className="text-[8px] text-neutral-400 line-through">
+            <span className="text-[8px] text-neutral-600 line-through">
               {format(mapped.compareAt)}
             </span>
           ) : null}
@@ -150,30 +165,54 @@ export function MobileReferenceProductCard({
           ) : null}
         </div>
 
-        {(mapped.rating ?? 0) > 0 ? (
-          <div className="mt-1 flex items-center gap-1 text-[8px] text-neutral-500">
-            <span className="font-bold text-neutral-700">{mapped.rating?.toFixed(1)}</span>
-            <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" aria-hidden />
-            {mapped.reviews ? <span>({mapped.reviews})</span> : null}
-          </div>
-        ) : null}
+        <div
+          className="flex items-center gap-1 overflow-hidden text-[8px] text-neutral-500"
+          data-product-rating-slot
+          aria-hidden={(mapped.rating ?? 0) > 0 ? undefined : true}
+        >
+          {(mapped.rating ?? 0) > 0 ? (
+            <>
+              <span className="font-bold text-neutral-700">{mapped.rating?.toFixed(1)}</span>
+              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" aria-hidden />
+              {mapped.reviews ? <span>({mapped.reviews})</span> : null}
+            </>
+          ) : null}
+        </div>
 
-        {mapped.fastDelivery || mapped.freeShipping ? (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {mapped.fastDelivery ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
-                <Zap className="h-2.5 w-2.5" aria-hidden />
-                {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
-              </span>
-            ) : null}
-            {mapped.freeShipping ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]">
-                <Truck className="h-2.5 w-2.5" aria-hidden />
-                {lang === "ar" ? "شحن مجاني" : "Free shipping"}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        <div
+          className="flex items-center gap-1 overflow-hidden"
+          data-product-metadata-slot
+          aria-hidden={
+            !automotiveClaim && !mapped.fastDelivery && !mapped.freeShipping ? true : undefined
+          }
+        >
+          {automotiveClaim ? (
+            <span
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]"
+              title={automotiveClaim.detail}
+              data-automotive-verification={mapped.automotiveVerification?.claim}
+            >
+              <BadgeCheck className="h-2.5 w-2.5" aria-hidden />
+              {automotiveClaim.label}
+            </span>
+          ) : null}
+          {mapped.fastDelivery || mapped.freeShipping ? (
+            <>
+              {mapped.fastDelivery ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
+                  <Zap className="h-2.5 w-2.5" aria-hidden />
+                  {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
+                </span>
+              ) : null}
+              {mapped.freeShipping ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]">
+                  <Truck className="h-2.5 w-2.5" aria-hidden />
+                  {lang === "ar" ? "شحن مجاني" : "Free shipping"}
+                </span>
+              ) : null}
+            </>
+          ) : null}
+        </div>
       </div>
     </article>
   );

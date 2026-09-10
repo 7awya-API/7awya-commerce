@@ -78,7 +78,7 @@ export function mapSupabaseAuthEmail(
     );
     return resetUrl ? { to, template: 'password_reset', data: { name, resetUrl } } : null;
   }
-  if (action === 'reauthentication') {
+  if (action === 'magiclink' || action === 'reauthentication') {
     const code = emailData?.token ?? '';
     return /^\d{6}$/.test(code) ? { to, template: 'otp', data: { name, code } } : null;
   }

@@ -2,12 +2,37 @@ import { expect, test, type Page } from '@playwright/test';
 
 const requiredWidths = [1440, 1024, 768, 430, 390, 320] as const;
 const MOBILE_LCP_BUDGET_MS = 2_500;
-const MOBILE_CLS_BUDGET = 0.1;
+const MOBILE_CLS_BUDGET = 0.05;
 const MOBILE_INTERACTION_BUDGET_MS = 200;
 const INITIAL_JS_ENCODED_BUDGET_BYTES = 650_000;
-const CANONICAL_MARKET_CODES = ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH'] as const;
-const MARKETPLACE_CATEGORY_COUNT = 28;
-const OMAN_SUPPORT_WHATSAPP = 'https://wa.me/96876642688';
+const CANONICAL_MARKET_CODES = [
+  'SA',
+  'AE',
+  'EG',
+  'KW',
+  'QA',
+  'OM',
+  'BH',
+  'MA',
+  'DZ',
+  'TN',
+  'TR',
+  'IT',
+  'FR',
+  'GB',
+  'SE',
+  'CZ',
+  'CH',
+  'CA',
+  'US',
+  'CN',
+  'JP',
+  'KR',
+  'MY',
+  'TW',
+] as const;
+const MARKETPLACE_CATEGORY_COUNT = 33;
+const GARHY_SUPPORT_WHATSAPP = 'https://wa.me/201222339088';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -31,14 +56,7 @@ function watchClientRuntime(page: Page) {
 
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
-    const text = message.text();
-    if (
-      text.includes('Failed to load resource') ||
-      text.includes('Refused to apply style') ||
-      text.includes('Loading module')
-    ) {
-      issues.push(`console: ${text}`);
-    }
+    issues.push(`console: ${message.text()}`);
   });
 
   return issues;
@@ -59,7 +77,7 @@ async function expectMobileChrome(page: Page) {
   await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeVisible();
   await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveAttribute(
     'href',
-    OMAN_SUPPORT_WHATSAPP,
+    GARHY_SUPPORT_WHATSAPP,
   );
   await expect(page.locator('[data-garhy-marquee-viewport]')).toBeHidden();
 }
@@ -76,6 +94,18 @@ async function expectMarketplaceDesktop(page: Page) {
   await expect(page.locator('[data-brand-hero]')).toBeVisible();
   await expect(page.locator('[data-marketplace-universe]')).toBeVisible();
   await expect(page.locator('[data-marketplace-category]')).toHaveCount(MARKETPLACE_CATEGORY_COUNT);
+  for (const [key, label] of [
+    ['agriculturalSeeds', 'Agricultural Seeds'],
+    ['agriculturalPesticides', 'Agricultural Pesticides'],
+    ['agriculturalMachinery', 'Agricultural Machinery'],
+    ['irrigationEquipment', 'Irrigation Equipment'],
+    ['automotive', 'Cars'],
+    ['automotiveParts', 'Automotive Parts'],
+  ] as const) {
+    const category = page.locator(`[data-marketplace-category="${key}"]`);
+    await expect(category).toHaveCount(1);
+    await expect(category).toContainText(label);
+  }
   await expect(page.locator('[data-garhy-project]')).toHaveCount(0);
   await expect(page.locator('a[href="/catalog"]').first()).toBeVisible();
 
@@ -173,16 +203,19 @@ test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsAp
   await expectNoHorizontalPageOverflow(page);
   expect(runtimeIssues).toEqual([]);
 
-  const bot = page.locator('[data-gt-bot-float]');
-  await expect(bot).toBeVisible();
+  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /فتح GT BOT|Open GT BOT/ }).click();
-  await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeVisible();
-  const quickContact = page.locator('[data-gt-bot-whatsapp]');
-  await expect(quickContact).toBeVisible();
-  await expect(quickContact).toHaveAttribute('href', /wa\.me\/96876642688/);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'GT BOT' })).toBeHidden();
+  const hanaUrl = new URL('/hana', page.url()).toString();
+  await page.route('**/hana', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
+    });
+  });
+  await Promise.all([page.waitForURL(hanaUrl), page.locator('[data-hana-nav-trigger]').click()]);
+  await expect(page).toHaveURL(hanaUrl);
+  await expect(page).toHaveTitle('Hana GARHY TECH');
 });
 
 test('explicit English desktop storefront becomes LTR and keeps the continuous marketplace chrome', async ({
@@ -204,13 +237,12 @@ test('explicit English desktop storefront becomes LTR and keeps the continuous m
   await expectMarqueeNeverBlank(page);
   await expectMarketplaceDesktop(page);
   await expectNoHorizontalPageOverflow(page);
-  await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+  await expect(page.locator('[data-hana-desktop-trigger]')).toBeVisible();
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile market selector exposes exactly the seven approved GCC plus Egypt markets', async ({
-  page,
-}) => {
+test('mobile market selector exposes all 24 canonical GToneMARKET markets', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -219,7 +251,6 @@ test('mobile market selector exposes exactly the seven approved GCC plus Egypt m
   const trigger = page.locator('[data-garhy-market-trigger]:visible');
   await expect(trigger).toHaveCount(1);
   await trigger.click();
-
   const selector = page.locator('[data-garhy-market-selector]');
   await expect(selector).toBeVisible();
   await expect(selector).toHaveAttribute(
@@ -230,21 +261,28 @@ test('mobile market selector exposes exactly the seven approved GCC plus Egypt m
   for (const code of CANONICAL_MARKET_CODES) {
     await expect(selector.locator(`[data-market-code="${code}"]`)).toHaveCount(1);
   }
-  for (const removedCode of ['DE', 'GB', 'CN', 'JP', 'MY']) {
-    await expect(selector.locator(`[data-market-code="${removedCode}"]`)).toHaveCount(0);
+  for (const unsupportedCode of ['DE', 'AU', 'BR', 'RU']) {
+    await expect(selector.locator(`[data-market-code="${unsupportedCode}"]`)).toHaveCount(0);
   }
+  await expect(selector.locator('[data-market-code="GB"]')).toContainText(
+    /المملكة المتحدة \(إنجلترا\)|United Kingdom \(England\)/,
+  );
+  await page.screenshot({
+    path: 'storefront-test-results/market-selector-24-390.png',
+    fullPage: true,
+  });
   expect(runtimeIssues).toEqual([]);
 });
 
-test('registration exposes exactly the seven supported phone-code markets', async ({ page }) => {
+test('registration exposes all canonical phone-code markets', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/auth');
   await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
 
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveCount(3);
-  await tabs.nth(2).click();
+  await expect(tabs).toHaveCount(2);
+  await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 
   const phoneCountry = page.locator('#r-phone-country');
   const phoneInput = page.locator('#r-phone');
@@ -256,9 +294,167 @@ test('registration exposes exactly the seven supported phone-code markets', asyn
   }
 
   const optionText = await phoneCountry.locator('option').allTextContents();
-  for (const dialCode of ['+966', '+971', '+20', '+965', '+974', '+968', '+973']) {
+  for (const dialCode of [
+    '+966',
+    '+971',
+    '+20',
+    '+965',
+    '+974',
+    '+968',
+    '+973',
+    '+212',
+    '+213',
+    '+216',
+    '+90',
+    '+39',
+    '+33',
+    '+44',
+    '+46',
+    '+420',
+    '+41',
+    '+1',
+    '+86',
+    '+81',
+    '+82',
+    '+60',
+    '+886',
+  ]) {
     expect(optionText.some((text) => text.includes(dialCode))).toBe(true);
   }
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('mobile homepage hero is arrowless and advances automatically every five seconds', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const hero = page.locator('[data-home-auto-hero]');
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');
+  await expect(
+    page.getByRole('button', { name: /Previous banner|Next banner|العرض السابق|العرض التالي/ }),
+  ).toHaveCount(0);
+
+  const currentDot = hero.locator('button[aria-current="true"]');
+  await expect(currentDot).toHaveCount(1);
+  const before = await currentDot.getAttribute('aria-label');
+  await page.waitForTimeout(5_250);
+  const after = await hero.locator('button[aria-current="true"]').getAttribute('aria-label');
+  expect(after).not.toBe(before);
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('mobile search keeps the fixed Arabic prefix and types real categories in the vertical center', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const trigger = page.locator('[data-global-smart-search-trigger]:visible');
+  const hint = trigger.locator('[data-search-animation="typewriter"]');
+  const prefix = hint.locator('[data-search-prefix]');
+  const term = hint.locator('[data-search-typed-category]');
+
+  await expect(trigger).toHaveCount(1);
+  await expect(hint).toBeVisible();
+  await expect(prefix).toHaveText('ابحث عن');
+  await expect(hint).toHaveAttribute('data-search-category-count', '33');
+  await expect(hint).toHaveAttribute('data-search-type-ms', '72');
+  await expect(hint).toHaveAttribute('data-search-delete-ms', '36');
+
+  await expect
+    .poll(async () => Number(await term.getAttribute('data-typed-length')))
+    .toBeGreaterThan(0);
+
+  const beforeText = (await term.textContent()) ?? '';
+  expect(beforeText.length).toBeGreaterThan(0);
+  await expect.poll(async () => (await term.textContent()) ?? '').not.toBe(beforeText);
+
+  const typedColor = await term.evaluate((element) => getComputedStyle(element).color);
+  expect(typedColor).toBe('rgb(23, 105, 224)');
+
+  const centers = await Promise.all([trigger.boundingBox(), hint.boundingBox()]);
+  expect(centers[0]).not.toBeNull();
+  expect(centers[1]).not.toBeNull();
+  const triggerCenter = centers[0]!.y + centers[0]!.height / 2;
+  const hintCenter = centers[1]!.y + centers[1]!.height / 2;
+  expect(Math.abs(triggerCenter - hintCenter)).toBeLessThanOrEqual(2);
+
+  await page.screenshot({
+    path: 'storefront-test-results/search-typewriter-390.png',
+    fullPage: true,
+  });
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('delivery location uses real browser geolocation and persists only a confirmed selection', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await page.context().grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });
+  await page.context().setGeolocation({ latitude: 25.2048, longitude: 55.2708 });
+  await selectStoredMarket(page, 'AE');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  await page.locator('[data-delivery-location-trigger]').click();
+  await expect(page.locator('[data-delivery-location-dialog]')).toBeVisible();
+  await page.locator('[data-use-current-location]').click();
+  const selected = page.locator('[data-selected-delivery-location]');
+  await expect(selected).toBeVisible();
+  await expect(selected).toContainText('25.204800');
+  await expect(selected).toContainText('55.270800');
+  await expect(selected).toContainText('GPS');
+  await page.screenshot({
+    path: 'storefront-test-results/delivery-location-gps-390.png',
+    fullPage: true,
+  });
+
+  await page.locator('[data-confirm-delivery-location]').click();
+  await expect(page.locator('[data-delivery-location-dialog]')).toBeHidden();
+  const stored = await page.evaluate(() =>
+    JSON.parse(window.localStorage.getItem('gt-delivery-location') || '{}'),
+  );
+  expect(stored).toMatchObject({
+    source: 'gps',
+    latitude: 25.2048,
+    longitude: 55.2708,
+  });
+  expect(runtimeIssues).toEqual([]);
+});
+
+test('day sunset and night appearance modes cycle coherently and persist the active design state', async ({
+  page,
+}) => {
+  const runtimeIssues = watchClientRuntime(page);
+  await selectStoredMarket(page, 'SA');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const root = page.locator('html');
+  const toggle = page.locator('[data-appearance-toggle]:visible');
+  await expect(toggle).toHaveCount(1);
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
+  await page.screenshot({ path: 'storefront-test-results/theme-day-390.png', fullPage: true });
+
+  await toggle.click();
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('sunset');
+  await page.screenshot({ path: 'storefront-test-results/theme-sunset-390.png', fullPage: true });
+
+  await toggle.click();
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('night');
+  await expect(root).toHaveClass(/dark/);
+  await page.screenshot({ path: 'storefront-test-results/theme-night-390.png', fullPage: true });
+
+  await toggle.click();
+  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
+  await expect(root).not.toHaveClass(/dark/);
   expect(runtimeIssues).toEqual([]);
 });
 
@@ -300,6 +496,10 @@ test('mobile performance stays inside release budgets under throttling', async (
   await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
   await expectMobileChrome(page);
   await page.waitForTimeout(1_200);
+  await page.locator('[data-global-smart-search-trigger]:visible').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
   expect(runtimeIssues).toEqual([]);
 
   const snapshot = await page.evaluate(() => {
@@ -333,12 +533,13 @@ for (const width of requiredWidths) {
 
     await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
     await expectNoHorizontalPageOverflow(page);
-    await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+    await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
 
     if (width < 768) {
       await expectMobileChrome(page);
     } else {
       await expectDesktopMarquee(page);
+      await expect(page.locator('[data-hana-desktop-trigger]')).toBeVisible();
     }
 
     expect(runtimeIssues).toEqual([]);

@@ -23,7 +23,7 @@ function gt_marketplace_communications_social_channels(): array {
         array(
             'icon'  => 'whatsapp',
             'label' => 'WhatsApp',
-            'url'   => 'https://wa.me/96876642688',
+            'url'   => 'https://wa.me/201222339088',
         ),
         array(
             'icon'  => 'instagram',
@@ -37,7 +37,7 @@ function gt_marketplace_communications_social_channels(): array {
         ),
         array(
             'icon'  => 'founder',
-            'label' => 'Facebook · Founder',
+            'label' => 'Facebook · Founder · Ahmed Atef El Garhy',
             'url'   => 'https://www.facebook.com/share/19Lp5QAsRZ/',
         ),
         array(

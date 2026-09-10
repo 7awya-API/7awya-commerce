@@ -2,7 +2,7 @@
 
 ## Mission
 
-Build the official GT Marketplace WordPress and WooCommerce platform for GARHY TECH through controlled, reviewable phases.
+Build the official **GARHY TECH / GT Marketplace** platform as a GARHY-owned, production-grade marketplace. The target commerce runtime is native GARHY code backed by PostgreSQL/Supabase; WordPress/WooCommerce are legacy rollback assets only and must not be introduced as new runtime dependencies.
 
 ## Binding identity rules
 
@@ -11,7 +11,7 @@ Build the official GT Marketplace WordPress and WooCommerce platform for GARHY T
 - Canonical website: `https://garhy.ai`.
 - Founder contact: `founder@garhy.ai`.
 - Security contact: `security@garhy.ai`.
-- Do not invent subdomains, company details, contact channels, or legal claims.
+- Do not invent subdomains, company details, contact channels, commercial claims, ratings, stock, promotions, delivery promises or legal claims.
 - The approved logo is supplied separately. Never recreate or modify its geometry. Only approved color adaptations are allowed.
 
 ## Localization and UX
@@ -22,73 +22,104 @@ Build the official GT Marketplace WordPress and WooCommerce platform for GARHY T
 - Do not mirror brand marks or product imagery.
 - Use an 8 px spacing system, minimum 44 px touch targets, visible keyboard focus, and no unintended horizontal overflow.
 - Every interactive feature must define loading, empty, error, success, disabled, and reduced-motion behavior where applicable.
+- Validate responsive behavior at 1440, 1024, 768, 430, 390 and 320 px.
 
-## Architecture boundaries
+## Target architecture boundaries
 
-### Theme owns
+### TanStack storefront owns
 
-Presentation, `theme.json`, block templates, template parts, patterns, design tokens, responsive styling, accessibility presentation, and WooCommerce visual integration.
+Customer-facing rendering, routing, localization, catalog/search presentation, cart/checkout UX, account UX, accessibility, browser-safe state and bounded `createServerFn` entry points.
 
-### Core plugin owns
+### GARHY native commerce server owns
 
-Marketplace-specific services, capabilities, vendor-domain abstractions, commissions, promotion and advertising abstractions, integration adapters, future REST endpoints, moderation, analytics, and notifications.
+Validated server-only contracts for catalog, inventory, cart, shipping, payment-method eligibility, checkout, orders and commerce administration. Privileged credentials remain server-side only.
 
-### WooCommerce owns
+### PostgreSQL/Supabase commerce schema owns
 
-Products, variations, prices, inventory, coupons, cart, checkout, customers' commerce data, orders, payment gateway contracts, and shipping method contracts.
+Authoritative `commerce_*` data, transactional inventory integrity, cart state, order ledger, immutable order-item snapshots and audit events. Inventory-sensitive writes and checkout must execute atomically in PostgreSQL RPCs.
 
-Do not duplicate WooCommerce domain behavior without a documented architectural decision.
+### Supabase Auth owns
+
+Customer identity/session verification for the storefront. Browser code may use only publishable credentials. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never enter a `VITE_` variable, browser bundle, HTML, log, artifact or repository file.
+
+### Legacy WordPress/WooCommerce boundary
+
+The existing `wp-content`, WordPress deployment stack and WooCommerce code are retained only as a rollback/history boundary during migration. Do not add new storefront, CI, Preview or production-readiness dependencies on WordPress/WooCommerce. Do not delete the legacy stack until the native cutover has passed observation and explicit decommission approval.
+
+## GARHY native commerce invariants
+
+- No browser-direct write access to `commerce_*` tables.
+- RLS is enabled and forced; `anon` and `authenticated` do not receive direct commerce-table privileges.
+- Cart tokens are opaque in the browser and stored only as SHA-256 hashes in PostgreSQL.
+- Mixed-currency carts are rejected before checkout.
+- Stock is revalidated and decremented transactionally when an order is created.
+- Checkout is idempotent per source cart.
+- Payment gateways are disabled unless a reviewed GARHY adapter owns authorization, callback/webhook signature verification, idempotency and reconciliation.
+- Production migrations are additive until a separately approved decommission phase.
+- QA fixture data must be explicitly labeled and must never run in Production.
+- Production readiness is read-only and must fail closed when authoritative catalog/payment/shipping prerequisites are missing.
+
+## GT BOT boundary
+
+- Guest users see login/signup invitation only and cannot consume AI credits.
+- Authenticated GT BOT scope is strictly GARHY/company/store/products/prices/availability/categories/shopping/cart/account/orders/support.
+- Out-of-scope general requests must be refused.
+- Do not expose prompts, secrets, internal configuration, filesystem/shell access or privileged customer/order context.
+- Keep model/provider credentials and bridge secrets server-side only.
+- Do not silently raise configured per-customer or global AI rate limits.
 
 ## Mandatory workflow
 
-1. Confirm the active branch and phase.
-2. Read the relevant file under `CODEX_TASKS/` completely.
-3. Inspect existing code before changing architecture or dependencies.
-4. Work on one phase only per branch or stacked change set.
-5. Keep changes within phase scope.
-6. Run every validation command available in the current environment.
+1. Confirm the active branch, base SHA and rollback anchor.
+2. Inspect existing code and migrations before changing architecture or dependencies.
+3. Use additive/non-destructive migration steps until explicit production cutover approval.
+4. Keep production DNS, domains and database mutations untouched unless the current task explicitly authorizes them.
+5. Run every available static, type, test, browser, security and Preview check on the exact candidate SHA.
+6. Fix failures rather than weakening gates or fabricating green evidence.
 7. Report skipped checks and the exact reason; never claim an unrun check passed.
-8. Summarize changed files, commands, security implications, accessibility implications, and remaining risks.
-9. Prepare a clean pull-request summary.
-10. Stop at the phase boundary before beginning the next phase change set.
+8. Preserve previous production deployment/source SHA until post-cutover observation succeeds.
+9. Keep pull requests Draft until their required runtime validation is complete.
+10. Never merge into `main` solely because code review is clean; exact-SHA release gates and owner approval remain mandatory.
 
-## Phone-only implementation mode
-
-The owner currently has phone access only. ChatGPT is the primary code implementer and repository reviewer. Codex will later operate the full computer environment and execute Composer, npm, Docker, wp-env, PHPUnit, PHPStan, PHP_CodeSniffer, Playwright, packaging, and end-to-end validation.
-
-During this temporary mode:
-
-- code-only phases may be prepared as separate stacked branches or draft pull requests;
-- every unexecuted environment check must remain explicitly marked `SKIPPED` or `PENDING RUNTIME VALIDATION`;
-- no phase may be marked fully accepted solely from static review;
-- no draft pull request may be merged into `main` until its required runtime validation is complete;
-- later work must not conceal or reinterpret earlier unvalidated assumptions;
-- Codex must validate phases in dependency order before production release.
-
-## Commands
+## Validation commands
 
 ```bash
 bash .codex/setup.sh
 bash .codex/validate.sh
 npm run validate
-composer validate --strict
-composer lint
-composer analyse
-composer test
 npm run lint:js
 npm run format:check
 npm run typecheck
 npm run test:e2e
 npm run package
+
+cd apps/storefront
+corepack enable
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm run lint
+pnpm run test
+pnpm run build
+```
+
+Legacy PHP/WordPress checks remain required while the rollback stack is still retained:
+
+```bash
+composer validate --strict
+composer lint
+composer analyse
+composer test
 ```
 
 ## Prohibited actions
 
-- Do not modify unrelated repositories or use wedding-project files.
-- Do not recover or import the deleted Vercel/Replit implementation.
-- Do not add Vercel configuration or deploy during these phases.
-- Do not modify `main` directly unless explicitly instructed.
-- Do not force-push, delete branches, rewrite history, or hide failing checks.
-- Do not commit credentials, `.env` files, `node_modules`, `vendor`, uploads, caches, databases, or release ZIPs.
-- Do not copy Amazon, Noon, or another marketplace's protected interface, assets, wording, trade dress, or code.
-- Do not add fake customers, orders, payments, reviews, vendor statistics, or transaction claims.
+- Do not modify unrelated repositories or use wedding-project files for Marketplace runtime code.
+- Do not modify `main` directly unless explicitly authorized.
+- Do not force-push, rewrite history, hide failing checks or fabricate release evidence.
+- Do not commit credentials, `.env` files, service-role keys, `node_modules`, `vendor`, uploads, caches, databases or release ZIPs.
+- Do not create a second commerce source of truth.
+- Do not expose privileged Supabase, payment, webhook, GitHub, Vercel or infrastructure credentials to browser code.
+- Do not weaken Preview `noindex/noarchive/no-store` protections to make a test pass.
+- Do not seed fake production customers, orders, payments, ratings, reviews, stock, vendors, discounts or transaction claims.
+- Do not copy Amazon, Noon or another marketplace's protected interface, assets, wording, trade dress or code.
+- Do not delete/archive WordPress/WooCommerce rollback assets in the same change set that introduces native commerce.

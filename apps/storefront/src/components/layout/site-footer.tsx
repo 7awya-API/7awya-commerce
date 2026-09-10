@@ -1,10 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, Phone } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
-
-const OMAN_PHONE_DISPLAY = "+968 7664 2688";
-const OMAN_PHONE_URI = "+96876642688";
 
 export function SiteFooter() {
   const { t, locale } = useLanguage();
@@ -12,20 +8,21 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 bg-neutral-950 text-white">
+    <footer className="mt-16 bg-neutral-950 text-white" data-site-footer>
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
           <Link
             to="/"
             className="inline-flex items-center gap-3"
-            aria-label="GARHY TECH GT Marketplace"
+            aria-label="GARHY TECH GToneMARKET"
           >
             <img
-              src="/assets/gt-developer-mark.webp"
-              alt="GT Developer"
-              width={160}
-              height={160}
-              className="h-12 w-12 rounded-full object-cover shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_6px_22px_rgba(20,80,180,0.18)]"
+              src="/assets/garhy-primary-brand.webp"
+              alt="GARHY TECH"
+              width={256}
+              height={256}
+              data-primary-brand-image
+              className="h-12 w-12 rounded-xl object-contain shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_6px_22px_rgba(20,80,180,0.18)]"
               loading="lazy"
               decoding="async"
             />
@@ -34,29 +31,12 @@ export function SiteFooter() {
                 GARHY <span className="text-blue-300">TECH</span>
               </span>
               <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-white/65">
-                GT Marketplace
+                GToneMARKET
               </span>
             </span>
           </Link>
 
           <p className="mt-5 max-w-md text-sm leading-7 text-white/60">{copy.hero.subtitle}</p>
-
-          <div className="mt-6 grid gap-2.5 text-sm sm:max-w-md sm:grid-cols-2">
-            <a
-              href="mailto:hello@garhy.ai"
-              className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-blue-300"
-              dir="ltr"
-            >
-              <Mail className="h-4 w-4 text-blue-300" aria-hidden /> hello@garhy.ai
-            </a>
-            <a
-              href={`tel:${OMAN_PHONE_URI}`}
-              className="inline-flex items-center gap-2 text-white/65 transition-colors hover:text-blue-300"
-              dir="ltr"
-            >
-              <Phone className="h-4 w-4 text-blue-300" aria-hidden /> {OMAN_PHONE_DISPLAY}
-            </a>
-          </div>
         </div>
 
         <FooterColumn title={t("footer.shop")}>
@@ -82,7 +62,7 @@ export function SiteFooter() {
           <span suppressHydrationWarning>
             © {year} GARHY TECH. {t("footer.rights")}.
           </span>
-          <span>GT Marketplace · WordPress + WooCommerce</span>
+          <span>GToneMARKET · GARHY Native Commerce</span>
         </div>
       </div>
     </footer>

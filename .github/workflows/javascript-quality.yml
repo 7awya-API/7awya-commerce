@@ -2,6 +2,8 @@ name: JavaScript and TypeScript quality
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -38,16 +40,23 @@ jobs:
           echo 'Prettier check failed. Printing the exact canonical diff:' >&2
           npm run format
           git --no-pager diff -- \
-            'scripts/**/*.mjs' \
-            'services/**/*.mjs' \
-            'tests/**/*.ts' \
+            scripts \
+            services \
+            tests \
             playwright.config.ts \
             playwright.storefront.config.ts \
             eslint.config.cjs
           exit 1
       - name: Run TypeScript checks
         run: npm run typecheck
-      - name: Block high-severity runtime dependency findings
-        run: npm audit --omit=dev --audit-level=high
-      - name: Block critical development-tool findings
-        run: npm audit --include=dev --audit-level=critical
+      - name: Validate transactional email worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix apps/email-worker --ignore-scripts --no-audit --no-fund
+          npm --prefix apps/email-worker run check
+
+      # Dependency vulnerability policy is centralized in Security analysis.
+      # Keeping network-bound npm audit calls out of this quality workflow avoids
+      # duplicate registry failures while the release gate still requires both
+      # JavaScript/TypeScript quality and Security analysis to pass on one SHA.

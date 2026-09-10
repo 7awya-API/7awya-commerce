@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "policy": {
     "secretValuesInRepository": false,
     "publicPrefixMeansBrowserReadable": true,
-    "canonicalRepository": "garhy-tech-hq/gt-marketplace-wordpress",
+    "canonicalRepository": "Garhy-tech/gt-marketplace-wordpress",
     "canonicalDomain": "garhy.ai",
     "allowedScopes": [
       "browser-public",
@@ -19,24 +19,24 @@
   },
   "variables": [
     {
-      "name": "GT_WORDPRESS_ORIGIN",
+      "name": "GT_COMMERCE_CURRENCY",
       "owner": "storefront-commerce-server",
       "runtime": "storefront-server",
       "scope": "commerce",
       "visibility": "internal",
       "required": false,
-      "description": "Canonical WordPress origin used to derive the WooCommerce Store API base.",
+      "description": "GARHY native commerce transaction currency. Defaults to OMR when omitted and must be a three-letter ISO-style currency code.",
       "environments": ["preview", "production"]
     },
     {
-      "name": "GT_WOOCOMMERCE_STORE_API_BASE",
-      "owner": "storefront-commerce-server",
+      "name": "GT_COMMERCE_FIXTURE_MODE",
+      "owner": "github-actions-preview",
       "runtime": "storefront-server",
-      "scope": "commerce",
+      "scope": "ci-only",
       "visibility": "internal",
       "required": false,
-      "description": "Explicit WooCommerce Store API base; overrides GT_WORDPRESS_ORIGIN derivation.",
-      "environments": ["preview", "production"]
+      "description": "Isolated QA commerce fixture switch. Allowed only in CI/Preview and explicitly forbidden in Vercel Production.",
+      "environments": ["ci", "preview"]
     },
     {
       "name": "VITE_SUPABASE_URL",
@@ -60,13 +60,13 @@
     },
     {
       "name": "SUPABASE_URL",
-      "owner": "storefront-auth-server",
+      "owner": "storefront-platform-server",
       "runtime": "storefront-server",
       "scope": "server-secret",
       "visibility": "internal",
-      "required": false,
-      "description": "Server-side fallback for the public Supabase URL.",
-      "environments": ["preview", "production"]
+      "required": true,
+      "description": "Server-side Supabase HTTPS origin used by GARHY native commerce and server-side account operations.",
+      "environments": ["production"]
     },
     {
       "name": "SUPABASE_PUBLISHABLE_KEY",
@@ -79,13 +79,23 @@
       "environments": ["preview", "production"]
     },
     {
+      "name": "SUPABASE_SERVICE_ROLE_KEY",
+      "owner": "storefront-commerce-server",
+      "runtime": "storefront-server",
+      "scope": "server-secret",
+      "visibility": "secret",
+      "required": true,
+      "description": "GARHY native commerce server credential. It bypasses RLS and must never be exposed to browser bundles, logs or public environment variables.",
+      "environments": ["production"]
+    },
+    {
       "name": "GT_MARKETPLACE_COPILOT_BRIDGE_URL",
       "owner": "wordpress-gtbot",
       "runtime": "wordpress",
       "scope": "wordpress",
       "visibility": "internal",
       "required": false,
-      "description": "Private bridge endpoint called by WordPress for bounded GT BOT requests.",
+      "description": "Legacy GT BOT caller bridge endpoint retained only until the GT BOT caller is extracted from WordPress.",
       "environments": ["production"]
     },
     {
@@ -95,7 +105,7 @@
       "scope": "server-secret",
       "visibility": "secret",
       "required": false,
-      "description": "HMAC secret used by WordPress to sign requests to the GT BOT bridge.",
+      "description": "Legacy GT BOT caller HMAC secret retained only during WordPress-to-GARHY extraction; never browser-readable.",
       "environments": ["production"]
     },
     {
@@ -105,7 +115,7 @@
       "scope": "server-secret",
       "visibility": "secret",
       "required": true,
-      "description": "Bridge-side HMAC verifier secret; corresponds to the WordPress signing secret and is never browser-readable.",
+      "description": "Bridge-side HMAC verifier secret; never browser-readable.",
       "environments": ["production"]
     },
     {
@@ -155,7 +165,7 @@
       "scope": "infrastructure",
       "visibility": "internal",
       "required": false,
-      "description": "Server-side bridge credit ceiling; does not replace WordPress per-user/global rate limits.",
+      "description": "Server-side bridge credit ceiling; does not replace per-user/global rate limits.",
       "environments": ["development", "production"]
     },
     {

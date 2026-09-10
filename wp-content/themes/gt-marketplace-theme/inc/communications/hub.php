@@ -28,23 +28,19 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
     $routes     = gt_marketplace_communications_email_routes();
     $heading_id = wp_unique_id( 'gt-communications-title-' );
     $route_icons = array(
-        'hello@garhy.ai'    => 'mail',
-        'business@garhy.ai' => 'business',
-        'support@garhy.ai'  => 'support',
-        'security@garhy.ai' => 'security',
+        'finance@garhy.ai'       => 'business',
+        'founder@garhy.ai'       => 'founder',
+        'abuse@garhy.ai'         => 'security',
+        'careers@garhy.ai'       => 'business',
+        'noreply@garhy.ai'       => 'mail',
+        'privacy@garhy.ai'       => 'security',
+        'support@garhy.ai'       => 'support',
+        'security@garhy.ai'      => 'security',
+        'business@garhy.ai'      => 'business',
+        'legal@garhy.ai'         => 'mail',
+        'partnerships@garhy.ai'  => 'business',
+        'notifications@garhy.ai' => 'mail',
     );
-
-    if ( $compact ) {
-        $compact_routes = array( 'hello@garhy.ai', 'business@garhy.ai', 'support@garhy.ai', 'security@garhy.ai' );
-        $routes         = array_values(
-            array_filter(
-                $routes,
-                static function ( array $route ) use ( $compact_routes ): bool {
-                    return in_array( $route['email'], $compact_routes, true );
-                }
-            )
-        );
-    }
 
     ob_start();
     ?>
@@ -54,11 +50,51 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
             <div class="gt-communications-hub__heading">
                 <span class="gt-communications-hub__eyebrow">GARHY TECH · GT Marketplace</span>
                 <h2 id="<?php echo esc_attr( $heading_id ); ?>">تواصل مع القسم الصحيح مباشرة</h2>
-                <p>قنوات منظمة للأعمال والدعم والمالية والثقة والأمان، مع تحويل كل رسالة إلى الفريق المختص.</p>
+                <p>قنوات رسمية منظمة للدعم والأعمال والمالية والخصوصية والأمن، مع وصول مباشر إلى الفريق المختص.</p>
                 <?php echo gt_marketplace_communications_render_socials(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             </div>
 
             <div class="gt-communications-routes" role="list">
+                <article class="gt-communications-route" role="listitem">
+                    <div class="gt-communications-route__copy">
+                        <h3 class="gt-communications-route__title">
+                            <span class="gt-communications-route__title-ar" dir="rtl">واتساب الرسمي</span>
+                            <span class="gt-communications-route__title-separator" aria-hidden="true">·</span>
+                            <span class="gt-communications-route__title-en" dir="ltr">Official WhatsApp</span>
+                        </h3>
+                        <p dir="ltr">+20 122 233 9088</p>
+                    </div>
+                    <a
+                        class="gt-communications-route__action"
+                        href="https://wa.me/201222339088"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="فتح واتساب GARHY TECH على +20 122 233 9088"
+                        title="WhatsApp · +20 122 233 9088"
+                    >
+                        <?php echo gt_marketplace_communications_icon( 'whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    </a>
+                </article>
+
+                <article class="gt-communications-route" role="listitem">
+                    <div class="gt-communications-route__copy">
+                        <h3 class="gt-communications-route__title">
+                            <span class="gt-communications-route__title-ar" dir="rtl">الهاتف الرسمي</span>
+                            <span class="gt-communications-route__title-separator" aria-hidden="true">·</span>
+                            <span class="gt-communications-route__title-en" dir="ltr">Official Phone</span>
+                        </h3>
+                        <p dir="ltr">+20 122 233 9088</p>
+                    </div>
+                    <a
+                        class="gt-communications-route__action"
+                        href="tel:+201222339088"
+                        aria-label="الاتصال بـ GARHY TECH على +20 122 233 9088"
+                        title="Phone · +20 122 233 9088"
+                    >
+                        <?php echo gt_marketplace_communications_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    </a>
+                </article>
+
                 <?php foreach ( $routes as $route ) : ?>
                     <?php
                     $label_parts = array_map( 'trim', explode( '·', (string) $route['label'], 2 ) );
@@ -76,6 +112,7 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
                                 <?php endif; ?>
                             </h3>
                             <p><?php echo esc_html( $route['description'] ); ?></p>
+                            <small dir="ltr"><?php echo esc_html( $route['email'] ); ?></small>
                         </div>
                         <a
                             class="gt-communications-route__action"
@@ -89,13 +126,11 @@ function gt_marketplace_render_communications_hub( array $attributes = array() )
                 <?php endforeach; ?>
             </div>
 
-            <?php if ( ! $compact ) : ?>
-                <p class="gt-communications-hub__system-note">
-                    <strong>System mail:</strong>
-                    <?php echo esc_html( implode( ' و ', gt_marketplace_communications_outbound_identities() ) ); ?>
-                    مخصّصان للإرسال الآلي فقط ولا يستقبلان طلبات الدعم.
-                </p>
-            <?php endif; ?>
+            <p class="gt-communications-hub__system-note">
+                <strong>System mail:</strong>
+                <?php echo esc_html( implode( ' و ', gt_marketplace_communications_outbound_identities() ) ); ?>
+                مخصّصان أساسًا للإرسال الآلي؛ استخدم support@garhy.ai للحصول على دعم بشري.
+            </p>
         </div>
     </section>
     <?php

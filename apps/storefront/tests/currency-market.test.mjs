@@ -6,7 +6,7 @@ import test from "node:test";
 const root = path.resolve("src");
 const read = (file) => readFile(path.join(root, file), "utf8");
 
-test("GARHY market selector contains only GCC and Egypt with their display currencies", async () => {
+test("GARHY market selector contains all 24 canonical markets with their display currencies", async () => {
   const markets = await read("lib/commerce/markets.ts");
   const required = [
     ["SA", "SAR", "ر.س"],
@@ -16,10 +16,28 @@ test("GARHY market selector contains only GCC and Egypt with their display curre
     ["QA", "QAR", "ر.ق"],
     ["OM", "OMR", "ر.ع"],
     ["BH", "BHD", "د.ب"],
+    ["MA", "MAD", "د.م."],
+    ["DZ", "DZD", "د.ج"],
+    ["TN", "TND", "د.ت"],
+    ["TR", "TRY", "₺"],
+    ["IT", "EUR", "€"],
+    ["FR", "EUR", "€"],
+    ["GB", "GBP", "£"],
+    ["SE", "SEK", "kr"],
+    ["CZ", "CZK", "Kč"],
+    ["CH", "CHF", "CHF"],
+    ["CA", "CAD", "C$"],
+    ["US", "USD", "$"],
+    ["CN", "CNY", "¥"],
+    ["JP", "JPY", "¥"],
+    ["KR", "KRW", "₩"],
+    ["MY", "MYR", "RM"],
+    ["TW", "TWD", "NT$"],
   ];
 
   const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
   assert.deepEqual(marketCodes, required.map(([code]) => code));
+  assert.equal(new Set(marketCodes).size, required.length, "market codes must remain unique");
 
   for (const [code, currency, symbol] of required) {
     assert.match(markets, new RegExp(`code: "${code}"`));
@@ -28,7 +46,9 @@ test("GARHY market selector contains only GCC and Egypt with their display curre
   }
 
   assert.match(markets, /دول الخليج/);
-  assert.match(markets, /nameAr: "مصر"/);
+  assert.match(markets, /الشرق الأوسط وشمال أفريقيا/);
+  assert.match(markets, /الأسواق الدولية/);
+  assert.match(markets, /nameAr: "المملكة المتحدة \(إنجلترا\)"/);
   assert.match(markets, /Calculated at checkout/);
 });
 

@@ -3,10 +3,14 @@
 const token = process.env.VERCEL_TOKEN;
 const teamId = process.env.VERCEL_TEAM_ID;
 const projectName = process.env.VERCEL_PROJECT_NAME || 'gt-marketplace';
+const configuredProjectId = process.env.VERCEL_PROJECT_ID || '';
 const allowedGarhyDomains = new Set(['garhy.ai', 'www.garhy.ai']);
 
 if (!token) throw new Error('VERCEL_TOKEN is required.');
 if (!teamId) throw new Error('VERCEL_TEAM_ID is required.');
+if (configuredProjectId && !/^prj_/.test(configuredProjectId)) {
+  throw new Error(`Unexpected configured Vercel project id: ${configuredProjectId}`);
+}
 
 async function request(path, options = {}) {
   const response = await fetch(`https://api.vercel.com${path}`, {
@@ -40,20 +44,30 @@ function deploymentId(deployment) {
 }
 
 function assertProjectIdentity(project) {
-  if (project?.name !== projectName) {
+  if (!configuredProjectId && project?.name !== projectName) {
     throw new Error(`Unexpected Vercel project name: ${project?.name || '<missing>'}`);
   }
   if (!/^prj_/.test(project?.id || '')) {
     throw new Error(`Unexpected Vercel project id: ${project?.id || '<missing>'}`);
   }
+  if (configuredProjectId && project.id !== configuredProjectId) {
+    throw new Error(
+      `Canonical Vercel project id mismatch: expected ${configuredProjectId}, got ${project.id}`,
+    );
+  }
 }
 
 async function resolveProject() {
+  const lookupIdentifier = configuredProjectId || projectName;
   const lookup = await request(
-    `/v9/projects/${encodeURIComponent(projectName)}?teamId=${encodeURIComponent(teamId)}`,
+    `/v9/projects/${encodeURIComponent(lookupIdentifier)}?teamId=${encodeURIComponent(teamId)}`,
   );
   let created = false;
   let project = lookup.data;
+
+  if (lookup.response.status === 404 && configuredProjectId) {
+    throw new Error(`Canonical Vercel project ${configuredProjectId} was not found.`);
+  }
 
   if (lookup.response.status === 404) {
     const create = await request(`/v11/projects?teamId=${encodeURIComponent(teamId)}`, {
@@ -72,12 +86,12 @@ async function resolveProject() {
     project = create.data;
   } else if (!lookup.response.ok) {
     throw new Error(
-      `Unable to resolve ${projectName}: HTTP ${lookup.response.status} ${JSON.stringify(lookup.data)}`,
+      `Unable to resolve ${lookupIdentifier}: HTTP ${lookup.response.status} ${JSON.stringify(lookup.data)}`,
     );
   }
 
   assertProjectIdentity(project);
-  console.log(JSON.stringify({ projectId: project.id, created }));
+  console.log(JSON.stringify({ projectId: project.id, projectName: project.name, created }));
 }
 
 async function assertDomains(projectId) {
@@ -114,18 +128,10 @@ async function assertDomains(projectId) {
   );
 }
 
-async function getDeployment(idOrUrl) {
-  const lookup = String(idOrUrl || '').replace(/^https?:\/\//, '');
-  if (!lookup) throw new Error('Deployment id or URL is required.');
-  return request(
-    `/v13/deployments/${encodeURIComponent(lookup)}?teamId=${encodeURIComponent(teamId)}`,
-  );
-}
-
 function validateDeploymentIdentity(deployment, projectId) {
   const id = deploymentId(deployment);
   if (!/^dpl_/.test(id || '')) throw new Error(`Unexpected deployment id: ${id || '<missing>'}`);
-  if (deployment?.name !== projectName) {
+  if (!configuredProjectId && deployment?.name !== projectName) {
     throw new Error(`Unexpected deployment project name: ${deployment?.name || '<missing>'}`);
   }
   const resolvedProjectId = projectIdFromDeployment(deployment);
@@ -138,6 +144,44 @@ function validateDeploymentIdentity(deployment, projectId) {
     );
   }
   return id;
+}
+
+async function findPreviewBySha(projectId, sha) {
+  if (!/^prj_/.test(projectId || '')) throw new Error('A valid project id is required.');
+  if (!/^[0-9a-f]{40}$/i.test(sha || '')) throw new Error('A full Git SHA is required.');
+
+  const result = await request(
+    `/v7/deployments?projectId=${encodeURIComponent(projectId)}` +
+      `&sha=${encodeURIComponent(sha)}&state=READY&limit=20&teamId=${encodeURIComponent(teamId)}`,
+  );
+  if (!result.response.ok) {
+    throw new Error(
+      `Unable to list exact-SHA deployments: HTTP ${result.response.status} ${JSON.stringify(result.data)}`,
+    );
+  }
+
+  for (const deployment of result.data?.deployments || []) {
+    if (deployment?.target !== null && typeof deployment?.target !== 'undefined') continue;
+    if (!configuredProjectId && deployment?.name !== projectName) continue;
+    const metadataSha = deployment?.meta?.githubCommitSha;
+    if (metadataSha && String(metadataSha).toLowerCase() !== sha.toLowerCase()) continue;
+
+    const id = validateDeploymentIdentity(deployment, projectId);
+    const url = deployment?.url ? `https://${deployment.url}` : '';
+    if (!url) continue;
+    console.log(JSON.stringify({ found: true, id, projectId, sha, url, target: null }));
+    return;
+  }
+
+  console.log(JSON.stringify({ found: false, projectId, sha, url: null, target: null }));
+}
+
+async function getDeployment(idOrUrl) {
+  const lookup = String(idOrUrl || '').replace(/^https?:\/\//, '');
+  if (!lookup) throw new Error('Deployment id or URL is required.');
+  return request(
+    `/v13/deployments/${encodeURIComponent(lookup)}?teamId=${encodeURIComponent(teamId)}`,
+  );
 }
 
 async function inspectDeployment(idOrUrl, projectId) {
@@ -237,6 +281,9 @@ switch (command) {
     break;
   case 'assert-domains':
     await assertDomains(args[0]);
+    break;
+  case 'find-preview-by-sha':
+    await findPreviewBySha(args[0], args[1]);
     break;
   case 'inspect-deployment':
     await inspectDeployment(args[0], args[1]);

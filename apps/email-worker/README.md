@@ -72,6 +72,7 @@ Currently reviewed auth actions:
 
 - `signup` → email verification
 - `recovery` → password reset
+- `magiclink` → six-digit email sign-in OTP
 - `reauthentication` → six-digit OTP
 - `password_changed_notification` → password-changed notice
 

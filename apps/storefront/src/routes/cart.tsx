@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Minus, Plus, ShieldCheck, Tag, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { GTEmptyCartIllustration } from "@/components/commerce/gt-empty-cart-illustration";
 import { MobileReferenceEmptyCart } from "@/components/commerce/mobile-reference-empty-cart";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageHeader } from "@/components/common/page-header";
-import { EmptyState } from "@/components/common/empty-state";
 import { useCart, useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getHomePageData } from "@/lib/api/catalog.functions";
@@ -17,8 +17,6 @@ export const Route = createFileRoute("/cart")({
   component: CartPage,
 });
 
-const FREE_SHIPPING = 150;
-
 function CartPage() {
   const homeData = Route.useLoaderData();
   const { lang, dir } = useLanguage();
@@ -27,8 +25,6 @@ function CartPage() {
   const [coupon, setCoupon] = useState("");
   const [applied, setApplied] = useState<{ code: string; pct: number } | null>(null);
 
-  const progress = useMemo(() => Math.min(100, (subtotal / FREE_SHIPPING) * 100), [subtotal]);
-  const remaining = Math.max(0, FREE_SHIPPING - subtotal);
   const discount = applied ? subtotal * (applied.pct / 100) : 0;
   const total = Math.max(0, subtotal - discount);
   const referenceProducts = homeData.bestSellers.length
@@ -45,27 +41,36 @@ function CartPage() {
           <>
             <MobileReferenceEmptyCart products={referenceProducts} />
             <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
-              <PageHeader
-                title={lang === "ar" ? "السلة" : "Shopping cart"}
-                description={`${count} ${lang === "ar" ? "منتج" : "items"}`}
-              />
-              <EmptyState
-                icon={<ShoppingBag className="h-6 w-6" />}
-                title={lang === "ar" ? "سلتك فارغة" : "Your cart is empty"}
-                description={
-                  lang === "ar"
-                    ? "اكتشف الأقسام وأضف ما يعجبك"
-                    : "Discover categories and add what you love"
-                }
-                action={
-                  <Link
-                    to="/catalog"
-                    className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    {lang === "ar" ? "تسوق الآن" : "Start shopping"}
-                  </Link>
-                }
-              />
+              <section
+                className="gt-surface-empty gt-cart-stage flex min-h-[520px] flex-col items-center justify-center rounded-[32px] border border-border px-8 py-12 text-center shadow-[0_26px_70px_-52px_rgba(23,105,224,.7)]"
+                data-desktop-empty-cart
+              >
+                <div className="relative z-10">
+                  <GTEmptyCartIllustration
+                    label={
+                      lang === "ar"
+                        ? "عربة تسوق GARHY TECH فارغة"
+                        : "Empty GARHY TECH shopping cart"
+                    }
+                  />
+                </div>
+                <h1 className="relative z-10 mt-3 text-3xl font-black text-foreground">
+                  {lang === "ar"
+                    ? "سلتك جاهزة لأول اختيار"
+                    : "Your cart is ready for your first pick"}
+                </h1>
+                <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
+                  {lang === "ar"
+                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل GARHY TECH."
+                    : "Start with the categories or products actually available in GARHY TECH."}
+                </p>
+                <Link
+                  to="/catalog"
+                  className="relative z-10 mt-6 inline-flex h-12 min-w-[190px] items-center justify-center rounded-full bg-brand px-6 text-sm font-black text-brand-foreground shadow-[0_14px_30px_-22px_rgba(23,105,224,.9)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2 motion-reduce:transform-none"
+                >
+                  {lang === "ar" ? "ابدأ التسوق" : "Start shopping"}
+                </Link>
+              </section>
             </div>
           </>
         ) : (
@@ -82,6 +87,8 @@ function CartPage() {
                   {lines.map((l) => (
                     <motion.li
                       key={l.id}
+                      data-cart-line
+                      data-cart-line-key={l.id}
                       layout
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -121,7 +128,7 @@ function CartPage() {
                             type="button"
                             onClick={() => remove(l.id)}
                             className="rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            aria-label="Remove"
+                            aria-label={lang === "ar" ? "إزالة المنتج" : "Remove item"}
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -131,13 +138,14 @@ function CartPage() {
                             <button
                               type="button"
                               onClick={() => setQty(l.id, l.qty - 1)}
-                              aria-label="Decrease"
+                              aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
                               className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
                             <motion.span
                               key={l.qty}
+                              data-cart-line-quantity
                               initial={{ scale: 0.7 }}
                               animate={{ scale: 1 }}
                               className="w-8 text-center text-xs font-bold md:text-sm"
@@ -147,7 +155,7 @@ function CartPage() {
                             <button
                               type="button"
                               onClick={() => setQty(l.id, l.qty + 1)}
-                              aria-label="Increase"
+                              aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
                               className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Plus className="h-3.5 w-3.5" />
@@ -173,32 +181,6 @@ function CartPage() {
                   <h2 className="font-display text-base font-bold md:text-lg">
                     {lang === "ar" ? "ملخص الطلب" : "Order summary"}
                   </h2>
-
-                  <div>
-                    <div className="flex items-center justify-between text-[10px] font-medium text-muted-foreground md:text-[11px]">
-                      <span className="inline-flex items-center gap-1">
-                        <Truck className="h-3 w-3" />
-                        {remaining === 0
-                          ? lang === "ar"
-                            ? "شحن مجاني مفعّل"
-                            : "Free shipping unlocked"
-                          : lang === "ar"
-                            ? `اضف ${format(remaining)} للشحن المجاني`
-                            : `Add ${format(remaining)} for free shipping`}
-                      </span>
-                      <span className="font-bold text-foreground">{Math.round(progress)}%</span>
-                    </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
-                      <motion.div
-                        className={
-                          remaining === 0 ? "h-full bg-conversion" : "h-full gradient-brand"
-                        }
-                        initial={false}
-                        animate={{ width: `${progress}%` }}
-                        transition={{ type: "spring", stiffness: 220, damping: 28 }}
-                      />
-                    </div>
-                  </div>
 
                   <div className="flex gap-2">
                     <div className="relative flex-1">
@@ -242,15 +224,7 @@ function CartPage() {
                     ) : null}
                     <div className="flex justify-between text-muted-foreground">
                       <span>{lang === "ar" ? "الشحن" : "Shipping"}</span>
-                      <span>
-                        {remaining === 0
-                          ? lang === "ar"
-                            ? "مجاني"
-                            : "Free"
-                          : lang === "ar"
-                            ? "يُحسب عند الدفع"
-                            : "At checkout"}
-                      </span>
+                      <span>{lang === "ar" ? "يُحسب عند الدفع" : "At checkout"}</span>
                     </div>
                     <div className="mt-1 flex items-baseline justify-between border-t border-hairline pt-2">
                       <span className="font-display text-sm font-bold">

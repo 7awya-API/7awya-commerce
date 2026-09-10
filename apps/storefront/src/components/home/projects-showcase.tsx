@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bot, Heart, Store } from "lucide-react";
+import { Bot, Heart, Store } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import {
   PLATFORM_PROJECTS,
@@ -104,6 +104,7 @@ function ProjectCard({ project, language }: { project: PlatformProject; language
     return (
       <article
         data-garhy-project={project.slug}
+        data-arrowless-card
         className="rounded-3xl border border-hairline bg-background p-5 shadow-sm"
       >
         {content}
@@ -114,13 +115,13 @@ function ProjectCard({ project, language }: { project: PlatformProject; language
   return (
     <a
       data-garhy-project={project.slug}
+      data-arrowless-card
       href={project.experiencePath}
       className="group rounded-3xl border border-hairline bg-background p-5 shadow-sm transition-transform hover:-translate-y-0.5 hover:border-gold/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
     >
       {content}
-      <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-gold">
+      <span className="mt-5 inline-flex items-center text-xs font-extrabold text-gold">
         {language === "ar" ? "فتح المشروع" : "Open project"}
-        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
       </span>
     </a>
   );

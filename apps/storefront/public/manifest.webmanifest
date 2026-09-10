@@ -12,8 +12,8 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "/assets/app-cover.webp",
-      "sizes": "640x640",
+      "src": "/assets/garhy-primary-brand.webp",
+      "sizes": "256x256",
       "type": "image/webp",
       "purpose": "any maskable"
     }

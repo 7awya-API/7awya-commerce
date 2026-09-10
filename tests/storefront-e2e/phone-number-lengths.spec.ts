@@ -1,13 +1,40 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const MARKET_CODES = [
+  'SA',
+  'AE',
+  'EG',
+  'KW',
+  'QA',
+  'OM',
+  'BH',
+  'MA',
+  'DZ',
+  'TN',
+  'TR',
+  'IT',
+  'FR',
+  'GB',
+  'SE',
+  'CZ',
+  'CH',
+  'CA',
+  'US',
+  'CN',
+  'JP',
+  'KR',
+  'MY',
+  'TW',
+] as const;
+
 async function openRegistration(page: Page) {
   await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
   const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveCount(3);
-  await tabs.nth(2).click();
+  await expect(tabs).toHaveCount(2);
+  await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 }
 
-test('phone input enforces the seven supported market digit limits', async ({ page }) => {
+test('phone input enforces canonical market digit limits', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/auth');
   await openRegistration(page);
@@ -18,9 +45,9 @@ test('phone input enforces the seven supported market digit limits', async ({ pa
 
   await expect(country).toBeVisible();
   await expect(input).toBeVisible();
-  await expect(country.locator('option')).toHaveCount(7);
+  await expect(country.locator('option')).toHaveCount(MARKET_CODES.length);
 
-  for (const iso2 of ['SA', 'AE', 'EG', 'KW', 'QA', 'OM', 'BH']) {
+  for (const iso2 of MARKET_CODES) {
     await expect(country.locator(`option[value="${iso2}"]`)).toHaveCount(1);
   }
   await expect(country.locator('option[value="DE"]')).toHaveCount(0);
@@ -49,6 +76,18 @@ test('phone input enforces the seven supported market digit limits', async ({ pa
 
   await input.fill('921234567890');
   await expect(input).toHaveValue('92123456');
+
+  await country.selectOption('GB');
+  await expect(country).toHaveValue('GB');
+  await expect(display).toContainText('+44');
+  await expect(input).toHaveAttribute('maxlength', '11');
+  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '11');
+
+  await country.selectOption('IT');
+  await expect(country).toHaveValue('IT');
+  await expect(display).toContainText('+39');
+  await expect(input).toHaveAttribute('maxlength', '10');
+  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '9,10');
 
   await country.selectOption('SA');
   await expect(country).toHaveValue('SA');

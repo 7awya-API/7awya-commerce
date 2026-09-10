@@ -1,17 +1,14 @@
 /**
  * TanStack Start server-side Supabase client using @supabase/ssr.
  *
- * Usage inside createServerFn handlers or server middleware:
- *   import { createSupabaseServerClient } from "@/integrations/supabase/server";
- *   const supabase = createSupabaseServerClient(request);
- *
- * The caller must pass in the Web Request object so cookies can be read.
- * Cookie writes (Set-Cookie) are returned as headers you can append to the response.
+ * GARHY TECH PLATFORM is the single canonical Supabase backend. Runtime
+ * environment variables are intentionally not allowed to redirect this client
+ * to a legacy Supabase project.
  */
 import { createServerClient } from "@supabase/ssr";
+import { GT_SUPABASE_PUBLISHABLE_KEY, GT_SUPABASE_URL } from "./public-config";
 import type { Database } from "./types";
 
-/** Parse a Cookie header string into the array shape @supabase/ssr expects. */
 function parseCookieHeader(header: string): { name: string; value: string }[] {
   if (!header) return [];
   return header
@@ -33,18 +30,12 @@ export type SerializedCookie = {
   options?: Record<string, unknown>;
 };
 
-/**
- * Create a Supabase client for server-side use.
- *
- * @param request - The incoming Web Request (from getRequest() in TanStack Start)
- * @returns An object with `supabase` client and `cookiesToSet` array for response headers.
- */
 export function createSupabaseServerClient(request: Request) {
-  const url = process.env.SUPABASE_URL || "";
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY || "";
+  const url = GT_SUPABASE_URL;
+  const key = GT_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    throw new Error(`Missing Supabase env vars: SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY`);
+    throw new Error("Missing canonical GARHY TECH PLATFORM Supabase public configuration");
   }
 
   const cookieHeader = request.headers.get("cookie") ?? "";

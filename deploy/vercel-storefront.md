@@ -2,24 +2,20 @@
 
 ## Project role
 
-Use the existing Vercel project `gt-marketplace` only for the TanStack Start storefront. WordPress/WooCommerce remains the commerce backend and system of record.
+Use the existing Vercel project `gt-marketplace` for the GARHY TECH TanStack Start platform. In the target architecture, GARHY native commerce runs through server functions in the storefront and PostgreSQL/Supabase; WordPress/WooCommerce are not required by the customer runtime.
 
 ## Git configuration
 
-Verified configuration:
+Canonical configuration:
 
 - Repository: `Garhy-tech/gt-marketplace-wordpress`
-- Preview branch: `integration/tanstack-storefront`
-- Production branch: `main` only after integration approval
+- Preview source: pull-request branches validated by repository Preview workflows
+- Production source: `main`, promoted only through the explicit exact-SHA release process
 - Root Directory: `apps/storefront`
 
-`apps/storefront` is physically tracked in the canonical repository as normal Git files. There is no storefront submodule and no build-time dependency on `Garhy-tech/GT-MARKETPLACE`.
+`apps/storefront` is physically tracked in the canonical repository as normal Git files. There is no storefront submodule and no build-time dependency on a recovery repository.
 
-Physical consolidation commit:
-
-`224856aa069fc7763f5f349addc3522837594007`
-
-Do not configure Vercel to build the repository root. The root contains WordPress, PHP, Docker, Supabase backend integration, tests and deployment tooling that do not belong in the Vercel application bundle.
+Do not create another Vercel project or change the canonical Root Directory. Repository-root CLI operations are allowed only when explicitly linked to the existing `gt-marketplace` project.
 
 ## Framework and build configuration
 
@@ -32,78 +28,93 @@ Required Vercel settings:
 - Install Command: automatic
 - Build Command: automatic
 - Output Directory: empty / automatic
-- Node.js: 24 for the current verification target; storefront source declares Node `>=22.0.0`
+- Node.js: 24; the storefront declares Node `>=24 <25`
 
-Do **not** set Output Directory to `dist`, `.output`, or `.output/public`. Nitro/Vercel integration must control server and public output automatically.
+Do not set Output Directory to `dist`, `.output`, or `.output/public`. Nitro/Vercel integration controls server/public output.
 
-### Historical failure resolved at configuration level
+## Production environment contract
 
-The historical deployment compiled successfully and then failed because the old Vercel project override expected:
-
-```text
-Output Directory = dist
-```
-
-That override has been removed. The canonical Preview now builds with Nitro's Vercel preset and emits the Vercel Build Output API structure automatically.
-
-## Environment contract
-
-Configure:
+The native commerce server requires these Production variables:
 
 ```text
-GT_WORDPRESS_ORIGIN
-GT_WORDPRESS_API_BASE
-GT_WOOCOMMERCE_STORE_API_BASE
-GT_PUBLIC_SITE_URL
-GT_ALLOWED_ORIGIN_HOSTS
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+GT_COMMERCE_CURRENCY   # optional; defaults to OMR
 ```
 
-`GT_WORDPRESS_ORIGIN` must point to the protected WordPress origin reachable by Vercel server functions. `GT_WOOCOMMERCE_STORE_API_BASE` may be explicit; otherwise the storefront derives `/wp-json/wc/store/v1` from the configured origin.
+`SUPABASE_SERVICE_ROLE_KEY` is server-only and privileged. Never expose it through a `VITE_` variable, client source, HTML, logs, artifacts or repository files.
 
-Privileged credentials must remain server-only. Never expose WooCommerce consumer secrets, WordPress application passwords, Supabase service-role keys, database credentials, webhook secrets or Cloudflare origin credentials to browser bundles.
+`GT_COMMERCE_FIXTURE_MODE` is QA-only and must never be configured in Production. The runtime and production-readiness probe both fail closed if fixture mode is enabled in Production.
+
+Browser authentication may continue to use the public Supabase configuration:
+
+```text
+VITE_SUPABASE_URL
+VITE_SUPABASE_PUBLISHABLE_KEY
+```
+
+The publishable key and service-role key have different trust boundaries and must never be interchanged.
 
 ## Commerce boundary
 
-WooCommerce is authoritative for:
+GARHY native commerce is authoritative for:
 
-- catalog products, categories, brands, prices and stock-sensitive reads;
-- cart sessions and line-item mutations through Cart-Token;
-- customer address synchronization;
-- shipping-zone calculations and selected shipping rates;
-- checkout/order creation;
-- payment-method eligibility and gateway capability discovery;
-- store currency used for commerce price formatting.
+- catalog products, categories, brands, prices and inventory;
+- cart sessions and line-item mutations;
+- shipping-rate configuration and selection;
+- payment-method capability discovery;
+- checkout and order creation;
+- inventory decrement and immutable order-item snapshots;
+- commerce audit records.
 
-Third-party gateways are not automatically headless-ready merely because they are enabled. They require an explicit reviewed storefront adapter before exposure.
+Browser clients call bounded TanStack server functions. The server functions use the service-role credential to access dedicated `commerce_*` tables and transactional RPCs. Browser clients receive neither the service-role key nor direct commerce-table mutation privileges.
 
-## Verified storefront build state
+Payment providers are enabled only after a reviewed GARHY adapter implements authorization, callback/webhook signature verification, idempotency and reconciliation. A database row alone does not make a gateway production-ready.
 
-Before physical consolidation, the sanitized storefront passed:
+## Preview boundary
 
-- dependency installation;
-- TypeScript typecheck;
-- ESLint/Prettier validation;
-- production TanStack/Vite build.
+Protected Preview and browser E2E use `GT_COMMERCE_FIXTURE_MODE=1` with clearly labeled QA-only data.
 
-## Remaining blockers
+Preview must remain:
 
-The Vercel project, Git link, build root, Node version, automatic output handling, protected Preview runtime, browser auth guard and security-header checks are complete.
+- non-production Vercel target;
+- `noindex`, `nofollow`, `noarchive`;
+- `Cache-Control: no-store` for protected HTML;
+- isolated from production commerce data;
+- free of Production domain, DNS and Cloudflare mutations.
 
-1. Provision and verify the protected WordPress/WooCommerce HTTPS origin.
-2. Add the verified origin environment variables to Vercel; do not use placeholder or customer-facing storefront hosts.
-3. Run production-like WooCommerce catalog, cart, shipping, checkout, order, payment callback/webhook and rollback tests.
-4. Resolve private-repository GitHub Actions runner availability or replace the temporary helper runner with an approved long-term CI path.
-5. Keep the custom customer-facing domain untouched until all backend commerce gates pass.
+## Production readiness
+
+Production readiness is read-only. It reads the Vercel Production environment and invokes `garhy_commerce_health()` through the configured Supabase server credentials.
+
+The gate must fail when:
+
+- the native schema/health RPC is unavailable;
+- no active product exists;
+- no active category exists;
+- no active headless-supported payment method exists;
+- shippable products exist but no active shipping rate exists;
+- service-role configuration is missing/invalid;
+- fixture mode is enabled in Production.
+
+The readiness probe must not create carts, orders or inventory mutations.
 
 ## Promotion gate
 
-Do not attach `garhy.ai` / `www.garhy.ai` to the new storefront deployment until all of the following pass:
+Do not promote a new storefront SHA to `garhy.ai` / `www.garhy.ai` until all of the following pass on the exact candidate SHA:
 
-- successful Vercel preview build;
-- WordPress/WooCommerce API integration tests;
-- catalog, search, product, cart, shipping, authentication, checkout, payment callback and order tests;
-- RTL/LTR and accessibility review;
-- cache and invalidation tests;
-- security and secret scanning;
-- preview rollback test;
-- private WordPress origin and Cloudflare validation.
+- TypeScript/lint/test/build quality gates;
+- GARHY native storefront integration contract;
+- browser and accessibility E2E;
+- protected full-platform Vercel Preview;
+- native commerce database migration review and application evidence;
+- catalog, cart, stock, shipping and checkout validation against authoritative data;
+- payment callback/webhook validation for every enabled gateway;
+- authentication, account and order visibility tests;
+- Arabic RTL and English LTR review;
+- security/secret scanning;
+- database backup and restore evidence;
+- exact-SHA final release gate;
+- explicit owner approval.
+
+The existing release branch and old commerce runtime remain rollback anchors until a post-cutover observation period is complete. Decommissioning legacy WordPress/WooCommerce infrastructure is a separate later operation.

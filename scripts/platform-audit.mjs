@@ -8,7 +8,7 @@ const ROOT = process.cwd();
 const INVENTORY_PATH = 'infrastructure/platform/resource-inventory.json';
 const ENV_CONTRACT_PATH = 'infrastructure/platform/environment-contract.json';
 const REGISTRY_PATH = 'apps/storefront/src/lib/platform-projects.ts';
-const ALLOWED_CLASSIFICATIONS = new Set(['CANONICAL', 'ROLLBACK', 'TEMP_QA', 'DELETE']);
+const ALLOWED_CLASSIFICATIONS = new Set(['CANONICAL', 'ROLLBACK', 'MANAGED', 'TEMP_QA', 'DELETE']);
 const TEMP_CLASSIFICATIONS = new Set(['ROLLBACK', 'TEMP_QA']);
 const SECRET_SCOPES = new Set(['server-secret', 'ci-only', 'wordpress', 'automation']);
 
@@ -157,7 +157,7 @@ async function auditInventory(inventory) {
   assert(inventory.schemaVersion >= 2, 'Resource Inventory schemaVersion must be >= 2');
   assert(inventory.canonicalDomain === 'garhy.ai', 'Canonical domain must be garhy.ai');
   assert(
-    inventory.canonicalRepository === 'garhy-tech-hq/gt-marketplace-wordpress',
+    inventory.canonicalRepository === 'Garhy-tech/gt-marketplace-wordpress',
     'Canonical repository mismatch',
   );
 
@@ -229,10 +229,12 @@ async function auditVercelLive(inventory) {
 
   const expectedById = new Map(inventory.vercel.projects.map((project) => [project.id, project]));
   const live = payload.projects || [];
+  const untracked = [];
+
   for (const project of live) {
     const expected = expectedById.get(project.id);
     if (!expected) {
-      fail(`unknown Vercel project ${project.name} (${project.id})`);
+      untracked.push(project);
       continue;
     }
     assert(
@@ -251,7 +253,14 @@ async function auditVercelLive(inventory) {
     }
   }
 
-  notes.push(`Vercel live inventory checked: ${live.length} projects`);
+  if (untracked.length) {
+    notes.push(
+      `Vercel team has ${untracked.length} project(s) outside this scoped platform inventory; they are not treated as storefront drift`,
+    );
+  }
+  notes.push(
+    `Vercel scoped inventory checked: ${expectedById.size} tracked project(s) across ${live.length} team project(s)`,
+  );
   return live;
 }
 

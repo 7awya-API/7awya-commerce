@@ -2,9 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Home, LayoutGrid, MessageCircle, ShoppingCart, Tag, UserRound } from "lucide-react";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
-
-const OMAN_WHATSAPP = "96876642688";
-const OMAN_PHONE_DISPLAY = "+968 7664 2688";
+import { PRIMARY_PHONE_DISPLAY, PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 
 export function MobileBottomNav() {
   const { t, locale } = useLanguage();
@@ -50,10 +48,10 @@ export function MobileBottomNav() {
       kind: "whatsapp" as const,
       key: "whatsapp",
       label: arabic ? "واتساب" : "WhatsApp",
-      href: `https://wa.me/${OMAN_WHATSAPP}`,
+      href: `https://wa.me/${PRIMARY_WHATSAPP}`,
       accessibleLabel: arabic
-        ? `واتساب GARHY TECH على ${OMAN_PHONE_DISPLAY}`
-        : `GARHY TECH WhatsApp at ${OMAN_PHONE_DISPLAY}`,
+        ? `واتساب GARHY TECH على ${PRIMARY_PHONE_DISPLAY}`
+        : `GARHY TECH WhatsApp at ${PRIMARY_PHONE_DISPLAY}`,
     },
     {
       kind: "link" as const,
@@ -75,14 +73,10 @@ export function MobileBottomNav() {
     },
   ];
 
-  const openHana = () => {
-    document.querySelector<HTMLButtonElement>("[data-gt-bot-float] > button")?.click();
-  };
-
   return (
     <nav
       aria-label="Primary mobile"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-24px_rgba(15,23,42,.38)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200/90 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-24px_rgba(15,23,42,.38)] md:hidden"
       data-reference-bottom-nav
     >
       <ul className="grid min-h-[72px] grid-cols-7 items-end px-0.5">
@@ -90,11 +84,9 @@ export function MobileBottomNav() {
           if (item.kind === "hana") {
             return (
               <li key={item.key} className="relative min-w-0" data-mobile-nav-item={item.key}>
-                <button
-                  type="button"
-                  onClick={openHana}
+                <a
+                  href="/hana"
                   aria-label={item.triggerLabel}
-                  aria-haspopup="dialog"
                   data-hana-nav-trigger
                   className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d13f85]/35 focus-visible:ring-offset-2"
                 >
@@ -120,7 +112,7 @@ export function MobileBottomNav() {
                   >
                     Hana AI
                   </span>
-                </button>
+                </a>
               </li>
             );
           }

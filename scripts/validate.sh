@@ -11,6 +11,7 @@ required=(
   CODEX_START_HERE.md
   CODEX_TASKS/00_MASTER_IMPLEMENTATION_PLAN.md
   CODEX_TASKS/01_FOUNDATION.md
+  .github/dependabot.yml
   scripts/check-communications-media.php
   scripts/platform-audit.mjs
   infrastructure/platform/resource-inventory.json
@@ -35,9 +36,32 @@ for file in "${required[@]}"; do
 done
 
 [[ ! -e vercel.json && ! -e .vercel ]] || {
-  printf 'ERROR: Vercel configuration is prohibited in this repository.\n' >&2
+  printf 'ERROR: Vercel configuration is prohibited in the repository root.\n' >&2
   exit 1
 }
+
+# The storefront has its own pnpm lockfile and dependency graph. Keep it under
+# explicit Dependabot coverage instead of relying only on the repository root.
+if ! grep -qE '^[[:space:]]*directory:[[:space:]]*/apps/storefront[[:space:]]*$' .github/dependabot.yml; then
+  printf 'ERROR: Dependabot must explicitly cover /apps/storefront.\n' >&2
+  exit 1
+fi
+
+# The historical integration branch is retired. PR branches are the Preview
+# source and main is the canonical production source after release approval.
+if grep -nF 'Preview branch: `integration/tanstack-storefront`' \
+  apps/README.md \
+  deploy/vercel-storefront.md \
+  docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md; then
+  printf 'ERROR: active documentation references the retired storefront Preview branch.\n' >&2
+  exit 1
+fi
+
+if grep -nE '^[[:space:]]*-[[:space:]]+integration/tanstack-storefront[[:space:]]*$' \
+  .github/workflows/storefront-integration.yml; then
+  printf 'ERROR: storefront integration CI must not target the retired integration branch.\n' >&2
+  exit 1
+fi
 
 if grep -RIn --include='*.html' '<?php' wp-content/themes/gt-marketplace-theme/templates wp-content/themes/gt-marketplace-theme/parts; then
   printf 'ERROR: PHP is not executable inside block-template HTML files.\n' >&2

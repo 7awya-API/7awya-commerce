@@ -7,20 +7,59 @@ import test from "node:test";
 const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
-test("mobile commerce chrome follows the approved reference flows without copying third-party branding", async () => {
+const CANONICAL_MARKET_CODES = [
+  "SA",
+  "AE",
+  "EG",
+  "KW",
+  "QA",
+  "OM",
+  "BH",
+  "MA",
+  "DZ",
+  "TN",
+  "TR",
+  "IT",
+  "FR",
+  "GB",
+  "SE",
+  "CZ",
+  "CH",
+  "CA",
+  "US",
+  "CN",
+  "JP",
+  "KR",
+  "MY",
+  "TW",
+];
+
+const CARD_ARROW_ICON =
+  /\b(?:ChevronLeft|ChevronRight|ArrowLeft|ArrowRight|ArrowUpLeft|ArrowUpRight|ArrowDownLeft|ArrowDownRight)\b/;
+
+test("mobile commerce chrome follows the approved marketplace flows without copying third-party branding", async () => {
   const [
     header,
     deliveryHeader,
     countrySwitcher,
     bottomNav,
     mobileHome,
-    categories,
+    mobileCategories,
     results,
-    productCard,
+    mobileProductCard,
     rail,
     cart,
     auth,
     markets,
+    phoneCodes,
+    desktopProductCard,
+    desktopHero,
+    desktopCategories,
+    merchandisingRails,
+    projectsShowcase,
+    marketplaceUniverse,
+    themeToggle,
+    providers,
   ] = await Promise.all([
     source("components/layout/site-header.tsx"),
     source("components/commerce/mobile-delivery-header.tsx"),
@@ -34,9 +73,24 @@ test("mobile commerce chrome follows the approved reference flows without copyin
     source("routes/cart.tsx"),
     source("routes/auth.tsx"),
     source("lib/commerce/markets.ts"),
+    source("lib/commerce/phone-country-codes.ts"),
+    source("components/commerce/product-card.tsx"),
+    source("components/home/hero.tsx"),
+    source("components/home/categories.tsx"),
+    source("components/home/merchandising-rails.tsx"),
+    source("components/home/projects-showcase.tsx"),
+    source("components/home/marketplace-universe.tsx"),
+    source("components/common/theme-toggle.tsx"),
+    source("components/providers.tsx"),
   ]);
 
-  assert.match(header, /<MobileDeliveryHeader onSearch=\{\(\) => setSearchOpen\(true\)\} \/>/);
+  assert.match(header, /<MobileDeliveryHeader onSearch=\{openSearch\} \/>/);
+  assert.match(header, /const openSearch = \(\) => setSearchOpen\(true\);/);
+  assert.doesNotMatch(
+    header,
+    /window\.requestAnimationFrame\(/,
+    "search opening must not add frame-delayed INP presentation latency",
+  );
   assert.match(header, /hidden md:block/);
   assert.match(header, /hidden h-\[76px\].*md:flex/);
   assert.match(header, /<CountrySwitcher compact \/>/);
@@ -51,13 +105,23 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(deliveryHeader, /<CountrySwitcher compact \/>/);
   assert.match(deliveryHeader, /<LanguageToggle compact \/>/);
   assert.match(deliveryHeader, /<GtBalanceChip compact \/>/);
+  assert.match(deliveryHeader, /<ThemeToggle compact \/>/);
   assert.match(deliveryHeader, /navigator\.geolocation\.getCurrentPosition/);
+  assert.match(deliveryHeader, /enableHighAccuracy: true/);
+  assert.match(deliveryHeader, /createPortal\(picker, document\.body\)/);
+  assert.match(deliveryHeader, /data-delivery-location-trigger/);
+  assert.match(deliveryHeader, /data-use-current-location/);
+  assert.match(deliveryHeader, /data-selected-delivery-location/);
+  assert.match(deliveryHeader, /data-confirm-delivery-location/);
   assert.match(deliveryHeader, /gt-delivery-location/);
-  assert.match(deliveryHeader, /Confirm location|تأكيد الموقع/);
+  assert.doesNotMatch(deliveryHeader, /backgroundImage:/);
 
   assert.match(countrySwitcher, /data-market-count=\{COUNTRIES\.length\}/);
   assert.match(countrySwitcher, /COUNTRIES\.map\(\(candidate\) =>/);
-  assert.match(countrySwitcher, /fixed inset-x-0 bottom-0 z-\[100\]/);
+  assert.match(countrySwitcher, /createPortal\(/);
+  assert.match(countrySwitcher, /data-garhy-market-mobile-shell/);
+  assert.match(countrySwitcher, /fixed inset-0 z-\[250\]/);
+  assert.match(countrySwitcher, /data-market-layout=\{mobile \? "mobile-grid" : "desktop-list"\}/);
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
@@ -67,9 +131,12 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(bottomNav, /fetchPriority="low"/);
   assert.match(bottomNav, /المساعدة الذكية Hana AI/);
   assert.match(bottomNav, /data-whatsapp-nav-trigger/);
-  assert.match(bottomNav, /const OMAN_WHATSAPP = "96876642688"/);
-  assert.match(bottomNav, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
-  assert.match(bottomNav, /document\.querySelector<HTMLButtonElement>\("\[data-gt-bot-float\] > button"\)/);
+  assert.match(bottomNav, /PRIMARY_WHATSAPP/);
+  assert.match(bottomNav, /@\/lib\/contact-directory/);
+  assert.match(bottomNav, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
+  assert.match(bottomNav, /href="\/hana"/);
+  assert.match(bottomNav, /href="\/hana"/);
+  assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
 
@@ -77,9 +144,11 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(mobileHome, /HERO_SLIDES/);
   assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
-  assert.match(mobileHome, /AnimatePresence/);
+  assert.doesNotMatch(mobileHome, /framer-motion/);
   assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /5200/);
+  assert.match(mobileHome, /5000/);
+  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
+  assert.match(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
   assert.match(mobileHome, /data-home-banner-media-slot/);
@@ -88,32 +157,40 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
-  assert.match(mobileHome, /useReducedMotion/);
+  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
   assert.doesNotMatch(mobileHome, /discoveryTiles/);
   assert.match(mobileHome, /MobileReferenceRail/);
-  assert.match(categories, /data-reference-mobile-categories/);
+
+  assert.match(mobileCategories, /data-reference-mobile-categories/);
   assert.match(results, /data-reference-mobile-results/);
   assert.match(results, /grid-cols-3/);
   assert.match(results, /fixed inset-x-3 bottom-\[78px\]/);
   assert.match(results, /Sort results|ترتيب النتائج/);
   assert.match(results, /Filters|فلترة/);
 
-  assert.match(productCard, /data-reference-product-card/);
-  assert.match(productCard, /data-added/);
-  assert.match(productCard, /toProduct\(product, lang\)/);
-  assert.match(productCard, /cart\.add\(mapped, 1\)/);
-  assert.match(productCard, /mapped\.compareAt && mapped\.compareAt > mapped\.price/);
-  assert.match(productCard, /mapped\.fastDelivery/);
-  assert.match(productCard, /mapped\.freeShipping/);
-  assert.doesNotMatch(productCard, /EXPRESS|إكسبرس/);
+  assert.match(mobileProductCard, /data-reference-product-card/);
+  assert.match(mobileProductCard, /data-added/);
+  assert.match(mobileProductCard, /toProduct\(product, lang\)/);
+  assert.match(mobileProductCard, /cart\.add\(mapped, 1\)/);
+  assert.match(mobileProductCard, /mapped\.compareAt && mapped\.compareAt > mapped\.price/);
+  assert.match(mobileProductCard, /mapped\.fastDelivery/);
+  assert.match(mobileProductCard, /mapped\.freeShipping/);
+  assert.doesNotMatch(mobileProductCard, /EXPRESS|إكسبرس/);
 
-  assert.match(rail, /useReducedMotion/);
+  assert.match(desktopProductCard, /data-product-gallery-dots/);
+  assert.doesNotMatch(
+    desktopProductCard,
+    /Previous image|Next image|الصورة السابقة|الصورة التالية/,
+  );
+
+  assert.doesNotMatch(rail, /framer-motion/);
   assert.match(rail, /overflow-x-auto/);
   assert.match(rail, /snap-mandatory/);
   assert.match(rail, /touch-pan-x/);
-  assert.match(rail, /whileInView/);
+  assert.doesNotMatch(rail, /whileInView/);
   assert.doesNotMatch(rail, /repeat: Infinity/);
 
   assert.match(cart, /<MobileReferenceEmptyCart products=\{referenceProducts\} \/>/);
@@ -123,7 +200,38 @@ test("mobile commerce chrome follows the approved reference flows without copyin
   assert.match(auth, /<AuthTabs \/>/);
 
   const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
-  assert.deepEqual(marketCodes, ["SA", "AE", "EG", "KW", "QA", "OM", "BH"]);
+  assert.deepEqual(marketCodes, CANONICAL_MARKET_CODES);
+  const phoneMarketCodes = [...phoneCodes.matchAll(/iso2:\s*"([A-Z]{2})"/g)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(phoneMarketCodes, CANONICAL_MARKET_CODES);
+  assert.equal(marketCodes.filter((code) => code === "GB").length, 1);
+  assert.match(markets, /United Kingdom \(England\)/);
+  assert.match(markets, /South Korea/);
+
+  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
+  assert.match(themeToggle, /data-appearance-toggle/);
+  assert.match(themeToggle, /data-appearance-mode/);
+  assert.match(themeToggle, /Sunset/);
+  assert.match(providers, /APPEARANCE_TOKENS/);
+  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(providers, /root\.dataset\.gtAppearance = mode/);
+  assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+
+  const arrowlessCardSources = [
+    mobileHome,
+    mobileCategories,
+    mobileProductCard,
+    desktopProductCard,
+    desktopHero,
+    desktopCategories,
+    merchandisingRails,
+    projectsShowcase,
+    marketplaceUniverse,
+  ];
+  for (const cardSource of arrowlessCardSources) {
+    assert.doesNotMatch(cardSource, CARD_ARROW_ICON);
+  }
 
   const combined = [
     header,
@@ -131,36 +239,60 @@ test("mobile commerce chrome follows the approved reference flows without copyin
     countrySwitcher,
     bottomNav,
     mobileHome,
-    categories,
+    mobileCategories,
     results,
-    productCard,
+    mobileProductCard,
     rail,
     cart,
     auth,
     markets,
+    phoneCodes,
+    desktopProductCard,
+    desktopHero,
+    desktopCategories,
+    merchandisingRails,
+    projectsShowcase,
+    marketplaceUniverse,
+    themeToggle,
+    providers,
   ].join("\n");
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
 
-test("Hana owns the centered mobile navigation and canonical GT BOT support entry points", async () => {
-  const [gtBot, rootRoute, footer, logo, brandCss, bottomNav] = await Promise.all([
+test("Hana owns intentional responsive navigation entry points without a floating duplicate", async () => {
+  const [
+    gtBot,
+    hanaEvents,
+    rootRoute,
+    footer,
+    globalDirectory,
+    logo,
+    brandCss,
+    bottomNav,
+    header,
+    contactDirectory,
+  ] = await Promise.all([
     source("components/common/gt-bot-float.tsx"),
+    source("lib/hana-panel.ts"),
     source("routes/__root.tsx"),
     source("components/layout/site-footer.tsx"),
+    source("components/layout/contact-directory-footer.tsx"),
     source("components/common/logo.tsx"),
     readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
     source("components/layout/mobile-bottom-nav.tsx"),
+    source("components/layout/site-header.tsx"),
+    source("lib/contact-directory.ts"),
   ]);
 
-  assert.match(gtBot, /data-gt-bot-float/);
-  assert.match(gtBot, /data-gt-bot-dragging/);
-  assert.match(gtBot, /const POSITION_STORAGE_KEY = "gt\.hana\.position\.v1"/);
-  assert.match(gtBot, /const HOLD_TO_DRAG_MS = 380/);
-  assert.match(gtBot, /setPointerCapture/);
-  assert.match(gtBot, /clampPoint/);
-  assert.match(gtBot, /const OMAN_WHATSAPP = "96876642688"/);
+  assert.match(gtBot, /data-gt-bot-panel/);
+  assert.match(hanaEvents, /export const HANA_OPEN_EVENT = "gt:hana-open"/);
+  assert.match(hanaEvents, /window\.dispatchEvent\(new Event\(HANA_OPEN_EVENT\)\)/);
+  assert.match(gtBot, /window\.addEventListener\(HANA_OPEN_EVENT/);
+  assert.doesNotMatch(gtBot, /data-gt-bot-float|data-gt-bot-dragging/);
+  assert.doesNotMatch(gtBot, /setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
+  assert.match(gtBot, /PRIMARY_WHATSAPP/);
   assert.match(gtBot, /data-gt-bot-whatsapp/);
-  assert.match(gtBot, /https:\/\/wa\.me\/\$\{OMAN_WHATSAPP\}/);
+  assert.match(gtBot, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
@@ -169,13 +301,16 @@ test("Hana owns the centered mobile navigation and canonical GT BOT support entr
   assert.match(bottomNav, /key: "hana"/);
   assert.match(bottomNav, /key: "whatsapp"/);
   assert.match(bottomNav, /data-whatsapp-nav-icon/);
+  assert.match(bottomNav, /href="\/hana"/);
+  assert.match(header, /data-hana-desktop-trigger/);
+  assert.match(header, /href="\/hana"/);
 
   assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
-  assert.match(brandCss, /@media \(max-width: 767px\)/);
-  assert.match(brandCss, /\[data-gt-bot-float\] > button \{\s*display: none !important;/);
+  assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 
-  assert.match(rootRoute, /<GTBotFloat \/>/);
+  assert.match(rootRoute, /<DeferredGlobalUI \/>/);
+  assert.doesNotMatch(rootRoute, /<GTBotPanel \/>|<ContactDirectoryFooter \/>/);
   assert.doesNotMatch(rootRoute, /WhatsAppFloat/);
   assert.equal(
     existsSync(path.join(srcRoot, "components/common/whatsapp-float.tsx")),
@@ -183,18 +318,37 @@ test("Hana owns the centered mobile navigation and canonical GT BOT support entr
     "standalone WhatsApp launcher must be removed",
   );
 
-  assert.match(footer, /OMAN_PHONE_DISPLAY = "\+968 7664 2688"/);
-  assert.match(footer, /OMAN_PHONE_URI = "\+96876642688"/);
+  assert.doesNotMatch(footer, /data-contact-directory/);
+  assert.match(globalDirectory, /data-contact-directory/);
+  assert.match(globalDirectory, /data-global-contact-directory/);
+  assert.match(globalDirectory, /CONTACT_DEPARTMENTS/);
+  assert.match(globalDirectory, /PRIMARY_PHONE_E164/);
+  assert.match(globalDirectory, /PRIMARY_WHATSAPP/);
+  assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
+  assert.match(contactDirectory, /PRIMARY_PHONE_DISPLAY = "\+20 122 233 9088"/);
+  assert.match(contactDirectory, /PRIMARY_WHATSAPP = "201222339088"/);
+  assert.doesNotMatch(contactDirectory, /96876642688/);
 
-  const supportSurface = [gtBot, footer, bottomNav].join("\n");
-  const contactConstants = [
-    ...supportSurface.matchAll(/const OMAN_(?:WHATSAPP|PHONE_URI) = "(\+?\d+)"/g),
-  ].map((match) => match[1].replace(/^\+/, ""));
-  assert.ok(contactConstants.length >= 3);
-  assert.ok(contactConstants.every((number) => number === "96876642688"));
+  for (const address of [
+    "finance@garhy.ai",
+    "founder@garhy.ai",
+    "abuse@garhy.ai",
+    "careers@garhy.ai",
+    "noreply@garhy.ai",
+    "privacy@garhy.ai",
+    "support@garhy.ai",
+    "security@garhy.ai",
+    "business@garhy.ai",
+    "legal@garhy.ai",
+    "partnerships@garhy.ai",
+    "notifications@garhy.ai",
+  ]) {
+    assert.match(contactDirectory, new RegExp(address.replace(".", "\\.")));
+  }
+  assert.match(contactDirectory, /Ahmed Atef El Garhy/);
 
-  assert.match(logo, /\/assets\/gt-developer-mark\.webp/);
-  assert.match(rootRoute, /\/assets\/gt-developer-mark\.webp/);
+  assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
+  assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {

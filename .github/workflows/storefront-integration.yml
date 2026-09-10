@@ -7,21 +7,20 @@ on:
       - '.github/workflows/storefront-integration.yml'
       - 'apps/storefront/**'
       - 'packages/**'
+      - 'supabase/migrations/**'
       - 'deploy/vercel-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
-      - 'wp-content/plugins/gt-marketplace-core/**'
   push:
     branches:
       - main
-      - integration/tanstack-storefront
     paths:
       - '.gitmodules'
       - '.github/workflows/storefront-integration.yml'
       - 'apps/storefront/**'
       - 'packages/**'
+      - 'supabase/migrations/**'
       - 'deploy/vercel-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
-      - 'wp-content/plugins/gt-marketplace-core/**'
   workflow_dispatch:
 
 permissions:
@@ -63,6 +62,7 @@ jobs:
 
       - name: Validate architecture files
         run: |
+          set -euo pipefail
           test -f docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md
           test -f docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md
           test -f deploy/vercel-storefront.md
@@ -70,6 +70,9 @@ jobs:
           test -f packages/api-client/README.md
           test -f packages/shared-types/README.md
           test -f packages/design-system/README.md
+          test -f apps/storefront/src/lib/commerce/native-commerce.server.ts
+          test -f supabase/migrations/20260904033000_garhy_native_commerce_core.sql
+          test -f supabase/migrations/20260904040000_garhy_native_commerce_health.sql
 
       - name: Reject committed storefront secrets
         run: |
@@ -82,17 +85,28 @@ jobs:
             exit 1
           fi
 
-      - name: Validate WooCommerce authority contract
+      - name: Validate GARHY native commerce authority contract
         run: |
           set -euo pipefail
-          grep -q 'GT_WOOCOMMERCE_STORE_API_BASE' apps/storefront/src/lib/api/catalog.functions.ts
-          grep -q 'GT_WORDPRESS_ORIGIN' apps/storefront/src/lib/api/catalog.functions.ts
-          grep -q 'Cart-Token' apps/storefront/src/lib/api/cart.functions.ts
-          grep -q 'Cart-Token' apps/storefront/src/lib/api/checkout.functions.ts
-          grep -q 'updateStoreCustomer' apps/storefront/src/routes/checkout.tsx
-          grep -q 'processStoreCheckout' apps/storefront/src/routes/checkout.tsx
-          test -f wp-content/plugins/gt-marketplace-core/src/Api/PaymentMethodsController.php
-          grep -q 'gt_marketplace_headless_payment_gateway_supported' wp-content/plugins/gt-marketplace-core/src/Api/PaymentMethodsController.php
+          grep -q 'native-commerce.server' apps/storefront/src/lib/api/catalog.functions.ts
+          grep -q 'native-commerce.server' apps/storefront/src/lib/api/cart.functions.ts
+          grep -q 'native-commerce.server' apps/storefront/src/lib/api/checkout.functions.ts
+          grep -q 'native-commerce.server' apps/storefront/src/lib/api/payment-methods.functions.ts
+          grep -q 'SUPABASE_SERVICE_ROLE_KEY' apps/storefront/src/lib/commerce/native-commerce.server.ts
+          grep -q 'garhy_commerce_checkout' supabase/migrations/20260904033000_garhy_native_commerce_core.sql
+          grep -q 'garhy_commerce_health' supabase/migrations/20260904040000_garhy_native_commerce_health.sql
+          grep -q 'force row level security' supabase/migrations/20260904033000_garhy_native_commerce_core.sql
+          grep -q 'revoke all.*anon.*authenticated' supabase/migrations/20260904033000_garhy_native_commerce_core.sql
+
+          if git grep -n -I -E 'GT_WOOCOMMERCE_STORE_API_BASE|GT_WORDPRESS_ORIGIN|Cart-Token|wp-json/wc/store' -- \
+            apps/storefront/src/lib/api/catalog.functions.ts \
+            apps/storefront/src/lib/api/cart.functions.ts \
+            apps/storefront/src/lib/api/checkout.functions.ts \
+            apps/storefront/src/lib/api/payment-methods.functions.ts \
+            apps/storefront/src/lib/commerce/native-commerce.server.ts; then
+            echo 'ERROR: GARHY commerce server functions must not depend on WordPress/WooCommerce.' >&2
+            exit 1
+          fi
 
           if git grep -n -I -E 'Garhy-tech/GT-MARKETPLACE|github\.com/Garhy-tech/GT-MARKETPLACE' -- \
             apps/storefront/package.json apps/storefront/pnpm-lock.yaml apps/storefront/src; then
@@ -100,12 +114,20 @@ jobs:
             exit 1
           fi
 
-      - name: Reject parallel Supabase commerce CRUD
+      - name: Enforce server-only commerce privileges
         run: |
           set -euo pipefail
-          test ! -e apps/storefront/src/lib/api/admin.functions.ts
-          if git grep -n -I -E 'admin(Select|Insert|Update|Delete).*"(products|categories|brands|orders|order_items|inventory)"' -- apps/storefront/src; then
-            echo 'ERROR: Supabase must not be used as a parallel commerce source of truth.' >&2
+          if git grep -n -I 'SUPABASE_SERVICE_ROLE_KEY' -- \
+            'apps/storefront/src/**/*.tsx' \
+            'apps/storefront/src/**/*.css' \
+            'apps/storefront/public/**' 2>/dev/null; then
+            echo 'ERROR: service-role configuration must never be browser-readable.' >&2
+            exit 1
+          fi
+
+          if git grep -n -I -E 'GT_COMMERCE_FIXTURE_MODE[[:space:]]*=[[:space:]]*(1|true)' -- \
+            apps/storefront/src infrastructure 2>/dev/null; then
+            echo 'ERROR: QA fixture mode must not be hard-coded into runtime or infrastructure.' >&2
             exit 1
           fi
 
@@ -140,7 +162,7 @@ jobs:
           submodules: false
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: '24'
 
@@ -159,6 +181,18 @@ jobs:
         working-directory: apps/storefront
         run: pnpm run lint
 
+      - name: Test storefront
+        working-directory: apps/storefront
+        env:
+          GT_COMMERCE_FIXTURE_MODE: '1'
+          GT_COMMERCE_CURRENCY: OMR
+          VERCEL_ENV: preview
+        run: pnpm run test
+
       - name: Build storefront
         working-directory: apps/storefront
+        env:
+          GT_COMMERCE_FIXTURE_MODE: '1'
+          GT_COMMERCE_CURRENCY: OMR
+          VERCEL_ENV: preview
         run: pnpm run build

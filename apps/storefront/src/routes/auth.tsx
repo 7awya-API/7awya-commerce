@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
@@ -6,14 +6,15 @@ import {
   Instagram,
   Linkedin,
   Loader2,
+  Eye,
+  EyeOff,
   Mail,
-  Phone,
   ShieldCheck,
   Sparkles,
   UserPlus,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/common/logo";
 import { LanguageToggle } from "@/components/common/language-toggle";
@@ -25,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
+import { requestEmailSignInOtp } from "@/lib/api/auth.functions";
 import {
   DEFAULT_PHONE_COUNTRY,
   PHONE_COUNTRY_CODES,
@@ -67,6 +69,35 @@ function phoneLengthError(country: PhoneCountryCode, lang: string): string {
   return lang === "ar"
     ? `رقم الهاتف في ${name} يجب أن يتكون من ${lengths} رقمًا.`
     : `The phone number for ${name} must contain ${lengths} digits.`;
+}
+
+const EMAIL_OTP_LENGTH = 6;
+const EMAIL_OTP_PENDING_KEY = "gt.auth.email-otp.pending.v1";
+
+function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
+}
+
+function verificationErrorMessage(
+  error: { code?: string; status?: number } | null,
+  arabic: boolean,
+): string {
+  if (
+    error?.status === 429 ||
+    error?.code === "over_request_rate_limit" ||
+    error?.code === "over_email_send_rate_limit"
+  ) {
+    return arabic
+      ? "تمت محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة."
+      : "Too many attempts. Wait a moment, then try again.";
+  }
+  return arabic
+    ? "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا عند الحاجة."
+    : "The code is incorrect or expired. Request a new code if needed.";
 }
 
 function PhoneNumberField({
@@ -167,18 +198,14 @@ function PhoneNumberField({
   );
 }
 
-function AuthTabs() {
+function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
   const { t } = useLanguage();
   return (
     <Tabs defaultValue="email">
-      <TabsList className="grid w-full grid-cols-3">
+      <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="email">
           <Mail className="me-2 h-3.5 w-3.5" />
           {t("auth.tabEmail")}
-        </TabsTrigger>
-        <TabsTrigger value="phone">
-          <Phone className="me-2 h-3.5 w-3.5" />
-          {t("auth.tabPhone")}
         </TabsTrigger>
         <TabsTrigger value="register">
           <UserPlus className="me-2 h-3.5 w-3.5" />
@@ -186,13 +213,10 @@ function AuthTabs() {
         </TabsTrigger>
       </TabsList>
       <TabsContent value="email" className="mt-6">
-        <EmailSignIn />
-      </TabsContent>
-      <TabsContent value="phone" className="mt-6">
-        <PhoneSignIn />
+        <EmailSignIn idPrefix={idPrefix} />
       </TabsContent>
       <TabsContent value="register" className="mt-6">
-        <Register />
+        <Register idPrefix={idPrefix} />
       </TabsContent>
     </Tabs>
   );
@@ -200,7 +224,87 @@ function AuthTabs() {
 
 function AuthPage() {
   const { t, lang, setLang } = useLanguage();
+  const navigate = useNavigate();
   const [mobileAuthOpen, setMobileAuthOpen] = useState(false);
+  const mobileAuthTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileAuthDialogRef = useRef<HTMLDivElement>(null);
+  const mobileAuthCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active && data.session) void navigate({ to: "/account", replace: true });
+      })
+      .catch(() => {
+        // The public auth page remains usable during a transient provider check.
+      });
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
+
+  useEffect(() => {
+    const handlePopState = () => setMobileAuthOpen(false);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileAuthOpen) return;
+    const mobileAuthTrigger = mobileAuthTriggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = window.requestAnimationFrame(() => mobileAuthCloseRef.current?.focus());
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (window.history.state?.gtAuthOverlay === true) window.history.back();
+        else setMobileAuthOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        mobileAuthDialogRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => !element.hasAttribute("hidden"));
+      if (!focusable.length) return;
+      const first = focusable[0]!;
+      const last = focusable.at(-1)!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      mobileAuthTrigger?.focus();
+    };
+  }, [mobileAuthOpen]);
+
+  const openMobileAuth = () => {
+    window.history.pushState(
+      { ...window.history.state, gtAuthOverlay: true },
+      "",
+      window.location.href,
+    );
+    setMobileAuthOpen(true);
+  };
+
+  const closeMobileAuth = () => {
+    if (window.history.state?.gtAuthOverlay === true) window.history.back();
+    else setMobileAuthOpen(false);
+  };
 
   return (
     <div className="min-h-screen">
@@ -223,19 +327,20 @@ function AuthPage() {
               className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
             >
               <img
-                src="/assets/gt-developer-mark.webp"
+                src="/assets/garhy-primary-brand.webp"
                 alt="GARHY TECH GT"
-                width={512}
-                height={512}
+                width={256}
+                height={256}
                 loading="eager"
                 decoding="async"
+                data-primary-brand-image
                 className="h-[94px] w-[94px] object-contain"
               />
             </motion.div>
 
             <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
               <Sparkles className="h-3 w-3" aria-hidden />
-              GARHY TECH · GT MARKETPLACE
+              GARHY TECH · GToneMARKET
             </span>
 
             <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">
@@ -264,8 +369,9 @@ function AuthPage() {
 
         <div className="space-y-3 px-3 py-3">
           <motion.button
+            ref={mobileAuthTriggerRef}
             type="button"
-            onClick={() => setMobileAuthOpen(true)}
+            onClick={openMobileAuth}
             whileTap={{ scale: 0.985 }}
             className="relative h-12 w-full overflow-hidden rounded-xl bg-[#1769e0] text-sm font-black text-white shadow-[0_14px_28px_-18px_rgba(23,105,224,.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
           >
@@ -342,6 +448,7 @@ function AuthPage() {
       <AnimatePresence>
         {mobileAuthOpen ? (
           <motion.div
+            ref={mobileAuthDialogRef}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -349,7 +456,8 @@ function AuthPage() {
             className="fixed inset-0 z-[130] overflow-y-auto bg-[linear-gradient(180deg,#f7faff_0%,#ffffff_24%)] px-4 pb-24 pt-4 lg:hidden"
             role="dialog"
             aria-modal="true"
-            aria-label={lang === "ar" ? "تسجيل الدخول أو إنشاء حساب" : "Login or create account"}
+            aria-labelledby="gt-auth-mobile-title"
+            aria-describedby="gt-auth-mobile-description"
           >
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.08em] text-[#1769e0]">
@@ -357,8 +465,9 @@ function AuthPage() {
                 GARHY TECH
               </span>
               <button
+                ref={mobileAuthCloseRef}
                 type="button"
-                onClick={() => setMobileAuthOpen(false)}
+                onClick={closeMobileAuth}
                 aria-label={lang === "ar" ? "إغلاق" : "Close"}
                 className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white shadow-sm"
               >
@@ -366,20 +475,29 @@ function AuthPage() {
               </button>
             </div>
             <div className="mx-auto mt-8 w-full max-w-md">
-              <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-full border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
+              <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
                 <img
-                  src="/assets/gt-developer-mark.webp"
+                  src="/assets/garhy-primary-brand.webp"
                   alt=""
-                  width={512}
-                  height={512}
+                  width={256}
+                  height={256}
                   decoding="async"
+                  data-primary-brand-image
                   className="h-[64px] w-[64px] object-contain"
                 />
               </div>
-              <h2 className="mt-4 text-center text-2xl font-black text-neutral-950">
+              <h2
+                id="gt-auth-mobile-title"
+                className="mt-4 text-center text-2xl font-black text-neutral-950"
+              >
                 {lang === "ar" ? "أهلًا بك" : "Welcome"}
               </h2>
-              <p className="mt-2 text-center text-sm text-neutral-600">{t("auth.subtitle")}</p>
+              <p
+                id="gt-auth-mobile-description"
+                className="mt-2 text-center text-sm text-neutral-600"
+              >
+                {t("auth.subtitle")}
+              </p>
               <div className="mt-8 rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_18px_40px_-34px_rgba(23,105,224,.75)]">
                 <AuthTabs />
               </div>
@@ -416,7 +534,7 @@ function AuthPage() {
               <p className="mt-2 text-sm text-muted-foreground">{t("auth.subtitle")}</p>
               <div className="mt-3 h-px w-12 bg-gold" />
               <div className="mt-8">
-                <AuthTabs />
+                <AuthTabs idPrefix="desktop-" />
               </div>
             </div>
           </div>
@@ -426,129 +544,135 @@ function AuthPage() {
   );
 }
 
-function EmailSignIn() {
-  const { t } = useLanguage();
+function EmailSignIn({ idPrefix }: { idPrefix: string }) {
+  const { lang, t } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const arabic = lang === "ar";
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const normalized = normalizeEmail(email);
+    setErrorMessage("");
+    if (!isValidEmail(normalized)) {
+      setErrorMessage(arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.");
+      return;
+    }
+    if (!password) {
+      setErrorMessage(arabic ? "أدخل كلمة المرور." : "Enter your password.");
+      return;
+    }
+
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Signed in");
-    navigate({ to: "/account" });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: normalized,
+        password,
+      });
+      if (error) {
+        setErrorMessage(
+          error.status === 429
+            ? arabic
+              ? "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا."
+              : "Too many attempts. Wait a moment, then try again."
+            : arabic
+              ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
+              : "Sign-in failed. Check your email and password.",
+        );
+        return;
+      }
+      toast.success(arabic ? "تم تسجيل الدخول بأمان." : "Signed in securely.");
+      await navigate({ to: "/account", replace: true });
+    } catch {
+      setErrorMessage(
+        arabic
+          ? "تعذر الوصول إلى خدمة الدخول. تحقق من الاتصال ثم حاول مجددًا."
+          : "The sign-in service is unavailable. Check your connection and try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <div className="space-y-2">
-        <Label htmlFor="email">{t("auth.email")}</Label>
+        <Label htmlFor={`${idPrefix}email`}>{t("auth.email")}</Label>
         <Input
-          id="email"
+          id={`${idPrefix}email`}
+          name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          disabled={loading}
+          aria-invalid={Boolean(errorMessage)}
+          aria-describedby={`${idPrefix}sign-in-error`}
+          maxLength={254}
           required
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">{t("auth.password")}</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
-      </div>
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-        {t("auth.signIn")}
-      </Button>
-    </form>
-  );
-}
-
-function PhoneSignIn() {
-  const { lang, t } = useLanguage();
-  const navigate = useNavigate();
-  const [countryIso, setCountryIso] = useState(DEFAULT_PHONE_COUNTRY.iso2);
-  const [localPhone, setLocalPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const country = useMemo(
-    () =>
-      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) ||
-      DEFAULT_PHONE_COUNTRY,
-    [countryIso],
-  );
-  const phone = normalizeInternationalPhone(country, localPhone);
-
-  const sendOtp = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!isValidLocalPhone(country, localPhone) || !isValidInternationalPhone(phone)) {
-      return toast.error(phoneLengthError(country, lang));
-    }
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({ phone });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    setSent(true);
-    toast.success("OTP sent");
-  };
-
-  const verify = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: "sms" });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Signed in");
-    navigate({ to: "/account" });
-  };
-
-  return (
-    <form onSubmit={sent ? verify : sendOtp} className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="phone">{t("auth.phone")}</Label>
-        <PhoneNumberField
-          id="phone"
-          countryIso={countryIso}
-          onCountryChange={setCountryIso}
-          localNumber={localPhone}
-          onLocalNumberChange={setLocalPhone}
-          disabled={sent}
-        />
-      </div>
-      {sent ? (
-        <div className="space-y-2">
-          <Label htmlFor="otp">{t("auth.otp")}</Label>
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={`${idPrefix}password`}>{t("auth.password")}</Label>
+          <Link
+            to="/forgot-password"
+            className="text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+          >
+            {arabic ? "هل نسيت كلمة السر؟" : "Forgot password?"}
+          </Link>
+        </div>
+        <div className="relative">
           <Input
-            id="otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={otp}
-            onChange={(event) => setOtp(event.target.value)}
+            id={`${idPrefix}password`}
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={loading}
+            aria-invalid={Boolean(errorMessage)}
+            aria-describedby={`${idPrefix}sign-in-error`}
+            className="pe-12"
+            maxLength={128}
             required
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword((value) => !value)}
+            disabled={loading}
+            aria-label={
+              showPassword
+                ? arabic
+                  ? "إخفاء كلمة المرور"
+                  : "Hide password"
+                : arabic
+                  ? "إظهار كلمة المرور"
+                  : "Show password"
+            }
+            className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+          </button>
         </div>
-      ) : null}
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-        {sent ? t("auth.verify") : t("auth.sendOtp")}
+      </div>
+      <div id={`${idPrefix}sign-in-error`} className="min-h-5 text-xs" aria-live="polite">
+        {errorMessage ? <p role="alert" className="font-semibold text-destructive">{errorMessage}</p> : null}
+      </div>
+      <Button type="submit" className="min-h-11 w-full" disabled={loading}>
+        {loading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+        {arabic ? "تسجيل الدخول" : "Sign in"}
       </Button>
     </form>
   );
 }
 
-function Register() {
+function Register({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -566,60 +690,102 @@ function Register() {
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const normalizedEmail = normalizeEmail(email);
+    if (name.trim().length < 2) {
+      return toast.error(lang === "ar" ? "أدخل اسمك الكامل." : "Enter your full name.");
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      return toast.error(
+        lang === "ar" ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.",
+      );
+    }
     if (!isValidLocalPhone(country, localPhone) || !isValidInternationalPhone(phone)) {
       return toast.error(phoneLengthError(country, lang));
     }
 
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-        data: {
-          full_name: name,
-          phone,
-          phone_country: country.iso2,
-          phone_dial_code: country.dialCode,
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          emailRedirectTo:
+            typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined,
+          data: {
+            full_name: name.trim(),
+            phone,
+            phone_country: country.iso2,
+            phone_dial_code: country.dialCode,
+          },
         },
-      },
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Account created — check your email");
+      });
+      if (error) {
+        const rateLimited =
+          error.status === 429 ||
+          error.code === "over_email_send_rate_limit" ||
+          error.code === "over_request_rate_limit";
+        return toast.error(
+          rateLimited
+            ? lang === "ar"
+              ? "تمت محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة."
+              : "Too many attempts. Wait a moment, then try again."
+            : lang === "ar"
+              ? "تعذر إنشاء الحساب بهذه البيانات. راجعها أو سجّل الدخول إذا كان لديك حساب."
+              : "We could not create the account with these details. Review them or sign in if you already have an account.",
+        );
+      }
+      toast.success(
+        lang === "ar"
+          ? "تم إنشاء الطلب. راجع بريدك لتأكيد الحساب."
+          : "Registration received. Check your email to confirm the account.",
+      );
+    } catch {
+      toast.error(
+        lang === "ar"
+          ? "خدمة التسجيل غير متاحة الآن. حاول مجددًا بعد قليل."
+          : "Registration is unavailable. Try again shortly.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="name">{t("auth.name")}</Label>
+        <Label htmlFor={`${idPrefix}name`}>{t("auth.name")}</Label>
         <Input
-          id="name"
+          id={`${idPrefix}name`}
           autoComplete="name"
           value={name}
           onChange={(event) => setName(event.target.value)}
+          maxLength={100}
+          disabled={loading}
           required
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="r-email">{t("auth.email")}</Label>
+        <Label htmlFor={`${idPrefix}r-email`}>{t("auth.email")}</Label>
         <Input
-          id="r-email"
+          id={`${idPrefix}r-email`}
           type="email"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          maxLength={254}
+          disabled={loading}
           required
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="r-phone">{t("auth.phone")}</Label>
+        <Label htmlFor={`${idPrefix}r-phone`}>{t("auth.phone")}</Label>
         <PhoneNumberField
-          id="r-phone"
+          id={`${idPrefix}r-phone`}
           countryIso={countryIso}
           onCountryChange={setCountryIso}
           localNumber={localPhone}
           onLocalNumberChange={setLocalPhone}
+          disabled={loading}
         />
         <p className="text-[11px] leading-4 text-muted-foreground">
           {lang === "ar"
@@ -628,15 +794,17 @@ function Register() {
         </p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="r-password">{t("auth.password")}</Label>
+        <Label htmlFor={`${idPrefix}r-password`}>{t("auth.password")}</Label>
         <Input
-          id="r-password"
+          id={`${idPrefix}r-password`}
           type="password"
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+          disabled={loading}
           required
-          minLength={6}
+          minLength={8}
+          maxLength={128}
         />
       </div>
       <Button type="submit" className="w-full" disabled={loading}>

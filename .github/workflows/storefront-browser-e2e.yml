@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: storefront-browser-e2e-${{ github.event.pull_request.number || github.ref }}
+  group: storefront-browser-e2e-v2-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -53,13 +53,17 @@ jobs:
             exit 1
           fi
 
-      - name: Start production-like storefront locally
+      - name: Start production-like GARHY native storefront
         shell: bash
         run: |
           set -euo pipefail
           (
             cd apps/storefront
-            HOST=127.0.0.1 PORT=4173 node scripts/serve-built-e2e.mjs > ../../storefront-server.log 2>&1
+            GT_COMMERCE_FIXTURE_MODE=1 \
+              GT_COMMERCE_CURRENCY=OMR \
+              HOST=127.0.0.1 \
+              PORT=4173 \
+              node scripts/serve-built-e2e.mjs > ../../storefront-server.log 2>&1
           ) &
           echo $! > /tmp/storefront-server.pid
 
@@ -71,10 +75,15 @@ jobs:
           done
 
           if [ ! -s /tmp/storefront-home.html ]; then
-            echo 'Storefront production-like harness did not become ready.' >&2
+            echo 'GARHY native storefront production-like harness did not become ready.' >&2
             cat storefront-server.log >&2 || true
             exit 1
           fi
+
+          grep -Fq 'GARHY TECH' /tmp/storefront-home.html || {
+            echo 'Canonical GARHY storefront identity was not rendered.' >&2
+            exit 1
+          }
 
       - name: Verify built client assets are actually served
         shell: bash

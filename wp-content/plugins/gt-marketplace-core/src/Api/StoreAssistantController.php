@@ -146,12 +146,12 @@ final class StoreAssistantController implements ServiceInterface {
         }
 
         if ( 'whatsapp' === $target ) {
-            wp_redirect( 'https://wa.me/96876642688', 302, 'GT Marketplace' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+            wp_redirect( 'https://wa.me/201222339088', 302, 'GT Marketplace' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
             exit;
         }
 
         if ( 'phone' === $target ) {
-            header( 'Location: tel:+96876642688', true, 302 );
+            header( 'Location: tel:+201222339088', true, 302 );
             exit;
         }
     }

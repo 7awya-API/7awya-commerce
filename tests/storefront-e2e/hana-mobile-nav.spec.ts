@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana AI is the centered seventh-navigation focal action with canonical WhatsApp support', async ({
+test('Hana AI is the centered seventh-navigation focal action and routes to the canonical assistant', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -19,8 +19,6 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
 
   const hana = page.locator('[data-hana-nav-trigger]');
   await expect(hana).toBeVisible();
-  await expect(hana).toHaveAttribute('aria-haspopup', 'dialog');
-  await expect(hana).not.toHaveAttribute('aria-controls', /.+/);
 
   const portraitShell = hana.locator('[data-hana-nav-portrait]');
   const portraitImage = portraitShell.locator('img');
@@ -35,7 +33,7 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
 
   const whatsapp = page.locator('[data-whatsapp-nav-trigger]');
   await expect(whatsapp).toBeVisible();
-  await expect(whatsapp).toHaveAttribute('href', 'https://wa.me/96876642688');
+  await expect(whatsapp).toHaveAttribute('href', 'https://wa.me/201222339088');
   await expect(whatsapp.locator('[data-whatsapp-nav-icon]')).toBeVisible();
 
   const [portraitBox, labelBox, navBox] = await Promise.all([
@@ -64,19 +62,19 @@ test('Hana AI is the centered seventh-navigation focal action with canonical Wha
   expect(labelBox.y).toBeGreaterThanOrEqual(portraitBox.y + portraitBox.height + 4);
   expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(navBox.y + navBox.height - 4);
 
-  const legacyFloatingTrigger = page.locator('[data-gt-bot-float] > button');
-  await expect(legacyFloatingTrigger).toBeHidden();
+  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+  await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
 
-  await hana.click();
-  const dialog = page.getByRole('dialog', { name: 'GT BOT' });
-  await expect(dialog).toBeVisible();
+  const hanaUrl = new URL('/hana', page.url()).toString();
+  await page.route('**/hana', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
+    });
+  });
 
-  const dialogBox = await dialog.boundingBox();
-  expect(dialogBox).not.toBeNull();
-  if (!dialogBox) throw new Error('Hana dialog has no bounding box');
-
-  expect(dialogBox.x).toBeGreaterThanOrEqual(11);
-  expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(379);
-  expect(dialogBox.y).toBeGreaterThanOrEqual(11);
-  expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(navBox.y + 1);
+  await Promise.all([page.waitForURL(hanaUrl), hana.click()]);
+  await expect(page).toHaveURL(hanaUrl);
+  await expect(page).toHaveTitle('Hana GARHY TECH');
 });

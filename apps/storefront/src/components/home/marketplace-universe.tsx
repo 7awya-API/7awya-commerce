@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowUpRight,
   Baby,
   BookOpen,
   Briefcase,
   Camera,
   Car,
   Clock3,
+  Droplets,
   Dumbbell,
   Factory,
   Gamepad2,
@@ -15,6 +15,7 @@ import {
   Heart,
   Home,
   Laptop,
+  Leaf,
   Package,
   Plane,
   Puzzle,
@@ -24,6 +25,7 @@ import {
   Smartphone,
   Sparkles,
   Store,
+  Shield,
   Tablet,
   Tv,
   Utensils,
@@ -60,7 +62,12 @@ const CATEGORY_ICONS: Record<MarketCategoryKey, LucideIcon> = {
   baby: Baby,
   toys: Puzzle,
   sports: Dumbbell,
+  agriculturalSeeds: Leaf,
+  agriculturalPesticides: Shield,
+  agriculturalMachinery: Wrench,
+  irrigationEquipment: Droplets,
   automotive: Car,
+  automotiveParts: Wrench,
   tools: Wrench,
   office: Briefcase,
   books: BookOpen,
@@ -76,7 +83,7 @@ export function MarketplaceUniverse() {
 
   return (
     <section
-      className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
+      className="gt-surface-section gt-surface-commerce mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
       data-marketplace-universe
     >
       <div className="mb-4 flex items-end justify-between gap-4">
@@ -93,10 +100,9 @@ export function MarketplaceUniverse() {
         </div>
         <Link
           to="/catalog"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-blue-100 bg-white px-3 text-[10px] font-black text-[#1769e0] shadow-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-border bg-card px-3 text-[10px] font-black text-brand shadow-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           {copy.universe.viewAll}
-          <ArrowUpRight className="h-3 w-3 rtl:-rotate-90" aria-hidden />
         </Link>
       </div>
 
@@ -110,29 +116,30 @@ export function MarketplaceUniverse() {
             <Link
               key={key}
               to="/catalog"
+              data-arrowless-card
               className={cn(
-                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-neutral-100 bg-white p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_-24px_rgba(23,105,224,.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 motion-reduce:transform-none lg:flex-col lg:items-start",
-                manufacturing && "border-blue-200 bg-blue-50/55",
-                global && "border-sky-100 bg-sky-50/45",
+                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-card p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_14px_30px_-24px_rgba(23,105,224,.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 motion-reduce:transform-none lg:flex-col lg:items-start",
+                manufacturing && "border-brand/25 bg-brand-soft/55",
+                global && "border-cyan-accent/20 bg-surface",
               )}
               aria-label={copy.universe.labels[key]}
               data-marketplace-category={key}
             >
               <span
                 className={cn(
-                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-100 bg-[#f3f7ff] text-[#1769e0] transition-transform duration-300 group-hover:scale-105",
-                  manufacturing && "bg-white text-[#1769e0]",
-                  global && "bg-white text-sky-700",
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-brand-soft text-brand transition-transform duration-300 group-hover:scale-105",
+                  manufacturing && "bg-card text-brand",
+                  global && "bg-card text-cyan-accent",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[10px] font-extrabold leading-4 text-neutral-900 sm:text-[11px]">
+                <p className="line-clamp-2 text-[10px] font-extrabold leading-4 text-foreground sm:text-[11px]">
                   {copy.universe.labels[key]}
                 </p>
-                <span className="mt-0.5 block text-[8px] font-bold tabular-nums text-neutral-700">
+                <span className="mt-0.5 block text-[8px] font-bold tabular-nums text-muted-foreground">
                   {String(index + 1).padStart(2, "0")}
                 </span>
               </div>
