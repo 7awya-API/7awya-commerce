@@ -12,7 +12,7 @@ namespace GarhyTech\Marketplace\Integrations\Supabase;
 final class Configuration {
     public const URL_CONSTANT    = 'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL';
     public const SECRET_CONSTANT = 'GT_MARKETPLACE_SUPABASE_WEBHOOK_SECRET';
-    public const APPROVED_HOST   = 'mtbnoqqfhpplpgzzgnth.supabase.co';
+    public const APPROVED_HOST   = 'zuvcvsrmrhgybgwkuvfo.supabase.co';
     public const APPROVED_PATH   = '/functions/v1/gt-marketplace-ingest';
 
     public function endpoint(): string {
