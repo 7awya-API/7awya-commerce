@@ -114,7 +114,7 @@ if (
         define( 'GT_MARKETPLACE_SUPABASE_WEBHOOK_SECRET', $gt_supabase_secret );
         define(
             'GT_MARKETPLACE_SUPABASE_WEBHOOK_URL',
-            'https://zuvcvsrmrhgybgwkuvfo.supabase.co/functions/v1/gt-marketplace-ingest'
+            'https://mtbnoqqfhpplpgzzgnth.supabase.co/functions/v1/gt-marketplace-ingest'
         );
     }
 
