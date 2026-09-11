@@ -44,8 +44,8 @@ function ContactPage() {
             </h1>
             <p className="mt-4 text-base text-muted-foreground sm:text-lg">
               {ar
-                ? "فرق متخصصة جاهزة لخدمتك في جميع الأوقات."
-                : "Dedicated teams ready to serve you at any time."}
+                ? "اختر قناة التواصل المناسبة لاستفسارك."
+                : "Choose the contact channel that fits your inquiry."}
             </p>
           </div>
         </div>
