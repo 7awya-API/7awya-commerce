@@ -41,6 +41,7 @@ test('GT discovery moves continuously while product rails stay user-driven with 
 
   const interestRail = discovery.locator('[data-continuous-interest-rail]');
   await expect(interestRail).toBeVisible();
+  await interestRail.scrollIntoViewIfNeeded();
   await expect(interestRail).toHaveAttribute('data-rail-motion-state', 'running');
   const initialScroll = await interestRail.evaluate((element) => element.scrollLeft);
   await page.waitForTimeout(900);
@@ -184,6 +185,7 @@ test('continuous rail wraps without a visible reset', async ({ page }) => {
   await page.goto('/');
 
   const rail = page.locator('[data-continuous-interest-rail]:visible');
+  await rail.scrollIntoViewIfNeeded();
   await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
   const wrap = await rail.evaluate(async (element) => {
     const viewport = element.getBoundingClientRect();
@@ -221,6 +223,7 @@ test('touch pointer interaction pauses native rail motion and resumes only after
   await page.goto('/');
 
   const rail = page.locator('[data-continuous-interest-rail]:visible');
+  await rail.scrollIntoViewIfNeeded();
   await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
   await rail.dispatchEvent('pointerdown', {
     pointerId: 1,
