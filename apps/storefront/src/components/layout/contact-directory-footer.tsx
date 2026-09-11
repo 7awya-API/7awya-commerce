@@ -129,7 +129,10 @@ export function ContactDirectoryFooter() {
           ))}
         </div>
 
-        <p className="mt-5 text-center text-[9px] leading-5 text-white/70">
+        <p
+          className="mt-5 text-center text-[9px] leading-5 text-white/70"
+          style={{ backgroundColor: "#050b14" }}
+        >
           {arabic
             ? "noreply@garhy.ai و notifications@garhy.ai مخصّصان أساسًا للإرسال الآلي؛ للدعم البشري استخدم support@garhy.ai."
             : "noreply@garhy.ai and notifications@garhy.ai are primarily automated senders; use support@garhy.ai for human support."}
