@@ -40,6 +40,10 @@ const optionalLinkSchema = z
   .trim()
   .max(2048)
   .refine(isSafeInternalOrHttps, "Use a relative store path or HTTPS URL");
+const entityIdSchema = z
+  .string()
+  .regex(/^\d+$/)
+  .refine((value) => Number.isSafeInteger(Number(value)) && Number(value) > 0, "Invalid reference id");
 
 const productInputSchema = z.object({
   id: z.string().regex(/^\d+$/).optional(),
@@ -54,7 +58,9 @@ const productInputSchema = z.object({
   titleEn: z.string().trim().min(1).max(240),
   descriptionAr: z.string().trim().max(12_000).nullable().optional(),
   descriptionEn: z.string().trim().max(12_000).nullable().optional(),
+  brandId: entityIdSchema.nullable().optional(),
   brandName: z.string().trim().max(180).nullable().optional(),
+  categoryId: entityIdSchema.nullable().optional(),
   price: z.number().finite().min(0).max(100_000_000),
   compareAtPrice: z.number().finite().min(0).max(100_000_000).nullable().optional(),
   currencyCode: z
@@ -63,7 +69,11 @@ const productInputSchema = z.object({
     .regex(/^[A-Z]{3}$/)
     .default("OMR"),
   primaryImageUrl: httpsUrlSchema.default(""),
-  galleryUrls: z.array(httpsUrlSchema).max(12).default([]),
+  galleryUrls: z
+    .array(httpsUrlSchema)
+    .max(12)
+    .default([])
+    .transform((values) => [...new Set(values.filter(Boolean))]),
   stockQuantity: z.number().int().min(0).max(1_000_000_000).default(0),
   badge: productBadgeSchema.nullable().optional(),
   freeShipping: z.boolean().default(false),
@@ -156,7 +166,9 @@ export type CommerceAdminProduct = {
   title_en: string;
   description_ar: string | null;
   description_en: string | null;
+  brand_id: number | string | null;
   brand_name: string | null;
+  category_id: number | string | null;
   price: number | string;
   compare_at_price: number | string | null;
   currency_code: string;
@@ -175,6 +187,23 @@ export type CommerceAdminProduct = {
   status: "draft" | "active" | "archived";
   is_active: boolean;
   updated_at: string;
+};
+
+export type CommerceCategoryOption = {
+  id: number | string;
+  slug: string;
+  name_ar: string;
+  name_en: string;
+  is_active: boolean;
+};
+
+export type CommerceBrandOption = {
+  id: number | string;
+  slug: string;
+  name: string;
+  name_ar: string | null;
+  name_en: string | null;
+  is_active: boolean;
 };
 
 export type CommerceVisualSlot = {
@@ -245,22 +274,17 @@ export const getCommerceStudioSnapshot = createServerFn({ method: "GET" })
     const [products, categories, brands, visualSlots, announcements, media] = await Promise.all([
       adminSelect<CommerceAdminProduct>("commerce_products", {
         select:
-          "id,sku,slug,title_ar,title_en,description_ar,description_en,brand_name,price,compare_at_price,currency_code,primary_image_url,gallery_urls,badge,stock_quantity,free_shipping,fast_delivery,is_featured,is_best_seller,is_new_arrival,is_trending,is_recommended,merchandising_rank,status,is_active,updated_at",
+          "id,sku,slug,title_ar,title_en,description_ar,description_en,brand_id,brand_name,category_id,price,compare_at_price,currency_code,primary_image_url,gallery_urls,badge,stock_quantity,free_shipping,fast_delivery,is_featured,is_best_seller,is_new_arrival,is_trending,is_recommended,merchandising_rank,status,is_active,updated_at",
         order: "updated_at.desc,id.desc",
         limit: "250",
       }),
-      adminSelect<{ id: number; slug: string; name_ar: string; name_en: string }>(
-        "commerce_categories",
-        { select: "id,slug,name_ar,name_en", order: "display_order.asc,id.asc", limit: "250" },
-      ),
-      adminSelect<{
-        id: number;
-        slug: string;
-        name: string;
-        name_ar: string | null;
-        name_en: string | null;
-      }>("commerce_brands", {
-        select: "id,slug,name,name_ar,name_en",
+      adminSelect<CommerceCategoryOption>("commerce_categories", {
+        select: "id,slug,name_ar,name_en,is_active",
+        order: "display_order.asc,id.asc",
+        limit: "250",
+      }),
+      adminSelect<CommerceBrandOption>("commerce_brands", {
+        select: "id,slug,name,name_ar,name_en,is_active",
         order: "display_order.asc,id.asc",
         limit: "250",
       }),
@@ -292,6 +316,35 @@ export const saveCommerceProduct = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .validator(productInputSchema)
   .handler(async ({ data, context }) => {
+    const [categoryRows, brandRows] = await Promise.all([
+      data.categoryId
+        ? adminSelect<CommerceCategoryOption>("commerce_categories", {
+            select: "id,slug,name_ar,name_en,is_active",
+            id: `eq.${data.categoryId}`,
+            limit: "1",
+          })
+        : Promise.resolve([]),
+      data.brandId
+        ? adminSelect<CommerceBrandOption>("commerce_brands", {
+            select: "id,slug,name,name_ar,name_en,is_active",
+            id: `eq.${data.brandId}`,
+            limit: "1",
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const category = categoryRows[0] ?? null;
+    const brand = brandRows[0] ?? null;
+    if (data.categoryId && !category) throw new Error("Selected category no longer exists.");
+    if (data.brandId && !brand) throw new Error("Selected brand no longer exists.");
+    if (data.status === "active" && category && !category.is_active) {
+      throw new Error("Activate the selected category before publishing this product.");
+    }
+    if (data.status === "active" && brand && !brand.is_active) {
+      throw new Error("Activate the selected brand before publishing this product.");
+    }
+
+    const galleryUrls = data.galleryUrls.filter((url) => url !== data.primaryImageUrl);
     const row = {
       sku: data.sku || null,
       slug: data.slug,
@@ -299,12 +352,14 @@ export const saveCommerceProduct = createServerFn({ method: "POST" })
       title_en: data.titleEn,
       description_ar: data.descriptionAr || null,
       description_en: data.descriptionEn || null,
-      brand_name: data.brandName || null,
+      brand_id: brand ? Number(brand.id) : null,
+      brand_name: brand?.name || data.brandName || null,
+      category_id: category ? Number(category.id) : null,
       price: data.price,
       compare_at_price: data.compareAtPrice ?? null,
       currency_code: data.currencyCode,
       primary_image_url: data.primaryImageUrl,
-      gallery_urls: data.galleryUrls,
+      gallery_urls: galleryUrls,
       badge: data.badge ?? null,
       stock_quantity: data.stockQuantity,
       free_shipping: data.freeShipping,
@@ -328,7 +383,13 @@ export const saveCommerceProduct = createServerFn({ method: "POST" })
       data.id ? "product.updated" : "product.created",
       "commerce_product",
       String(product.id),
-      { status: product.status, slug: product.slug },
+      {
+        status: product.status,
+        slug: product.slug,
+        categoryId: product.category_id,
+        brandId: product.brand_id,
+        galleryCount: product.gallery_urls.length,
+      },
     );
     return product;
   });
