@@ -36,7 +36,7 @@ test("reset-password flow validates recovery, updates password, and clears the l
   const resetRoute = await read("src/routes/reset-password.tsx");
 
   assert.match(resetRoute, /PASSWORD_RECOVERY/);
-  assert.match(resetRoute, /supabase\.auth\.getSession/);
+  assert.match(resetRoute, /supabase\.auth\s*\.\s*getSession/);
   assert.match(resetRoute, /supabase\.auth\.updateUser\(\{ password \}\)/);
   assert.match(resetRoute, /supabase\.auth\.signOut\(\{ scope: "local" \}\)/);
   assert.match(resetRoute, /autoComplete="new-password"/);
