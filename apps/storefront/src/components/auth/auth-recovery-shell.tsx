@@ -73,7 +73,7 @@ export function AuthRecoveryShell({
         </div>
 
         <footer className="pb-2 text-center text-[11px] text-muted-foreground" suppressHydrationWarning>
-          © {new Date().getFullYear()} GARHY TECH · store.garhy.tech
+          © {new Date().getFullYear()} GARHY TECH · garhy.ai
         </footer>
       </div>
     </main>
