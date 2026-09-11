@@ -15,7 +15,7 @@ export const Route = createFileRoute("/catalog/")({
       { title: "Catalog — GToneMARKET by GARHY TECH" },
       {
         name: "description",
-        content: "Browse the GToneMARKET catalog powered by WordPress and WooCommerce.",
+        content: "Browse the GToneMARKET catalog by GARHY TECH.",
       },
     ],
   }),
