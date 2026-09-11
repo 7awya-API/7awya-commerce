@@ -44,7 +44,7 @@ export function MobileReferenceRail({
           repository contract history, but deliberately allow native vertical pan. */}
       <div
         className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain px-3 pb-1"
-        style={{ touchAction: "auto" }}
+        style={{ touchAction: "pan-x pan-y" }}
         dir={arabic ? "rtl" : "ltr"}
         data-reference-commerce-rail-track
         data-page-scroll-safe
