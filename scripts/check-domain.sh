@@ -10,6 +10,8 @@ architecture_doc='docs/architecture/GARHY-ARCHITECTURE-LOCK.md'
 architecture_lock='config/garhy-architecture-lock.json'
 architecture_validator='scripts/ci/validate-garhy-architecture-lock.mjs'
 architecture_workflow='.github/workflows/architecture-lock.yml'
+production_cutover_workflow='.github/workflows/production-domain-cutover-pr.yml'
+production_workstation='deploy/production/WORKSTATION.md'
 
 approved_emails=(
   'abuse@garhy.ai'
@@ -59,6 +61,12 @@ for file in "${required[@]}"; do
   }
 done
 
+# Runtime and product code must not introduce arbitrary garhy.ai subdomains.
+# Two migration-control files are intentionally excluded from this runtime
+# assertion: the cutover workflow records the approved www -> apex redirect,
+# and the workstation runbook documents the isolated legacy WordPress origin.
+# These exclusions are narrow file-level migration exceptions; they do not
+# permit either hostname in storefront source or other tracked runtime files.
 if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
   . \
   ':!scripts/check-domain.sh' \
@@ -66,7 +74,9 @@ if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
   ":!${architecture_doc}" \
   ":!${architecture_lock}" \
   ":!${architecture_validator}" \
-  ":!${architecture_workflow}"; then
+  ":!${architecture_workflow}" \
+  ":!${production_cutover_workflow}" \
+  ":!${production_workstation}"; then
   printf 'ERROR: unapproved garhy.ai subdomain found in Marketplace tracked files.\n' >&2
   exit 1
 fi
