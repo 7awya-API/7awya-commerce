@@ -13,7 +13,7 @@ export function ContactDirectoryFooter() {
 
   return (
     <section
-      className="border-t border-white/10 bg-neutral-950 text-white bg-[radial-gradient(circle_at_top,rgba(37,99,235,.12),transparent_42%)]"
+      className="border-t border-white/10 bg-[#050b14] text-white bg-[radial-gradient(circle_at_top,rgba(37,99,235,.12),transparent_42%)]"
       aria-labelledby="gt-global-contact-directory"
       data-contact-directory
       data-global-contact-directory
@@ -31,7 +31,7 @@ export function ContactDirectoryFooter() {
               {arabic ? "تواصل مباشرة مع القسم المختص" : "Reach the right team directly"}
             </h2>
           </div>
-          <p className="max-w-xl text-xs leading-6 text-white/55">
+          <p className="max-w-xl text-xs leading-6 text-white/75">
             {arabic
               ? "قنوات GARHY TECH الرسمية للدعم والأعمال والمالية والخصوصية والأمن وباقي الفرق المختصة."
               : "Official GARHY TECH routes for support, business, finance, privacy, security and specialist teams."}
@@ -110,7 +110,7 @@ export function ContactDirectoryFooter() {
                     <Mail className="h-3.5 w-3.5 shrink-0 text-blue-300" aria-hidden />
                   )}
                 </span>
-                <span className="mt-1.5 block text-[10px] leading-[1.55] text-white/48">
+                <span className="mt-1.5 block text-[10px] leading-[1.55] text-white/72">
                   {arabic ? department.description.ar : department.description.en}
                 </span>
               </span>
@@ -127,7 +127,7 @@ export function ContactDirectoryFooter() {
           ))}
         </div>
 
-        <p className="mt-5 text-center text-[9px] leading-5 text-white/45">
+        <p className="mt-5 text-center text-[9px] leading-5 text-white/70">
           {arabic
             ? "noreply@garhy.ai و notifications@garhy.ai مخصّصان أساسًا للإرسال الآلي؛ للدعم البشري استخدم support@garhy.ai."
             : "noreply@garhy.ai and notifications@garhy.ai are primarily automated senders; use support@garhy.ai for human support."}
