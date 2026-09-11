@@ -120,6 +120,18 @@ export async function adminDelete(table: string, id: string): Promise<void> {
   await failOnError(res, `Delete ${table}`);
 }
 
+/** Execute a PostgREST RPC using the server-only service role. */
+export async function adminRpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const { url } = getServiceConfig();
+  const res = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(name)}`, {
+    method: "POST",
+    headers: serviceHeaders(),
+    body: JSON.stringify(args),
+  });
+  await failOnError(res, `RPC ${name}`);
+  return (await res.json()) as T;
+}
+
 /** True if the given user id has the `admin` role in user_roles. */
 export async function userHasAdminRole(userId: string): Promise<boolean> {
   const rows = await adminSelect<{ user_id: string }>("user_roles", {
