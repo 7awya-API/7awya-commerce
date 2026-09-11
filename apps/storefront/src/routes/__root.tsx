@@ -18,7 +18,7 @@ import { AppProviders } from "@/components/providers";
 
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
 const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
-const canonicalOrigin = "https://store.garhy.tech";
+const canonicalOrigin = "https://garhy.ai";
 const socialImage = `${canonicalOrigin}/assets/garhy-link-preview.jpg`;
 
 function canonicalForPath(pathname?: string) {
