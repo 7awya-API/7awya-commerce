@@ -8,8 +8,18 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-16 bg-neutral-950 text-white" data-site-footer>
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
+    <footer className="relative mt-16 overflow-hidden bg-neutral-950 text-white" data-site-footer>
+      <img
+        src="/assets/store-identity/01-winged-star.webp"
+        alt=""
+        width={360}
+        height={203}
+        loading="lazy"
+        decoding="async"
+        aria-hidden
+        className="pointer-events-none absolute -bottom-7 start-1/2 w-[310px] -translate-x-1/2 object-contain opacity-[0.055] sm:w-[390px]"
+      />
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
           <Link
             to="/"
@@ -57,7 +67,7 @@ export function SiteFooter() {
         </FooterColumn>
       </div>
 
-      <div className="border-t border-white/10">
+      <div className="relative z-10 border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-[11px] font-medium text-white/65 sm:flex-row sm:px-6 lg:px-8">
           <span suppressHydrationWarning>
             © {year} GARHY TECH. {t("footer.rights")}.
