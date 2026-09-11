@@ -56,7 +56,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     const onDocumentMouseDown = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target;
+      if (target instanceof Node && ref.current?.contains(target)) return;
+      if (target instanceof Element && target.closest("[data-garhy-market-mobile-shell]")) return;
+      setOpen(false);
     };
     document.addEventListener("mousedown", onDocumentMouseDown);
     return () => document.removeEventListener("mousedown", onDocumentMouseDown);
