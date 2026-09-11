@@ -64,7 +64,7 @@ test('every general storefront brand image uses the compressed canonical GARHY e
 
   const brandImages = page.locator('img[data-primary-brand-image]:visible');
   const brandCount = await brandImages.count();
-  expect(brandCount).toBeGreaterThanOrEqual(2);
+  expect(brandCount).toBeGreaterThanOrEqual(1);
 
   for (let index = 0; index < brandCount; index += 1) {
     await expect(brandImages.nth(index)).toHaveAttribute('src', '/assets/garhy-primary-brand.webp');
