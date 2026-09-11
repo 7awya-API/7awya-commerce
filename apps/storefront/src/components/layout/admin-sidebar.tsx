@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   Package,
+  Boxes,
   ShoppingCart,
   Users,
   Tag,
@@ -16,10 +17,11 @@ import { motion } from "framer-motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export function AdminSidebar() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const items = [
     { to: "/admin" as const, label: t("admin.dashboard"), icon: LayoutDashboard, exact: true },
-    { to: "/admin/products" as const, label: t("admin.inventory"), icon: Package },
+    { to: "/admin/products" as const, label: lang === "ar" ? "المنتجات" : "Products", icon: Package },
+    { to: "/admin/inventory" as const, label: t("admin.inventory"), icon: Boxes },
     { to: "/admin/orders" as const, label: t("admin.orders"), icon: ShoppingCart },
     { to: "/admin/customers" as const, label: t("admin.customers"), icon: Users },
     { to: "/admin/categories" as const, label: t("admin.categories"), icon: Tag },
