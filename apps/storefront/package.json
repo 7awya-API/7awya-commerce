@@ -16,7 +16,7 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "lint": "eslint src vite.config.ts eslint.config.js",
     "format": "prettier --write src vite.config.ts eslint.config.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "vite build --mode development >/dev/null && tsc --noEmit"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.8",
