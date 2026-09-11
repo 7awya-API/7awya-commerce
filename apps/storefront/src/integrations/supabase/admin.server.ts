@@ -61,6 +61,24 @@ export async function adminSelect<T>(table: string, params: Record<string, strin
   return (await res.json()) as T[];
 }
 
+/** COUNT rows without transferring row payloads. */
+export async function adminCount(
+  table: string,
+  params: Record<string, string> = {},
+): Promise<number> {
+  const { url } = getServiceConfig();
+  const qs = new URLSearchParams({ select: "id", limit: "1", ...params }).toString();
+  const res = await fetch(`${url}/rest/v1/${table}?${qs}`, {
+    method: "HEAD",
+    headers: serviceHeaders({ Prefer: "count=exact" }),
+  });
+  await failOnError(res, `Count ${table}`);
+  const range = res.headers.get("content-range") || "";
+  const total = range.match(/\/(\d+)$/)?.[1];
+  if (!total) return 0;
+  return Number(total);
+}
+
 /** INSERT a single row and return the created record. */
 export async function adminInsert<T>(table: string, row: Record<string, unknown>): Promise<T> {
   const { url } = getServiceConfig();
