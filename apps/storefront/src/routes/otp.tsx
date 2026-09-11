@@ -52,7 +52,9 @@ function EmailOtpPage() {
     try {
       const pending = window.sessionStorage.getItem(PENDING_EMAIL_KEY);
       if (pending && validEmail(pending)) { setEmail(pending); setRequested(true); }
-    } catch {}
+    } catch {
+      // sessionStorage can be unavailable in hardened/private browsing contexts.
+    }
   }, []);
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -79,7 +81,9 @@ function EmailOtpPage() {
           : (arabic ? "خدمة رمز الدخول غير متاحة مؤقتًا. حاول مجددًا بعد قليل." : "Email OTP is temporarily unavailable. Try again shortly."));
         return;
       }
-      try { window.sessionStorage.setItem(PENDING_EMAIL_KEY, normalizedEmail); } catch {}
+      try { window.sessionStorage.setItem(PENDING_EMAIL_KEY, normalizedEmail); } catch {
+        // Persistence is optional; the active component state remains authoritative.
+      }
       setRequested(true);
       setCooldown(result.resendAfterSeconds || RESEND_SECONDS);
       setOtp("");
@@ -104,7 +108,9 @@ function EmailOtpPage() {
           : (arabic ? "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا عند الحاجة." : "The code is incorrect or expired. Request a new code if needed."));
         return;
       }
-      try { window.sessionStorage.removeItem(PENDING_EMAIL_KEY); } catch {}
+      try { window.sessionStorage.removeItem(PENDING_EMAIL_KEY); } catch {
+        // sessionStorage cleanup is best-effort and must not block authentication.
+      }
       await navigate({ to: "/account", replace: true });
     } catch {
       setErrorMessage(arabic ? "تعذر التحقق من الرمز. تحقق من الاتصال ثم حاول مجددًا." : "We could not verify the code. Check your connection and try again.");
@@ -113,7 +119,9 @@ function EmailOtpPage() {
 
   const resetEmail = () => {
     setRequested(false); setOtp(""); setCooldown(0); setErrorMessage("");
-    try { window.sessionStorage.removeItem(PENDING_EMAIL_KEY); } catch {}
+    try { window.sessionStorage.removeItem(PENDING_EMAIL_KEY); } catch {
+      // sessionStorage cleanup is best-effort.
+    }
   };
 
   return (
