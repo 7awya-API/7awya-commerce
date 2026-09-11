@@ -13,7 +13,7 @@ export function ContactDirectoryFooter() {
 
   return (
     <section
-      className="border-t border-white/10 bg-[#050b14] text-white bg-[radial-gradient(circle_at_top,rgba(37,99,235,.12),transparent_42%)]"
+      className="border-t border-white/10 bg-[#050b14] text-white"
       style={{ backgroundColor: "#050b14" }}
       aria-labelledby="gt-global-contact-directory"
       data-contact-directory
@@ -94,7 +94,8 @@ export function ContactDirectoryFooter() {
             <a
               key={department.email}
               href={`mailto:${department.email}`}
-              className="group flex min-h-[112px] flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.035] p-3.5 transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-blue-300/30 hover:bg-white/[0.065] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/45"
+              className="group flex min-h-[112px] flex-col justify-between rounded-2xl border border-white/10 p-3.5 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-blue-300/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/45"
+              style={{ backgroundColor: "#101722" }}
               role="listitem"
               data-contact-email={department.key}
             >
