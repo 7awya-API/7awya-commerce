@@ -1,16 +1,34 @@
 # Codex: Start Here
 
-Execute the GARHY Store completion mission provided by the repository owner.
+Read `AGENTS.md`, this file, and `CODEX_TASKS/01_FOUNDATION.md` completely before changing any file.
 
-Work only on a new branch:
-codex/garhy-store-completion
+Confirm the current branch is:
 
-Storefront, Supabase integration, Auth, Cart, Checkout, Orders,
-visual asset integration, testing, security fixes, and production-readiness
-work are authorized within the constraints of AGENTS.md.
+```text
+codex/phase-01-foundation
+```
 
-Do not modify main directly.
-Do not merge or deploy to Production without verified release gates
-and explicit owner approval.
-Do not expose or rotate secrets.
-Prefer minimal, reversible changes.
+Execute Phase 01 only.
+
+Audit and harden the repository foundation without implementing storefront, catalog, product-card, customer-account, vendor-marketplace, checkout-customization, advertising, payment, or shipping features.
+
+Run:
+
+```bash
+bash .codex/setup.sh
+bash .codex/validate.sh
+```
+
+Verify:
+
+- the block theme is structurally valid;
+- the core plugin loads safely and handles missing requirements without fatal errors;
+- Arabic RTL and English LTR readiness;
+- canonical domain usage is limited to `https://garhy.ai` and approved email addresses;
+- no unapproved subdomain exists;
+- no fake official logo exists;
+- no Vercel configuration or deployment workflow exists;
+- no secret or credential exists;
+- CI failures are not suppressed.
+
+Fix foundation defects only. At completion, list changed files and commands, report all validation evidence and skips, summarize security/accessibility implications and remaining risks, prepare a pull-request summary, and stop.
