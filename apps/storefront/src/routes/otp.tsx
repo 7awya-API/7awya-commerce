@@ -127,7 +127,7 @@ function EmailOtpPage() {
   return (
     <AuthRecoveryShell
       title={arabic ? "الدخول برمز البريد الإلكتروني" : "Sign in with email OTP"}
-      description={arabic ? "أدخل بريدك وسنرسل رمزًا من 6 أرقام. إذا كانت هذه زيارتك الأولى، سيُنشأ حسابك بأمان بعد التحقق." : "Enter your email for a 6-digit code. If this is your first visit, your account will be created securely after verification."}
+      description={arabic ? "أدخل بريد حسابك وسنرسل رمزًا من 6 أرقام لتسجيل الدخول بأمان." : "Enter your account email for a 6-digit code to sign in securely."}
     >
       {!requested ? (
         <div className="space-y-4">
@@ -135,7 +135,7 @@ function EmailOtpPage() {
             <Label htmlFor="otp-email">{arabic ? "البريد الإلكتروني" : "Email address"}</Label>
             <Input id="otp-email" name="email" type="email" inputMode="email" autoComplete="email" autoFocus value={email} onChange={(event) => setEmail(event.target.value)} disabled={requesting} aria-invalid={Boolean(errorMessage)} aria-describedby="otp-email-help otp-error" maxLength={254} required />
             <p id="otp-email-help" className="text-[11px] leading-5 text-muted-foreground">
-              {arabic ? "نفس الخطوة للدخول أو بدء حساب جديد، بدون كشف حالة البريد." : "One private step for sign-in or a new account; we never reveal account status."}
+              {arabic ? "سنحافظ على خصوصية حالة الحساب ولن نكشف ما إذا كان البريد مسجلًا." : "Account status stays private; we do not reveal whether the email is registered."}
             </p>
           </div>
           <div id="otp-error" className="min-h-5 text-xs" aria-live="polite">{errorMessage ? <p role="alert" className="font-semibold text-destructive">{errorMessage}</p> : null}</div>
