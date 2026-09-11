@@ -11,6 +11,7 @@ const LEGACY_BRAND_ASSETS = [
   "og-garhy-tech.jpg",
 ];
 const PRIMARY_ASSET = "public/assets/garhy-primary-brand.webp";
+const HERO_IDENTITY_ASSET = "public/assets/store-identity/03-lion-gt-emblem.webp";
 
 function collectTextFiles(root) {
   const results = [];
@@ -30,6 +31,10 @@ test("the compressed GARHY primary image replaces every legacy storefront brand 
   assert.ok(statSync(PRIMARY_ASSET).size > 0, "primary brand asset must not be empty");
   assert.ok(statSync(PRIMARY_ASSET).size < 30_000, "primary brand asset must remain web-compressed");
 
+  assert.equal(existsSync(HERO_IDENTITY_ASSET), true, `${HERO_IDENTITY_ASSET} must exist`);
+  assert.ok(statSync(HERO_IDENTITY_ASSET).size > 0, "hero identity asset must not be empty");
+  assert.ok(statSync(HERO_IDENTITY_ASSET).size < 30_000, "hero identity asset must remain web-compressed");
+
   for (const asset of LEGACY_BRAND_ASSETS) {
     assert.equal(existsSync(join("public/assets", asset)), false, `${asset} must be removed`);
   }
@@ -46,9 +51,9 @@ test("the compressed GARHY primary image replaces every legacy storefront brand 
   const rootSource = readFileSync("src/routes/__root.tsx", "utf8");
   const logoSource = readFileSync("src/components/common/logo.tsx", "utf8");
   const heroSource = readFileSync("src/components/home/hero.tsx", "utf8");
-  for (const source of [rootSource, logoSource, heroSource]) {
-    assert.match(source, /garhy-primary-brand\.webp/);
-  }
+  assert.match(rootSource, /garhy-primary-brand\.webp/);
+  assert.match(logoSource, /garhy-primary-brand\.webp/);
+  assert.match(heroSource, /store-identity\/03-lion-gt-emblem\.webp/);
   assert.match(rootSource, /image\/webp/);
   assert.match(rootSource, /night-surface-contract\.css/);
 });
