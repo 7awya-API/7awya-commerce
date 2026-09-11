@@ -4,32 +4,37 @@ TanStack Start storefront for GT Marketplace. The application is bilingual (Arab
 
 ## Commerce authority
 
-**WordPress + WooCommerce is the only commerce source of truth.**
+**GARHY Native Commerce is the active commerce source of truth.**
 
-The storefront uses WooCommerce for:
+The storefront runtime uses the GARHY-owned PostgreSQL/Supabase commerce schema for:
 
 - products, categories, brands, prices, and inventory;
-- cart state and WooCommerce Cart Tokens;
+- cart state and opaque GARHY cart tokens;
 - billing and shipping addresses;
-- shipping packages, rates, and selected methods;
-- checkout and real WooCommerce order creation;
-- payment-method discovery and headless gateway eligibility.
+- shipping rates and selected methods;
+- checkout, transactional stock decrement, and order creation;
+- payment-method eligibility;
+- commerce audit events.
 
-Supabase is not a parallel commerce database. It may be used for authentication, authorization, account-support features, and backend integration/audit functions that do not become authoritative for commerce data.
+The active runtime boundary is:
+
+`TanStack Start / Vercel -> validated server functions -> GARHY Native Commerce service boundary -> server-only Supabase REST/RPC -> GARHY PostgreSQL commerce schema`
+
+WordPress/WooCommerce are retained only as migration/rollback history where explicitly documented. New storefront commerce features must not introduce WooCommerce as an active source of truth or create a parallel commerce database.
 
 ## Tech stack
 
-| Concern               | Choice                                    |
-| --------------------- | ----------------------------------------- |
-| Framework             | TanStack Start + TanStack Router          |
-| UI runtime            | React 19 SSR                              |
-| Server bundle         | Nitro / Node server                       |
-| Commerce              | WordPress + WooCommerce Store API         |
-| Auth/support services | Supabase where explicitly required        |
-| Styling               | Tailwind CSS v4 + Lightning CSS           |
-| i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Node.js 24.x on Vercel                    |
-| Package manager       | pnpm                                      |
+| Concern               | Choice                                         |
+| --------------------- | ---------------------------------------------- |
+| Framework             | TanStack Start + TanStack Router               |
+| UI runtime            | React 19 SSR                                   |
+| Server bundle         | Nitro / Node server                            |
+| Commerce              | GARHY Native Commerce / PostgreSQL / Supabase  |
+| Auth/support services | Supabase                                       |
+| Styling               | Tailwind CSS v4 + Lightning CSS                |
+| i18n                  | i18next / react-i18next, Arabic + English      |
+| Runtime               | Node.js 24.x on Vercel                         |
+| Package manager       | pnpm                                           |
 
 ## Local development
 
@@ -39,23 +44,11 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Before exercising commerce routes, configure the server-side WordPress/WooCommerce endpoint variables described below. Do not commit real secrets or `.env` files.
+Do not commit real secrets or `.env` files.
 
 ## Environment variables
 
-### WordPress / WooCommerce — server-side
-
-Use one of these endpoint configurations:
-
-- `GT_WOOCOMMERCE_STORE_API_BASE` — explicit WooCommerce Store API base, for example the site-specific `/wp-json/wc/store/v1` base.
-- `GT_WORDPRESS_ORIGIN` — WordPress origin; the storefront derives `/wp-json/wc/store/v1` from it when an explicit Store API base is not supplied.
-- `GT_WORDPRESS_API_BASE` — optional explicit WordPress REST base used by custom GT Marketplace REST endpoints such as payment-method discovery.
-
-Production WordPress/WooCommerce endpoints must use HTTPS. These values identify the backend endpoint; WooCommerce consumer secrets are not required by the public Store API flows implemented here.
-
-### Supabase — only where required by non-commerce features
-
-Server-side:
+### Supabase / GARHY Native Commerce — server-side
 
 - `SUPABASE_URL`
 - `SUPABASE_PUBLISHABLE_KEY`
@@ -66,14 +59,11 @@ Browser-safe authentication configuration:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-The canonical GT Marketplace project also has a checked-in browser-public
-fallback in `src/integrations/supabase/public-config.ts`. This contains only a
-Supabase project URL and modern `sb_publishable_` key—never a service-role or
-secret key—so `/auth` remains functional when a build system does not expose
-`VITE_` values. Environment variables still take precedence for isolated
-Previews.
+The canonical GT Marketplace project also has a checked-in browser-public fallback in `src/integrations/supabase/public-config.ts`. This contains only a Supabase project URL and modern `sb_publishable_` key—never a service-role or secret key—so `/auth` remains functional when a build system does not expose `VITE_` values. Environment variables still take precedence for isolated Previews.
 
 The `SUPABASE_SERVICE_ROLE_KEY` must be stored only in deployment secrets/environment configuration. It must never use a `VITE_` prefix.
+
+Production code must keep privileged commerce access in server-only modules/functions protected by the GARHY admin/auth boundaries. Public browser code must not receive service-role credentials.
 
 ## Validation
 
@@ -85,18 +75,24 @@ pnpm run test
 pnpm run build
 ```
 
-The canonical repository also runs WordPress/PHP validation from the repository root.
+The canonical repository also runs WordPress/PHP validation from the repository root for retained legacy/rollback surfaces. Those checks do not change the Native Commerce runtime authority.
 
 ## Runtime commerce contract
 
-The commerce server functions are under `src/lib/api/`:
+The storefront commerce server functions are under `src/lib/api/` and the Native Commerce implementation is under `src/lib/commerce/`:
 
-- `catalog.functions.ts` — WooCommerce products, categories, brands, and store currency;
-- `cart.functions.ts` — Cart Token, cart mutations, customer addresses, real shipping rates;
-- `checkout.functions.ts` — WooCommerce checkout and real order creation;
-- `payment-methods.functions.ts` — GT Marketplace WordPress endpoint for gateway discovery and explicit headless eligibility.
+- `catalog.functions.ts` — GARHY Native Commerce products, categories, brands, segments, and store currency;
+- `cart.functions.ts` — GARHY carts, cart mutations, customer addresses, and shipping rates;
+- `checkout.functions.ts` — GARHY checkout and transactional order creation;
+- `commerce-studio.functions.ts` — protected first-party commerce administration;
+- `commerce-taxonomy.functions.ts` — protected category and brand administration;
+- `native-commerce.server.ts` — server-only commerce data/service boundary.
 
-Third-party payment gateways are not treated as headless-compatible unless the WordPress integration explicitly opts them in through the project’s gateway-support filter/adapter contract.
+Payment methods are fail-closed: a method must be active and explicitly headless-supported, and provider-specific payment fields require an implemented GARHY payment adapter before they can be accepted.
+
+## Admin commerce contract
+
+`/admin/products`, `/admin/categories`, and `/admin/brands` are first-party GARHY Native Commerce administration surfaces. They must write to the same `commerce_*` tables consumed by the storefront and remain protected by the existing admin guard. Do not reintroduce WooCommerce-only empty states or duplicate product/category/brand stores.
 
 ## Repository model
 
