@@ -112,16 +112,16 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
               className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
             >
               <span className="absolute inset-5 rounded-[32px] border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
+              <span className="absolute inset-12 rounded-full bg-cyan-200/10 blur-2xl" />
               <img
-                src="/assets/garhy-primary-brand.webp"
+                src="/assets/store-identity/03-lion-gt-emblem.webp"
                 alt=""
-                width={256}
-                height={256}
-                loading="lazy"
-                fetchPriority="auto"
+                width={180}
+                height={180}
+                loading="eager"
+                fetchPriority="high"
                 decoding="async"
-                data-primary-brand-image
-                className="relative z-10 h-[230px] w-[230px] rounded-[28px] object-contain shadow-[0_22px_60px_-28px_rgba(0,0,0,.8)]"
+                className="relative z-10 h-[220px] w-[220px] object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,.38)]"
               />
             </div>
           </div>
