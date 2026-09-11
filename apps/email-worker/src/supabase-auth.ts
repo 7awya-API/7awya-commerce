@@ -57,18 +57,16 @@ export function mapSupabaseAuthEmail(
 
   const metadata = user?.user_metadata ?? {};
   const name = typeof metadata.full_name === 'string' ? metadata.full_name : '';
+  const code = emailData?.token ?? '';
 
-  if (action === 'signup') {
-    const verificationUrl = confirmationUrl(
-      env,
-      emailData?.token_hash ?? '',
-      action,
-      emailData?.redirect_to,
-    );
-    return verificationUrl
-      ? { to, template: 'email_verification', data: { name, verificationUrl } }
-      : null;
+  // GARHY Store intentionally uses a six-digit code for both first-time signup
+  // and returning-user passwordless entry. Supabase Send Email Hook supplies
+  // `email_data.token` for signup and magiclink actions, so the browser can use
+  // verifyOtp({ email, token, type: 'email' }) consistently for both cases.
+  if (action === 'signup' || action === 'magiclink' || action === 'reauthentication') {
+    return /^\d{6}$/.test(code) ? { to, template: 'otp', data: { name, code } } : null;
   }
+
   if (action === 'recovery') {
     const resetUrl = confirmationUrl(
       env,
@@ -78,10 +76,7 @@ export function mapSupabaseAuthEmail(
     );
     return resetUrl ? { to, template: 'password_reset', data: { name, resetUrl } } : null;
   }
-  if (action === 'magiclink' || action === 'reauthentication') {
-    const code = emailData?.token ?? '';
-    return /^\d{6}$/.test(code) ? { to, template: 'otp', data: { name, code } } : null;
-  }
+
   if (action === 'password_changed_notification') {
     return {
       to,
@@ -89,5 +84,6 @@ export function mapSupabaseAuthEmail(
       data: { name, securityUrl: 'https://garhy.ai/account' },
     };
   }
+
   return null;
 }
