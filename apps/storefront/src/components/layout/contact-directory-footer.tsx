@@ -14,6 +14,7 @@ export function ContactDirectoryFooter() {
   return (
     <section
       className="border-t border-white/10 bg-[#050b14] text-white bg-[radial-gradient(circle_at_top,rgba(37,99,235,.12),transparent_42%)]"
+      style={{ backgroundColor: "#050b14" }}
       aria-labelledby="gt-global-contact-directory"
       data-contact-directory
       data-global-contact-directory
