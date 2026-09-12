@@ -180,6 +180,10 @@ jobs:
           GARHY_FINAL_SHA: ${{ steps.manifest.outputs.final_sha }}
         run: |
           set -Eeuo pipefail
+          # CI tests GitHub's merge commit; Vercel records the source HEAD.
+          # Require identical trees before comparing deployment provenance to HEAD.
+          test "$(git rev-parse "${GARHY_FINAL_SHA}^{tree}")" = \
+            "$(git rev-parse "${GARHY_SOURCE_SHA}^{tree}")"
           auth=(--header "Authorization: Bearer ${VERCEL_TOKEN}")
           api='https://api.vercel.com'
           team="?teamId=${GARHY_VERCEL_TEAM_ID}"
@@ -196,8 +200,8 @@ jobs:
           const rollback = require('/tmp/store-rollback.json');
           const expectedProject = process.env.GARHY_VERCEL_PROJECT_ID;
           if (preview.id !== process.env.GARHY_DEPLOYMENT_ID ||
-              preview.projectId !== expectedProject ||
-              preview.meta?.githubCommitSha !== process.env.GARHY_FINAL_SHA ||
+              (preview.projectId || preview.project?.id) !== expectedProject ||
+              preview.meta?.githubCommitSha !== process.env.GARHY_SOURCE_SHA ||
               preview.readyState !== 'READY' || preview.target != null) {
             throw new Error('TESTED_PREVIEW_PROVENANCE_INVALID');
           }
@@ -205,7 +209,7 @@ jobs:
               domain.verified !== true || domain.redirect || domain.gitBranch) {
             throw new Error('EXISTING_STORE_DOMAIN_INVALID');
           }
-          if (rollback.projectId !== expectedProject || rollback.target !== 'production' ||
+          if ((rollback.projectId || rollback.project?.id) !== expectedProject || rollback.target !== 'production' ||
               rollback.readyState !== 'READY' || !rollback.id || !rollback.url) {
             throw new Error('ROLLBACK_ANCHOR_INVALID');
           }
@@ -263,9 +267,9 @@ jobs:
 
           node <<'NODE'
           const deployment = require('/tmp/store-production.json');
-          if (deployment.projectId !== process.env.GARHY_VERCEL_PROJECT_ID ||
+          if ((deployment.projectId || deployment.project?.id) !== process.env.GARHY_VERCEL_PROJECT_ID ||
               deployment.target !== 'production' || deployment.readyState !== 'READY' ||
-              deployment.meta?.githubCommitSha !== process.env.GARHY_FINAL_SHA ||
+              deployment.meta?.githubCommitSha !== process.env.GARHY_SOURCE_SHA ||
               deployment.meta?.originalDeploymentId !== process.env.GARHY_DEPLOYMENT_ID) {
             throw new Error('PRODUCTION_SOURCE_PROVENANCE_INVALID');
           }
