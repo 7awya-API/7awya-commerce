@@ -24,7 +24,7 @@
     "projects": [
       {
         "id": "prj_F4A5JOuIRx8b4wpezcnrayTE03jB",
-        "name": "gt.one.store",
+        "name": "garhy.store",
         "classification": "CANONICAL",
         "role": "canonical unified web platform",
         "status": "production-canonical",
@@ -43,7 +43,7 @@
       }
     ],
     "verifiedActiveProjectCount": 2,
-    "verifiedAt": "2026-09-10T02:45:35Z"
+    "verifiedAt": "2026-09-12T08:28:25Z"
   },
   "supabase": {
     "organizationId": "hqhumwhurfzhiqkgqclw",
