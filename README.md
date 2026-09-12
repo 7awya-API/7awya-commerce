@@ -115,3 +115,5 @@ The approved GARHY TECH logo must not be redrawn, distorted, simplified or reint
 ## License
 
 Private commercial repository. Distribution licensing is reviewed separately from application deployment.
+
+<!-- Release synchronization marker: GARHY Store verified candidate, 2026-09-12. -->
