@@ -8,6 +8,8 @@ const evidencePath = process.argv[2] || '/tmp/garhy-cloudflare-evidence.json';
 const wafPhase = 'http_request_firewall_custom';
 const redirectPhase = 'http_request_dynamic_redirect';
 const requiredRedirectRef = 'garhy_www_to_apex_308_v1';
+const preCutoverReleaseAudit =
+  process.env.GITHUB_WORKFLOW === 'Package validation and final release gate';
 const requiredWafRefs = [
   'garhy_block_sensitive_source_probes_v1',
   'garhy_block_unused_xmlrpc_v1',
@@ -261,47 +263,63 @@ const redirectProbe = await runtimeProbe(
   `www.${zoneName}`,
 );
 const expectedRedirectLocation = `https://${zoneName}/__garhy-canonical-redirect-probe?source=release-audit`;
-if (
-  ![301, 308].includes(redirectProbe.status) ||
-  redirectProbe.location !== expectedRedirectLocation
-) {
-  fail(
-    `www-canonical-redirect=${redirectProbe.status}:` +
-      `${redirectProbe.location || 'missing-location'}`,
-  );
-}
+const redirectRuntimeReady =
+  [301, 308].includes(redirectProbe.status) &&
+  redirectProbe.location === expectedRedirectLocation;
 
 let redirectEvidence;
-if (redirectEntrypoint?.__garhyForbidden === true) {
+if (!redirectRuntimeReady && preCutoverReleaseAudit) {
   redirectEvidence = {
-    verificationMode: 'runtime-probe',
-    apiRulesetReadable: false,
+    verificationMode: 'pending-production-cutover',
+    apiRulesetReadable: redirectEntrypoint?.__garhyForbidden !== true,
     phase: redirectPhase,
     requiredRef: requiredRedirectRef,
+    expectedLocation: expectedRedirectLocation,
     probe: redirectProbe,
+    pending: true,
+    enforcementOwner: 'GARHY production cutover gate',
   };
 } else {
-  if (!redirectEntrypoint) fail('missing-canonical-redirect-entrypoint');
-  const rule = (redirectEntrypoint.rules || []).find(
-    (candidate) => candidate.ref === requiredRedirectRef,
-  );
-  if (!rule || rule.enabled === false) fail(`missing-redirect-rule=${requiredRedirectRef}`);
-  if (rule.action !== 'redirect') fail('canonical-redirect-action');
-  if (rule.action_parameters?.from_value?.status_code !== 308) {
-    fail('canonical-redirect-status');
+  if (!redirectRuntimeReady) {
+    fail(
+      `www-canonical-redirect=${redirectProbe.status}:` +
+        `${redirectProbe.location || 'missing-location'}`,
+    );
   }
-  if (rule.action_parameters?.from_value?.preserve_query_string !== true) {
-    fail('canonical-redirect-query-policy');
+
+  if (redirectEntrypoint?.__garhyForbidden === true) {
+    redirectEvidence = {
+      verificationMode: 'runtime-probe',
+      apiRulesetReadable: false,
+      phase: redirectPhase,
+      requiredRef: requiredRedirectRef,
+      probe: redirectProbe,
+      pending: false,
+    };
+  } else {
+    if (!redirectEntrypoint) fail('missing-canonical-redirect-entrypoint');
+    const rule = (redirectEntrypoint.rules || []).find(
+      (candidate) => candidate.ref === requiredRedirectRef,
+    );
+    if (!rule || rule.enabled === false) fail(`missing-redirect-rule=${requiredRedirectRef}`);
+    if (rule.action !== 'redirect') fail('canonical-redirect-action');
+    if (rule.action_parameters?.from_value?.status_code !== 308) {
+      fail('canonical-redirect-status');
+    }
+    if (rule.action_parameters?.from_value?.preserve_query_string !== true) {
+      fail('canonical-redirect-query-policy');
+    }
+    redirectEvidence = {
+      verificationMode: 'ruleset-api-and-runtime',
+      apiRulesetReadable: true,
+      phase: redirectPhase,
+      rulesetId: redirectEntrypoint.id,
+      requiredRef: requiredRedirectRef,
+      rule,
+      probe: redirectProbe,
+      pending: false,
+    };
   }
-  redirectEvidence = {
-    verificationMode: 'ruleset-api-and-runtime',
-    apiRulesetReadable: true,
-    phase: redirectPhase,
-    rulesetId: redirectEntrypoint.id,
-    requiredRef: requiredRedirectRef,
-    rule,
-    probe: redirectProbe,
-  };
 }
 
 const evidence = {
@@ -363,9 +381,10 @@ const evidence = {
 };
 
 await writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
+const redirectStatus = redirectEvidence.pending ? 'pending-cutover' : '308';
 console.log(
   `GARHY_CLOUDFLARE_AUDIT=PASS zone=${zoneName} ` +
     `dns=${records.length} waf=${requiredWafRefs.length} ` +
-    `wafMode=${wafEvidence.verificationMode} redirect=308 ` +
+    `wafMode=${wafEvidence.verificationMode} redirect=${redirectStatus} ` +
     `mx=${mx.length} dkim=${dkim.length}`,
 );
