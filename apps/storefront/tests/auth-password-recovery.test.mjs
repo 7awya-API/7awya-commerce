@@ -56,7 +56,7 @@ test("recovery branding uses the canonical GARHY app icon without exposing secre
   assert.match(shell, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(shell, /pointer-events-none/);
   assert.match(shell, /aria-hidden="true"/);
-  assert.match(shell, /GARHY TECH · STORE/);
+  assert.match(shell, /GARHY Market/);
 
   assert.match(client, /persistSession: true/);
   assert.match(client, /autoRefreshToken: true/);

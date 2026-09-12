@@ -29,6 +29,8 @@ approved_emails=(
   'support@garhy.ai'
 )
 
+# The owner approved the store subdomain as the storefront host. Only that exact
+# hostname is permitted; other legacy hosts and lookalike suffixes remain blocked.
 # IMPORTANT: this script is the Marketplace's migration-time domain guard,
 # not the global GARHY architecture authority. The architecture lock files are
 # deliberately excluded so they can describe the target separation while the
@@ -43,7 +45,9 @@ if git grep -nIF -- "$blocked" -- \
   ":!${architecture_doc}" \
   ":!${architecture_lock}" \
   ":!${architecture_validator}" \
-  ":!${architecture_workflow}"; then
+  ":!${architecture_workflow}" \
+  | sed -E 's/(^|[^[:alnum:]_.-])store\.garhy\.tech([^[:alnum:]_.-]|$)/\1approved-store-host\2/g' \
+  | grep -F -- "$blocked"; then
   printf 'ERROR: prohibited legacy domain found in Marketplace tracked files.\n' >&2
   exit 1
 fi

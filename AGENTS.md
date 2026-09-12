@@ -7,8 +7,10 @@ Build the official **GARHY TECH / GT Marketplace** platform as a GARHY-owned, pr
 ## Binding identity rules
 
 - Company name: `GARHY TECH`.
-- Product name: `GT Marketplace`.
-- Canonical website: `https://garhy.ai`.
+- Parent brand: `GARHY`.
+- Product/store name: `GARHY Market`.
+- Storefront canonical website: `https://store.garhy.tech`.
+- Company website and existing email domain: `garhy.ai`; do not change its DNS or redirects as part of a storefront release.
 - Founder contact: `founder@garhy.ai`.
 - Security contact: `security@garhy.ai`.
 - Do not invent subdomains, company details, contact channels, commercial claims, ratings, stock, promotions, delivery promises or legal claims.
