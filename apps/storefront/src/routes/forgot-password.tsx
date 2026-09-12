@@ -12,10 +12,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — GARHY TECH Store" },
+      { title: "Reset password — GARHY Market" },
       {
         name: "description",
-        content: "Secure GARHY TECH Store password recovery.",
+        content: "Secure GARHY Market password recovery.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -117,7 +117,12 @@ function ForgotPasswordPage() {
             </div>
           </div>
 
-          <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => setSent(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 w-full"
+            onClick={() => setSent(false)}
+          >
             <Mail className="me-2 h-4 w-4" aria-hidden />
             {arabic ? "إرسال إلى بريد آخر" : "Use another email"}
           </Button>
@@ -165,7 +170,11 @@ function ForgotPasswordPage() {
           </div>
 
           <Button type="submit" className="min-h-11 w-full" disabled={loading}>
-            {loading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : <Mail className="me-2 h-4 w-4" aria-hidden />}
+            {loading ? (
+              <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden />
+            ) : (
+              <Mail className="me-2 h-4 w-4" aria-hidden />
+            )}
             {loading
               ? arabic
                 ? "جارٍ الإرسال..."

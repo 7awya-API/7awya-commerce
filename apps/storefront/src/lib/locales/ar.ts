@@ -1,6 +1,6 @@
 export const ar = {
   brand: {
-    name: "جارهي | هايبر",
+    name: "GARHY Market",
     tagline: "وجهتك الفاخرة للتسوق العالمي الذكي",
   },
   nav: {

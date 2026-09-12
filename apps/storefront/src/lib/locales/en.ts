@@ -1,6 +1,6 @@
 export const en = {
   brand: {
-    name: "GARHY«GT»TECH",
+    name: "GARHY Market",
     tagline: "Your luxury destination for global commerce",
   },
   nav: {

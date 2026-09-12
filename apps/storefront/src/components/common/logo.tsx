@@ -5,11 +5,11 @@ export function Logo({ className = "" }: { className?: string }) {
     <Link
       to="/"
       className={`inline-flex min-w-0 shrink-0 items-center gap-2.5 ${className}`}
-      aria-label="GARHY TECH — GToneMARKET"
+      aria-label="GARHY Market"
     >
       <img
         src="/assets/garhy-primary-brand.webp"
-        alt="GARHY TECH"
+        alt="GARHY Market"
         width={256}
         height={256}
         data-primary-brand-image
@@ -22,10 +22,10 @@ export function Logo({ className = "" }: { className?: string }) {
       <span className="hidden min-w-0 leading-none min-[430px]:block">
         <span className="block whitespace-nowrap font-display text-[15px] font-extrabold tracking-[-0.03em] sm:text-base">
           <span className="text-foreground">GARHY</span>
-          <span className="ms-1.5 text-brand">TECH</span>
+          <span className="ms-1.5 text-brand">Market</span>
         </span>
         <span className="mt-1 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          GToneMARKET
+          GARHY
         </span>
       </span>
     </Link>

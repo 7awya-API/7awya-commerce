@@ -34,7 +34,7 @@ import {
 } from "@/lib/commerce/phone-country-codes";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Sign in — GARHY Market" }] }),
   component: AuthPage,
 });
 
@@ -328,7 +328,7 @@ function AuthPage() {
             >
               <img
                 src="/assets/garhy-primary-brand.webp"
-                alt="GARHY TECH GT"
+                alt="GARHY Market GT"
                 width={256}
                 height={256}
                 loading="eager"
@@ -340,13 +340,13 @@ function AuthPage() {
 
             <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
               <Sparkles className="h-3 w-3" aria-hidden />
-              GARHY TECH · GToneMARKET
+              GARHY Market
             </span>
 
             <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">
               {lang === "ar"
-                ? "حسابك هو مركز تجربتك في GARHY TECH"
-                : "Your GARHY TECH experience starts here"}
+                ? "حسابك هو مركز تجربتك في GARHY Market"
+                : "Your GARHY Market experience starts here"}
             </h1>
             <p className="mx-auto mt-2 max-w-[315px] text-[10px] font-medium leading-5 text-neutral-600">
               {lang === "ar"
@@ -425,7 +425,7 @@ function AuthPage() {
             <div className="flex items-center justify-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#1769e0]" aria-hidden />
               <p className="text-[10px] font-black text-neutral-700">
-                {lang === "ar" ? "GARHY TECH" : "GARHY TECH"}
+                {lang === "ar" ? "GARHY Market" : "GARHY Market"}
               </p>
             </div>
             <p className="mx-auto mt-1.5 max-w-[280px] text-[9px] font-medium leading-4 text-neutral-500">
@@ -439,7 +439,7 @@ function AuthPage() {
               <Facebook className="h-4 w-4" />
             </div>
             <p className="mt-4 text-[8px] font-medium text-neutral-500">
-              © 2026 GARHY TECH. All rights reserved.
+              © 2026 GARHY Market. All rights reserved.
             </p>
           </div>
         </div>
@@ -462,7 +462,7 @@ function AuthPage() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.08em] text-[#1769e0]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                GARHY TECH
+                GARHY Market
               </span>
               <button
                 ref={mobileAuthCloseRef}
@@ -510,16 +510,14 @@ function AuthPage() {
         <div className="relative flex flex-col justify-between border-e border-hairline bg-surface p-10">
           <Logo />
           <div className="max-w-md">
-            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">
-              GARHY«GT»TECH
-            </p>
+            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">GARHY Market</p>
             <p className="mt-4 font-display text-4xl font-semibold leading-tight">
               {t("brand.tagline")}
             </p>
             <div className="mt-4 h-px w-12 bg-gold" />
           </div>
           <p className="text-xs text-muted-foreground" suppressHydrationWarning>
-            © {new Date().getFullYear()} GARHY«GT»TECH
+            © {new Date().getFullYear()} GARHY Market
           </p>
         </div>
 
@@ -657,12 +655,20 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
             }
             className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
           >
-            {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+            {showPassword ? (
+              <EyeOff className="h-4 w-4" aria-hidden />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden />
+            )}
           </button>
         </div>
       </div>
       <div id={`${idPrefix}sign-in-error`} className="min-h-5 text-xs" aria-live="polite">
-        {errorMessage ? <p role="alert" className="font-semibold text-destructive">{errorMessage}</p> : null}
+        {errorMessage ? (
+          <p role="alert" className="font-semibold text-destructive">
+            {errorMessage}
+          </p>
+        ) : null}
       </div>
       <Button type="submit" className="min-h-11 w-full" disabled={loading}>
         {loading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}

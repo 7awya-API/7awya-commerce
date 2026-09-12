@@ -63,7 +63,7 @@ export function SiteHeader() {
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
-        aria-label="GARHY TECH GToneMARKET navigation"
+        aria-label="GARHY Market navigation"
         data-global-commerce-header
       >
         <div className="hidden md:block">

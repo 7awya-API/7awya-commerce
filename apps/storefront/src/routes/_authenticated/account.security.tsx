@@ -5,7 +5,7 @@ import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/security")({
-  head: () => ({ meta: [{ title: "Security — GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Security — GARHY Market" }] }),
   component: SecurityPage,
 });
 

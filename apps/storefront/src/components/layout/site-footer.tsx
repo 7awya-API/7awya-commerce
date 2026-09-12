@@ -21,11 +21,7 @@ export function SiteFooter() {
       />
       <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-3"
-            aria-label="GARHY TECH GToneMARKET"
-          >
+          <Link to="/" className="inline-flex items-center gap-3" aria-label="GARHY Market">
             <img
               src="/assets/garhy-primary-brand.webp"
               alt="GARHY TECH"
@@ -38,10 +34,10 @@ export function SiteFooter() {
             />
             <span>
               <span className="block font-display text-lg font-black tracking-[-0.03em] text-white">
-                GARHY <span className="text-blue-300">TECH</span>
+                GARHY <span className="text-blue-300">Market</span>
               </span>
               <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-white/65">
-                GToneMARKET
+                GARHY Market
               </span>
             </span>
           </Link>
@@ -72,7 +68,7 @@ export function SiteFooter() {
           <span suppressHydrationWarning>
             © {year} GARHY TECH. {t("footer.rights")}.
           </span>
-          <span>GToneMARKET · GARHY Native Commerce</span>
+          <span>GARHY Market · GARHY Native Commerce</span>
         </div>
       </div>
     </footer>

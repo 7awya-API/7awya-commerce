@@ -12,7 +12,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Cart — GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Cart — GARHY Market" }] }),
   loader: () => getHomePageData(),
   component: CartPage,
 });
@@ -49,8 +49,8 @@ function CartPage() {
                   <GTEmptyCartIllustration
                     label={
                       lang === "ar"
-                        ? "عربة تسوق GARHY TECH فارغة"
-                        : "Empty GARHY TECH shopping cart"
+                        ? "عربة تسوق GARHY Market فارغة"
+                        : "Empty GARHY Market shopping cart"
                     }
                   />
                 </div>
@@ -61,8 +61,8 @@ function CartPage() {
                 </h1>
                 <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                   {lang === "ar"
-                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل GARHY TECH."
-                    : "Start with the categories or products actually available in GARHY TECH."}
+                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل GARHY Market."
+                    : "Start with the categories or products actually available in GARHY Market."}
                 </p>
                 <Link
                   to="/catalog"

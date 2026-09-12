@@ -7,7 +7,7 @@ import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/admin/flash-deals")({
-  head: () => ({ meta: [{ title: "Admin — Promotions — GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Admin — Promotions — GARHY Market" }] }),
   component: PromotionsAuthorityPage,
 });
 

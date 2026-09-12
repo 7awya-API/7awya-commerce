@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/addresses")({
-  head: () => ({ meta: [{ title: "Addresses — GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Addresses — GARHY Market" }] }),
   component: RouteComponent,
 });
 

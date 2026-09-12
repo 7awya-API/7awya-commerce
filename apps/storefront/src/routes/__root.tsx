@@ -17,8 +17,8 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
-const rebrandingCanonical = "https://garhy.ai/rebranding/ma-store-to-garhy-tech";
-const canonicalOrigin = "https://garhy.ai";
+const rebrandingCanonical = "https://store.garhy.tech/rebranding/ma-store-to-garhy-tech";
+const canonicalOrigin = "https://store.garhy.tech";
 const socialImage = `${canonicalOrigin}/assets/garhy-link-preview.jpg`;
 
 function canonicalForPath(pathname?: string) {
@@ -103,20 +103,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "theme-color", content: "#1769e0" },
-        { title: "GARHY TECH | GToneMARKET — تقنية تُلهم. جودة تُوثق." },
+        { title: "GARHY Market — تقنية تُلهم. جودة تُوثق." },
         {
           name: "description",
           content:
-            "GARHY TECH GToneMARKET منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
+            "GARHY Market منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
         },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow" },
-        { property: "og:title", content: "GARHY TECH — GToneMARKET" },
+        { property: "og:title", content: "GARHY Market" },
         {
           property: "og:description",
           content: "تقنية تُلهم. جودة تُوثق. منصة ذكية للتسوق والتقنية والخدمات الرقمية.",
         },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "GARHY TECH" },
+        { property: "og:site_name", content: "GARHY Market" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:url", content: canonicalHref },
         { property: "og:image", content: socialImage },
@@ -124,15 +124,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/jpeg" },
         { property: "og:image:width", content: "240" },
         { property: "og:image:height", content: "240" },
-        { property: "og:image:alt", content: "GARHY TECH — GToneMARKET" },
+        { property: "og:image:alt", content: "GARHY Market" },
         { name: "twitter:card", content: "summary" },
-        { name: "twitter:title", content: "GARHY TECH — GToneMARKET" },
+        { name: "twitter:title", content: "GARHY Market" },
         {
           name: "twitter:description",
-          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY TECH.",
+          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY Market.",
         },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "GARHY TECH — GToneMARKET" },
+        { name: "twitter:image:alt", content: "GARHY Market" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -185,7 +185,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the production GARHY TECH
+          /* Keep account/auth identity coherent using the production GARHY Market
              brand asset. The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;

@@ -49,7 +49,7 @@ export function AuthRecoveryShell({
               <div className="mx-auto grid h-20 w-20 place-items-center overflow-hidden rounded-[22px] border border-blue-100 bg-white shadow-[0_16px_36px_-24px_rgba(23,105,224,0.75)] dark:border-white/10 dark:bg-white/95">
                 <img
                   src="/assets/garhy-primary-brand.webp"
-                  alt="GARHY TECH"
+                  alt="GARHY Market"
                   width={256}
                   height={256}
                   decoding="async"
@@ -58,7 +58,7 @@ export function AuthRecoveryShell({
                 />
               </div>
               <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#1769e0]">
-                GARHY TECH · STORE
+                GARHY Market
               </p>
               <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
                 {title}
@@ -72,8 +72,11 @@ export function AuthRecoveryShell({
           </section>
         </div>
 
-        <footer className="pb-2 text-center text-[11px] text-muted-foreground" suppressHydrationWarning>
-          © {new Date().getFullYear()} GARHY TECH · garhy.ai
+        <footer
+          className="pb-2 text-center text-[11px] text-muted-foreground"
+          suppressHydrationWarning
+        >
+          © {new Date().getFullYear()} GARHY Market · store.garhy.tech
         </footer>
       </div>
     </main>
