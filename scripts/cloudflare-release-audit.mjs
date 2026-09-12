@@ -264,8 +264,7 @@ const redirectProbe = await runtimeProbe(
 );
 const expectedRedirectLocation = `https://${zoneName}/__garhy-canonical-redirect-probe?source=release-audit`;
 const redirectRuntimeReady =
-  [301, 308].includes(redirectProbe.status) &&
-  redirectProbe.location === expectedRedirectLocation;
+  [301, 308].includes(redirectProbe.status) && redirectProbe.location === expectedRedirectLocation;
 
 let redirectEvidence;
 if (!redirectRuntimeReady && preCutoverReleaseAudit) {
