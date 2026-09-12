@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "checkedAt": "2026-09-12T08:04:53.016Z",
+  "checkedAt": "2026-09-12T19:48:53.554Z",
   "projectRef": "zuvcvsrmrhgybgwkuvfo",
   "projectName": "GARHY Platform",
   "status": "ACTIVE_HEALTHY",
@@ -32,8 +32,8 @@
     "storageObjectPolicies": 0,
     "publicBucketWritePolicyPresent": false,
     "latestMigration": {
-      "version": "20260911102732",
-      "name": "commerce_inventory_variants_control_center"
+      "name": "commerce_inventory_variants_control_center",
+      "version": "20260911102732"
     }
   },
   "rpcAudit": {
@@ -60,7 +60,7 @@
     "pass": true,
     "blockingFindings": 0,
     "advisorFindingsReviewed": true,
-    "advisorObservedAt": "2026-09-12T08:03:36.435Z",
+    "advisorObservedAt": "2026-09-12T19:48:01.673Z",
     "informationalAdvisorFindingCount": 65,
     "reviewedExpectedRpcWarningFindingCount": 8,
     "authLeakedPasswordProtectionWarningCount": 1,
@@ -69,10 +69,35 @@
     "securityHardeningMigration": {
       "version": "20260823202855",
       "name": "remove_temp_seed_bank_transfer_og_policy"
+    },
+    "rawAdvisorFindingCount": 74,
+    "readOnlyVerification": {
+      "checkedAt": "2026-09-12T19:48:53.554Z",
+      "publicTablesObserved": 26,
+      "reviewedTableCount": 6,
+      "publicViews": 0,
+      "storageBuckets": 6,
+      "storageObjectPolicies": 0,
+      "anonymousRpcNames": [
+        "get_public_event",
+        "resolve_invitation",
+        "submit_invitation_rsvp",
+        "track_invitation_event"
+      ],
+      "publicSchemaCreateByAnon": false,
+      "publicSchemaCreateByAuthenticated": false
     }
   },
   "auditMode": "read-only",
   "schemaMutationPerformedDuringPreReleaseHardening": true,
   "dataMutationPerformed": false,
-  "rollbackAnchorPreserved": true
+  "rollbackAnchorPreserved": true,
+  "performanceAudit": {
+    "pass": true,
+    "blockingFindings": 0,
+    "informationalFindingCount": 133,
+    "informationalOnly": true,
+    "observedAt": "2026-09-12T19:48:01.422Z",
+    "note": "Read-only Performance Advisor audit; indexes preserved."
+  }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "checkedAt": "2026-09-12T08:07:34.302Z",
+  "checkedAt": "2026-09-12T19:48:44.411Z",
   "projectRef": "mtbnoqqfhpplpgzzgnth",
   "projectName": "GToneMARKET",
   "status": "ACTIVE_HEALTHY",
@@ -69,8 +69,8 @@
       }
     ],
     "latestMigration": {
-      "version": "20260910143310",
-      "name": "harden_bank_transfer_direct_table_grants"
+      "name": "harden_bank_transfer_direct_table_grants",
+      "version": "20260910143310"
     },
     "noProductionMigrationInThisReleaseCandidate": true
   },
@@ -84,22 +84,38 @@
     "blockingAdvisorCount": 0,
     "unexpectedAnonymousSecurityDefinerFunctions": 0,
     "anonOrAuthenticatedUsageOnPrivateSchemas": false,
-    "advisorObservedAt": "2026-09-12T08:02:54.139Z",
+    "advisorObservedAt": "2026-09-12T19:48:01.430Z",
     "notes": [
       "Fresh read-only audit confirmed all 17 public tables have RLS enabled and no direct table grants exist for anon or authenticated roles across public, integration, or legacy_marketplace.",
       "Security Advisor INFO findings are RLS-with-no-policy notices consistent with the intentional deny-by-default boundary.",
       "The four anonymous/authenticated SECURITY DEFINER WARN findings map exactly to the GARHY INVITE token-scoped RPC contract reviewed in the repository migration source; no additional anonymous SECURITY DEFINER RPC was observed.",
       "Service-role-only bank-transfer and marketplace webhook SECURITY DEFINER functions remain inaccessible to anon and authenticated roles.",
       "No database or storage data mutation was performed by this release audit."
-    ]
+    ],
+    "readOnlyVerification": {
+      "checkedAt": "2026-09-12T19:48:44.411Z",
+      "publicTablesObserved": 17,
+      "reviewedTableCount": 17,
+      "publicViews": 0,
+      "storageBuckets": 6,
+      "storageObjectPolicies": 0,
+      "anonymousRpcNames": [
+        "get_public_event",
+        "resolve_invitation",
+        "submit_invitation_rsvp",
+        "track_invitation_event"
+      ],
+      "publicSchemaCreateByAnon": false,
+      "publicSchemaCreateByAuthenticated": false
+    }
   },
   "performanceAudit": {
     "pass": true,
     "blockingFindings": 0,
-    "informationalFindingCount": 116,
+    "informationalFindingCount": 115,
     "informationalOnly": true,
-    "observedAt": "2026-09-12T08:07:34.302Z",
-    "note": "Current Performance Advisor findings are INFO-only unused-index notices; no indexes were changed during the read-only release audit."
+    "observedAt": "2026-09-12T19:48:02.016Z",
+    "note": "Read-only Performance Advisor audit; indexes preserved."
   },
   "auditMode": "read-only",
   "dataMutationPerformed": false
