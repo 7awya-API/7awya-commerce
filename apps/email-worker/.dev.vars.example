@@ -1,5 +1,10 @@
 # Local-only API protection. Never commit real secrets.
 API_SECRET=replace-with-a-long-random-secret
 SUPABASE_HOOK_SECRETS=v1,whsec_replace-with-generated-hook-secret
+
+# Preferred production transport. Store RESEND_API_KEY as a Worker secret.
+EMAIL_TRANSPORT=resend
+RESEND_API_KEY=re_replace-with-domain-scoped-sending-key
+
 # Exact owner-approved GARHY TECH logo HTTPS asset for full-brand testing.
 BRAND_LOGO_URL=
