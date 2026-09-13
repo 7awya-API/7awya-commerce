@@ -8,6 +8,11 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 test("GARHY TECH social, favicon and app identity use the canonical WebP", () => {
   const route = read("src/routes/__root.tsx");
   assert.match(route, /garhy-primary-brand\.webp/);
+  assert.match(route, /garhy-social-preview\.jpg/);
+  assert.doesNotMatch(route, /garhy-link-preview\.jpg/);
+  assert.match(route, /og:image:secure_url/);
+  assert.match(route, /og:image:width.*1200/);
+  assert.match(route, /og:image:height.*630/);
   assert.match(route, /image\/webp/);
   assert.match(route, /twitter:card/);
   assert.match(route, /summary/);
@@ -15,6 +20,7 @@ test("GARHY TECH social, favicon and app identity use the canonical WebP", () =>
 
   for (const asset of [
     "public/assets/garhy-primary-brand.webp",
+    "public/assets/garhy-social-preview.jpg",
     "public/assets/hana-ai.webp",
     "public/manifest.webmanifest",
   ]) {

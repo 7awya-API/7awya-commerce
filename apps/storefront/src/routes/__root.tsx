@@ -19,7 +19,7 @@ import { AppProviders } from "@/components/providers";
 const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
 const rebrandingCanonical = "https://store.garhy.tech/rebranding/ma-store-to-garhy-tech";
 const canonicalOrigin = "https://store.garhy.tech";
-const socialImage = `${canonicalOrigin}/assets/garhy-link-preview.jpg`;
+const socialImage = `${canonicalOrigin}/assets/garhy-social-preview.jpg`;
 
 function canonicalForPath(pathname?: string) {
   const rawPath = pathname?.startsWith("/") ? pathname : "/";
@@ -122,9 +122,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image", content: socialImage },
         { property: "og:image:secure_url", content: socialImage },
         { property: "og:image:type", content: "image/jpeg" },
-        { property: "og:image:width", content: "240" },
-        { property: "og:image:height", content: "240" },
-        { property: "og:image:alt", content: "GARHY Market" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "GARHY Market — metallic GT and star emblem" },
         { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: "GARHY Market" },
         {
@@ -132,7 +132,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY Market.",
         },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "GARHY Market" },
+        { name: "twitter:image:alt", content: "GARHY Market — metallic GT and star emblem" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
