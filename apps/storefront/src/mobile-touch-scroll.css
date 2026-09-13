@@ -1,12 +1,12 @@
 /* Mobile touch safety contract.
-   Horizontal rails remain horizontally scrollable, but a vertical finger gesture
-   must always be handed to the page instead of being captured by pan-x. */
+   Horizontal rails remain horizontally scrollable, while vertical finger gestures
+   remain available to the page on coarse/mobile pointers. */
 @media (max-width: 767px), (pointer: coarse) {
   .touch-pan-x {
-    touch-action: auto !important;
+    touch-action: pan-x pan-y !important;
   }
 
   [data-page-scroll-safe] {
-    touch-action: auto !important;
+    touch-action: pan-x pan-y !important;
   }
 }

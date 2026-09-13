@@ -7,7 +7,7 @@ import { PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
 
 const SUPPORT_MESSAGE =
-  "مرحبًا GARHY TECH، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GToneMARKET.";
+  "مرحبًا GARHY Market، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GARHY Market.";
 
 /**
  * Global Hana panel with no standalone launcher. Mobile and desktop navigation
@@ -124,7 +124,7 @@ export function GTBotPanel() {
               Hana AI
             </strong>
             <span className="block truncate text-[10px] font-semibold text-neutral-500">
-              {arabic ? "مساعدتك الذكية من GARHY TECH" : "GARHY TECH smart assistant"}
+              {arabic ? "مساعدتك الذكية من GARHY Market" : "GARHY Market smart assistant"}
             </span>
           </div>
         </div>

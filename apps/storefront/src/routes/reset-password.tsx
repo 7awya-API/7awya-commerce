@@ -1,5 +1,13 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, LockKeyhole, ShieldAlert } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  LockKeyhole,
+  ShieldAlert,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { AuthRecoveryShell } from "@/components/auth/auth-recovery-shell";
@@ -12,10 +20,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Choose a new password — GARHY TECH Store" },
+      { title: "Choose a new password — GARHY Market" },
       {
         name: "description",
-        content: "Secure GARHY TECH Store password reset.",
+        content: "Secure GARHY Market password reset.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -43,7 +51,10 @@ function ResetPasswordPage() {
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       if (event === "PASSWORD_RECOVERY") recoveryEventSeen = true;
-      if (session && (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+      if (
+        session &&
+        (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN" || event === "INITIAL_SESSION")
+      ) {
         setState("ready");
       }
     });
@@ -83,7 +94,9 @@ function ResetPasswordPage() {
 
     if (password.length < 8) {
       setErrorMessage(
-        arabic ? "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل." : "Password must be at least 8 characters.",
+        arabic
+          ? "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."
+          : "Password must be at least 8 characters.",
       );
       return;
     }
@@ -138,7 +151,11 @@ function ResetPasswordPage() {
   if (state === "checking") {
     return (
       <AuthRecoveryShell title={title} description={description}>
-        <div className="flex min-h-44 flex-col items-center justify-center text-center" role="status" aria-live="polite">
+        <div
+          className="flex min-h-44 flex-col items-center justify-center text-center"
+          role="status"
+          aria-live="polite"
+        >
           <Loader2 className="h-6 w-6 animate-spin text-[#1769e0]" aria-hidden />
           <p className="mt-3 text-sm font-semibold text-muted-foreground">
             {arabic ? "جارٍ التحقق من رابط الاستعادة..." : "Verifying your recovery link..."}
@@ -152,7 +169,10 @@ function ResetPasswordPage() {
     return (
       <AuthRecoveryShell title={title} description={description}>
         <div className="space-y-5">
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900/60 dark:bg-amber-950/25" role="alert">
+          <div
+            className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900/60 dark:bg-amber-950/25"
+            role="alert"
+          >
             <div className="flex items-start gap-3">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden />
               <div>
@@ -202,7 +222,11 @@ function ResetPasswordPage() {
                 : "You can now sign in with your new password."}
             </p>
           </div>
-          <Button type="button" className="min-h-11 w-full" onClick={() => void navigate({ to: "/auth", replace: true })}>
+          <Button
+            type="button"
+            className="min-h-11 w-full"
+            onClick={() => void navigate({ to: "/auth", replace: true })}
+          >
             {arabic ? "تسجيل الدخول" : "Sign in"}
           </Button>
         </div>
@@ -247,7 +271,11 @@ function ResetPasswordPage() {
               }
               className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
             >
-              {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden />
+              )}
             </button>
           </div>
           <p id="password-requirements" className="text-[11px] leading-5 text-muted-foreground">
@@ -256,7 +284,9 @@ function ResetPasswordPage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirm-password">{arabic ? "تأكيد كلمة المرور" : "Confirm password"}</Label>
+          <Label htmlFor="confirm-password">
+            {arabic ? "تأكيد كلمة المرور" : "Confirm password"}
+          </Label>
           <div className="relative">
             <Input
               id="confirm-password"
@@ -288,7 +318,11 @@ function ResetPasswordPage() {
               }
               className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
             >
-              {showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+              {showConfirmPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden />
+              )}
             </button>
           </div>
         </div>
@@ -302,7 +336,11 @@ function ResetPasswordPage() {
         </div>
 
         <Button type="submit" className="min-h-11 w-full" disabled={state === "saving"}>
-          {state === "saving" ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : <LockKeyhole className="me-2 h-4 w-4" aria-hidden />}
+          {state === "saving" ? (
+            <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden />
+          ) : (
+            <LockKeyhole className="me-2 h-4 w-4" aria-hidden />
+          )}
           {state === "saving"
             ? arabic
               ? "جارٍ الحفظ..."

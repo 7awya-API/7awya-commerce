@@ -1,7 +1,7 @@
 {
-  "name": "GARHY TECH — GT Marketplace",
-  "short_name": "GARHY TECH",
-  "description": "تقنية تُلهم. جودة تُوثق. منصة GARHY TECH للتسوق والتقنية والخدمات الرقمية.",
+  "name": "GARHY Market",
+  "short_name": "GARHY",
+  "description": "تقنية تُلهم. جودة تُوثق. منصة GARHY Market للتسوق والتقنية والخدمات الرقمية.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

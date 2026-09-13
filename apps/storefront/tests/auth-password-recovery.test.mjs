@@ -36,7 +36,7 @@ test("reset-password flow validates recovery, updates password, and clears the l
   const resetRoute = await read("src/routes/reset-password.tsx");
 
   assert.match(resetRoute, /PASSWORD_RECOVERY/);
-  assert.match(resetRoute, /supabase\.auth\.getSession/);
+  assert.match(resetRoute, /supabase\.auth\s*\.\s*getSession/);
   assert.match(resetRoute, /supabase\.auth\.updateUser\(\{ password \}\)/);
   assert.match(resetRoute, /supabase\.auth\.signOut\(\{ scope: "local" \}\)/);
   assert.match(resetRoute, /autoComplete="new-password"/);
@@ -56,7 +56,7 @@ test("recovery branding uses the canonical GARHY app icon without exposing secre
   assert.match(shell, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(shell, /pointer-events-none/);
   assert.match(shell, /aria-hidden="true"/);
-  assert.match(shell, /GARHY TECH · STORE/);
+  assert.match(shell, /GARHY Market/);
 
   assert.match(client, /persistSession: true/);
   assert.match(client, /autoRefreshToken: true/);

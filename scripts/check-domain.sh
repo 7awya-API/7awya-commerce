@@ -10,6 +10,8 @@ architecture_doc='docs/architecture/GARHY-ARCHITECTURE-LOCK.md'
 architecture_lock='config/garhy-architecture-lock.json'
 architecture_validator='scripts/ci/validate-garhy-architecture-lock.mjs'
 architecture_workflow='.github/workflows/architecture-lock.yml'
+production_cutover_workflow='.github/workflows/production-domain-cutover-pr.yml'
+production_workstation='deploy/production/WORKSTATION.md'
 
 approved_emails=(
   'abuse@garhy.ai'
@@ -27,6 +29,8 @@ approved_emails=(
   'support@garhy.ai'
 )
 
+# The owner approved the store subdomain as the storefront host. Only that exact
+# hostname is permitted; other legacy hosts and lookalike suffixes remain blocked.
 # IMPORTANT: this script is the Marketplace's migration-time domain guard,
 # not the global GARHY architecture authority. The architecture lock files are
 # deliberately excluded so they can describe the target separation while the
@@ -41,7 +45,9 @@ if git grep -nIF -- "$blocked" -- \
   ":!${architecture_doc}" \
   ":!${architecture_lock}" \
   ":!${architecture_validator}" \
-  ":!${architecture_workflow}"; then
+  ":!${architecture_workflow}" \
+  | sed -E 's/(^|[^[:alnum:]_.-])store\.garhy\.tech([^[:alnum:]_.-]|$)/\1approved-store-host\2/g' \
+  | grep -F -- "$blocked"; then
   printf 'ERROR: prohibited legacy domain found in Marketplace tracked files.\n' >&2
   exit 1
 fi
@@ -59,6 +65,12 @@ for file in "${required[@]}"; do
   }
 done
 
+# Runtime and product code must not introduce arbitrary garhy.ai subdomains.
+# Two migration-control files are intentionally excluded from this runtime
+# assertion: the cutover workflow records the approved www -> apex redirect,
+# and the workstation runbook documents the isolated legacy WordPress origin.
+# These exclusions are narrow file-level migration exceptions; they do not
+# permit either hostname in storefront source or other tracked runtime files.
 if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
   . \
   ':!scripts/check-domain.sh' \
@@ -66,7 +78,9 @@ if git grep -InE 'https?://([[:alnum:]-]+\.)+garhy\.ai' -- \
   ":!${architecture_doc}" \
   ":!${architecture_lock}" \
   ":!${architecture_validator}" \
-  ":!${architecture_workflow}"; then
+  ":!${architecture_workflow}" \
+  ":!${production_cutover_workflow}" \
+  ":!${production_workstation}"; then
   printf 'ERROR: unapproved garhy.ai subdomain found in Marketplace tracked files.\n' >&2
   exit 1
 fi

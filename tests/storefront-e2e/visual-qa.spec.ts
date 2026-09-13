@@ -140,15 +140,14 @@ test('visual QA captures auth and OTP surfaces in Arabic and English', async ({ 
       });
     }
 
-    // Visual state only: no provider response or successful authentication is simulated.
     await page.evaluate(() => {
       window.sessionStorage.setItem(
         'gt.auth.email-otp.pending.v1',
         JSON.stringify({ email: 'visual.qa@example.com', resendAt: Date.now() + 60_000 }),
       );
     });
+    await page.goto('/otp');
     await usePresentation(page, 'day', locale);
-    await page.getByRole('button', { name: /تسجيل الدخول.*إنشاء حساب|Login.*Sign up/ }).click();
     await expect(page.locator('[data-email-otp-form]:visible')).toHaveAttribute(
       'data-otp-step',
       'code',
@@ -158,6 +157,7 @@ test('visual QA captures auth and OTP surfaces in Arabic and English', async ({ 
       fullPage: true,
     });
     await page.evaluate(() => window.sessionStorage.removeItem('gt.auth.email-otp.pending.v1'));
+    await page.goto('/auth');
   }
 });
 

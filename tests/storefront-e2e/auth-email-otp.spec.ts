@@ -22,8 +22,7 @@ test('email OTP UI supports mobile autofill, sanitized errors and no query-strin
     });
   });
 
-  await page.goto('/auth');
-  await page.getByRole('button', { name: /تسجيل الدخول.*إنشاء حساب|Login.*Sign up/ }).click();
+  await page.goto('/otp');
 
   const renderedIds = await page
     .locator('[id]')
@@ -63,10 +62,10 @@ test('auth exposes separate login and registration paths without an unavailable 
   const tabs = page.getByRole('tab');
   await expect(tabs).toHaveCount(2);
   await expect(page.getByRole('tab', { name: /Phone|الهاتف/ })).toHaveCount(0);
-  await expect(page.locator('[data-email-otp-form]')).toBeVisible();
+  await expect(page.locator('[data-email-otp-form]')).toHaveCount(0);
 
   await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
   await expect(page.locator('#desktop-r-phone-country')).toBeAttached();
   await expect(page.locator('#desktop-r-password')).toHaveAttribute('minlength', '8');
-  await expect(page.locator('[data-email-otp-form]')).toBeHidden();
+  await expect(page.locator('[data-email-otp-form]')).toHaveCount(0);
 });

@@ -24,7 +24,7 @@ test("GARHY TECH social, favicon and app identity use the canonical WebP", () =>
 
 test("brand manifest declares the canonical standalone app icon", () => {
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
-  assert.equal(manifest.short_name, "GARHY TECH");
+  assert.equal(manifest.short_name, "GARHY");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.icons.length, 1);
   assert.equal(manifest.icons[0].src, "/assets/garhy-primary-brand.webp");

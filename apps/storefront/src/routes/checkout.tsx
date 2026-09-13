@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — GARHY TECH" },
+      { title: "Checkout — GARHY Market" },
       {
         name: "description",
         content: "Secure checkout powered by GARHY Native Commerce.",

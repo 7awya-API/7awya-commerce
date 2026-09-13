@@ -12,7 +12,7 @@ function marketSelectorCopy(locale: string) {
   const arabic = locale.toLowerCase().startsWith("ar");
   return arabic
     ? {
-        label: "اختيار سوق GARHY TECH",
+        label: "اختيار سوق GARHY Market",
         title: "اختر السوق",
         subtitle: "اختر دولتك لتحديث العملة وتجربة التسوق",
         available: `${COUNTRIES.length} أسواق متاحة`,
@@ -26,7 +26,7 @@ function marketSelectorCopy(locale: string) {
         fxData: "ExchangeRate-API",
       }
     : {
-        label: "Choose GARHY TECH market",
+        label: "Choose GARHY Market market",
         title: "Choose market",
         subtitle: "Select your country to update currency and shopping experience",
         available: `${COUNTRIES.length} markets available`,
@@ -56,7 +56,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     const onDocumentMouseDown = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target;
+      if (target instanceof Node && ref.current?.contains(target)) return;
+      if (target instanceof Element && target.closest("[data-garhy-market-mobile-shell]")) return;
+      setOpen(false);
     };
     document.addEventListener("mousedown", onDocumentMouseDown);
     return () => document.removeEventListener("mousedown", onDocumentMouseDown);

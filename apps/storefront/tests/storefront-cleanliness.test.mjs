@@ -117,7 +117,7 @@ test("GARHY project registry exposes only approved GT, GARHY TECH, and GARHY INV
   const inventory = JSON.parse(inventoryRaw);
 
   assert.equal(inventory.canonicalDomain, "garhy.ai");
-  assert.equal(inventory.canonicalRepository, "Garhy-tech/gt-marketplace-wordpress");
+  assert.equal(inventory.canonicalRepository, "garhy-tech-hq/gt-marketplace-wordpress");
   assert.equal(inventory.publicUrlPolicy.temporaryProviderAliasesPublic, false);
 
   for (const slug of ["gt-marketplace", "mostafa-amira-2026", "garhy-telegram-automation"]) {

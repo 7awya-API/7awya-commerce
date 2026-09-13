@@ -32,12 +32,9 @@ jobs:
       GARHY_VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
       GARHY_VERCEL_TEAM_SLUG: garhy
       VERCEL_CLI_VERSION: '59.1.4'
-      GARHY_CANONICAL_DOMAIN: garhy.ai
-      GARHY_WWW_DOMAIN: www.garhy.ai
-      GARHY_CLOUDFLARE_ZONE: garhy.ai
+      GARHY_CANONICAL_DOMAIN: store.garhy.tech
       GITHUB_TOKEN: ${{ github.token }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
     steps:
       - name: Check out exact tested PR merge tree
@@ -55,7 +52,6 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${VERCEL_TOKEN:-}" || { echo 'BLOCKED: VERCEL_TOKEN missing.' >&2; exit 1; }
-          test -n "${CLOUDFLARE_API_TOKEN:-}" || { echo 'BLOCKED: CLOUDFLARE_API_TOKEN missing.' >&2; exit 1; }
 
           curl --fail --silent --show-error \
             --header "Authorization: Bearer ${GITHUB_TOKEN}" \
@@ -173,245 +169,155 @@ jobs:
           echo "deployment_id=$(node -p "require('/tmp/garhy-release-manifest.json').vercel.deploymentId")" >> "$GITHUB_OUTPUT"
           echo "final_sha=$(node -p "require('/tmp/garhy-release-manifest.json').finalReleaseSha")" >> "$GITHUB_OUTPUT"
 
-      - name: Enforce and re-audit Cloudflare before cutover
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/cloudflare-security-hardening.mjs \
-            --apply \
-            --evidence=/tmp/garhy-cloudflare-waf-apply.json
-          node scripts/cloudflare-canonical-redirect.mjs \
-            --apply \
-            --evidence=/tmp/garhy-cloudflare-redirect-apply.json
-          node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-precutover.json
 
-      - name: Promote exact Preview and verify immutable production provenance
+      # Company DNS and Cloudflare rules are outside this storefront release.
+      # Exact-source security and runtime gates above remain mandatory.
+      - name: Release tested source to the existing store domain with rollback
         id: production
         shell: bash
         env:
           GARHY_DEPLOYMENT_ID: ${{ steps.manifest.outputs.deployment_id }}
           GARHY_FINAL_SHA: ${{ steps.manifest.outputs.final_sha }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          # CI tests GitHub's merge commit; Vercel records the source HEAD.
+          # Require identical trees before comparing deployment provenance to HEAD.
+          test "$(git rev-parse "${GARHY_FINAL_SHA}^{tree}")" = \
+            "$(git rev-parse "${GARHY_SOURCE_SHA}^{tree}")"
           auth=(--header "Authorization: Bearer ${VERCEL_TOKEN}")
-
+          api='https://api.vercel.com'
+          team="?teamId=${GARHY_VERCEL_TEAM_ID}"
           curl --fail --silent --show-error "${auth[@]}" \
-            "https://api.vercel.com/v13/deployments/${GARHY_DEPLOYMENT_ID}?teamId=${GARHY_VERCEL_TEAM_ID}" \
-            > /tmp/vercel-target-deployment.json
+            "${api}/v13/deployments/${GARHY_DEPLOYMENT_ID}${team}" > /tmp/store-preview.json
           curl --fail --silent --show-error "${auth[@]}" \
-            "https://api.vercel.com/v6/deployments?projectId=${GARHY_VERCEL_PROJECT_ID}&teamId=${GARHY_VERCEL_TEAM_ID}&target=production&state=READY&limit=10" \
-            > /tmp/vercel-production-before.json
+            "${api}/v9/projects/${GARHY_VERCEL_PROJECT_ID}/domains/${GARHY_CANONICAL_DOMAIN}${team}" > /tmp/store-domain.json
+          curl --fail --silent --show-error "${auth[@]}" \
+            "${api}/v13/deployments/${GARHY_CANONICAL_DOMAIN}${team}" > /tmp/store-rollback.json
 
-          GARHY_DEPLOYMENT_ID="$GARHY_DEPLOYMENT_ID" GARHY_FINAL_SHA="$GARHY_FINAL_SHA" node <<'NODE'
-          const target = require('/tmp/vercel-target-deployment.json');
-          const errors = [];
-          if (target.id !== process.env.GARHY_DEPLOYMENT_ID) errors.push('deployment-id');
-          if (target.projectId && target.projectId !== process.env.GARHY_VERCEL_PROJECT_ID) errors.push('project-id');
-          if (target.readyState !== 'READY' && target.state !== 'READY') errors.push('not-ready');
-          if (target.meta?.githubCommitSha && target.meta.githubCommitSha !== process.env.GARHY_FINAL_SHA) errors.push('deployment-sha');
-          if (target.target != null) errors.push(`preview-target=${target.target}`);
-          if (errors.length) throw new Error(`TARGET_PREVIEW_INVALID:${errors.join(',')}`);
+          node <<'NODE'
+          const preview = require('/tmp/store-preview.json');
+          const domain = require('/tmp/store-domain.json');
+          const rollback = require('/tmp/store-rollback.json');
+          const expectedProject = process.env.GARHY_VERCEL_PROJECT_ID;
+          if (preview.id !== process.env.GARHY_DEPLOYMENT_ID ||
+              (preview.projectId || preview.project?.id) !== expectedProject ||
+              preview.meta?.githubCommitSha !== process.env.GARHY_SOURCE_SHA ||
+              preview.readyState !== 'READY' || preview.target != null) {
+            throw new Error('TESTED_PREVIEW_PROVENANCE_INVALID');
+          }
+          if (domain.name !== process.env.GARHY_CANONICAL_DOMAIN ||
+              domain.verified !== true || domain.redirect || domain.gitBranch) {
+            throw new Error('EXISTING_STORE_DOMAIN_INVALID');
+          }
+          if ((rollback.projectId || rollback.project?.id) !== expectedProject || rollback.target !== 'production' ||
+              rollback.readyState !== 'READY' || !rollback.id || !rollback.url) {
+            throw new Error('ROLLBACK_ANCHOR_INVALID');
+          }
+          const fs = require('node:fs');
+          fs.writeFileSync('/tmp/store-rollback-anchor.json', JSON.stringify({
+            id: rollback.id, url: rollback.url, sha: rollback.meta?.githubCommitSha,
+            projectId: rollback.projectId, domain: domain.name,
+          }, null, 2));
           NODE
 
-          target_url="$(node -p "require('/tmp/vercel-target-deployment.json').url")"
-          printf '%s\n' "$target_url" > /tmp/garhy-target-deployment-url.txt
-
-          rollback_id="$(node -e "const d=require('/tmp/vercel-production-before.json').deployments||[];process.stdout.write(String((d[0]&&(d[0].uid||d[0].id))||''))")"
-          rollback_url=''
-          if [ -n "$rollback_id" ]; then
-            curl --fail --silent --show-error "${auth[@]}" \
-              "https://api.vercel.com/v13/deployments/${rollback_id}?teamId=${GARHY_VERCEL_TEAM_ID}" \
-              > /tmp/vercel-rollback-deployment.json
-            rollback_url="$(node -p "require('/tmp/vercel-rollback-deployment.json').url || ''")"
-          else
-            printf '%s\n' '{}' > /tmp/vercel-rollback-deployment.json
-          fi
-          printf '%s\n' "$rollback_id" > /tmp/garhy-rollback-deployment-id.txt
-
-          already_matching="$(GARHY_DEPLOYMENT_ID="$GARHY_DEPLOYMENT_ID" GARHY_FINAL_SHA="$GARHY_FINAL_SHA" node <<'NODE'
-          const d = require('/tmp/vercel-production-before.json').deployments || [];
-          const expectedPreview = process.env.GARHY_DEPLOYMENT_ID;
-          const expectedSha = process.env.GARHY_FINAL_SHA;
-          const match = d.find((item) =>
-            (item.readyState === 'READY' || item.state === 'READY') &&
-            item.target === 'production' &&
-            item.meta?.originalDeploymentId === expectedPreview &&
-            item.meta?.githubCommitSha === expectedSha,
-          );
-          process.stdout.write(match ? 'true' : 'false');
+          # Fetch only to check configured key names. Never log or upload values.
+          curl --fail --silent --show-error "${auth[@]}" \
+            "${api}/v10/projects/${GARHY_VERCEL_PROJECT_ID}/env${team}" > /tmp/store-env-check.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const data = JSON.parse(fs.readFileSync('/tmp/store-env-check.json', 'utf8'));
+          const keys = new Set((data.envs || []).filter(e =>
+            (Array.isArray(e.target) ? e.target : [e.target]).includes('production'),
+          ).map(e => e.key));
+          fs.unlinkSync('/tmp/store-env-check.json');
+          for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_PUBLISHABLE_KEY']) {
+            if (!keys.has(key)) throw new Error('PRODUCTION_ENV_KEY_MISSING:' + key);
+          }
           NODE
-          )"
 
-          promoted=0
-          rollback() {
+          rollback_id="$(node -p "require('/tmp/store-rollback.json').id")"
+          target_url="$(node -p "require('/tmp/store-preview.json').url")"
+          release_started=0
+          rollback_on_error() {
             rc=$?
-            if [ "$promoted" = '1' ] && [ -n "$rollback_url" ]; then
-              echo "CUTOVER_VERIFY_FAILED: rolling back to ${rollback_url}" >&2
-              npx --yes "vercel@${VERCEL_CLI_VERSION}" rollback "https://${rollback_url}" \
-                --yes \
-                --scope "$GARHY_VERCEL_TEAM_SLUG" \
-                --token "$VERCEL_TOKEN" \
-                > /tmp/vercel-rollback.txt 2>&1 || true
+            trap - ERR
+            if [ "$release_started" = '1' ]; then
+              curl --fail --silent --show-error --request POST "${auth[@]}" \
+                "${api}/v1/projects/${GARHY_VERCEL_PROJECT_ID}/rollback/${rollback_id}${team}" \
+                > /tmp/store-rollback-response.json || {
+                  echo 'ROLLBACK_FAILED: operator action required.' >&2
+                  exit 1
+                }
+              echo "ROLLBACK_REQUESTED deployment=${rollback_id}" >&2
             fi
             exit "$rc"
           }
-          trap rollback ERR
+          trap rollback_on_error ERR
 
-          if [ "$already_matching" != 'true' ]; then
-            npx --yes "vercel@${VERCEL_CLI_VERSION}" promote "https://${target_url}" \
-              --yes \
-              --timeout 5m \
-              --scope "$GARHY_VERCEL_TEAM_SLUG" \
-              --token "$VERCEL_TOKEN" \
-              > /tmp/vercel-promote.txt 2>&1
-            promoted=1
-          else
-            printf '%s\n' 'already-production-with-matching-provenance' > /tmp/vercel-promote.txt
-          fi
-
-          production_id=''
-          for attempt in $(seq 1 60); do
-            curl --fail --silent --show-error "${auth[@]}" \
-              "https://api.vercel.com/v6/deployments?projectId=${GARHY_VERCEL_PROJECT_ID}&teamId=${GARHY_VERCEL_TEAM_ID}&target=production&state=READY&limit=10" \
-              > /tmp/vercel-production-after.json
-            production_id="$(GARHY_DEPLOYMENT_ID="$GARHY_DEPLOYMENT_ID" GARHY_FINAL_SHA="$GARHY_FINAL_SHA" node <<'NODE'
-          const d = require('/tmp/vercel-production-after.json').deployments || [];
-          const expectedPreview = process.env.GARHY_DEPLOYMENT_ID;
-          const expectedSha = process.env.GARHY_FINAL_SHA;
-          const match = d.find((item) =>
-            (item.readyState === 'READY' || item.state === 'READY') &&
-            item.target === 'production' &&
-            item.meta?.originalDeploymentId === expectedPreview &&
-            item.meta?.githubCommitSha === expectedSha,
-          );
-          process.stdout.write(match ? String(match.uid || match.id) : '');
-          NODE
-            )"
-            [ -n "$production_id" ] && break
-            sleep 5
-          done
-          test -n "$production_id" || { echo 'CUTOVER_VERIFY_FAILED: production provenance did not converge.' >&2; exit 1; }
-
+          # Rebuild tested source with Production variables, keeping Preview protections.
+          release_started=1
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" redeploy "https://${target_url}" \
+            --target=production --scope "$GARHY_VERCEL_TEAM_SLUG" --token "$VERCEL_TOKEN" \
+            > /tmp/store-production-url.txt 2> /tmp/store-production-build.log
+          production_url="$(tail -n 1 /tmp/store-production-url.txt)"
+          production_host="${production_url#https://}"
+          [[ "$production_host" =~ ^[a-zA-Z0-9-]+\.vercel\.app$ ]]
           curl --fail --silent --show-error "${auth[@]}" \
-            "https://api.vercel.com/v13/deployments/${production_id}?teamId=${GARHY_VERCEL_TEAM_ID}" \
-            > /tmp/vercel-production-target.json
-          GARHY_DEPLOYMENT_ID="$GARHY_DEPLOYMENT_ID" GARHY_FINAL_SHA="$GARHY_FINAL_SHA" node <<'NODE'
-          const p = require('/tmp/vercel-production-target.json');
-          const errors = [];
-          if (p.target !== 'production') errors.push(`target=${p.target}`);
-          if (p.readyState !== 'READY' && p.state !== 'READY') errors.push('not-ready');
-          if (p.meta?.action !== 'promote') errors.push(`action=${p.meta?.action}`);
-          if (p.meta?.originalDeploymentId !== process.env.GARHY_DEPLOYMENT_ID) errors.push('original-preview');
-          if (p.meta?.githubCommitSha !== process.env.GARHY_FINAL_SHA) errors.push('source-sha');
-          if (errors.length) throw new Error(`PRODUCTION_PROVENANCE_INVALID:${errors.join(',')}`);
-          NODE
-          echo "production_id=${production_id}" >> "$GITHUB_OUTPUT"
-
-          curl --fail --silent --show-error \
-            --request PATCH \
-            --header "Authorization: Bearer ${VERCEL_TOKEN}" \
-            --header 'Content-Type: application/json' \
-            --data '{"redirect":"garhy.ai","redirectStatusCode":308}' \
-            "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}/domains/${GARHY_WWW_DOMAIN}?teamId=${GARHY_VERCEL_TEAM_ID}" \
-            > /tmp/vercel-www-domain.json
-          curl --fail --silent --show-error "${auth[@]}" \
-            "https://api.vercel.com/v9/projects/${GARHY_VERCEL_PROJECT_ID}/domains?teamId=${GARHY_VERCEL_TEAM_ID}&limit=100" \
-            > /tmp/vercel-domains-after.json
+            "${api}/v13/deployments/${production_host}${team}" > /tmp/store-production.json
 
           node <<'NODE'
-          const domains = require('/tmp/vercel-domains-after.json').domains || [];
-          const apex = domains.find((d) => d.name === 'garhy.ai');
-          const www = domains.find((d) => d.name === 'www.garhy.ai');
-          const errors = [];
-          if (!apex || apex.verified !== true) errors.push('apex-unverified');
-          if (apex?.redirect) errors.push('apex-redirect');
-          if (!www || www.verified !== true) errors.push('www-unverified');
-          if (www?.redirect !== 'garhy.ai') errors.push('www-redirect');
-          if (Number(www?.redirectStatusCode) !== 308) errors.push('www-status');
-          if (errors.length) throw new Error(`DOMAIN_CONFIGURATION_INVALID:${errors.join(',')}`);
+          const deployment = require('/tmp/store-production.json');
+          if ((deployment.projectId || deployment.project?.id) !== process.env.GARHY_VERCEL_PROJECT_ID ||
+              deployment.target !== 'production' || deployment.readyState !== 'READY' ||
+              deployment.meta?.githubCommitSha !== process.env.GARHY_SOURCE_SHA ||
+              deployment.meta?.originalDeploymentId !== process.env.GARHY_DEPLOYMENT_ID) {
+            throw new Error('PRODUCTION_SOURCE_PROVENANCE_INVALID');
+          }
           NODE
+          production_id="$(node -p "require('/tmp/store-production.json').id")"
+          curl --fail --silent --show-error "${auth[@]}" \
+            "${api}/v13/deployments/${GARHY_CANONICAL_DOMAIN}${team}" > /tmp/store-live.json
+          test "$(node -p "require('/tmp/store-live.json').id")" = "$production_id"
 
-          ua='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36'
           for path in / /catalog /cart /auth; do
-            ok=0
-            for attempt in $(seq 1 30); do
-              code="$(curl --silent --show-error --location --output /tmp/garhy-public-body --write-out '%{http_code}' \
-                --connect-timeout 10 --max-time 30 --user-agent "$ua" \
-                "https://${GARHY_CANONICAL_DOMAIN}${path}" || true)"
-              echo "PUBLIC_ROUTE path=${path} attempt=${attempt} http=${code}"
-              if [ "$code" = '200' ]; then ok=1; break; fi
-              sleep 5
-            done
-            test "$ok" = '1' || { echo "PUBLIC_VERIFY_FAILED: ${path}" >&2; exit 1; }
+            curl --fail --silent --show-error --connect-timeout 10 --max-time 45 \
+              "https://${GARHY_CANONICAL_DOMAIN}${path}" > /tmp/store-public-body.html
+            grep -Fq 'GARHY Market' /tmp/store-public-body.html
           done
+          curl --fail --silent --show-error --head \
+            "https://${GARHY_CANONICAL_DOMAIN}/" > /tmp/store-public-headers.txt
+          grep -Eiq '^strict-transport-security:' /tmp/store-public-headers.txt
+          if grep -Eiq '^x-robots-tag:.*noindex' /tmp/store-public-headers.txt; then
+            echo 'PRODUCTION_STILL_HAS_PREVIEW_ROBOTS_HEADERS' >&2
+            false
+          fi
+          curl --fail --silent --show-error \
+            "https://${GARHY_CANONICAL_DOMAIN}/" > /tmp/store-home.html
+          grep -Fq 'https://store.garhy.tech' /tmp/store-home.html
+          node <<'NODE'
+          const fs = require('node:fs');
+          const live = require('/tmp/store-live.json');
+          fs.writeFileSync('/tmp/store-release-evidence.json', JSON.stringify({
+            checkedAt: new Date().toISOString(), id: live.id,
+            sourceSha: live.meta?.githubCommitSha, projectId: live.projectId,
+            domain: process.env.GARHY_CANONICAL_DOMAIN,
+            rollback: require('/tmp/store-rollback-anchor.json'),
+            routesVerified: ['/', '/catalog', '/cart', '/auth'],
+            brand: 'GARHY Market', dnsMutationPerformed: false,
+          }, null, 2));
+          NODE
+          trap - ERR
+          echo "production_id=${production_id}" >> "$GITHUB_OUTPUT"
+          echo "GARHY_MARKET_RELEASE=PASS production=${production_id}"
 
-          curl --silent --show-error --head --user-agent "$ua" "https://${GARHY_CANONICAL_DOMAIN}/" > /tmp/garhy-apex-headers.txt
-          grep -Eiq '^strict-transport-security:' /tmp/garhy-apex-headers.txt
-          curl --silent --show-error --head --user-agent "$ua" "https://${GARHY_WWW_DOMAIN}/" > /tmp/garhy-www-headers.txt
-          grep -Eiq '^HTTP/[^ ]+ 308' /tmp/garhy-www-headers.txt
-          grep -Eiq '^location: https://garhy\.ai/?' /tmp/garhy-www-headers.txt
-          node scripts/cloudflare-release-audit.mjs /tmp/garhy-cloudflare-postcutover.json
-          echo "PRODUCTION_DOMAIN_CUTOVER=PASS production=${production_id} preview=${GARHY_DEPLOYMENT_ID}"
-
-      - name: Upload immutable production cutover evidence
+      - name: Preserve store release and rollback evidence
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: garhy-production-cutover-pr-${{ github.sha }}
+          name: garhy-store-production-${{ github.sha }}
           retention-days: 90
           path: |
-            /tmp/garhy-pr.json
-            /tmp/garhy-source-commit.json
             /tmp/garhy-release-manifest.json
-            /tmp/garhy-cloudflare-waf-apply.json
-            /tmp/garhy-cloudflare-redirect-apply.json
-            /tmp/garhy-cloudflare-precutover.json
-            /tmp/garhy-cloudflare-postcutover.json
-            /tmp/vercel-target-deployment.json
-            /tmp/garhy-target-deployment-url.txt
-            /tmp/vercel-production-before.json
-            /tmp/vercel-production-after.json
-            /tmp/vercel-production-target.json
-            /tmp/vercel-rollback-deployment.json
-            /tmp/garhy-rollback-deployment-id.txt
-            /tmp/vercel-promote.txt
-            /tmp/vercel-www-domain.json
-            /tmp/vercel-domains-after.json
-            /tmp/garhy-apex-headers.txt
-            /tmp/garhy-www-headers.txt
-
-      - name: Record successful production cutover on PR
-        shell: bash
-        env:
-          GARHY_PREVIEW_DEPLOYMENT_ID: ${{ steps.manifest.outputs.deployment_id }}
-          GARHY_PRODUCTION_DEPLOYMENT_ID: ${{ steps.production.outputs.production_id }}
-        run: |
-          set -euo pipefail
-          node <<'NODE' > /tmp/cutover-comment.json
-          const body = [
-            '## ✅ Production domain cutover complete',
-            '',
-            `Source HEAD: \`${process.env.GARHY_SOURCE_SHA}\``,
-            `Validated Preview: \`${process.env.GARHY_PREVIEW_DEPLOYMENT_ID}\``,
-            `Production deployment: \`${process.env.GARHY_PRODUCTION_DEPLOYMENT_ID}\``,
-            '',
-            '- Exact-source Final Release Gate: PASS',
-            '- Cloudflare WAF apply + pre/post audit: PASS',
-            '- Vercel CLI promotion + provenance verification: PASS',
-            '- `https://garhy.ai`: canonical production host',
-            '- `https://www.garhy.ai`: permanent 308 redirect to apex',
-            '- Public `/`, `/catalog`, `/cart`, `/auth`: HTTP 200',
-            '- Production cutover evidence retained for 90 days',
-            '',
-            '`PRODUCTION_DOMAIN_CUTOVER=PASS`',
-          ].join('\n');
-          process.stdout.write(JSON.stringify({ body }));
-          NODE
-          curl --fail --silent --show-error \
-            --request POST \
-            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
-            --header 'Accept: application/vnd.github+json' \
-            --header 'Content-Type: application/json' \
-            --data-binary @/tmp/cutover-comment.json \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/${GARHY_PR_NUMBER}/comments" \
-            > /tmp/cutover-comment-response.json
-          echo 'PRODUCTION_DOMAIN_CUTOVER=PASS'
+            /tmp/store-rollback-anchor.json
+            /tmp/store-release-evidence.json
+            /tmp/store-public-headers.txt

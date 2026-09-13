@@ -1,6 +1,6 @@
 export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
   "de-DE": {
-    brand: { name: "GARHY TECH", tagline: "Global einkaufen. Lokal erleben." },
+    brand: { name: "GARHY Market", tagline: "Global einkaufen. Lokal erleben." },
     nav: {
       home: "Startseite",
       catalog: "Shop",
@@ -104,7 +104,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "fr-FR": {
-    brand: { name: "GARHY TECH", tagline: "Le commerce mondial, adapté à votre marché." },
+    brand: { name: "GARHY Market", tagline: "Le commerce mondial, adapté à votre marché." },
     nav: {
       home: "Accueil",
       catalog: "Boutique",
@@ -208,7 +208,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "it-IT": {
-    brand: { name: "GARHY TECH", tagline: "Commercio globale, esperienza locale." },
+    brand: { name: "GARHY Market", tagline: "Commercio globale, esperienza locale." },
     nav: {
       home: "Home",
       catalog: "Negozio",
@@ -312,7 +312,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "zh-CN": {
-    brand: { name: "GARHY TECH", tagline: "全球商品，本地化购物体验。" },
+    brand: { name: "GARHY Market", tagline: "全球商品，本地化购物体验。" },
     nav: {
       home: "首页",
       catalog: "商城",
@@ -416,7 +416,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "ja-JP": {
-    brand: { name: "GARHY TECH", tagline: "世界の商品を、あなたの市場に合わせて。" },
+    brand: { name: "GARHY Market", tagline: "世界の商品を、あなたの市場に合わせて。" },
     nav: {
       home: "ホーム",
       catalog: "ショップ",
@@ -520,7 +520,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "ms-MY": {
-    brand: { name: "GARHY TECH", tagline: "Dagangan global, pengalaman tempatan." },
+    brand: { name: "GARHY Market", tagline: "Dagangan global, pengalaman tempatan." },
     nav: {
       home: "Utama",
       catalog: "Kedai",

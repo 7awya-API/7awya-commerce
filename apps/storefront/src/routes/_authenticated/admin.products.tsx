@@ -15,7 +15,7 @@ import {
 } from "@/lib/api/commerce-studio.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
-  head: () => ({ meta: [{ title: "GT COMMERCE OS — Products — GARHY TECH" }] }),
+  head: () => ({ meta: [{ title: "GT COMMERCE OS — Products — GARHY Market" }] }),
   component: ProductManagerPage,
 });
 

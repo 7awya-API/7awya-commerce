@@ -16,7 +16,7 @@ import {
 } from "@/lib/customer-avatars";
 
 export const Route = createFileRoute("/_authenticated/account/profile")({
-  head: () => ({ meta: [{ title: "Profile — GARHY«GT»TECH" }] }),
+  head: () => ({ meta: [{ title: "Profile — GARHY Market" }] }),
   component: ProfilePage,
 });
 
