@@ -1,7 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ChevronDown,
   Facebook,
   Instagram,
   Linkedin,
@@ -14,7 +13,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/common/logo";
 import { LanguageToggle } from "@/components/common/language-toggle";
@@ -27,49 +26,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 import { requestEmailSignInOtp } from "@/lib/api/auth.functions";
-import {
-  DEFAULT_PHONE_COUNTRY,
-  PHONE_COUNTRY_CODES,
-  type PhoneCountryCode,
-} from "@/lib/commerce/phone-country-codes";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Sign in — GARHY Market" }] }),
   component: AuthPage,
 });
-
-function phoneDigits(value: string): string {
-  return value.replace(/\D/g, "");
-}
-
-function maxLocalPhoneDigits(country: PhoneCountryCode): number {
-  return Math.max(...country.localNumberLengths);
-}
-
-function normalizeInternationalPhone(country: PhoneCountryCode, localNumber: string): string {
-  let nationalDigits = phoneDigits(localNumber);
-  if (country.stripLeadingZero && nationalDigits.startsWith("0")) {
-    nationalDigits = nationalDigits.slice(1);
-  }
-  return `${country.dialCode}${nationalDigits}`;
-}
-
-function isValidLocalPhone(country: PhoneCountryCode, localNumber: string): boolean {
-  const digits = phoneDigits(localNumber);
-  return country.localNumberLengths.includes(digits.length);
-}
-
-function isValidInternationalPhone(value: string): boolean {
-  return /^\+[1-9]\d{6,14}$/.test(value);
-}
-
-function phoneLengthError(country: PhoneCountryCode, lang: string): string {
-  const lengths = country.localNumberLengths.join(lang === "ar" ? " أو " : " or ");
-  const name = lang === "ar" ? country.nameAr : country.name;
-  return lang === "ar"
-    ? `رقم الهاتف في ${name} يجب أن يتكون من ${lengths} رقمًا.`
-    : `The phone number for ${name} must contain ${lengths} digits.`;
-}
 
 const EMAIL_OTP_LENGTH = 6;
 const EMAIL_OTP_PENDING_KEY = "gt.auth.email-otp.pending.v1";
@@ -98,104 +59,6 @@ function verificationErrorMessage(
   return arabic
     ? "الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا عند الحاجة."
     : "The code is incorrect or expired. Request a new code if needed.";
-}
-
-function PhoneNumberField({
-  id,
-  countryIso,
-  onCountryChange,
-  localNumber,
-  onLocalNumberChange,
-  disabled = false,
-  required = true,
-}: {
-  id: string;
-  countryIso: string;
-  onCountryChange: (iso2: string) => void;
-  localNumber: string;
-  onLocalNumberChange: (value: string) => void;
-  disabled?: boolean;
-  required?: boolean;
-}) {
-  const { lang } = useLanguage();
-  const country =
-    PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) || DEFAULT_PHONE_COUNTRY;
-  const maxDigits = maxLocalPhoneDigits(country);
-  const countryLabel = lang === "ar" ? "مفتاح الدولة" : "Country code";
-  const numberLabel = lang === "ar" ? "رقم الهاتف" : "Phone number";
-
-  const changeCountry = (iso2: string) => {
-    const nextCountry =
-      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === iso2) || DEFAULT_PHONE_COUNTRY;
-    onCountryChange(nextCountry.iso2);
-    onLocalNumberChange(phoneDigits(localNumber).slice(0, maxLocalPhoneDigits(nextCountry)));
-  };
-
-  const changeNumber = (value: string) => {
-    onLocalNumberChange(phoneDigits(value).slice(0, maxDigits));
-  };
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-input bg-background shadow-sm transition-within focus-within:border-gold/55 focus-within:ring-2 focus-within:ring-gold/15">
-      <div className="flex min-h-11 items-stretch">
-        <div className="relative w-[6.75rem] shrink-0 border-e border-input bg-surface/65">
-          <label className="sr-only" htmlFor={`${id}-country`}>
-            {countryLabel}
-          </label>
-          <span
-            data-phone-country-display
-            className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 pe-5 text-sm font-extrabold"
-            dir="ltr"
-            aria-hidden
-          >
-            <span className="text-base leading-none">{country.flag}</span>
-            <span>{country.dialCode}</span>
-            <ChevronDown className="absolute end-2 h-3.5 w-3.5 text-muted-foreground" />
-          </span>
-          <select
-            id={`${id}-country`}
-            value={country.iso2}
-            onChange={(event) => changeCountry(event.target.value)}
-            disabled={disabled}
-            aria-label={countryLabel}
-            className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-not-allowed"
-            dir="ltr"
-          >
-            {PHONE_COUNTRY_CODES.map((candidate) => (
-              <option key={candidate.iso2} value={candidate.iso2}>
-                {candidate.flag} {lang === "ar" ? candidate.nameAr : candidate.name} ·{" "}
-                {candidate.dialCode}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="relative min-w-0 flex-1">
-          <label className="sr-only" htmlFor={id}>
-            {numberLabel}
-          </label>
-          <input
-            id={id}
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
-            value={localNumber}
-            onChange={(event) => changeNumber(event.target.value)}
-            disabled={disabled}
-            required={required}
-            maxLength={maxDigits}
-            pattern="[0-9]*"
-            placeholder={"X".repeat(maxDigits)}
-            aria-label={numberLabel}
-            data-phone-max-digits={maxDigits}
-            data-phone-allowed-lengths={country.localNumberLengths.join(",")}
-            className="h-11 w-full bg-transparent px-3 text-start text-sm font-semibold outline-none placeholder:text-muted-foreground/60 disabled:cursor-not-allowed disabled:opacity-60"
-            dir="ltr"
-          />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
@@ -327,7 +190,7 @@ function AuthPage() {
               className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
             >
               <img
-                src="/assets/garhy-auth-emblem.webp"
+                src="/assets/garhy-brand-emblem-v2.webp"
                 alt="GARHY Market GT"
                 width={256}
                 height={256}
@@ -477,7 +340,7 @@ function AuthPage() {
             <div className="mx-auto mt-8 w-full max-w-md">
               <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
                 <img
-                  src="/assets/garhy-auth-emblem.webp"
+                  src="/assets/garhy-brand-emblem-v2.webp"
                   alt=""
                   width={256}
                   height={256}
@@ -683,16 +546,7 @@ function Register({ idPrefix }: { idPrefix: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [countryIso, setCountryIso] = useState(DEFAULT_PHONE_COUNTRY.iso2);
-  const [localPhone, setLocalPhone] = useState("");
   const [loading, setLoading] = useState(false);
-  const country = useMemo(
-    () =>
-      PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) ||
-      DEFAULT_PHONE_COUNTRY,
-    [countryIso],
-  );
-  const phone = normalizeInternationalPhone(country, localPhone);
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -705,10 +559,6 @@ function Register({ idPrefix }: { idPrefix: string }) {
         lang === "ar" ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.",
       );
     }
-    if (!isValidLocalPhone(country, localPhone) || !isValidInternationalPhone(phone)) {
-      return toast.error(phoneLengthError(country, lang));
-    }
-
     setLoading(true);
     try {
       const { error } = await supabase.auth.signUp({
@@ -719,9 +569,6 @@ function Register({ idPrefix }: { idPrefix: string }) {
             typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined,
           data: {
             full_name: name.trim(),
-            phone,
-            phone_country: country.iso2,
-            phone_dial_code: country.dialCode,
           },
         },
       });
@@ -782,22 +629,6 @@ function Register({ idPrefix }: { idPrefix: string }) {
           disabled={loading}
           required
         />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${idPrefix}r-phone`}>{t("auth.phone")}</Label>
-        <PhoneNumberField
-          id={`${idPrefix}r-phone`}
-          countryIso={countryIso}
-          onCountryChange={setCountryIso}
-          localNumber={localPhone}
-          onLocalNumberChange={setLocalPhone}
-          disabled={loading}
-        />
-        <p className="text-[11px] leading-4 text-muted-foreground">
-          {lang === "ar"
-            ? "اختر مفتاح الدولة ثم اكتب الرقم المحلي؛ عدد الخانات والحد الأقصى يتغيران تلقائيًا حسب الدولة."
-            : "Choose the country code and enter the local number; the allowed length and maximum update automatically by country."}
-        </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor={`${idPrefix}r-password`}>{t("auth.password")}</Label>
