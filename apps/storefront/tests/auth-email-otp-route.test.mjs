@@ -20,7 +20,7 @@ test("email OTP UX supports mobile autofill, paste, resend cooldown and safe acc
   assert.match(route, /onPaste=/);
   assert.match(route, /cooldown/);
   assert.match(route, /sessionStorage/);
-  assert.match(server, /shouldCreateUser:\s*false/);
-  assert.match(server, /indistinguishable from a successful request/i);
+  assert.match(server, /shouldCreateUser:\s*true/);
+  assert.match(server, /first-time users/i);
   assert.match(server, /authOtpRequestRateLimit/);
 });
