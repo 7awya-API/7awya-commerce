@@ -327,7 +327,7 @@ function AuthPage() {
               className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
             >
               <img
-                src="/assets/garhy-primary-brand.webp"
+                src="/assets/garhy-auth-emblem.webp"
                 alt="GARHY Market GT"
                 width={256}
                 height={256}
@@ -477,7 +477,7 @@ function AuthPage() {
             <div className="mx-auto mt-8 w-full max-w-md">
               <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
                 <img
-                  src="/assets/garhy-primary-brand.webp"
+                  src="/assets/garhy-auth-emblem.webp"
                   alt=""
                   width={256}
                   height={256}
