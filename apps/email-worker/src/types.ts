@@ -13,7 +13,11 @@ export type TemplateName =
   | 'general_notification';
 
 export interface Env {
-  EMAIL: SendEmail;
+  /** Optional legacy Cloudflare Email Service binding. */
+  EMAIL?: SendEmail;
+  /** Preferred zero-cost transport while volume stays within the Resend free tier. */
+  RESEND_API_KEY?: string;
+  EMAIL_TRANSPORT?: 'resend' | 'cloudflare' | string;
   API_SECRET: string;
   SUPABASE_HOOK_SECRETS?: string;
   SUPABASE_URL?: string;
