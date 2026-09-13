@@ -16,9 +16,9 @@ export type EmailOtpRequestResult =
 
 /**
  * Request a real Supabase email OTP without exposing provider responses that
- * could enumerate registered addresses. This endpoint is sign-in only: unknown
- * addresses are never created implicitly, while their browser response remains
- * indistinguishable from a successful request.
+ * could enumerate registered addresses. The same passwordless entry path is
+ * valid for returning users and first-time users: Supabase creates the account
+ * when needed and the browser completes authentication only after OTP verify.
  */
 export const requestEmailSignInOtp = createServerFn({ method: "POST" })
   .middleware([authOtpRequestRateLimit])
@@ -38,7 +38,7 @@ export const requestEmailSignInOtp = createServerFn({ method: "POST" })
       );
       const { error } = await client.auth.signInWithOtp({
         email: data.email.toLowerCase(),
-        options: { shouldCreateUser: false },
+        options: { shouldCreateUser: true },
       });
 
       if (!error) return { accepted: true, resendAfterSeconds: 60 };
