@@ -155,7 +155,7 @@ async function handleSupabaseAuthEmail(request: Request, env: Env): Promise<Resp
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (request.method === 'GET' && url.pathname === '/health') return json({ ok: true, service: 'garhy-email', transport: env.EMAIL_TRANSPORT ?? (env.RESEND_API_KEY ? 'resend' : 'cloudflare') });
+    if (request.method === 'GET' && url.pathname === '/health') return json({ ok: true, service: 'garhy-email' });
     if (request.method === 'POST' && url.pathname === '/v1/supabase/auth-email') return handleSupabaseAuthEmail(request, env);
     if (!(await isAuthorized(request, env.API_SECRET))) return json({ ok: false, error: 'UNAUTHORIZED' }, 401, { 'www-authenticate': 'Bearer' });
     if (request.method === 'GET' && url.pathname === '/v1/templates') return json({ ok: true, templates: TEMPLATE_NAMES });
