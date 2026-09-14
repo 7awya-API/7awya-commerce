@@ -1,3 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /account/
+Disallow: /auth
+Disallow: /cart
+Disallow: /wishlist
+Disallow: /checkout
+Disallow: /admin/
+
 Sitemap: https://store.garhy.tech/sitemap.xml
