@@ -2,46 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/hana",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/"
-    },
-    {
-      "source": "/app.js",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/app.js"
-    },
-    {
-      "source": "/styles.css",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/styles.css"
-    },
-    {
-      "source": "/api/chat",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/api/chat"
-    },
-    {
-      "source": "/api/health",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/api/health"
-    },
-    {
-      "source": "/assets/brand/:path*",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/assets/brand/:path*"
-    },
-    {
-      "source": "/assets/media/:path*",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/assets/media/:path*"
-    },
-    {
-      "source": "/assets/audio/:path*",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/assets/audio/:path*"
-    },
-    {
-      "source": "/assets/icon-512.webp",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/assets/icon-512.webp"
-    },
-    {
-      "source": "/assets/og-hana.jpg",
-      "destination": "https://garhy-gpt-oss-cloud.vercel.app/assets/og-hana.jpg"
-    },
-    {
       "source": "/work",
       "destination": "/platform-work-index.html"
     },
@@ -110,15 +70,6 @@
         {
           "key": "Vercel-CDN-Cache-Control",
           "value": "no-store"
-        }
-      ]
-    },
-    {
-      "source": "/hana",
-      "headers": [
-        {
-          "key": "x-vercel-enable-rewrite-caching",
-          "value": "0"
         }
       ]
     },
