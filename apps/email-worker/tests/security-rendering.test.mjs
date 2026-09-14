@@ -45,23 +45,20 @@ test('allows only exact approved HTTPS redirect origins', () => {
   );
 });
 
-test('maps Supabase signup to the reviewed verification template', () => {
+test('maps Supabase signup to the reviewed six-digit OTP template', () => {
   const mapped = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com', user_metadata: { full_name: 'Ahmed' } },
     email_data: {
       email_action_type: 'signup',
+      token: '123456',
       token_hash: 'safe-token-hash',
       redirect_to: 'https://garhy.ai/account',
     },
   });
-  assert.equal(mapped?.template, 'email_verification');
+  assert.equal(mapped?.template, 'otp');
   assert.equal(mapped?.to, 'user@example.com');
-  const target = new URL(String(mapped?.data.verificationUrl));
-  assert.equal(target.origin, 'https://zuvcvsrmrhgybgwkuvfo.supabase.co');
-  assert.equal(target.pathname, '/auth/v1/verify');
-  assert.equal(target.searchParams.get('token'), 'safe-token-hash');
-  assert.equal(target.searchParams.get('type'), 'signup');
-  assert.equal(target.searchParams.get('redirect_to'), 'https://garhy.ai/account');
+  assert.equal(mapped?.data.name, 'Ahmed');
+  assert.equal(mapped?.data.code, '123456');
 });
 
 test('maps recovery and reauthentication and rejects unsupported auth actions', () => {
