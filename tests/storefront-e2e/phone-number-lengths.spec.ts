@@ -1,97 +1,34 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const MARKET_CODES = [
-  'SA',
-  'AE',
-  'EG',
-  'KW',
-  'QA',
-  'OM',
-  'BH',
-  'MA',
-  'DZ',
-  'TN',
-  'TR',
-  'IT',
-  'FR',
-  'GB',
-  'SE',
-  'CZ',
-  'CH',
-  'CA',
-  'US',
-  'CN',
-  'JP',
-  'KR',
-  'MY',
-  'TW',
-] as const;
-
-async function openRegistration(page: Page) {
+async function openMobileRegistration(page: Page) {
   await page.getByRole('button', { name: /تسجيل الدخول \/ إنشاء حساب|Login \/ Sign up/ }).click();
-  const tabs = page.getByRole('tab');
-  await expect(tabs).toHaveCount(2);
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 }
 
-test('phone input enforces canonical market digit limits', async ({ page }) => {
+test('mobile registration requires only full name, email and password', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/auth');
-  await openRegistration(page);
+  await openMobileRegistration(page);
 
-  const country = page.locator('#r-phone-country');
-  const input = page.locator('#r-phone');
-  const display = page.locator('[data-phone-country-display]').last();
+  const form = page.locator('[data-registration-form]:visible');
+  await expect(form).toBeVisible();
+  await expect(form.locator('input[name="full_name"]')).toHaveAttribute('required', '');
+  await expect(form.locator('input[name="email"]')).toHaveAttribute('required', '');
+  await expect(form.locator('input[name="password"]')).toHaveAttribute('required', '');
+  await expect(form.locator('input[name="password"]')).toHaveAttribute('minlength', '8');
+  await expect(form.locator('input[type="tel"]')).toHaveCount(0);
+  await expect(form.locator('[data-phone-country-display]')).toHaveCount(0);
+});
 
-  await expect(country).toBeVisible();
-  await expect(input).toBeVisible();
-  await expect(country.locator('option')).toHaveCount(MARKET_CODES.length);
+test('desktop registration contains no hidden or visible phone control', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto('/auth');
+  await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 
-  for (const iso2 of MARKET_CODES) {
-    await expect(country.locator(`option[value="${iso2}"]`)).toHaveCount(1);
-  }
-  await expect(country.locator('option[value="DE"]')).toHaveCount(0);
-
-  await country.selectOption('EG');
-  await expect(country).toHaveValue('EG');
-  await expect(display).toContainText('+20');
-  await expect(display).not.toContainText('مصر');
-  await expect(input).toHaveAttribute('maxlength', '11');
-  await expect(input).toHaveAttribute('data-phone-max-digits', '11');
-  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '11');
-  await expect(input).toHaveAttribute('placeholder', 'XXXXXXXXXXX');
-
-  await input.fill('0122334455667788');
-  await expect(input).toHaveValue('01223344556');
-
-  await country.selectOption('OM');
-  await expect(country).toHaveValue('OM');
-  await expect(display).toContainText('+968');
-  await expect(display).not.toContainText('عُمان');
-  await expect(input).toHaveAttribute('maxlength', '8');
-  await expect(input).toHaveAttribute('data-phone-max-digits', '8');
-  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '8');
-  await expect(input).toHaveAttribute('placeholder', 'XXXXXXXX');
-  await expect(input).toHaveValue('01223344');
-
-  await input.fill('921234567890');
-  await expect(input).toHaveValue('92123456');
-
-  await country.selectOption('GB');
-  await expect(country).toHaveValue('GB');
-  await expect(display).toContainText('+44');
-  await expect(input).toHaveAttribute('maxlength', '11');
-  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '11');
-
-  await country.selectOption('IT');
-  await expect(country).toHaveValue('IT');
-  await expect(display).toContainText('+39');
-  await expect(input).toHaveAttribute('maxlength', '10');
-  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '9,10');
-
-  await country.selectOption('SA');
-  await expect(country).toHaveValue('SA');
-  await expect(display).toContainText('+966');
-  await expect(input).toHaveAttribute('maxlength', '10');
-  await expect(input).toHaveAttribute('data-phone-allowed-lengths', '10');
+  const form = page.locator('[data-registration-form]:visible');
+  await expect(form).toBeVisible();
+  await expect(form.locator('input[type="tel"]')).toHaveCount(0);
+  await expect(form.locator('input[name*="phone" i]')).toHaveCount(0);
+  await expect(form.locator('select[name*="phone" i]')).toHaveCount(0);
 });
