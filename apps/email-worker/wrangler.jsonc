@@ -14,8 +14,10 @@
     "FROM_NAME": "GARHY TECH",
     "REPLY_TO_EMAIL": "hello@garhy.ai",
     "BRAND_DOMAIN": "garhy.ai",
+    "BRAND_LOGO_URL": "https://store.garhy.tech/assets/garhy-brand-emblem-v2.webp",
+    "EMAIL_TRANSPORT": "resend",
     "ENVIRONMENT": "production",
     "SUPABASE_URL": "https://zuvcvsrmrhgybgwkuvfo.supabase.co",
-    "AUTH_REDIRECT_ORIGINS": "https://garhy.ai",
-  },
+    "AUTH_REDIRECT_ORIGINS": "https://garhy.ai"
+  }
 }
