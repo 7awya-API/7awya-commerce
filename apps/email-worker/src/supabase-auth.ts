@@ -57,18 +57,15 @@ export function mapSupabaseAuthEmail(
 
   const metadata = user?.user_metadata ?? {};
   const name = typeof metadata.full_name === 'string' ? metadata.full_name : '';
+  const code = emailData?.token ?? '';
 
-  if (action === 'signup') {
-    const verificationUrl = confirmationUrl(
-      env,
-      emailData?.token_hash ?? '',
-      action,
-      emailData?.redirect_to,
-    );
-    return verificationUrl
-      ? { to, template: 'email_verification', data: { name, verificationUrl } }
-      : null;
+  // GARHY Store uses one six-digit email-code flow for first-time signup and
+  // returning-user passwordless entry. The hook receives the same Supabase
+  // token that the storefront verifies with verifyOtp({ type: 'email' }).
+  if (action === 'signup' || action === 'magiclink' || action === 'reauthentication') {
+    return /^\d{6}$/.test(code) ? { to, template: 'otp', data: { name, code } } : null;
   }
+
   if (action === 'recovery') {
     const resetUrl = confirmationUrl(
       env,
@@ -78,10 +75,7 @@ export function mapSupabaseAuthEmail(
     );
     return resetUrl ? { to, template: 'password_reset', data: { name, resetUrl } } : null;
   }
-  if (action === 'magiclink' || action === 'reauthentication') {
-    const code = emailData?.token ?? '';
-    return /^\d{6}$/.test(code) ? { to, template: 'otp', data: { name, code } } : null;
-  }
+
   if (action === 'password_changed_notification') {
     return {
       to,
@@ -89,5 +83,6 @@ export function mapSupabaseAuthEmail(
       data: { name, securityUrl: 'https://garhy.ai/account' },
     };
   }
+
   return null;
 }

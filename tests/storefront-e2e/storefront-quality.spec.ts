@@ -274,7 +274,7 @@ test('mobile market selector exposes all 24 canonical GToneMARKET markets', asyn
   expect(runtimeIssues).toEqual([]);
 });
 
-test('registration exposes all canonical phone-code markets', async ({ page }) => {
+test('registration is email-only and does not expose phone controls', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/auth');
@@ -284,43 +284,13 @@ test('registration exposes all canonical phone-code markets', async ({ page }) =
   await expect(tabs).toHaveCount(2);
   await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
 
-  const phoneCountry = page.locator('#r-phone-country');
-  const phoneInput = page.locator('#r-phone');
-  await expect(phoneCountry).toBeVisible();
-  await expect(phoneInput).toBeVisible();
-  await expect(phoneCountry.locator('option')).toHaveCount(CANONICAL_MARKET_CODES.length);
-  for (const code of CANONICAL_MARKET_CODES) {
-    await expect(phoneCountry.locator(`option[value="${code}"]`)).toHaveCount(1);
-  }
-
-  const optionText = await phoneCountry.locator('option').allTextContents();
-  for (const dialCode of [
-    '+966',
-    '+971',
-    '+20',
-    '+965',
-    '+974',
-    '+968',
-    '+973',
-    '+212',
-    '+213',
-    '+216',
-    '+90',
-    '+39',
-    '+33',
-    '+44',
-    '+46',
-    '+420',
-    '+41',
-    '+1',
-    '+86',
-    '+81',
-    '+82',
-    '+60',
-    '+886',
-  ]) {
-    expect(optionText.some((text) => text.includes(dialCode))).toBe(true);
-  }
+  const form = page.locator('[data-registration-form]:visible');
+  await expect(form).toBeVisible();
+  await expect(form.locator('input[name="full_name"]')).toBeVisible();
+  await expect(form.locator('input[name="email"]')).toHaveAttribute('type', 'email');
+  await expect(form.locator('input[name="password"]')).toHaveAttribute('minlength', '8');
+  await expect(form.locator('input[type="tel"]')).toHaveCount(0);
+  await expect(form.locator('[data-phone-country-display]')).toHaveCount(0);
   expect(runtimeIssues).toEqual([]);
 });
 

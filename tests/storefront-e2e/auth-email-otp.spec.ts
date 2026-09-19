@@ -53,7 +53,7 @@ test('email OTP UI supports mobile autofill, sanitized errors and no query-strin
   });
 });
 
-test('auth exposes separate login and registration paths without an unavailable SMS tab', async ({
+test('auth exposes password login and email-only registration without phone requirements', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
@@ -65,7 +65,11 @@ test('auth exposes separate login and registration paths without an unavailable 
   await expect(page.locator('[data-email-otp-form]')).toHaveCount(0);
 
   await page.getByRole('tab', { name: /Register|تسجيل جديد/ }).click();
-  await expect(page.locator('#desktop-r-phone-country')).toBeAttached();
-  await expect(page.locator('#desktop-r-password')).toHaveAttribute('minlength', '8');
-  await expect(page.locator('[data-email-otp-form]')).toHaveCount(0);
+  const registration = page.locator('[data-registration-form]');
+  await expect(registration).toBeVisible();
+  await expect(registration.locator('input[name="full_name"]')).toBeVisible();
+  await expect(registration.locator('input[name="email"]')).toHaveAttribute('type', 'email');
+  await expect(registration.locator('input[name="password"]')).toHaveAttribute('minlength', '8');
+  await expect(registration.locator('input[type="tel"]')).toHaveCount(0);
+  await expect(page.locator('#desktop-r-phone-country')).toHaveCount(0);
 });

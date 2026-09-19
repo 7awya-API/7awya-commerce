@@ -17,6 +17,7 @@ test("password sign-in is explicit, accessible, and links to recovery", async ()
   assert.match(authRoute, /aria-label=/);
   assert.match(authRoute, /role="alert"/);
   assert.match(authRoute, /data-primary-brand-image/);
+  assert.match(authRoute, /\/assets\/garhy-brand-emblem-v2\.webp/);
   assert.doesNotMatch(authRoute, /console\.(?:log|info|warn|error).*password/i);
 });
 
