@@ -557,8 +557,10 @@ function Register({ idPrefix }: { idPrefix: string }) {
         email: normalizedEmail,
         password,
         options: {
-          emailRedirectTo:
-            typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined,
+          // This registration flow verifies a six-digit Supabase email OTP in-app.
+          // Do not attach a preview-origin redirect: Supabase requires every
+          // emailRedirectTo value to be allow-listed, and an unlisted Vercel
+          // preview URL can reject signup before the Send Email Hook runs.
           data: {
             full_name: name.trim(),
           },
