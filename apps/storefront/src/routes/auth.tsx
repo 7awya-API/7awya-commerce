@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Facebook,
   Instagram,
+  KeyRound,
   Linkedin,
   Loader2,
   Eye,
@@ -516,6 +517,38 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
         {loading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}
         {arabic ? "تسجيل الدخول" : "Sign in"}
       </Button>
+      <div className="relative py-1" aria-hidden>
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center">
+          <span className="bg-background px-2 text-[10px] font-semibold text-muted-foreground">
+            {arabic ? "أو" : "or"}
+          </span>
+        </div>
+      </div>
+      <Link
+        to="/otp"
+        data-auth-otp-method
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50/70 px-3.5 py-2.5 text-start transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 dark:border-blue-900/60 dark:bg-blue-950/20"
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#1769e0]/10 text-[#1769e0]">
+            <KeyRound className="h-4 w-4" aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <strong className="block text-sm font-black text-foreground">
+              {arabic ? "الدخول برمز OTP" : "Sign in with OTP"}
+            </strong>
+            <span className="mt-0.5 block text-[10px] leading-4 text-muted-foreground">
+              {arabic ? "رمز تحقق عبر بريدك الإلكتروني" : "Use a verification code sent to your email"}
+            </span>
+          </span>
+        </span>
+        <span className="text-xs font-black text-[#1769e0]" aria-hidden>
+          {arabic ? "←" : "→"}
+        </span>
+      </Link>
     </form>
   );
 }

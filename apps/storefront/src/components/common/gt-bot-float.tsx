@@ -3,11 +3,7 @@ import { LockKeyhole, MessageCircle, Search, ShoppingBag, UserRound, X } from "l
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
-import { PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
-
-const SUPPORT_MESSAGE =
-  "مرحبًا GARHY Market، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GARHY Market.";
 
 /**
  * Global Hana panel with no standalone launcher. Mobile and desktop navigation
@@ -21,7 +17,6 @@ export function GTBotPanel() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const arabic = locale.startsWith("ar");
-  const whatsappHref = `https://wa.me/${PRIMARY_WHATSAPP}?text=${encodeURIComponent(SUPPORT_MESSAGE)}`;
 
   useEffect(() => {
     const handleOpen = () => {
@@ -163,14 +158,14 @@ export function GTBotPanel() {
                     ? "نطاق المساعدة يقتصر على المنتجات والأسعار والتوفر والسلة والطلبات والحساب وسياسات المتجر."
                     : "Help is limited to products, prices, availability, cart, orders, account and store policies."
                   : arabic
-                    ? "يمكنك استخدام التواصل السريع الآن، أو تسجيل الدخول لاستخدام GT BOT دون استهلاك أي رصيد للزائر."
-                    : "Use quick contact now, or sign in to use GT BOT. Guests consume no AI credits."}
+                    ? "سجّل الدخول لاستخدام GT BOT والوصول إلى دليل التواصل المخصص للأعضاء دون استهلاك أي رصيد للزائر."
+                    : "Sign in to use GT BOT and the members-only contact directory. Guests consume no AI credits."}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className={`grid gap-1.5 ${authenticated ? "grid-cols-4" : "grid-cols-3"}`}>
           <Link
             to="/search"
             onClick={() => setOpen(false)}
@@ -195,16 +190,17 @@ export function GTBotPanel() {
             <UserRound className="h-4 w-4 text-[#1769e0]" aria-hidden />
             {arabic ? "حسابي" : "Account"}
           </Link>
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-gt-bot-whatsapp
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#e9fbef] px-1 text-center text-[9px] font-bold text-[#107c41] transition-transform active:scale-95"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            {arabic ? "تواصل سريع" : "Quick contact"}
-          </a>
+          {authenticated ? (
+            <Link
+              to="/contact"
+              onClick={() => setOpen(false)}
+              data-gt-bot-contact
+              className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#eef5ff] px-1 text-center text-[9px] font-bold text-[#1769e0] transition-transform active:scale-95"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden />
+              {arabic ? "دليل التواصل" : "Contact directory"}
+            </Link>
+          ) : null}
         </div>
 
         {authReady && !authenticated ? (

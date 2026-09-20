@@ -125,15 +125,12 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
-  assert.match(bottomNav, /grid-cols-7/);
+  assert.match(bottomNav, /grid-cols-6/);
   assert.match(bottomNav, /data-hana-nav-trigger/);
   assert.match(bottomNav, /\/assets\/hana-ai-nav-96\.svg/);
   assert.match(bottomNav, /fetchPriority="low"/);
   assert.match(bottomNav, /المساعدة الذكية Hana AI/);
-  assert.match(bottomNav, /data-whatsapp-nav-trigger/);
-  assert.match(bottomNav, /PRIMARY_WHATSAPP/);
-  assert.match(bottomNav, /@\/lib\/contact-directory/);
-  assert.match(bottomNav, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
+  assert.doesNotMatch(bottomNav, /data-whatsapp-nav-trigger|PRIMARY_WHATSAPP|@\/lib\/contact-directory|wa\\.me/);
   assert.match(bottomNav, /href="\/hana"/);
   assert.match(bottomNav, /href="\/hana"/);
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
@@ -290,17 +287,16 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(gtBot, /window\.addEventListener\(HANA_OPEN_EVENT/);
   assert.doesNotMatch(gtBot, /data-gt-bot-float|data-gt-bot-dragging/);
   assert.doesNotMatch(gtBot, /setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
-  assert.match(gtBot, /PRIMARY_WHATSAPP/);
-  assert.match(gtBot, /data-gt-bot-whatsapp/);
-  assert.match(gtBot, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
+  assert.doesNotMatch(gtBot, /PRIMARY_WHATSAPP|data-gt-bot-whatsapp|wa\\.me/);
+  assert.match(gtBot, /data-gt-bot-contact/);
+  assert.match(gtBot, /to="\\/contact"/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
 
-  assert.match(bottomNav, /grid-cols-7/);
+  assert.match(bottomNav, /grid-cols-6/);
   assert.match(bottomNav, /key: "hana"/);
-  assert.match(bottomNav, /key: "whatsapp"/);
-  assert.match(bottomNav, /data-whatsapp-nav-icon/);
+  assert.doesNotMatch(bottomNav, /key: "whatsapp"|data-whatsapp-nav-icon/);
   assert.match(bottomNav, /href="\/hana"/);
   assert.match(header, /data-hana-desktop-trigger/);
   assert.match(header, /href="\/hana"/);
