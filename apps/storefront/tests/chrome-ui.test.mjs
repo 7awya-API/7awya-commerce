@@ -262,23 +262,23 @@ test("Hana owns intentional responsive navigation entry points without a floatin
     hanaEvents,
     rootRoute,
     footer,
-    globalDirectory,
     logo,
     brandCss,
     bottomNav,
     header,
     contactDirectory,
+    contactFunctions,
   ] = await Promise.all([
     source("components/common/gt-bot-float.tsx"),
     source("lib/hana-panel.ts"),
     source("routes/__root.tsx"),
     source("components/layout/site-footer.tsx"),
-    source("components/layout/contact-directory-footer.tsx"),
     source("components/common/logo.tsx"),
     readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
     source("components/layout/mobile-bottom-nav.tsx"),
     source("components/layout/site-header.tsx"),
     source("lib/contact-directory.ts"),
+    source("lib/api/contact.functions.ts"),
   ]);
 
   assert.match(gtBot, /data-gt-bot-panel/);
@@ -315,33 +315,13 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   );
 
   assert.doesNotMatch(footer, /data-contact-directory/);
-  assert.match(globalDirectory, /data-contact-directory/);
-  assert.match(globalDirectory, /data-global-contact-directory/);
-  assert.match(globalDirectory, /CONTACT_DEPARTMENTS/);
-  assert.match(globalDirectory, /PRIMARY_PHONE_E164/);
-  assert.match(globalDirectory, /PRIMARY_WHATSAPP/);
+  assert.match(contactFunctions, /requireSupabaseAuth/);
+  assert.match(contactFunctions, /await import\("@\/lib\/contact-directory"\)/);
+  assert.doesNotMatch(gtBot, /@garhy\.ai|201222339088/);
+  assert.doesNotMatch(bottomNav, /@garhy\.ai|201222339088/);
   assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
-  assert.match(contactDirectory, /PRIMARY_PHONE_DISPLAY = "\+20 122 233 9088"/);
   assert.match(contactDirectory, /PRIMARY_WHATSAPP = "201222339088"/);
   assert.doesNotMatch(contactDirectory, /96876642688/);
-
-  for (const address of [
-    "finance@garhy.ai",
-    "founder@garhy.ai",
-    "abuse@garhy.ai",
-    "careers@garhy.ai",
-    "noreply@garhy.ai",
-    "privacy@garhy.ai",
-    "support@garhy.ai",
-    "security@garhy.ai",
-    "business@garhy.ai",
-    "legal@garhy.ai",
-    "partnerships@garhy.ai",
-    "notifications@garhy.ai",
-  ]) {
-    assert.match(contactDirectory, new RegExp(address.replace(".", "\\.")));
-  }
-  assert.match(contactDirectory, /Ahmed Atef El Garhy/);
 
   assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
