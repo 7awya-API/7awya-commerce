@@ -17,6 +17,7 @@ export function renderEmail(
   const logoSrc = officialLogoUrl(env);
 
   const html = emailLayout({
+    documentTitle: built.subject,
     preheader: built.preheader,
     copy: built.copy,
     logoSrc,
@@ -27,6 +28,14 @@ export function renderEmail(
   const details = (built.copy.details ?? [])
     .map((d) => `${d.labelAr} / ${d.labelEn}: ${d.value}`)
     .join('\n');
+  const oneTimeCode = built.copy.oneTimeCode
+    ? [
+        `رمز الدخول الآمن / Secure one-time code: ${built.copy.oneTimeCode.value}`,
+        built.copy.oneTimeCode.expiresMinutes
+          ? `ينتهي خلال / Expires in: ${built.copy.oneTimeCode.expiresMinutes} minutes`
+          : 'الرمز قصير الصلاحية / This code is valid for a limited time',
+      ].join('\n')
+    : '';
   const text = [
     'GARHY TECH — SECURE DIGITAL ECOSYSTEM',
     '',
@@ -35,6 +44,7 @@ export function renderEmail(
     '',
     built.copy.bodyAr,
     built.copy.bodyEn,
+    oneTimeCode ? `\n${oneTimeCode}` : '',
     details ? `\n${details}` : '',
     built.copy.ctaUrl ? `\n${built.copy.ctaAr} / ${built.copy.ctaEn}: ${built.copy.ctaUrl}` : '',
     built.copy.noticeAr ? `\n${built.copy.noticeAr}` : '',

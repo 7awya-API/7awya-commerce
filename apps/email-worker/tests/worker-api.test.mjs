@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import worker from '../src/index.ts';
+import worker, { resendIdempotencyKey } from '../src/index.ts';
 
 function baseEnv(overrides = {}) {
   const sent = [];
@@ -125,4 +125,84 @@ test('production delivery fails closed when the exact official logo URL is absen
   assert.equal(response.status, 502);
   assert.equal((await jsonBody(response)).error, 'BRAND_LOGO_UNCONFIGURED');
   assert.equal(sent.length, 0);
+});
+
+test('derives stable Resend idempotency keys from the authenticated request identity', () => {
+  const first = resendIdempotencyKey('msg_auth_123', 'otp');
+  const retry = resendIdempotencyKey('msg_auth_123', 'otp');
+  const another = resendIdempotencyKey('msg_auth_124', 'otp');
+  assert.equal(first, retry);
+  assert.notEqual(first, another);
+  assert.match(first, /^garhy-otp-msg_auth_123$/);
+});
+
+test('falls back to the Cloudflare binding only after a definite Resend rejection', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ message: 'invalid key' }), {
+      status: 401,
+      headers: { 'content-type': 'application/json' },
+    });
+
+  try {
+    const { env, sent } = baseEnv({
+      RESEND_API_KEY: 'test-key',
+      EMAIL_TRANSPORT: 'resend',
+    });
+    const response = await worker.fetch(
+      new Request('https://worker.example/v1/email/send', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${env.API_SECRET}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: 'user@example.com',
+          template: 'otp',
+          data: { code: '123456' },
+        }),
+      }),
+      env,
+    );
+
+    assert.equal(response.status, 202);
+    assert.equal(sent.length, 1);
+    assert.match(sent[0].subject, /GARHY Store/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('does not risk a duplicate fallback after an ambiguous Resend network failure', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new TypeError('network failure');
+  };
+
+  try {
+    const { env, sent } = baseEnv({
+      RESEND_API_KEY: 'test-key',
+      EMAIL_TRANSPORT: 'resend',
+    });
+    const response = await worker.fetch(
+      new Request('https://worker.example/v1/email/send', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${env.API_SECRET}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: 'user@example.com',
+          template: 'otp',
+          data: { code: '123456' },
+        }),
+      }),
+      env,
+    );
+
+    assert.equal(response.status, 502);
+    assert.equal(sent.length, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

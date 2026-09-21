@@ -35,8 +35,8 @@ function confirmationUrl(
   if (!origin || !tokenHash) return null;
   const redirect = trustedHttpsRedirect(
     redirectTo,
-    env.AUTH_REDIRECT_ORIGINS ?? 'https://garhy.ai',
-    'https://garhy.ai',
+    env.AUTH_REDIRECT_ORIGINS ?? 'https://store.garhy.tech,https://garhy.ai',
+    'https://store.garhy.tech/reset-password',
   );
   const target = new URL('/auth/v1/verify', origin);
   target.searchParams.set('token', tokenHash);
@@ -63,7 +63,17 @@ export function mapSupabaseAuthEmail(
   // returning-user passwordless entry. The hook receives the same Supabase
   // token that the storefront verifies with verifyOtp({ type: 'email' }).
   if (action === 'signup' || action === 'magiclink' || action === 'reauthentication') {
-    return /^\d{6}$/.test(code) ? { to, template: 'otp', data: { name, code } } : null;
+    return /^\d{6}$/.test(code)
+      ? {
+          to,
+          template: 'otp',
+          data: {
+            name,
+            code,
+            expiresMinutes: env.AUTH_OTP_EXPIRES_MINUTES,
+          },
+        }
+      : null;
   }
 
   if (action === 'recovery') {
@@ -80,7 +90,7 @@ export function mapSupabaseAuthEmail(
     return {
       to,
       template: 'password_changed',
-      data: { name, securityUrl: 'https://garhy.ai/account' },
+      data: { name, securityUrl: 'https://store.garhy.tech/account' },
     };
   }
 

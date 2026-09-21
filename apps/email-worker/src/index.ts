@@ -34,49 +34,145 @@ function providerError(code: string) {
   return error;
 }
 
-async function sendViaResend(env: Env, to: string, subject: string, html: string, text: string) {
+export function resendIdempotencyKey(requestId: string, template: TemplateName): string {
+  return `garhy-${template}-${requestId}`
+    .replace(/[^a-zA-Z0-9_-]/g, '-')
+    .slice(0, 256);
+}
+
+async function sendViaResend(
+  env: Env,
+  to: string,
+  subject: string,
+  html: string,
+  text: string,
+  idempotencyKey: string,
+) {
   if (!env.RESEND_API_KEY) throw providerError('RESEND_API_KEY_UNCONFIGURED');
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'content-type': 'application/json',
-      'idempotency-key': crypto.randomUUID(),
-    },
-    body: JSON.stringify({
-      from: `${env.FROM_NAME} <${env.FROM_EMAIL}>`,
-      to: [to],
-      reply_to: env.REPLY_TO_EMAIL,
-      subject,
-      html,
-      text,
-    }),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  let response: Response;
+  try {
+    response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'content-type': 'application/json',
+        'idempotency-key': idempotencyKey,
+      },
+      body: JSON.stringify({
+        from: `${env.FROM_NAME} <${env.FROM_EMAIL}>`,
+        to: [to],
+        reply_to: env.REPLY_TO_EMAIL,
+        subject,
+        html,
+        text,
+      }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw providerError('RESEND_TIMEOUT');
+    }
+    throw providerError('RESEND_NETWORK_ERROR');
+  } finally {
+    clearTimeout(timeout);
+  }
   const payload = (await response.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
   if (!response.ok || !payload.id) {
     if (response.status === 429) throw providerError('E_RATE_LIMIT_EXCEEDED');
+    if (response.status === 401) throw providerError('RESEND_API_KEY_INVALID');
     if (response.status === 403 || response.status === 422) throw providerError('E_SENDER_NOT_VERIFIED');
-    throw providerError('RESEND_SEND_FAILED');
+    if (response.status >= 400 && response.status < 500) {
+      throw providerError('RESEND_REQUEST_REJECTED');
+    }
+    if (response.status >= 500) throw providerError('RESEND_PROVIDER_UNAVAILABLE');
+    throw providerError('RESEND_INVALID_RESPONSE');
   }
   return { messageId: payload.id };
+}
+
+async function sendViaCloudflare(
+  env: Env,
+  to: string,
+  subject: string,
+  html: string,
+  text: string,
+) {
+  if (!env.EMAIL) throw providerError('EMAIL_TRANSPORT_UNCONFIGURED');
+  return env.EMAIL.send({
+    to,
+    from: { email: env.FROM_EMAIL, name: env.FROM_NAME },
+    replyTo: { email: env.REPLY_TO_EMAIL, name: env.FROM_NAME },
+    subject,
+    html,
+    text,
+  });
+}
+
+function canUseCloudflareFallback(error: unknown): boolean {
+  const code = (error as Error & { code?: string })?.code;
+  return [
+    'RESEND_API_KEY_UNCONFIGURED',
+    'RESEND_API_KEY_INVALID',
+    'E_SENDER_NOT_VERIFIED',
+    'E_RATE_LIMIT_EXCEEDED',
+    'RESEND_REQUEST_REJECTED',
+  ].includes(code ?? '');
 }
 
 async function sendTemplate(env: Env, to: string, template: TemplateName, data: Record<string, unknown>, requestId: string, source: 'api' | 'supabase-auth') {
   if (env.ENVIRONMENT === 'production' && !officialLogoUrl(env)) throw providerError('BRAND_LOGO_UNCONFIGURED');
   const rendered = renderEmail(template, data, env, false);
-  const transport = (env.EMAIL_TRANSPORT ?? (env.RESEND_API_KEY ? 'resend' : 'cloudflare')).toLowerCase();
-  const result = transport === 'resend'
-    ? await sendViaResend(env, to, rendered.subject, rendered.html, rendered.text)
-    : env.EMAIL
-      ? await env.EMAIL.send({
-          to,
-          from: { email: env.FROM_EMAIL, name: env.FROM_NAME },
-          replyTo: { email: env.REPLY_TO_EMAIL, name: env.FROM_NAME },
-          subject: rendered.subject,
-          html: rendered.html,
-          text: rendered.text,
-        })
-      : (() => { throw providerError('EMAIL_TRANSPORT_UNCONFIGURED'); })();
+  const preferredTransport = (
+    env.EMAIL_TRANSPORT ?? (env.RESEND_API_KEY ? 'resend' : 'cloudflare')
+  ).toLowerCase();
+  let transport = preferredTransport;
+  let result;
+  if (preferredTransport === 'resend') {
+    try {
+      result = await sendViaResend(
+        env,
+        to,
+        rendered.subject,
+        rendered.html,
+        rendered.text,
+        resendIdempotencyKey(requestId, template),
+      );
+    } catch (error) {
+      if (!env.EMAIL || !canUseCloudflareFallback(error)) throw error;
+      const code = (error as Error & { code?: string })?.code ?? 'RESEND_SEND_FAILED';
+      console.warn(
+        JSON.stringify({
+          event: 'email.transport_fallback',
+          requestId,
+          source,
+          template,
+          from: 'resend',
+          to: 'cloudflare',
+          code,
+        }),
+      );
+      result = await sendViaCloudflare(
+        env,
+        to,
+        rendered.subject,
+        rendered.html,
+        rendered.text,
+      );
+      transport = 'cloudflare';
+    }
+  } else if (preferredTransport === 'cloudflare') {
+    result = await sendViaCloudflare(
+      env,
+      to,
+      rendered.subject,
+      rendered.html,
+      rendered.text,
+    );
+  } else {
+    throw providerError('EMAIL_TRANSPORT_UNCONFIGURED');
+  }
 
   console.log(JSON.stringify({ event: 'email.sent', requestId, source, template, transport, messageId: result.messageId }));
   return result;

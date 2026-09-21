@@ -2,7 +2,7 @@ import { cleanSingleLine, safeHttpsUrl } from '../security.ts';
 import type { TemplateCopy, TemplateName } from '../types.ts';
 
 const s = (d: Record<string, unknown>, k: string, fallback = '') => cleanSingleLine(d[k], fallback);
-const u = (d: Record<string, unknown>, k: string, fallback = 'https://garhy.ai') =>
+const u = (d: Record<string, unknown>, k: string, fallback = 'https://store.garhy.tech') =>
   safeHttpsUrl(d[k], fallback);
 const person = (d: Record<string, unknown>) => s(d, 'name', 'عميل GARHY TECH');
 const row = (labelAr: string, labelEn: string, value: string) => ({ labelAr, labelEn, value });
@@ -64,22 +64,23 @@ export function buildTemplate(name: TemplateName, data: Record<string, unknown> 
       };
     case 'otp':
       return {
-        subject: 'رمز التحقق الأمني | GARHY TECH security code',
-        preheader: 'رمز تحقق لمرة واحدة لحماية حسابك.',
+        subject: 'رمز الدخول الآمن إلى GARHY Store | Your GARHY Store security code',
+        preheader: 'رمز واحد قصير الصلاحية لتسجيل الدخول أو تأكيد حسابك بأمان.',
         copy: {
-          eyebrowAr: 'التحقق الأمني',
-          eyebrowEn: 'SECURITY VERIFICATION',
-          titleAr: 'رمز التحقق الخاص بك',
-          titleEn: 'Your one-time verification code',
-          bodyAr: `مرحبًا ${p}، استخدم الرمز التالي لإكمال العملية. لا تشارك هذا الرمز مع أي شخص.`,
-          bodyEn: `Hello ${p}. Use the one-time code below to complete the requested action. Never share this code with anyone.`,
-          details: [
-            row('رمز التحقق', 'Verification code', s(data, 'code', '—')),
-            ...(data.expiresMinutes
-              ? [row('ينتهي خلال', 'Expires in', `${s(data, 'expiresMinutes')} minutes`)]
-              : []),
-          ],
-          ...sharedSecurityNotice(),
+          eyebrowAr: 'GARHY STORE · حماية الحساب',
+          eyebrowEn: 'GARHY STORE · ACCOUNT SECURITY',
+          titleAr: 'رمز الدخول الآمن',
+          titleEn: 'Your secure one-time code',
+          bodyAr: `مرحبًا ${p}، استخدم الرمز التالي مرة واحدة لإكمال تسجيل الدخول أو تأكيد حسابك في GARHY Store.`,
+          bodyEn: `Hello ${p}. Use the code below once to complete sign-in or confirm your GARHY Store account.`,
+          oneTimeCode: {
+            value: s(data, 'code', '—'),
+            expiresMinutes: data.expiresMinutes ? s(data, 'expiresMinutes') : undefined,
+          },
+          noticeAr:
+            'لا تشارك الرمز مع أي شخص. إذا لم تطلبه، تجاهل الرسالة؛ لن يطلب منك فريق GARHY TECH كلمة المرور أو رمز التحقق.',
+          noticeEn:
+            'Never share this code. If you did not request it, ignore this email; GARHY TECH will never ask for your password or verification code.',
         },
       };
     case 'password_reset':

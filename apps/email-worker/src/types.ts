@@ -12,6 +12,29 @@ export type TemplateName =
   | 'security_alert'
   | 'general_notification';
 
+export interface EmailAddress {
+  email: string;
+  name?: string;
+}
+
+export interface EmailMessageBuilder {
+  to: string | EmailAddress | Array<string | EmailAddress>;
+  from: string | EmailAddress;
+  subject: string;
+  html?: string;
+  text?: string;
+  replyTo?: string | EmailAddress;
+  headers?: Record<string, string>;
+}
+
+export interface EmailSendResult {
+  messageId: string;
+}
+
+export interface SendEmail {
+  send(message: EmailMessageBuilder): Promise<EmailSendResult>;
+}
+
 export interface Env {
   /** Optional legacy Cloudflare Email Service binding. */
   EMAIL?: SendEmail;
@@ -22,6 +45,8 @@ export interface Env {
   SUPABASE_HOOK_SECRETS?: string;
   SUPABASE_URL?: string;
   AUTH_REDIRECT_ORIGINS?: string;
+  /** Optional display-only OTP lifetime. Must match the Supabase Auth setting when configured. */
+  AUTH_OTP_EXPIRES_MINUTES?: string;
   FROM_EMAIL: string;
   FROM_NAME: string;
   REPLY_TO_EMAIL: string;
@@ -56,6 +81,10 @@ export interface TemplateCopy {
   noticeAr?: string;
   noticeEn?: string;
   details?: Array<{ labelAr: string; labelEn: string; value: string }>;
+  oneTimeCode?: {
+    value: string;
+    expiresMinutes?: string;
+  };
 }
 
 export interface SupabaseAuthHookPayload {

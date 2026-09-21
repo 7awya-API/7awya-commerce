@@ -14,11 +14,40 @@ const C = {
 };
 
 export interface LayoutOptions {
+  documentTitle: string;
   preheader: string;
   copy: TemplateCopy;
   logoSrc?: string;
   domain: string;
   senderEmail: string;
+}
+
+function oneTimeCode(copy: TemplateCopy): string {
+  if (!copy.oneTimeCode) return '';
+  const expiryAr = copy.oneTimeCode.expiresMinutes
+    ? `ينتهي الرمز خلال ${escapeHtml(copy.oneTimeCode.expiresMinutes)} دقائق.`
+    : 'هذا الرمز قصير الصلاحية ويُستخدم مرة واحدة فقط.';
+  const expiryEn = copy.oneTimeCode.expiresMinutes
+    ? `This code expires in ${escapeHtml(copy.oneTimeCode.expiresMinutes)} minutes.`
+    : 'This code is valid for a limited time and can be used only once.';
+  return `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 4px;background:#0b0d10;border:1px solid ${C.gold};border-radius:18px;overflow:hidden;">
+    <tr>
+      <td align="center" style="padding:22px 18px 8px;">
+        <div dir="rtl" lang="ar" style="font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.goldLight};font-size:13px;line-height:20px;font-weight:800;">رمز الدخول لمرة واحدة</div>
+        <div dir="ltr" lang="en" style="margin-top:3px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.silver};font-size:11px;line-height:18px;font-weight:700;letter-spacing:1.2px;">ONE-TIME SECURITY CODE</div>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" dir="ltr" lang="en" style="padding:8px 14px 12px;font-family:'Courier New',Courier,monospace;color:#fff2b8;font-size:38px;line-height:48px;font-weight:800;letter-spacing:8px;mso-line-height-rule:exactly;word-break:keep-all;">${escapeHtml(copy.oneTimeCode.value)}</td>
+    </tr>
+    <tr>
+      <td align="center" style="padding:0 18px 22px;">
+        <div dir="rtl" lang="ar" style="font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.silver};font-size:12px;line-height:20px;">${expiryAr}</div>
+        <div dir="ltr" lang="en" style="margin-top:3px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:${C.muted};font-size:12px;line-height:20px;">${expiryEn}</div>
+      </td>
+    </tr>
+  </table>`;
 }
 
 function detailRows(copy: TemplateCopy): string {
@@ -83,7 +112,7 @@ export function emailLayout(opts: LayoutOptions): string {
 <meta name="x-apple-disable-message-reformatting">
 <meta name="color-scheme" content="dark light">
 <meta name="supported-color-schemes" content="dark light">
-<title>GARHY TECH</title>
+<title>${escapeHtml(opts.documentTitle)}</title>
 <style>
   html,body{margin:0!important;padding:0!important;width:100%!important;background:${C.black}!important;}
   table,td{border-collapse:collapse!important;mso-table-lspace:0pt!important;mso-table-rspace:0pt!important;}
@@ -99,9 +128,9 @@ export function emailLayout(opts: LayoutOptions): string {
 </style>
 <!--[if mso]><style>body,table,td,a{font-family:Arial,sans-serif!important;}</style><![endif]-->
 </head>
-<body style="margin:0;padding:0;background:${C.black};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">${escapeHtml(opts.preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.black}" style="width:100%;background:${C.black};">
+<body lang="ar" dir="rtl" style="margin:0;padding:0;background:${C.black};">
+<div lang="ar" dir="rtl" style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">${escapeHtml(opts.preheader)}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
+<table lang="ar" dir="rtl" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.black}" style="width:100%;background:${C.black};">
 <tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" class="gt-container" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:640px;background:${C.surface};border:1px solid #3e3218;border-radius:20px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.35);">
   <tr><td style="height:4px;background:${C.gold};background-image:linear-gradient(90deg,#7e5a10,${C.goldLight},#9f7317);"></td></tr>
@@ -118,8 +147,8 @@ export function emailLayout(opts: LayoutOptions): string {
   <tr><td class="gt-pad" style="padding:34px 42px 40px;background:${C.surface};">
     <div dir="rtl" lang="ar" style="font-family:'Segoe UI',Tahoma,Arial,sans-serif;text-align:center;color:${C.gold};font-size:12px;line-height:20px;font-weight:700;letter-spacing:.3px;">${escapeHtml(copy.eyebrowAr)}</div>
     <div dir="ltr" lang="en" style="margin-top:2px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;text-align:center;color:${C.muted};font-size:10px;line-height:17px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">${escapeHtml(copy.eyebrowEn)}</div>
-    <div class="gt-title-ar" dir="rtl" style="margin-top:18px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;text-align:center;color:${C.text};font-size:34px;line-height:45px;font-weight:800;">${escapeHtml(copy.titleAr)}</div>
-    <div class="gt-title-en" dir="ltr" style="margin-top:7px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;text-align:center;color:${C.goldLight};font-size:27px;line-height:36px;font-weight:800;letter-spacing:.2px;">${escapeHtml(copy.titleEn)}</div>
+    <h1 class="gt-title-ar" dir="rtl" lang="ar" style="margin:18px 0 0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;text-align:center;color:${C.text};font-size:34px;line-height:45px;font-weight:800;">${escapeHtml(copy.titleAr)}</h1>
+    <div class="gt-title-en" dir="ltr" lang="en" style="margin-top:7px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;text-align:center;color:${C.goldLight};font-size:27px;line-height:36px;font-weight:800;letter-spacing:.2px;">${escapeHtml(copy.titleEn)}</div>
     <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:22px auto 24px;"><tr><td width="86" style="height:1px;background:#5a4618;"></td><td style="padding:0 8px;color:${C.gold};font-size:9px;">◆</td><td width="86" style="height:1px;background:#5a4618;"></td></tr></table>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0d0e10;border:1px solid #292317;border-radius:14px;">
@@ -129,6 +158,7 @@ export function emailLayout(opts: LayoutOptions): string {
     </table>
 
     ${detailRows(copy)}
+    ${oneTimeCode(copy)}
     ${cta(copy)}
     ${notice(copy)}
   </td></tr>

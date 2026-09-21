@@ -6,7 +6,7 @@ import { mapSupabaseAuthEmail } from '../src/supabase-auth.ts';
 
 const authEnv = {
   SUPABASE_URL: 'https://zuvcvsrmrhgybgwkuvfo.supabase.co',
-  AUTH_REDIRECT_ORIGINS: 'https://garhy.ai',
+  AUTH_REDIRECT_ORIGINS: 'https://store.garhy.tech,https://garhy.ai',
 };
 
 test('escapes untrusted dynamic HTML', () => {
@@ -71,6 +71,7 @@ test('maps recovery and reauthentication and rejects unsupported auth actions', 
     },
   });
   assert.equal(recovery?.template, 'password_reset');
+  assert.match(recovery?.data.resetUrl, /redirect_to=https%3A%2F%2Fgarhy\.ai/);
 
   const otp = mapSupabaseAuthEmail(authEnv, {
     user: { email: 'user@example.com' },
@@ -90,4 +91,42 @@ test('maps recovery and reauthentication and rejects unsupported auth actions', 
     email_data: { email_action_type: 'invite', token_hash: 'hash' },
   });
   assert.equal(unsupported, null);
+});
+
+test('renders a branded, accessible and mobile-ready one-time code email', () => {
+  const rendered = renderEmail(
+    'otp',
+    { name: 'Ahmed', code: '123456', expiresMinutes: '10' },
+    {
+      BRAND_DOMAIN: 'garhy.ai',
+      BRAND_LOGO_URL: 'https://store.garhy.tech/assets/garhy-brand-emblem-v2.webp',
+      FROM_EMAIL: 'hello@garhy.ai',
+    },
+  );
+
+  assert.match(rendered.subject, /GARHY Store/);
+  assert.match(rendered.html, /<title>[^<]*GARHY Store[^<]*<\/title>/);
+  assert.match(rendered.html, /<body lang="ar" dir="rtl"/);
+  assert.match(rendered.html, /<table lang="ar" dir="rtl" role="presentation"/);
+  assert.match(rendered.html, /ONE-TIME SECURITY CODE/);
+  assert.match(rendered.html, /font-size:38px/);
+  assert.match(rendered.html, /font-family:'Courier New',Courier,monospace/);
+  assert.match(rendered.html, />123456<\/td>/);
+  assert.match(rendered.html, /ينتهي الرمز خلال 10 دقائق/);
+  assert.match(rendered.text, /Secure one-time code: 123456/);
+});
+
+test('keeps storefront password recovery on the official production domain', () => {
+  const recovery = mapSupabaseAuthEmail(authEnv, {
+    user: { email: 'user@example.com' },
+    email_data: {
+      email_action_type: 'recovery',
+      token_hash: 'recovery-hash',
+      redirect_to: 'https://store.garhy.tech/reset-password',
+    },
+  });
+  assert.match(
+    recovery?.data.resetUrl,
+    /redirect_to=https%3A%2F%2Fstore\.garhy\.tech%2Freset-password/,
+  );
 });
