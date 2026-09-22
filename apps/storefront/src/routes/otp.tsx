@@ -47,6 +47,7 @@ function EmailOtpPage() {
   const [verifying, setVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [cooldown, setCooldown] = useState(0);
+  const [rateLimited, setRateLimited] = useState(false);
 
   useEffect(() => {
     try {
@@ -80,11 +81,17 @@ function EmailOtpPage() {
   useEffect(() => {
     if (requested) otpRef.current?.focus();
   }, [requested]);
+  useEffect(() => {
+    if (cooldown > 0 || !rateLimited) return;
+    setErrorMessage("");
+    setRateLimited(false);
+  }, [cooldown, rateLimited]);
 
   const normalizedEmail = useMemo(() => normalizeEmail(email), [email]);
 
   const requestOtp = async () => {
     setErrorMessage("");
+    setRateLimited(false);
     if (!validEmail(normalizedEmail)) {
       setErrorMessage(arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.");
       return;
@@ -94,11 +101,24 @@ function EmailOtpPage() {
     try {
       const result = await requestEmailSignInOtp({ data: { email: normalizedEmail } });
       if (!result.accepted) {
+        if (result.reason === "rate_limited") {
+          const resendAt = Date.now() + RESEND_SECONDS * 1000;
+          setRateLimited(true);
+          setCooldown(RESEND_SECONDS);
+          try {
+            window.sessionStorage.setItem(
+              PENDING_EMAIL_KEY,
+              JSON.stringify({ email: normalizedEmail, resendAt }),
+            );
+          } catch {
+            // Persistence is optional; the active component state remains authoritative.
+          }
+        }
         setErrorMessage(
           result.reason === "rate_limited"
             ? arabic
-              ? "تم إرسال طلبات كثيرة. انتظر قليلًا ثم أعد المحاولة."
-              : "Too many requests. Wait a moment, then try again."
+              ? "تم إرسال طلبات كثيرة. انتظر حتى انتهاء العدّاد ثم أعد المحاولة مرة واحدة."
+              : "Too many requests. Wait for the countdown to finish, then try once."
             : arabic
               ? "خدمة رمز الدخول غير متاحة مؤقتًا. حاول مجددًا بعد قليل."
               : "Email OTP is temporarily unavailable. Try again shortly.",
@@ -118,6 +138,7 @@ function EmailOtpPage() {
         // Persistence is optional; the active component state remains authoritative.
       }
       setRequested(true);
+      setRateLimited(false);
       setCooldown(resendSeconds);
       setOtp("");
     } catch {
@@ -180,6 +201,7 @@ function EmailOtpPage() {
     setRequested(false);
     setOtp("");
     setCooldown(0);
+    setRateLimited(false);
     setErrorMessage("");
     try {
       window.sessionStorage.removeItem(PENDING_EMAIL_KEY);
