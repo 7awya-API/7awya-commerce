@@ -5,7 +5,7 @@ import { mapSupabaseAuthEmail } from './supabase-auth.ts';
 import type { Env, SendRequest, SupabaseAuthHookPayload, TemplateName } from './types.ts';
 
 const JSON_HEADERS = {
-  'content-type': 'application/json; charset=utf-8',
+  'content-type': 'application/json',
   'cache-control': 'no-store',
   'x-content-type-options': 'nosniff',
 };
