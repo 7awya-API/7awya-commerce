@@ -42,6 +42,17 @@ export const requestEmailSignInOtp = createServerFn({ method: "POST" })
       });
 
       if (!error) return { accepted: true, resendAfterSeconds: 60 };
+
+      // Privacy-safe server diagnostics only. Never log recipient, OTP, tokens,
+      // provider payloads, or secrets; preserve the generic browser response.
+      console.warn(
+        JSON.stringify({
+          event: "auth.email_otp.request_failed",
+          status: error.status ?? null,
+          code: error.code ?? "unknown",
+        }),
+      );
+
       if (error.status === 429 || error.code === "over_email_send_rate_limit") {
         return { accepted: false, reason: "rate_limited" };
       }
