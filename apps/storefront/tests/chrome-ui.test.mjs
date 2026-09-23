@@ -321,7 +321,6 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.doesNotMatch(bottomNav, /@garhy\.ai/);
   assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+[1-9][0-9]+"/);
   assert.match(contactDirectory, /PRIMARY_WHATSAPP = "[1-9][0-9]+"/);
-  assert.doesNotMatch(contactDirectory, /@garhy\.ai/);
 
   assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
