@@ -1,0 +1,72 @@
+name: GARHY TECH email worker deploy
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - apps/email-worker/**
+      - .github/workflows/email-worker-deploy.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garhy-email-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.pull_request.head.ref == 'hotfix/auth-branding-preview'
+    runs-on: ubuntu-latest
+    environment: Preview
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 9799451d69b1b9eed3cd14e31d858f51
+
+    steps:
+      - name: Check out exact PR source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/email-worker/package-lock.json
+
+      - name: Require scoped Cloudflare credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || {
+            echo 'BLOCKED: CLOUDFLARE_API_TOKEN missing.' >&2
+            exit 1
+          }
+
+      - name: Validate email worker
+        working-directory: apps/email-worker
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+
+      - name: Deploy canonical email worker
+        working-directory: apps/email-worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler deploy --config wrangler.jsonc
+
+      - name: Prove public production health response
+        shell: bash
+        run: |
+          set -euo pipefail
+          url='https://garhy-tech-email.founder-979.workers.dev/health'
+          curl --fail --silent --show-error --location \
+            --dump-header /tmp/garhy-email-health.headers \
+            --output /tmp/garhy-email-health.json \
+            "$url"
+          grep -Eiq '^content-type:[[:space:]]*application/json([[:space:]]*;.*)?$' /tmp/garhy-email-health.headers
+          node -e "const fs=require('fs');const x=JSON.parse(fs.readFileSync('/tmp/garhy-email-health.json','utf8'));if(x.ok!==true||x.service!=='garhy-email')process.exit(1)"
+          echo 'GARHY_EMAIL_WORKER_PUBLIC_HEALTH=PASS'
