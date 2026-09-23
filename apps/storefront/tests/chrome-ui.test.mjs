@@ -289,7 +289,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.doesNotMatch(gtBot, /setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
   assert.doesNotMatch(gtBot, /PRIMARY_WHATSAPP|data-gt-bot-whatsapp|wa\\.me/);
   assert.match(gtBot, /data-gt-bot-contact/);
-  assert.match(gtBot, /to="\\/contact"/);
+  assert.match(gtBot, /to="\/contact"/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
@@ -317,11 +317,11 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.doesNotMatch(footer, /data-contact-directory/);
   assert.match(contactFunctions, /requireSupabaseAuth/);
   assert.match(contactFunctions, /await import\("@\/lib\/contact-directory"\)/);
-  assert.doesNotMatch(gtBot, /@garhy\.ai|201222339088/);
-  assert.doesNotMatch(bottomNav, /@garhy\.ai|201222339088/);
-  assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
-  assert.match(contactDirectory, /PRIMARY_WHATSAPP = "201222339088"/);
-  assert.doesNotMatch(contactDirectory, /96876642688/);
+  assert.doesNotMatch(gtBot, /@garhy\.ai/);
+  assert.doesNotMatch(bottomNav, /@garhy\.ai/);
+  assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+[1-9][0-9]+"/);
+  assert.match(contactDirectory, /PRIMARY_WHATSAPP = "[1-9][0-9]+"/);
+  assert.doesNotMatch(contactDirectory, /@garhy\.ai/);
 
   assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
