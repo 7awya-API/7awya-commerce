@@ -1,12 +1,7 @@
 name: GARHY TECH email worker deploy
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - apps/email-worker/**
-      - .github/workflows/email-worker-deploy.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,7 +12,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event.pull_request.head.ref == 'hotfix/auth-branding-preview'
     runs-on: ubuntu-latest
     environment: Preview
     timeout-minutes: 15
