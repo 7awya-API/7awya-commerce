@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { MIMEType } from 'node:util';
 import worker, { resendIdempotencyKey } from '../src/index.ts';
 
 function baseEnv(overrides = {}) {
@@ -109,14 +110,14 @@ test('uses the fixed GARHY sender and structured template output', async () => {
   assert.equal(typeof sent[0].text, 'string');
 });
 
-test('Supabase auth hook sends once and acknowledges success with 204', async () => {
+test('Supabase auth hook sends once and returns documented 200 JSON success', async () => {
   const secretBytes = new Uint8Array(32).fill(7);
   const hookSecret = `v1,whsec_${Buffer.from(secretBytes).toString('base64')}`;
   const body = JSON.stringify({
     user: { email: 'user@example.com', user_metadata: {} },
     email_data: { email_action_type: 'signup', token: '123456' },
   });
-  const id = 'msg_auth_204_test';
+  const id = 'msg_auth_200_test';
   const timestamp = Math.floor(Date.now() / 1000);
   const key = await crypto.subtle.importKey(
     'raw',
@@ -132,24 +133,71 @@ test('Supabase auth hook sends once and acknowledges success with 204', async ()
     SUPABASE_HOOK_SECRETS: hookSecret,
     EMAIL_TRANSPORT: 'cloudflare',
   });
+  const logs = [];
+  const originalLog = console.log;
+  console.log = (...args) => logs.push(args.join(' '));
+
+  try {
+    const response = await worker.fetch(
+      new Request('https://worker.example/v1/supabase/auth-email', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'webhook-id': id,
+          'webhook-timestamp': String(timestamp),
+          'webhook-signature': `v1,${signature}`,
+        },
+        body,
+      }),
+      env,
+    );
+
+    assert.equal(response.status, 200);
+    const contentType = response.headers.get('content-type');
+    assert.ok(contentType);
+    assert.equal(new MIMEType(contentType).essence, 'application/json');
+    assert.deepEqual(await jsonBody(response), {});
+    assert.equal(sent.length, 1);
+    assert.match(sent[0].subject, /GARHY Store/);
+
+    const output = logs.join('\n');
+    assert.doesNotMatch(output, /user@example\.com/);
+    assert.doesNotMatch(output, /123456/);
+    assert.equal(output.includes(hookSecret), false);
+  } finally {
+    console.log = originalLog;
+  }
+});
+
+test('Supabase auth hook rejects a forged signature without sending', async () => {
+  const body = JSON.stringify({
+    user: { email: 'user@example.com', user_metadata: {} },
+    email_data: { email_action_type: 'signup', token: '123456' },
+  });
+  const { env, sent } = baseEnv({
+    SUPABASE_HOOK_SECRETS: `v1,whsec_${Buffer.from(new Uint8Array(32).fill(7)).toString('base64')}`,
+    EMAIL_TRANSPORT: 'cloudflare',
+  });
+
   const response = await worker.fetch(
     new Request('https://worker.example/v1/supabase/auth-email', {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'webhook-id': id,
-        'webhook-timestamp': String(timestamp),
-        'webhook-signature': `v1,${signature}`,
+        'webhook-id': 'msg_auth_forged',
+        'webhook-timestamp': String(Math.floor(Date.now() / 1000)),
+        'webhook-signature': 'v1,AAAA',
       },
       body,
     }),
     env,
   );
 
-  assert.equal(response.status, 204);
-  assert.equal(await response.text(), '');
-  assert.equal(sent.length, 1);
-  assert.match(sent[0].subject, /GARHY Store/);
+  assert.equal(response.status, 401);
+  assert.equal(sent.length, 0);
+  assert.deepEqual(await jsonBody(response), {
+    error: { http_code: 401, message: 'INVALID_WEBHOOK_SIGNATURE' },
+  });
 });
 
 test('production delivery fails closed when the exact official logo URL is absent', async () => {

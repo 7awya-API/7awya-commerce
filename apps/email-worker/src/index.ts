@@ -239,7 +239,7 @@ async function handleSupabaseAuthEmail(request: Request, env: Env): Promise<Resp
   const requestId = request.headers.get('webhook-id') ?? crypto.randomUUID();
   try {
     await sendTemplate(env, mapped.to, mapped.template, mapped.data, requestId, 'supabase-auth');
-    return new Response(null, { status: 204 });
+    return json({});
   } catch (error) {
     const code = (error as Error & { code?: string })?.code ?? 'EMAIL_SEND_FAILED';
     console.error(JSON.stringify({ event: 'email.failed', requestId, source: 'supabase-auth', template: mapped.template, code }));
