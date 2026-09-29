@@ -5,7 +5,8 @@ import path from "node:path";
 import test from "node:test";
 
 const srcRoot = path.resolve("src");
-const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
+const source = (relativePath) =>
+  readFile(path.join(srcRoot, relativePath), "utf8");
 
 const CANONICAL_MARKET_CODES = [
   "SA",
@@ -121,13 +122,22 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(countrySwitcher, /createPortal\(/);
   assert.match(countrySwitcher, /data-garhy-market-mobile-shell/);
   assert.match(countrySwitcher, /fixed inset-0 z-\[250\]/);
-  assert.match(countrySwitcher, /data-market-layout=\{mobile \? "mobile-grid" : "desktop-list"\}/);
+  assert.match(
+    countrySwitcher,
+    /data-market-layout=\{mobile \? "mobile-grid" : "desktop-list"\}/,
+  );
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
   assert.match(bottomNav, /grid-cols-5/);
-  assert.doesNotMatch(bottomNav, /data-hana-nav-trigger|hana-ai-nav-96|key: "hana"/);
-  assert.doesNotMatch(bottomNav, /data-whatsapp-nav-trigger|PRIMARY_WHATSAPP|@\/lib\/contact-directory|wa\\.me/);
+  assert.doesNotMatch(
+    bottomNav,
+    /data-hana-nav-trigger|hana-ai-nav-96|key: "hana"/,
+  );
+  assert.doesNotMatch(
+    bottomNav,
+    /data-whatsapp-nav-trigger|PRIMARY_WHATSAPP|@\/lib\/contact-directory|wa\\.me/,
+  );
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
@@ -150,7 +160,10 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
   assert.match(mobileHome, /prefers-reduced-motion: reduce/);
-  assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
+  assert.doesNotMatch(
+    mobileHome,
+    /Previous banner|Next banner|العرض السابق|العرض التالي/,
+  );
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
   assert.doesNotMatch(mobileHome, /discoveryTiles/);
@@ -167,7 +180,10 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileProductCard, /data-added/);
   assert.match(mobileProductCard, /toProduct\(product, lang\)/);
   assert.match(mobileProductCard, /cart\.add\(mapped, 1\)/);
-  assert.match(mobileProductCard, /mapped\.compareAt && mapped\.compareAt > mapped\.price/);
+  assert.match(
+    mobileProductCard,
+    /mapped\.compareAt && mapped\.compareAt > mapped\.price/,
+  );
   assert.match(mobileProductCard, /mapped\.fastDelivery/);
   assert.match(mobileProductCard, /mapped\.freeShipping/);
   assert.doesNotMatch(mobileProductCard, /EXPRESS|إكسبرس/);
@@ -185,30 +201,41 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(rail, /whileInView/);
   assert.doesNotMatch(rail, /repeat: Infinity/);
 
-  assert.match(cart, /<MobileReferenceEmptyCart products=\{referenceProducts\} \/>/);
+  assert.match(
+    cart,
+    /<MobileReferenceEmptyCart products=\{referenceProducts\} \/>/,
+  );
   assert.match(cart, /getHomePageData/);
   assert.match(auth, /data-reference-account-guest/);
   assert.match(auth, /<CountrySwitcher compact \/>/);
   assert.match(auth, /<AuthTabs \/>/);
 
-  const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
-  assert.deepEqual(marketCodes, CANONICAL_MARKET_CODES);
-  const phoneMarketCodes = [...phoneCodes.matchAll(/iso2:\s*"([A-Z]{2})"/g)].map(
+  const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map(
     (match) => match[1],
   );
+  assert.deepEqual(marketCodes, CANONICAL_MARKET_CODES);
+  const phoneMarketCodes = [
+    ...phoneCodes.matchAll(/iso2:\s*"([A-Z]{2})"/g),
+  ].map((match) => match[1]);
   assert.deepEqual(phoneMarketCodes, CANONICAL_MARKET_CODES);
   assert.equal(marketCodes.filter((code) => code === "GB").length, 1);
   assert.match(markets, /United Kingdom \(England\)/);
   assert.match(markets, /South Korea/);
 
-  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
+  assert.match(
+    themeToggle,
+    /type AppearanceMode = "day" \| "sunset" \| "night"/,
+  );
   assert.match(themeToggle, /data-appearance-toggle/);
   assert.match(themeToggle, /data-appearance-mode/);
   assert.match(themeToggle, /Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
   assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
-  assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+  assert.match(
+    providers,
+    /root\.classList\.toggle\("dark", mode === "night"\)/,
+  );
 
   const arrowlessCardSources = [
     mobileHome,
@@ -279,20 +306,29 @@ test("HANA owns a full-body floating storefront entry without drag persistence",
   assert.match(gtBot, /data-gt-bot-panel/);
   assert.match(gtBot, /data-gt-bot-float/);
   assert.match(gtBot, /data-hana-fullbody-float/);
-  assert.match(gtBot, /\/assets\/hana-assistant-full\.svg/);
+  assert.match(gtBot, /\/assets\/hana-states\/\$\{asset\}\.webp/);
   assert.match(hanaEvents, /export const HANA_OPEN_EVENT = "gt:hana-open"/);
-  assert.match(hanaEvents, /window\.dispatchEvent\(new Event\(HANA_OPEN_EVENT\)\)/);
+  assert.match(
+    hanaEvents,
+    /window\.dispatchEvent\(new Event\(HANA_OPEN_EVENT\)\)/,
+  );
   assert.match(gtBot, /window\.addEventListener\(HANA_OPEN_EVENT/);
-  assert.doesNotMatch(gtBot, /data-gt-bot-dragging|setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
+  assert.doesNotMatch(
+    gtBot,
+    /data-gt-bot-dragging|setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/,
+  );
   assert.doesNotMatch(gtBot, /PRIMARY_WHATSAPP|data-gt-bot-whatsapp|wa\\.me/);
   assert.match(gtBot, /data-gt-bot-contact/);
-  assert.match(gtBot, /to="\\/contact"/);
+  assert.match(gtBot, /to="\/contact"/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
 
   assert.match(bottomNav, /grid-cols-5/);
-  assert.doesNotMatch(bottomNav, /key: "hana"|data-hana-nav-trigger|key: "whatsapp"|data-whatsapp-nav-icon/);
+  assert.doesNotMatch(
+    bottomNav,
+    /key: "hana"|data-hana-nav-trigger|key: "whatsapp"|data-whatsapp-nav-icon/,
+  );
   assert.match(header, /data-hana-desktop-trigger/);
   assert.match(header, /href="\/hana"/);
 
@@ -323,22 +359,31 @@ test("HANA owns a full-body floating storefront entry without drag persistence",
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {
-  const [announcement, securityHeaders, cartDrawer, checkout, productPage, searchOverlay] =
-    await Promise.all([
-      source("components/common/announcement-marquee.tsx"),
-      source("lib/security-headers.ts"),
-      source("components/commerce/cart-drawer.tsx"),
-      source("routes/checkout.tsx"),
-      source("routes/product.$slug.tsx"),
-      source("components/common/search-overlay.tsx"),
-    ]);
+  const [
+    announcement,
+    securityHeaders,
+    cartDrawer,
+    checkout,
+    productPage,
+    searchOverlay,
+  ] = await Promise.all([
+    source("components/common/announcement-marquee.tsx"),
+    source("lib/security-headers.ts"),
+    source("components/commerce/cart-drawer.tsx"),
+    source("routes/checkout.tsx"),
+    source("routes/product.$slug.tsx"),
+    source("components/common/search-overlay.tsx"),
+  ]);
 
   assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
   assert.match(announcement, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(announcement, /Math\.random/);
 
   assert.match(securityHeaders, /process\.env\.VERCEL_ENV === "preview"/);
-  assert.match(securityHeaders, /X-Robots-Tag", "noindex, nofollow, noarchive"/);
+  assert.match(
+    securityHeaders,
+    /X-Robots-Tag", "noindex, nofollow, noarchive"/,
+  );
   assert.match(securityHeaders, /Cache-Control", "no-store"/);
 
   assert.doesNotMatch(cartDrawer, /FREE_SHIPPING_THRESHOLD/);

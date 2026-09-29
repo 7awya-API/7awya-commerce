@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LockKeyhole,
   MessageCircle,
@@ -11,10 +11,33 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { useLanguage } from "@/hooks/use-language";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
+
+const HanaConversation = lazy(() =>
+  import("@/components/common/hana-conversation").then((module) => ({
+    default: module.HanaConversation,
+  })),
+);
+type MotionState =
+  | "entering"
+  | "idle"
+  | "opening"
+  | "hiding"
+  | "peeking"
+  | "returning"
+  | "thinking"
+  | "success"
+  | "error";
 
 /**
  * HANA is a full-body storefront assistant, not a circular chat badge.
@@ -26,24 +49,123 @@ export function GTBotPanel() {
   const [open, setOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [motion, setMotion] = useState<MotionState>("idle");
+  const [reduced, setReduced] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [enabled] = useState(
+    () => import.meta.env.VITE_HANA_ASSISTANT_ENABLED !== "false",
+  );
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const delivery =
+    pathname === "/cart" ||
+    pathname === "/checkout" ||
+    pathname.startsWith("/account/orders");
+  const asset =
+    motion === "success"
+      ? "celebration"
+      : open || motion === "thinking" || motion === "error"
+        ? "tech"
+        : delivery
+          ? "delivery"
+          : "default";
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const actionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const arabic = locale.startsWith("ar");
 
-  const openPanel = () => {
+  const openPanel = useCallback(() => {
+    if (open) return;
     restoreFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : launcherRef.current;
-    setOpen(true);
-  };
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : launcherRef.current;
+    setMotion("opening");
+    if (actionRef.current) clearTimeout(actionRef.current);
+    actionRef.current = setTimeout(
+      () => {
+        setOpen(true);
+        setMotion("idle");
+      },
+      reduced ? 0 : 180,
+    );
+  }, [open, reduced]);
 
   const closePanel = () => setOpen(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    let firstAppearance = false;
+    try {
+      firstAppearance = !sessionStorage.getItem("hana-entered");
+      if (firstAppearance) sessionStorage.setItem("hana-entered", "1");
+    } catch {
+      // Private browsing may disable session storage.
+    }
+    if (!media.matches && firstAppearance) {
+      setMotion("entering");
+      const timer = setTimeout(() => setMotion("idle"), 820);
+      return () => {
+        media.removeEventListener("change", update);
+        clearTimeout(timer);
+      };
+    }
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (reduced || open) return;
+    let last = 0;
+    const onScroll = () => {
+      if (document.hidden) return;
+      const now = performance.now();
+      if (now - last > 90) {
+        last = now;
+        setMotion("hiding");
+      }
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setMotion("peeking");
+        timerRef.current = setTimeout(() => setMotion("returning"), 220);
+        actionRef.current = setTimeout(() => setMotion("idle"), 850);
+      }, 650);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (actionRef.current) clearTimeout(actionRef.current);
+    };
+  }, [open, reduced]);
+
+  useEffect(() => {
+    const onVisibility = () => setVisible(!document.hidden);
+    const onAdded = () => {
+      if (open || reduced) return;
+      setMotion("success");
+      if (actionRef.current) clearTimeout(actionRef.current);
+      actionRef.current = setTimeout(() => setMotion("idle"), 850);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("gt:cart-item-added", onAdded);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("gt:cart-item-added", onAdded);
+      if (actionRef.current) clearTimeout(actionRef.current);
+    };
+  }, [open, reduced]);
 
   useEffect(() => {
     const handleOpen = () => openPanel();
     window.addEventListener(HANA_OPEN_EVENT, handleOpen);
     return () => window.removeEventListener(HANA_OPEN_EVENT, handleOpen);
-  }, []);
+  }, [openPanel]);
 
   useEffect(() => {
     if (!open) return;
@@ -108,6 +230,7 @@ export function GTBotPanel() {
     };
   }, [open]);
 
+  if (!enabled) return null;
   return (
     <>
       {!open ? (
@@ -115,19 +238,31 @@ export function GTBotPanel() {
           ref={launcherRef}
           type="button"
           onClick={openPanel}
-          aria-label={arabic ? "فتح HANA — مساعدتك الذكية" : "Open HANA — your smart assistant"}
+          aria-label={
+            arabic
+              ? "فتح HANA — مساعدتك الذكية"
+              : "Open HANA — your smart assistant"
+          }
           data-gt-bot-float
           data-hana-fullbody-float
+          data-hana-motion={motion}
+          data-hana-visible={visible}
           className="fixed bottom-[calc(env(safe-area-inset-bottom)+76px)] end-2 z-[65] flex min-h-11 min-w-11 items-end justify-end bg-transparent p-0 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/45 focus-visible:ring-offset-2 md:bottom-5 md:end-5"
         >
           <span
             data-hana-speech-bubble
             className="absolute end-[72px] top-3 hidden whitespace-nowrap rounded-2xl rounded-ee-sm border border-blue-100 bg-white px-3 py-2 text-[11px] font-black text-[#0b2f6b] shadow-[0_14px_36px_-22px_rgba(23,105,224,.75)] min-[360px]:block md:end-[108px] md:top-6 md:text-xs"
           >
-            {arabic ? "أقدر أساعدك؟" : "Can I help?"}
+            {motion === "success"
+              ? arabic
+                ? "تمت الإضافة للسلة"
+                : "Added to cart"
+              : arabic
+                ? "أقدر أساعدك؟"
+                : "Can I help?"}
           </span>
           <img
-            src="/assets/hana-assistant-full.svg"
+            src={`/assets/hana-states/${asset}.webp`}
             alt=""
             width={384}
             height={384}
@@ -146,6 +281,7 @@ export function GTBotPanel() {
           aria-modal="false"
           aria-labelledby="gt-bot-storefront-title"
           data-gt-bot-panel
+          data-hana-motion={motion}
           className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+78px)] z-[70] max-h-[min(690px,calc(100dvh-104px))] overflow-y-auto rounded-[26px] border border-blue-100 bg-white text-neutral-950 shadow-[0_30px_90px_-30px_rgba(4,31,78,.48)] md:inset-x-auto md:bottom-5 md:end-5 md:w-[410px]"
         >
           <header
@@ -171,7 +307,7 @@ export function GTBotPanel() {
             </div>
 
             <img
-              src="/assets/hana-assistant-full.svg"
+              src="/assets/hana-states/tech.webp"
               alt=""
               width={384}
               height={384}
@@ -194,7 +330,10 @@ export function GTBotPanel() {
           <div className="space-y-3 p-3.5" dir={arabic ? "rtl" : "ltr"}>
             <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-3">
               <div className="flex items-start gap-2.5">
-                <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                <LockKeyhole
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#1769e0]"
+                  aria-hidden
+                />
                 <div>
                   <p className="text-[12px] font-black">
                     {!authReady
@@ -228,7 +367,10 @@ export function GTBotPanel() {
                 onClick={closePanel}
                 className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
               >
-                <Search className="h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                <Search
+                  className="h-4 w-4 shrink-0 text-[#1769e0]"
+                  aria-hidden
+                />
                 {arabic ? "ابحثي لي عن منتج" : "Find a product"}
               </Link>
               <Link
@@ -236,7 +378,10 @@ export function GTBotPanel() {
                 onClick={closePanel}
                 className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
               >
-                <Scale className="h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                <Scale
+                  className="h-4 w-4 shrink-0 text-[#1769e0]"
+                  aria-hidden
+                />
                 {arabic ? "قارني بين منتجين" : "Compare products"}
               </Link>
               <Link
@@ -244,7 +389,10 @@ export function GTBotPanel() {
                 onClick={closePanel}
                 className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
               >
-                <PackageCheck className="h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                <PackageCheck
+                  className="h-4 w-4 shrink-0 text-[#1769e0]"
+                  aria-hidden
+                />
                 {arabic ? "أين طلبي؟" : "Where is my order?"}
               </Link>
               <Link
@@ -257,13 +405,18 @@ export function GTBotPanel() {
               </Link>
             </div>
 
-            <div className={`grid gap-2 ${authenticated ? "grid-cols-3" : "grid-cols-2"}`}>
+            <div
+              className={`grid gap-2 ${authenticated ? "grid-cols-3" : "grid-cols-2"}`}
+            >
               <Link
                 to="/cart"
                 onClick={closePanel}
                 className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-neutral-50 px-2 text-[9px] font-bold"
               >
-                <ShoppingBag className="h-3.5 w-3.5 text-[#1769e0]" aria-hidden />
+                <ShoppingBag
+                  className="h-3.5 w-3.5 text-[#1769e0]"
+                  aria-hidden
+                />
                 {arabic ? "السلة" : "Cart"}
               </Link>
               <Link
@@ -302,6 +455,20 @@ export function GTBotPanel() {
                   : "Sign in / Create account"}
             </Link>
           </div>
+          {authenticated ? (
+            <Suspense
+              fallback={
+                <p role="status" className="p-3 text-xs">
+                  {arabic ? "جاري تحميل المحادثة…" : "Loading chat…"}
+                </p>
+              }
+            >
+              <HanaConversation
+                arabic={arabic}
+                onActivity={(activity) => setMotion(activity)}
+              />
+            </Suspense>
+          ) : null}
         </section>
       ) : null}
     </>

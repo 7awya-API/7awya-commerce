@@ -61,7 +61,8 @@ const ls = {
   },
   set(key: string, value: unknown) {
     try {
-      if (typeof window !== "undefined") window.localStorage.setItem(key, JSON.stringify(value));
+      if (typeof window !== "undefined")
+        window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
       /* storage is optional */
     }
@@ -95,7 +96,8 @@ type CountryCtx = {
 const CountryContext = createContext<CountryCtx | null>(null);
 export function useCountry() {
   const value = useContext(CountryContext);
-  if (!value) throw new Error("useCountry must be used within CommerceProvider");
+  if (!value)
+    throw new Error("useCountry must be used within CommerceProvider");
   return value;
 }
 
@@ -103,7 +105,12 @@ type CartCtx = {
   lines: CartLine[];
   count: number;
   subtotal: number;
-  add: (product: Product, qty?: number, variantId?: string, origin?: DOMRect) => void;
+  add: (
+    product: Product,
+    qty?: number,
+    variantId?: string,
+    origin?: DOMRect,
+  ) => void;
   remove: (lineId: string) => void;
   setQty: (lineId: string, qty: number) => void;
   clear: () => void;
@@ -130,7 +137,8 @@ type WishCtx = {
 const WishContext = createContext<WishCtx | null>(null);
 export function useWishlist() {
   const value = useContext(WishContext);
-  if (!value) throw new Error("useWishlist must be used within CommerceProvider");
+  if (!value)
+    throw new Error("useWishlist must be used within CommerceProvider");
   return value;
 }
 
@@ -168,7 +176,9 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     } else {
       try {
         const locale = (navigator.language || "").toUpperCase();
-        const detected = COUNTRIES.find((item) => locale.endsWith(`-${item.code}`));
+        const detected = COUNTRIES.find((item) =>
+          locale.endsWith(`-${item.code}`),
+        );
         if (detected) resolvedCountry = detected.code;
       } catch {
         /* locale detection is optional */
@@ -236,7 +246,10 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         setFxRates(snapshot.rates);
         setFxUpdatedAt(snapshot.updatedAt);
         setFxStatus("ready");
-        ls.set(cacheKey, { ...snapshot, savedAt: Date.now() } satisfies StoredFxSnapshot);
+        ls.set(cacheKey, {
+          ...snapshot,
+          savedAt: Date.now(),
+        } satisfies StoredFxSnapshot);
       })
       .catch((error) => {
         if (!active) return;
@@ -258,16 +271,24 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   }, [country.currency, fxRates, storeCurrencyCode]);
 
   const isConverted = Boolean(
-    conversionRate && storeCurrencyCode && storeCurrencyCode !== country.currency,
+    conversionRate &&
+    storeCurrencyCode &&
+    storeCurrencyCode !== country.currency,
   );
-  const displayCurrencyCode = conversionRate ? country.currency : storeCurrencyCode;
-  const displayCurrencySymbol = conversionRate ? country.symbol : storeCurrencySymbol;
+  const displayCurrencyCode = conversionRate
+    ? country.currency
+    : storeCurrencyCode;
+  const displayCurrencySymbol = conversionRate
+    ? country.symbol
+    : storeCurrencySymbol;
 
   const format = useCallback(
     (amount: number) => {
       const baseValue = Number.isFinite(amount) ? amount : 0;
       const value = conversionRate ? baseValue * conversionRate : baseValue;
-      const currencyCode = conversionRate ? country.currency : storeCurrencyCode;
+      const currencyCode = conversionRate
+        ? country.currency
+        : storeCurrencyCode;
       // Keep the initial server render and browser hydration deterministic.
       // The market locale is explicit even before WooCommerce currency data
       // arrives, rather than inheriting different host/browser defaults.
@@ -287,9 +308,17 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
-      return displayCurrencySymbol ? `${displayCurrencySymbol} ${number}` : number;
+      return displayCurrencySymbol
+        ? `${displayCurrencySymbol} ${number}`
+        : number;
     },
-    [conversionRate, country.currency, country.locale, displayCurrencySymbol, storeCurrencyCode],
+    [
+      conversionRate,
+      country.currency,
+      country.locale,
+      displayCurrencySymbol,
+      storeCurrencyCode,
+    ],
   );
 
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -364,6 +393,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
               },
             }),
           );
+          window.dispatchEvent(new Event("gt:cart-item-added"));
         } catch (error) {
           console.error("[cart] Unable to add item:", error);
         }
@@ -377,7 +407,9 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       if (!cartToken) return;
       void removeStoreCartItem({ data: { cartToken, key: lineId } })
         .then(applyCartSnapshot)
-        .catch((error) => console.error("[cart] Unable to remove item:", error));
+        .catch((error) =>
+          console.error("[cart] Unable to remove item:", error),
+        );
     },
     [applyCartSnapshot, cartToken],
   );
@@ -392,7 +424,9 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
           : updateStoreCartItem({ data: { cartToken, key: lineId, quantity } });
       void request
         .then(applyCartSnapshot)
-        .catch((error) => console.error("[cart] Unable to update quantity:", error));
+        .catch((error) =>
+          console.error("[cart] Unable to update quantity:", error),
+        );
     },
     [applyCartSnapshot, cartToken],
   );
@@ -408,11 +442,17 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       .catch((error) => console.error("[cart] Unable to clear cart:", error));
   }, [applyCartSnapshot, cartToken]);
 
-  const count = useMemo(() => lines.reduce((sum, line) => sum + line.qty, 0), [lines]);
+  const count = useMemo(
+    () => lines.reduce((sum, line) => sum + line.qty, 0),
+    [lines],
+  );
   const [wish, setWish] = useState<Product[]>([]);
   useEffect(() => setWish(ls.get<Product[]>(WISH_KEY, [])), []);
   useEffect(() => ls.set(WISH_KEY, wish), [wish]);
-  const wishHas = useCallback((id: string) => wish.some((item) => item.id === id), [wish]);
+  const wishHas = useCallback(
+    (id: string) => wish.some((item) => item.id === id),
+    [wish],
+  );
   const wishToggle = useCallback((product: Product) => {
     setWish((current) =>
       current.some((item) => item.id === product.id)

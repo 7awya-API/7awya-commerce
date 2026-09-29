@@ -4,7 +4,11 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createRateLimit } from "@/lib/rate-limit";
 
-const hanaStoreRateLimit = createRateLimit({ name: "hana-store-chat", limit: 20, windowMs: 10 * 60_000 });
+const hanaStoreRateLimit = createRateLimit({
+  name: "hana-store-chat",
+  limit: 20,
+  windowMs: 10 * 60_000,
+});
 
 const messageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -27,27 +31,55 @@ type ProductContext = {
   fast_delivery: boolean;
   description_ar: string | null;
   description_en: string | null;
+  image_url: string;
 };
 
-type HanaStoreReply = { reply: string; model: string };
+type HanaStoreReply = {
+  reply: string;
+  model: string;
+  products: Array<
+    Pick<
+      ProductContext,
+      "slug" | "title_ar" | "title_en" | "image_url" | "price"
+    >
+  >;
+  currency: string;
+};
 
 function normalize(value: string): string {
-  return value.toLocaleLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+  return value
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-function matchingProducts(query: string, products: ProductContext[]): ProductContext[] {
-  const words = normalize(query).split(" ").filter((word) => word.length > 2);
+function matchingProducts(
+  query: string,
+  products: ProductContext[],
+): ProductContext[] {
+  const words = normalize(query)
+    .split(" ")
+    .filter((word) => word.length > 2);
   if (words.length === 0) return [];
   return products
     .map((product) => {
-      const haystack = normalize([
-        product.title_ar,
-        product.title_en,
-        product.brand_name || "",
-        product.description_ar || "",
-        product.description_en || "",
-      ].join(" "));
-      return { product, score: words.reduce((score, word) => score + (haystack.includes(word) ? 1 : 0), 0) };
+      const haystack = normalize(
+        [
+          product.title_ar,
+          product.title_en,
+          product.brand_name || "",
+          product.description_ar || "",
+          product.description_en || "",
+        ].join(" "),
+      );
+      return {
+        product,
+        score: words.reduce(
+          (score, word) => score + (haystack.includes(word) ? 1 : 0),
+          0,
+        ),
+      };
     })
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)
@@ -55,10 +87,18 @@ function matchingProducts(query: string, products: ProductContext[]): ProductCon
     .map(({ product }) => product);
 }
 
-function localStoreReply(query: string, locale: "ar" | "en", products: ProductContext[], categories: Array<{ name_ar: string; name_en: string }>): string {
+function localStoreReply(
+  query: string,
+  locale: "ar" | "en",
+  products: ProductContext[],
+  categories: Array<{ name_ar: string; name_en: string }>,
+): string {
   const ar = locale === "ar";
   const q = normalize(query);
-  const outOfScope = /(برمج|كود|code|coding|program|debug|bug|website audit|اختراق|hack|سياس|politic|طب|medical|قانون|legal|استثمار|finance)/i.test(q);
+  const outOfScope =
+    /(برمج|كود|code|coding|program|debug|bug|website audit|اختراق|hack|سياس|politic|طب|medical|قانون|legal|استثمار|finance)/i.test(
+      q,
+    );
   if (outOfScope) {
     return ar
       ? "هذه النسخة من Hana مخصصة لـ GARHY Market فقط. للبرمجة والتطوير وفحص المواقع واكتشاف الأخطاء والتقارير الاحترافية استخدم Hana AI Pro على garhy.ai."
@@ -76,18 +116,35 @@ function localStoreReply(query: string, locale: "ar" | "en", products: ProductCo
       : "I can help with shopping, cart and checkout. Add products to your cart, review quantities, then continue to Checkout to see shipping and payment methods eligible for your order.";
   }
   if (/(فئات|اقسام|أقسام|categor)/i.test(q)) {
-    if (categories.length === 0) return ar ? "لا توجد فئات منشورة متاحة لي الآن." : "No published categories are available to me right now.";
+    if (categories.length === 0)
+      return ar
+        ? "لا توجد فئات منشورة متاحة لي الآن."
+        : "No published categories are available to me right now.";
     return ar
-      ? `الفئات المنشورة حاليًا: ${categories.slice(0, 20).map((c) => c.name_ar).join("، ")}.`
-      : `Published categories currently include: ${categories.slice(0, 20).map((c) => c.name_en).join(", ")}.`;
+      ? `الفئات المنشورة حاليًا: ${categories
+          .slice(0, 20)
+          .map((c) => c.name_ar)
+          .join("، ")}.`
+      : `Published categories currently include: ${categories
+          .slice(0, 20)
+          .map((c) => c.name_en)
+          .join(", ")}.`;
   }
 
   const matches = matchingProducts(query, products);
   if (matches.length > 0) {
     const lines = matches.map((product) => {
       const title = ar ? product.title_ar : product.title_en;
-      const shipping = product.free_shipping ? (ar ? " · شحن مجاني" : " · free shipping") : "";
-      const fast = product.fast_delivery ? (ar ? " · توصيل سريع" : " · fast delivery") : "";
+      const shipping = product.free_shipping
+        ? ar
+          ? " · شحن مجاني"
+          : " · free shipping"
+        : "";
+      const fast = product.fast_delivery
+        ? ar
+          ? " · توصيل سريع"
+          : " · fast delivery"
+        : "";
       return `• ${title} — ${product.price}${shipping}${fast} — /product/${product.slug}`;
     });
     return ar
@@ -107,16 +164,21 @@ function localStoreReply(query: string, locale: "ar" | "en", products: ProductCo
 }
 
 function catalogSummary(products: ProductContext[]): string {
-  return products.slice(0, 40).map((p) => JSON.stringify({
-    slug: p.slug,
-    title_ar: p.title_ar,
-    title_en: p.title_en,
-    brand: p.brand_name,
-    price: p.price,
-    compare_at_price: p.compare_at_price,
-    free_shipping: p.free_shipping,
-    fast_delivery: p.fast_delivery,
-  })).join("\n");
+  return products
+    .slice(0, 40)
+    .map((p) =>
+      JSON.stringify({
+        slug: p.slug,
+        title_ar: p.title_ar,
+        title_en: p.title_en,
+        brand: p.brand_name,
+        price: p.price,
+        compare_at_price: p.compare_at_price,
+        free_shipping: p.free_shipping,
+        fast_delivery: p.fast_delivery,
+      }),
+    )
+    .join("\n");
 }
 
 export const askHanaStore = createServerFn({ method: "POST" })
@@ -125,11 +187,31 @@ export const askHanaStore = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<HanaStoreReply> => {
     const commerce = await import("@/lib/commerce/native-commerce.server");
     const [{ products }, categories] = await Promise.all([
-      commerce.listNativeProducts({ segment: "all", limit: 40, offset: 0 }),
+      commerce.listNativeProducts({ segment: "all", limit: 100, offset: 0 }),
       commerce.listNativeCategories(),
     ]);
-    const lastUser = [...data.messages].reverse().find((message) => message.role === "user")?.content || "";
-    const fallback = () => ({ reply: localStoreReply(lastUser, data.locale, products, categories), model: "garhy-store-retrieval" });
+    const lastUser =
+      [...data.messages].reverse().find((message) => message.role === "user")
+        ?.content || "";
+    const candidates = matchingProducts(lastUser, products);
+    const currency = /^[A-Z]{3}$/.test(process.env.GT_COMMERCE_CURRENCY || "")
+      ? process.env.GT_COMMERCE_CURRENCY!
+      : "OMR";
+    const results = candidates.map(
+      ({ slug, title_ar, title_en, image_url, price }) => ({
+        slug,
+        title_ar,
+        title_en,
+        image_url,
+        price,
+      }),
+    );
+    const fallback = (): HanaStoreReply => ({
+      reply: localStoreReply(lastUser, data.locale, products, categories),
+      model: "garhy-store-retrieval",
+      products: results,
+      currency,
+    });
 
     const backend = process.env.HANA_AI_BACKEND_URL?.trim();
     if (!backend) return fallback();
@@ -162,15 +244,28 @@ export const askHanaStore = createServerFn({ method: "POST" })
         body: JSON.stringify({
           model: "openai/gpt-oss-120b",
           reasoning: "medium",
-          messages: [{ role: "system", content: systemPrompt }, ...data.messages],
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...data.messages,
+          ],
         }),
         signal: AbortSignal.timeout(45_000),
       });
       if (!response.ok) return fallback();
       const payload = await response.json();
-      const parsed = z.object({ reply: z.string().trim().min(1).max(16_000), model: z.string().optional() }).safeParse(payload);
+      const parsed = z
+        .object({
+          reply: z.string().trim().min(1).max(16_000),
+          model: z.string().optional(),
+        })
+        .safeParse(payload);
       if (!parsed.success) return fallback();
-      return { reply: parsed.data.reply, model: parsed.data.model || "hana-ai" };
+      return {
+        reply: parsed.data.reply,
+        model: parsed.data.model || "hana-ai",
+        products: results,
+        currency,
+      };
     } catch {
       return fallback();
     }
