@@ -51,10 +51,7 @@ function ResetPasswordPage() {
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       if (event === "PASSWORD_RECOVERY") recoveryEventSeen = true;
-      if (
-        session &&
-        (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN" || event === "INITIAL_SESSION")
-      ) {
+      if (event === "PASSWORD_RECOVERY" && session) {
         setState("ready");
       }
     });
@@ -64,7 +61,7 @@ function ResetPasswordPage() {
         .getSession()
         .then(({ data, error }) => {
           if (!active) return;
-          if (!error && data.session) {
+          if (!error && data.session && recoveryEventSeen) {
             setState("ready");
             return;
           }
@@ -73,7 +70,7 @@ function ResetPasswordPage() {
         .catch(() => {
           if (active && !recoveryEventSeen) setState("invalid");
         });
-    }, 250);
+    }, 5_000);
 
     return () => {
       active = false;
