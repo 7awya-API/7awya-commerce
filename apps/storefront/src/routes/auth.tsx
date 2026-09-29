@@ -42,7 +42,12 @@ function safeAuthDestination(value: unknown): string {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
     return "/account";
   }
-  if (/[\\\u0000-\u001f\u007f]/.test(value)) return "/account";
+  if (
+    Array.from(value).some(
+      (char) => char === "\\" || char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
+    )
+  )
+    return "/account";
   try {
     const base = "https://garhy.invalid";
     const url = new URL(value, base);
