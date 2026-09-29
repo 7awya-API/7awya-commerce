@@ -457,7 +457,7 @@ export async function searchNativeProducts(
   if (!terms.length && !hasBudget) return [];
   if (fixtureMode()) {
     return fixtureProducts.filter((product) => {
-      if (hasBudget && product.price > maxPrice) return false;
+      if (hasBudget && product.price > maxPrice!) return false;
       if (!terms.length) return true;
       const text = [
         product.title_ar,
