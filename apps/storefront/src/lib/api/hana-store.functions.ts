@@ -154,8 +154,8 @@ function localStoreReply(
 
   if (products.length === 0) {
     return ar
-      ? "الكتالوج المنشور لا يعرض منتجات متاحة لي حاليًا، لذلك لن أخترع منتجًا أو سعرًا. يمكنك متابعة صفحة المتجر أو التواصل مع الدعم."
-      : "The published catalog does not expose products to me right now, so I will not invent products or prices. Please check the store or contact support.";
+      ? "لم أجد منتجًا مطابقًا في الكتالوج المنشور. جرّب اسم المنتج أو العلامة التجارية بكلمات أخرى."
+      : "I could not find a matching published product. Try another product or brand name.";
   }
 
   return ar
@@ -186,13 +186,13 @@ export const askHanaStore = createServerFn({ method: "POST" })
   .validator(inputSchema)
   .handler(async ({ data }): Promise<HanaStoreReply> => {
     const commerce = await import("@/lib/commerce/native-commerce.server");
-    const [{ products }, categories] = await Promise.all([
-      commerce.listNativeProducts({ segment: "all", limit: 100, offset: 0 }),
-      commerce.listNativeCategories(),
-    ]);
     const lastUser =
       [...data.messages].reverse().find((message) => message.role === "user")
         ?.content || "";
+    const [products, categories] = await Promise.all([
+      commerce.searchNativeProducts(lastUser),
+      commerce.listNativeCategories(),
+    ]);
     const candidates = matchingProducts(lastUser, products);
     const currency = /^[A-Z]{3}$/.test(process.env.GT_COMMERCE_CURRENCY || "")
       ? process.env.GT_COMMERCE_CURRENCY!
