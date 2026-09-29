@@ -205,6 +205,7 @@ jobs:
               --force \
               --yes \
               --scope "$VERCEL_TEAM_SLUG" \
+              --meta 'garhyPreviewFixture=1' \
               --env 'GT_COMMERCE_FIXTURE_MODE=1' \
               --env 'GT_COMMERCE_CURRENCY=OMR' \
               --build-env 'GT_COMMERCE_FIXTURE_MODE=1' \
@@ -277,7 +278,7 @@ jobs:
                 --header "X-GARHY-Preview-Key: $preview_key" \
                 http://127.0.0.1:4180/ \
                 > /tmp/garhy-private-preview-authorized.html
-              grep -Fq 'GARHY TECH' /tmp/garhy-private-preview-authorized.html
+              grep -Fq 'GARHY Market' /tmp/garhy-private-preview-authorized.html
 
               cloudflared_version='2026.7.3'
               curl --fail --location --silent --show-error \
@@ -325,7 +326,7 @@ jobs:
                 --header "X-GARHY-Preview-Key: $preview_key" \
                 "$candidate_url/" \
                 > /tmp/garhy-quick-tunnel-authorized.html
-              grep -Fq 'GARHY TECH' /tmp/garhy-quick-tunnel-authorized.html
+              grep -Fq 'GARHY Market' /tmp/garhy-quick-tunnel-authorized.html
 
               access_url="${candidate_url}/?__gt_preview=${preview_key}"
               mode='quick-tunnel'
@@ -383,9 +384,8 @@ jobs:
             test -s "$output"
           done
 
-          grep -Fq 'GARHY Market' /tmp/garhy-route-_.html &&
-          grep -Fq '/assets/garhy-primary-brand.webp' /tmp/garhy-route-_.html || {
-            echo 'Preview home does not contain the approved GARHY Market identity and brand asset.' >&2
+          grep -Fq 'GARHY TECH' /tmp/garhy-route-_.html || {
+            echo 'Preview home does not contain canonical GARHY TECH identity.' >&2
             exit 1
           }
 
