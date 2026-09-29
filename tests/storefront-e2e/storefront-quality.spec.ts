@@ -190,7 +190,7 @@ async function installVitalsObserver(page: Page) {
   });
 }
 
-test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsApp contact', async ({
+test('Arabic mobile storefront hydrates with full-body HANA assistant', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
@@ -203,19 +203,11 @@ test('Arabic mobile storefront hydrates with centered Hana and canonical WhatsAp
   await expectNoHorizontalPageOverflow(page);
   expect(runtimeIssues).toEqual([]);
 
-  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
-
-  const hanaUrl = new URL('/hana', page.url()).toString();
-  await page.route('**/hana', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'text/html',
-      body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
-    });
-  });
-  await Promise.all([page.waitForURL(hanaUrl), page.locator('[data-hana-nav-trigger]').click()]);
-  await expect(page).toHaveURL(hanaUrl);
-  await expect(page).toHaveTitle('Hana GARHY TECH');
+  const hana = page.locator('[data-hana-fullbody-float]');
+  await expect(hana).toBeVisible();
+  await hana.click();
+  await expect(page.locator('[data-gt-bot-panel]')).toBeVisible();
+  await expect(page.locator('[data-hana-panel-figure]')).toBeVisible();
 });
 
 test('explicit English desktop storefront becomes LTR and keeps the continuous marketplace chrome', async ({
@@ -237,7 +229,7 @@ test('explicit English desktop storefront becomes LTR and keeps the continuous m
   await expectMarqueeNeverBlank(page);
   await expectMarketplaceDesktop(page);
   await expectNoHorizontalPageOverflow(page);
-  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+  await expect(page.locator('[data-hana-fullbody-float]')).toBeVisible();
   await expect(page.locator('[data-hana-desktop-trigger]')).toBeVisible();
   expect(runtimeIssues).toEqual([]);
 });
@@ -503,7 +495,7 @@ for (const width of requiredWidths) {
 
     await expect.poll(() => page.locator('html').getAttribute('dir')).toBe('rtl');
     await expectNoHorizontalPageOverflow(page);
-    await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+    await expect(page.locator('[data-hana-fullbody-float]')).toBeVisible();
 
     if (width < 768) {
       await expectMobileChrome(page);
