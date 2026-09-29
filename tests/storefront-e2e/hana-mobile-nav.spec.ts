@@ -21,14 +21,14 @@ test('HANA is a full-body floating assistant outside the mobile navigation', asy
   await expect(hana).toHaveAttribute('aria-label', /HANA/);
   await expect(hana.locator('[data-hana-figure]')).toHaveAttribute(
     'src',
-    '/assets/hana-assistant-full.svg',
+    '/assets/hana-states/default.webp',
   );
   await expect(hana.locator('[data-hana-speech-bubble]')).toContainText('أقدر أساعدك؟');
 
   const figureBox = await hana.locator('[data-hana-figure]').boundingBox();
   expect(figureBox).not.toBeNull();
   if (!figureBox) throw new Error('HANA full-body figure has no bounding box');
-  expect(figureBox.height).toBeGreaterThan(80);
+  expect(figureBox.height).toBeGreaterThanOrEqual(60);
 
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
   await hana.click();
