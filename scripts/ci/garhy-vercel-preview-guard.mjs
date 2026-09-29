@@ -162,6 +162,7 @@ async function findPreviewBySha(projectId, sha) {
 
   for (const deployment of result.data?.deployments || []) {
     if (deployment?.target !== null && typeof deployment?.target !== 'undefined') continue;
+    if (deployment?.meta?.garhyPreviewFixture !== '1') continue;
     if (!configuredProjectId && deployment?.name !== projectName) continue;
     const metadataSha = deployment?.meta?.githubCommitSha;
     if (metadataSha && String(metadataSha).toLowerCase() !== sha.toLowerCase()) continue;
