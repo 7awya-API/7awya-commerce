@@ -368,7 +368,7 @@ html[dir="ltr"] [data-hana-speech-bubble] {
 
 @media (max-width: 359px) {
   [data-hana-fullbody-float] [data-hana-figure] {
-    width: 86px !important;
+    width: 60px !important;
   }
 
   [data-hana-fullbody-float]::after {
@@ -510,10 +510,18 @@ html[dir="ltr"] [data-hana-fullbody-float][data-hana-motion="entering"] {
     display: none;
   }
   [data-hana-fullbody-float] [data-hana-figure] {
-    width: 74px;
+    width: 64px;
   }
   [data-hana-fullbody-float] {
     bottom: calc(env(safe-area-inset-bottom) + 76px);
+  }
+}
+@media (min-width: 768px) {
+  [data-hana-fullbody-float] {
+    inset-inline-end: 0;
+  }
+  [data-hana-fullbody-float] [data-hana-figure] {
+    width: 88px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

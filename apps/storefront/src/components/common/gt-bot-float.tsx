@@ -50,6 +50,7 @@ export function GTBotPanel() {
   const [authReady, setAuthReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [motion, setMotion] = useState<MotionState>("idle");
+  const [greeting, setGreeting] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(true);
   const [enabled] = useState(
@@ -108,15 +109,21 @@ export function GTBotPanel() {
     } catch {
       // Private browsing may disable session storage.
     }
+    if (firstAppearance) setGreeting(true);
+    const greetingTimer = setTimeout(() => setGreeting(false), 4500);
     if (!media.matches && firstAppearance) {
       setMotion("entering");
       const timer = setTimeout(() => setMotion("idle"), 820);
       return () => {
         media.removeEventListener("change", update);
         clearTimeout(timer);
+        clearTimeout(greetingTimer);
       };
     }
-    return () => media.removeEventListener("change", update);
+    return () => {
+      media.removeEventListener("change", update);
+      clearTimeout(greetingTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -249,18 +256,20 @@ export function GTBotPanel() {
           data-hana-visible={visible}
           className="fixed bottom-[calc(env(safe-area-inset-bottom)+76px)] end-2 z-[65] flex min-h-11 min-w-11 items-end justify-end bg-transparent p-0 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/45 focus-visible:ring-offset-2 md:bottom-5 md:end-5"
         >
-          <span
-            data-hana-speech-bubble
-            className="absolute end-[72px] top-3 hidden whitespace-nowrap rounded-2xl rounded-ee-sm border border-blue-100 bg-white px-3 py-2 text-[11px] font-black text-[#0b2f6b] shadow-[0_14px_36px_-22px_rgba(23,105,224,.75)] min-[360px]:block md:end-[108px] md:top-6 md:text-xs"
-          >
-            {motion === "success"
-              ? arabic
-                ? "تمت الإضافة للسلة"
-                : "Added to cart"
-              : arabic
-                ? "أقدر أساعدك؟"
-                : "Can I help?"}
-          </span>
+          {greeting || motion === "success" ? (
+            <span
+              data-hana-speech-bubble
+              className="absolute end-[72px] top-3 hidden whitespace-nowrap rounded-2xl rounded-ee-sm border border-blue-100 bg-white px-3 py-2 text-[11px] font-black text-[#0b2f6b] shadow-[0_14px_36px_-22px_rgba(23,105,224,.75)] min-[360px]:block md:end-[108px] md:top-6 md:text-xs"
+            >
+              {motion === "success"
+                ? arabic
+                  ? "تمت الإضافة للسلة"
+                  : "Added to cart"
+                : arabic
+                  ? "أقدر أساعدك؟"
+                  : "Can I help?"}
+            </span>
+          ) : null}
           <img
             src={`/assets/hana-states/${asset}.webp`}
             alt=""
