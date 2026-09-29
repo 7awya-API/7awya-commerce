@@ -50,6 +50,14 @@ async function rows<T>(table: string, params: Record<string, string>): Promise<T
 }
 
 export async function getPublishedStorePresentation(): Promise<StorePresentation> {
+  // The isolated Preview fixture has no published presentation records.
+  // Keep the optional slots empty instead of attempting a privileged production read.
+  if (process.env.GT_COMMERCE_FIXTURE_MODE === "1") {
+    if (process.env.VERCEL_ENV === "production") {
+      throw new Error("GARHY commerce fixture mode is forbidden in production.");
+    }
+    return { visualSlots: {}, announcements: [] };
+  }
   const [visualRows, announcementRows] = await Promise.all([
     rows<{ slot_key: string; published_value: PublishedVisualValue }>("store_visual_slots", {
       select: "slot_key,published_value",
