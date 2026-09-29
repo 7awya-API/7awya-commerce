@@ -1,13 +1,25 @@
 import { Link } from "@tanstack/react-router";
-import { LockKeyhole, MessageCircle, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import {
+  LockKeyhole,
+  MessageCircle,
+  PackageCheck,
+  Scale,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Tag,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
 
 /**
- * Global Hana panel with no standalone launcher. Mobile and desktop navigation
- * own the intentional entry controls and open this non-modal dialog by event.
+ * HANA is a full-body storefront assistant, not a circular chat badge.
+ * The launcher stays intentionally lightweight and opens the existing
+ * store-scoped, non-modal assistant panel.
  */
 export function GTBotPanel() {
   const { locale } = useLanguage();
@@ -15,15 +27,20 @@ export function GTBotPanel() {
   const [authReady, setAuthReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const arabic = locale.startsWith("ar");
 
+  const openPanel = () => {
+    restoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : launcherRef.current;
+    setOpen(true);
+  };
+
+  const closePanel = () => setOpen(false);
+
   useEffect(() => {
-    const handleOpen = () => {
-      restoreFocusRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      setOpen(true);
-    };
+    const handleOpen = () => openPanel();
     window.addEventListener(HANA_OPEN_EVENT, handleOpen);
     return () => window.removeEventListener(HANA_OPEN_EVENT, handleOpen);
   }, []);
@@ -34,7 +51,7 @@ export function GTBotPanel() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      setOpen(false);
+      closePanel();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -91,128 +108,202 @@ export function GTBotPanel() {
     };
   }, [open]);
 
-  if (!open) return null;
-
   return (
-    <section
-      id="gt-bot-storefront-dialog"
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="gt-bot-storefront-title"
-      data-gt-bot-panel
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+82px)] z-[70] max-h-[min(620px,calc(100dvh-110px))] overflow-y-auto rounded-2xl border border-neutral-200 bg-white text-neutral-950 shadow-[0_24px_70px_-24px_rgba(0,0,0,.35)] md:inset-x-auto md:bottom-6 md:end-6 md:w-[360px]"
-    >
-      <header className="flex items-center justify-between gap-3 border-b border-neutral-100 px-3.5 py-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-pink-200 bg-pink-50">
-            <img
-              src="/assets/hana-ai.webp"
-              alt=""
-              width={320}
-              height={320}
-              className="h-full w-full object-contain"
-              decoding="async"
-            />
-          </span>
-          <div className="min-w-0">
-            <strong id="gt-bot-storefront-title" className="block text-sm font-black">
-              Hana AI
-            </strong>
-            <span className="block truncate text-[10px] font-semibold text-neutral-500">
-              {arabic ? "مساعدتك الذكية من GARHY Market" : "GARHY Market smart assistant"}
-            </span>
-          </div>
-        </div>
+    <>
+      {!open ? (
         <button
-          ref={closeRef}
+          ref={launcherRef}
           type="button"
-          onClick={() => setOpen(false)}
-          aria-label={arabic ? "إغلاق GT BOT" : "Close GT BOT"}
-          className="grid h-10 w-10 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+          onClick={openPanel}
+          aria-label={arabic ? "فتح HANA — مساعدتك الذكية" : "Open HANA — your smart assistant"}
+          data-gt-bot-float
+          data-hana-fullbody-float
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+76px)] end-2 z-[65] flex min-h-11 min-w-11 items-end justify-end bg-transparent p-0 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/45 focus-visible:ring-offset-2 md:bottom-5 md:end-5"
         >
-          <X className="h-4 w-4" aria-hidden />
+          <span
+            data-hana-speech-bubble
+            className="absolute end-[72px] top-3 hidden whitespace-nowrap rounded-2xl rounded-ee-sm border border-blue-100 bg-white px-3 py-2 text-[11px] font-black text-[#0b2f6b] shadow-[0_14px_36px_-22px_rgba(23,105,224,.75)] min-[360px]:block md:end-[108px] md:top-6 md:text-xs"
+          >
+            {arabic ? "أقدر أساعدك؟" : "Can I help?"}
+          </span>
+          <img
+            src="/assets/hana-assistant-full.svg"
+            alt=""
+            width={384}
+            height={384}
+            loading="lazy"
+            decoding="async"
+            data-hana-figure
+            className="pointer-events-none h-auto w-[96px] select-none drop-shadow-[0_14px_18px_rgba(17,50,102,.20)] min-[390px]:w-[112px] md:w-[148px]"
+          />
         </button>
-      </header>
+      ) : null}
 
-      <div className="space-y-3 p-3.5" dir={arabic ? "rtl" : "ltr"}>
-        <div className="rounded-xl bg-blue-50 p-3">
-          <div className="flex items-start gap-2.5">
-            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
-            <div>
-              <p className="text-[12px] font-black">
-                {!authReady
-                  ? arabic
-                    ? "جاري التحقق من الحساب"
-                    : "Checking account"
-                  : authenticated
-                    ? arabic
-                      ? "جاهزة لمساعدتك داخل المتجر"
-                      : "Ready to help inside the store"
-                    : arabic
-                      ? "الدردشة الذكية للأعضاء"
-                      : "Smart chat is for members"}
-              </p>
-              <p className="mt-1 text-[10px] leading-5 text-neutral-600">
-                {authenticated
-                  ? arabic
-                    ? "نطاق المساعدة يقتصر على المنتجات والأسعار والتوفر والسلة والطلبات والحساب وسياسات المتجر."
-                    : "Help is limited to products, prices, availability, cart, orders, account and store policies."
-                  : arabic
-                    ? "سجّل الدخول لاستخدام GT BOT والوصول إلى دليل التواصل المخصص للأعضاء دون استهلاك أي رصيد للزائر."
-                    : "Sign in to use GT BOT and the members-only contact directory. Guests consume no AI credits."}
+      {open ? (
+        <section
+          id="gt-bot-storefront-dialog"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="gt-bot-storefront-title"
+          data-gt-bot-panel
+          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+78px)] z-[70] max-h-[min(690px,calc(100dvh-104px))] overflow-y-auto rounded-[26px] border border-blue-100 bg-white text-neutral-950 shadow-[0_30px_90px_-30px_rgba(4,31,78,.48)] md:inset-x-auto md:bottom-5 md:end-5 md:w-[410px]"
+        >
+          <header
+            className="relative min-h-[178px] overflow-hidden border-b border-blue-100 bg-[radial-gradient(circle_at_80%_16%,rgba(57,151,255,.20),transparent_34%),linear-gradient(145deg,#ffffff_0%,#f5f9ff_62%,#edf5ff_100%)] px-4 py-4"
+            data-hana-panel-hero
+          >
+            <div className="relative z-10 max-w-[64%]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black text-[#1769e0] shadow-sm">
+                <Sparkles className="h-3 w-3" aria-hidden />
+                GARHY Market
+              </div>
+              <strong
+                id="gt-bot-storefront-title"
+                className="mt-3 block text-[28px] font-black leading-none tracking-[-.035em] text-[#145dcc]"
+              >
+                HANA
+              </strong>
+              <p className="mt-2 text-[11px] font-bold leading-5 text-neutral-700">
+                {arabic
+                  ? "مساعدتك الذكية للبحث والمقارنة والطلبات داخل المتجر."
+                  : "Your smart helper for search, comparison and orders inside the store."}
               </p>
             </div>
-          </div>
-        </div>
 
-        <div className={`grid gap-1.5 ${authenticated ? "grid-cols-4" : "grid-cols-3"}`}>
-          <Link
-            to="/search"
-            onClick={() => setOpen(false)}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95"
-          >
-            <Search className="h-4 w-4 text-[#1769e0]" aria-hidden />
-            {arabic ? "البحث" : "Search"}
-          </Link>
-          <Link
-            to="/cart"
-            onClick={() => setOpen(false)}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95"
-          >
-            <ShoppingBag className="h-4 w-4 text-[#1769e0]" aria-hidden />
-            {arabic ? "السلة" : "Cart"}
-          </Link>
-          <Link
-            to="/account"
-            onClick={() => setOpen(false)}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95"
-          >
-            <UserRound className="h-4 w-4 text-[#1769e0]" aria-hidden />
-            {arabic ? "حسابي" : "Account"}
-          </Link>
-          {authenticated ? (
-            <Link
-              to="/contact"
-              onClick={() => setOpen(false)}
-              data-gt-bot-contact
-              className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#eef5ff] px-1 text-center text-[9px] font-bold text-[#1769e0] transition-transform active:scale-95"
+            <img
+              src="/assets/hana-assistant-full.svg"
+              alt=""
+              width={384}
+              height={384}
+              decoding="async"
+              data-hana-panel-figure
+              className="pointer-events-none absolute -bottom-7 end-0 h-[190px] w-[190px] object-contain drop-shadow-[0_16px_24px_rgba(17,50,102,.18)]"
+            />
+
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={closePanel}
+              aria-label={arabic ? "إغلاق HANA" : "Close HANA"}
+              className="absolute end-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-white/90 text-neutral-600 shadow-sm transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden />
-              {arabic ? "دليل التواصل" : "Contact directory"}
-            </Link>
-          ) : null}
-        </div>
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </header>
 
-        {authReady && !authenticated ? (
-          <Link
-            to="/auth"
-            onClick={() => setOpen(false)}
-            className="flex min-h-10 w-full items-center justify-center rounded-lg bg-[#1769e0] px-4 text-[11px] font-black text-white transition-transform active:scale-[.985]"
-          >
-            {arabic ? "تسجيل الدخول / إنشاء حساب" : "Sign in / Create account"}
-          </Link>
-        ) : null}
-      </div>
-    </section>
+          <div className="space-y-3 p-3.5" dir={arabic ? "rtl" : "ltr"}>
+            <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-3">
+              <div className="flex items-start gap-2.5">
+                <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                <div>
+                  <p className="text-[12px] font-black">
+                    {!authReady
+                      ? arabic
+                        ? "جاري التحقق من الحساب"
+                        : "Checking account"
+                      : authenticated
+                        ? arabic
+                          ? "جاهزة لمساعدتك داخل المتجر"
+                          : "Ready to help inside the store"
+                        : arabic
+                          ? "الدردشة الذكية للأعضاء"
+                          : "Smart chat is for members"}
+                  </p>
+                  <p className="mt-1 text-[10px] leading-5 text-neutral-600">
+                    {authenticated
+                      ? arabic
+                        ? "HANA تستخدم بيانات المتجر المنشورة فقط للمنتجات والأسعار والتوفر والسلة والطلبات والحساب."
+                        : "HANA uses published store data only for products, prices, availability, cart, orders and account."
+                      : arabic
+                        ? "يمكنك استكشاف المتجر الآن، وسجّل الدخول لاستخدام المحادثة الذكية دون استهلاك أي رصيد للزائر."
+                        : "Explore the store now, then sign in to use smart chat. Guests consume no AI credits."}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2" data-hana-quick-actions>
+              <Link
+                to="/search"
+                onClick={closePanel}
+                className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
+              >
+                <Search className="h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                {arabic ? "ابحثي لي عن منتج" : "Find a product"}
+              </Link>
+              <Link
+                to="/hana"
+                onClick={closePanel}
+                className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
+              >
+                <Scale className="h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                {arabic ? "قارني بين منتجين" : "Compare products"}
+              </Link>
+              <Link
+                to="/account/orders"
+                onClick={closePanel}
+                className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
+              >
+                <PackageCheck className="h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                {arabic ? "أين طلبي؟" : "Where is my order?"}
+              </Link>
+              <Link
+                to="/catalog"
+                onClick={closePanel}
+                className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
+              >
+                <Tag className="h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+                {arabic ? "العروض والمنتجات" : "Offers & products"}
+              </Link>
+            </div>
+
+            <div className={`grid gap-2 ${authenticated ? "grid-cols-3" : "grid-cols-2"}`}>
+              <Link
+                to="/cart"
+                onClick={closePanel}
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-neutral-50 px-2 text-[9px] font-bold"
+              >
+                <ShoppingBag className="h-3.5 w-3.5 text-[#1769e0]" aria-hidden />
+                {arabic ? "السلة" : "Cart"}
+              </Link>
+              <Link
+                to="/account"
+                onClick={closePanel}
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-neutral-50 px-2 text-[9px] font-bold"
+              >
+                <UserRound className="h-3.5 w-3.5 text-[#1769e0]" aria-hidden />
+                {arabic ? "حسابي" : "Account"}
+              </Link>
+              {authenticated ? (
+                <Link
+                  to="/contact"
+                  onClick={closePanel}
+                  data-gt-bot-contact
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#eef5ff] px-2 text-[9px] font-bold text-[#1769e0]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+                  {arabic ? "التواصل" : "Contact"}
+                </Link>
+              ) : null}
+            </div>
+
+            <Link
+              to={authenticated ? "/hana" : "/auth"}
+              onClick={closePanel}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1769e0] px-4 text-[11px] font-black text-white shadow-[0_12px_28px_-16px_rgba(23,105,224,.75)] transition-transform active:scale-[.985]"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden />
+              {authenticated
+                ? arabic
+                  ? "ابدئي المحادثة مع HANA"
+                  : "Chat with HANA"
+                : arabic
+                  ? "تسجيل الدخول / إنشاء حساب"
+                  : "Sign in / Create account"}
+            </Link>
+          </div>
+        </section>
+      ) : null}
+    </>
   );
 }
