@@ -13,6 +13,18 @@ test("customer order reads require a verified-shaped owner ID", async () => {
   await assert.rejects(findNativeCustomerOrder("not-a-user", 1), /identity/);
 });
 
+test("commerce fixture does not invent customer orders", async () => {
+  const savedFixture = process.env.GT_COMMERCE_FIXTURE_MODE;
+  process.env.GT_COMMERCE_FIXTURE_MODE = "1";
+  try {
+    assert.deepEqual(await listNativeCustomerOrders(owner), []);
+    assert.equal(await findNativeCustomerOrder(owner, 123), null);
+  } finally {
+    if (savedFixture === undefined) delete process.env.GT_COMMERCE_FIXTURE_MODE;
+    else process.env.GT_COMMERCE_FIXTURE_MODE = savedFixture;
+  }
+});
+
 test("customer order reads filter by owner and order number", async () => {
   const savedFetch = globalThis.fetch;
   const savedUrl = process.env.SUPABASE_URL;
