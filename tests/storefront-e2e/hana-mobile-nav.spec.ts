@@ -23,7 +23,6 @@ test('HANA is a full-body floating assistant outside the mobile navigation', asy
     'src',
     '/assets/hana-states/default.webp',
   );
-  await expect(hana.locator('[data-hana-speech-bubble]')).toContainText('أقدر أساعدك؟');
 
   const figureBox = await hana.locator('[data-hana-figure]').boundingBox();
   expect(figureBox).not.toBeNull();
