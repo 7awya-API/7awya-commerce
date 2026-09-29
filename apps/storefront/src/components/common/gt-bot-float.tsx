@@ -193,7 +193,15 @@ export function GTBotPanel() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("keydown", handleKeyDown);
-      restoreFocusRef.current?.focus();
+      // The launcher remounts after closing, so restore focus after React commits.
+      const previous = restoreFocusRef.current;
+      window.requestAnimationFrame(() => {
+        const launcher = document.querySelector<HTMLButtonElement>(
+          "[data-gt-bot-float]",
+        );
+        if (!launcher) return;
+        (previous?.isConnected ? previous : launcher).focus();
+      });
     };
   }, [open]);
 
