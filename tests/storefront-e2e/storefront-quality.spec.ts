@@ -190,9 +190,7 @@ async function installVitalsObserver(page: Page) {
   });
 }
 
-test('Arabic mobile storefront hydrates with full-body HANA assistant', async ({
-  page,
-}) => {
+test('Arabic mobile storefront hydrates with full-body HANA assistant', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
