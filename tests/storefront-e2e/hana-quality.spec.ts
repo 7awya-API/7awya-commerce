@@ -2,11 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const widths = [320, 360, 390, 430, 768, 1024, 1440];
 
-async function expectSafeBounds(
-  page: Page,
-  selector: string,
-  minimumVisible = 44,
-) {
+async function expectSafeBounds(page: Page, selector: string, minimumVisible = 44) {
   const bounds = await page.locator(selector).evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const nav = document.querySelector('[data-reference-bottom-nav]');
@@ -20,17 +16,13 @@ async function expectSafeBounds(
       height: rect.height,
       viewportHeight: innerHeight,
       navTop: navRect && navRect.height > 0 ? navRect.top : innerHeight,
-      overflow:
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
   expect(bounds.visibleWidth).toBeGreaterThanOrEqual(minimumVisible - 1);
   expect(bounds.height).toBeGreaterThanOrEqual(44);
   expect(bounds.y).toBeGreaterThanOrEqual(0);
-  expect(bounds.bottom).toBeLessThanOrEqual(
-    Math.min(bounds.navTop, bounds.viewportHeight),
-  );
+  expect(bounds.bottom).toBeLessThanOrEqual(Math.min(bounds.navTop, bounds.viewportHeight));
   expect(bounds.overflow).toBeLessThanOrEqual(1);
 }
 
@@ -46,10 +38,7 @@ for (const language of ['ar', 'en']) {
         sessionStorage.setItem('hana-entered', '1');
       }, language);
       await page.goto('/');
-      await expect(page.locator('html')).toHaveAttribute(
-        'dir',
-        language === 'ar' ? 'rtl' : 'ltr',
-      );
+      await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
       const launcher = page.locator('[data-gt-bot-float]');
       await expect(launcher).toBeVisible();
       await expectSafeBounds(page, '[data-gt-bot-float]');
@@ -97,10 +86,7 @@ test('HANA repeated scroll sessions preserve a reachable edge and return in RTL 
       await page.evaluate(() => {
         window.scrollBy(0, 160);
       });
-      await expect(launcher).toHaveAttribute(
-        'data-hana-motion',
-        /hiding|peeking|returning/,
-      );
+      await expect(launcher).toHaveAttribute('data-hana-motion', /hiding|peeking|returning/);
       await expectSafeBounds(page, '[data-gt-bot-float]');
       await expect(launcher).toHaveAttribute('data-hana-motion', 'idle');
     }
@@ -111,9 +97,7 @@ test('HANA repeated scroll sessions preserve a reachable edge and return in RTL 
         window.scrollBy(0, i % 2 ? -40 : 40);
         await new Promise((resolve) => setTimeout(resolve, 130));
         seen.push(
-          document
-            .querySelector('[data-gt-bot-float]')
-            ?.getAttribute('data-hana-motion') || '',
+          document.querySelector('[data-gt-bot-float]')?.getAttribute('data-hana-motion') || '',
         );
       }
       return seen;
@@ -126,9 +110,7 @@ test('HANA repeated scroll sessions preserve a reachable edge and return in RTL 
   }
 });
 
-test('HANA reduced motion stops launcher and hero animations', async ({
-  page,
-}) => {
+test('HANA reduced motion stops launcher and hero animations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const launcher = page.locator('[data-gt-bot-float]');
@@ -150,9 +132,7 @@ test('HANA reduced motion stops launcher and hero animations', async ({
   expect(style.transition).toBe('0s');
 });
 
-test('closing a pending HANA request cannot change a newly opened panel', async ({
-  page,
-}) => {
+test('closing a pending HANA request cannot change a newly opened panel', async ({ page }) => {
   await page.goto('/');
   const launcher = page.locator('[data-gt-bot-float]');
   await launcher.click();
@@ -181,8 +161,7 @@ test('closing a pending HANA request cannot change a newly opened panel', async 
   await panel.getByRole('button', { name: /إرسال|Send/ }).click();
   await requestStarted;
   const cancelled = page.waitForEvent('requestfailed', {
-    predicate: (request) =>
-      Boolean(request.postData()?.includes('hana-cancellation-probe')),
+    predicate: (request) => Boolean(request.postData()?.includes('hana-cancellation-probe')),
   });
   await input.press('Escape');
   await expect(panel).toHaveCount(0);
@@ -201,35 +180,22 @@ test('closing a pending HANA request cannot change a newly opened panel', async 
   await expect(panel.getByRole('textbox', { name: /HANA/ })).toBeEnabled();
 });
 
-test('cart-added during opening does not cancel the HANA panel', async ({
-  page,
-}) => {
+test('cart-added during opening does not cancel the HANA panel', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-gt-bot-float]').click();
   // A UI event only: no cart mutation, checkout, order or payment is performed.
-  await page.evaluate(() =>
-    window.dispatchEvent(new Event('gt:cart-item-added')),
-  );
+  await page.evaluate(() => window.dispatchEvent(new Event('gt:cart-item-added')));
   await expect(page.locator('[data-gt-bot-panel]')).toBeVisible();
 });
 
-test('HANA open-close cycles do not accumulate window/document listeners', async ({
-  page,
-}) => {
+test('HANA open-close cycles do not accumulate window/document listeners', async ({ page }) => {
   await page.addInitScript(() => {
-    const tracked = new Map<
-      EventTarget,
-      Map<string, Set<EventListenerOrEventListenerObject>>
-    >();
+    const tracked = new Map<EventTarget, Map<string, Set<EventListenerOrEventListenerObject>>>();
     const add = EventTarget.prototype.addEventListener;
     const remove = EventTarget.prototype.removeEventListener;
     const key = (type: string, options?: boolean | AddEventListenerOptions) =>
       `${type}:${typeof options === 'boolean' ? options : Boolean(options?.capture)}`;
-    EventTarget.prototype.addEventListener = function (
-      type,
-      listener,
-      options,
-    ) {
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
       if (listener && (this === window || this === document)) {
         const events = tracked.get(this) || new Map();
         tracked.set(this, events);
@@ -239,24 +205,15 @@ test('HANA open-close cycles do not accumulate window/document listeners', async
       }
       return add.call(this, type, listener, options);
     };
-    EventTarget.prototype.removeEventListener = function (
-      type,
-      listener,
-      options,
-    ) {
-      if (listener)
-        tracked.get(this)?.get(key(type, options))?.delete(listener);
+    EventTarget.prototype.removeEventListener = function (type, listener, options) {
+      if (listener) tracked.get(this)?.get(key(type, options))?.delete(listener);
       return remove.call(this, type, listener, options);
     };
     Object.defineProperty(window, '__hanaListenerCount', {
       value: () =>
         [...tracked.values()].reduce(
           (total, events) =>
-            total +
-            [...events.values()].reduce(
-              (sum, listeners) => sum + listeners.size,
-              0,
-            ),
+            total + [...events.values()].reduce((sum, listeners) => sum + listeners.size, 0),
           0,
         ),
     });
@@ -270,16 +227,12 @@ test('HANA open-close cycles do not accumulate window/document listeners', async
   await panel.getByRole('button', { name: /إغلاق HANA|Close HANA/ }).click();
   const count = () =>
     page.evaluate(() =>
-      (
-        window as unknown as { __hanaListenerCount: () => number }
-      ).__hanaListenerCount(),
+      (window as unknown as { __hanaListenerCount: () => number }).__hanaListenerCount(),
     );
   const before = await count();
   for (let i = 0; i < 20; i++) {
     await launcher.click();
-    await panel
-      .getByRole('button', { name: /إغلاق HANA|Close HANA/ })
-      .press('Escape');
+    await panel.getByRole('button', { name: /إغلاق HANA|Close HANA/ }).press('Escape');
     await expect(launcher).toBeFocused();
   }
   expect(await count()).toBeLessThanOrEqual(before);
@@ -295,9 +248,7 @@ test('HANA panel has no serious or critical automated accessibility violations',
   ).toBeVisible();
   const moduleName = '@axe-core/playwright';
   const { default: AxeBuilder } = await import(moduleName);
-  const result = await new AxeBuilder({ page })
-    .include('[data-gt-bot-panel]')
-    .analyze();
+  const result = await new AxeBuilder({ page }).include('[data-gt-bot-panel]').analyze();
   expect(
     result.violations.filter((violation: { impact: string }) =>
       ['serious', 'critical'].includes(violation.impact),

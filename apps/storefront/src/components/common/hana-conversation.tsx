@@ -2,10 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Send, Trash2 } from "lucide-react";
 
-import {
-  askHanaStore,
-  askHanaStoreGuest,
-} from "@/lib/api/hana-store.functions";
+import { askHanaStore, askHanaStoreGuest } from "@/lib/api/hana-store.functions";
 
 type ProductResult = {
   slug: string;
@@ -25,11 +22,17 @@ type Message = {
 export function HanaConversation({
   arabic,
   authenticated,
-  onActivity,
+  onActivity = () => {},
+  expanded = false,
+  inputId = "hana-panel-input",
+  suggestions,
 }: {
   arabic: boolean;
   authenticated: boolean;
-  onActivity: (activity: "thinking" | "idle" | "error") => void;
+  onActivity?: (activity: "thinking" | "idle" | "error") => void;
+  expanded?: boolean;
+  inputId?: string;
+  suggestions?: string[];
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -48,9 +51,7 @@ export function HanaConversation({
   useEffect(() => {
     scroller.current?.scrollTo({
       top: scroller.current.scrollHeight,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   }, [messages, pending, error]);
 
@@ -73,9 +74,7 @@ export function HanaConversation({
         signal: controller.signal,
         data: {
           locale: arabic ? "ar" : "en",
-          messages: next
-            .slice(-16)
-            .map(({ role, content }) => ({ role, content })),
+          messages: next.slice(-16).map(({ role, content }) => ({ role, content })),
         },
       });
       if (controller.signal.aborted) return;
@@ -114,7 +113,7 @@ export function HanaConversation({
         role="log"
         aria-live="polite"
         aria-relevant="additions"
-        className="max-h-[min(34dvh,280px)] min-h-32 space-y-3 overflow-y-auto overscroll-contain p-3"
+        className={`${expanded ? "min-h-[40dvh] max-h-[60dvh]" : "max-h-[min(34dvh,280px)] min-h-32"} space-y-3 overflow-y-auto overscroll-contain p-3`}
       >
         {messages.length === 0 ? (
           <div className="space-y-2 text-center text-xs text-neutral-600">
@@ -123,26 +122,32 @@ export function HanaConversation({
                 ? "اسأليني عن منتج أو فئة أو سعر منشور."
                 : "Ask about a published product, category or price."}
             </p>
-            <button
-              type="button"
-              onClick={() =>
-                void send(
-                  arabic
-                    ? "ما المنتجات المتاحة؟"
-                    : "What products are available?",
-                )
-              }
-              className="min-h-11 rounded-xl border border-blue-100 px-3 font-bold text-[#1769e0] focus-visible:outline-2 focus-visible:outline-[#1769e0]"
-            >
-              {arabic ? "المنتجات المتاحة" : "Available products"}
-            </button>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(suggestions ?? [arabic ? "المنتجات المتاحة" : "Available products"]).map(
+                (suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() =>
+                      void send(
+                        suggestions
+                          ? suggestion
+                          : arabic
+                            ? "ما المنتجات المتاحة؟"
+                            : "What products are available?",
+                      )
+                    }
+                    className="min-h-11 rounded-xl border border-blue-100 px-3 font-bold text-[#1769e0] focus-visible:outline-2 focus-visible:outline-[#1769e0]"
+                  >
+                    {suggestion}
+                  </button>
+                ),
+              )}
+            </div>
           </div>
         ) : (
           messages.map((message, index) => (
-            <div
-              key={index}
-              className={message.role === "user" ? "text-end" : "text-start"}
-            >
+            <div key={index} className={message.role === "user" ? "text-end" : "text-start"}>
               <p
                 className={`inline-block max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-xs leading-6 ${message.role === "user" ? "bg-[#1769e0] text-white" : "bg-neutral-100 text-neutral-800"}`}
               >
@@ -192,13 +197,8 @@ export function HanaConversation({
           </p>
         ) : null}
         {error ? (
-          <div
-            role="alert"
-            className="rounded-xl bg-red-50 p-2 text-xs text-red-800"
-          >
-            {arabic
-              ? "تعذر إكمال الطلب الآن."
-              : "Couldn't complete that request."}
+          <div role="alert" className="rounded-xl bg-red-50 p-2 text-xs text-red-800">
+            {arabic ? "تعذر إكمال الطلب الآن." : "Couldn't complete that request."}
             <button
               type="button"
               onClick={() => void send(lastRequest.current)}
@@ -209,22 +209,17 @@ export function HanaConversation({
           </div>
         ) : null}
       </div>
-      <form
-        onSubmit={submit}
-        className="flex gap-2 border-t border-neutral-100 p-3"
-      >
-        <label className="sr-only" htmlFor="hana-panel-input">
+      <form onSubmit={submit} className="flex gap-2 border-t border-neutral-100 p-3">
+        <label className="sr-only" htmlFor={inputId}>
           {arabic ? "رسالتك إلى HANA" : "Message HANA"}
         </label>
         <input
-          id="hana-panel-input"
+          id={inputId}
           value={draft}
           maxLength={4000}
           disabled={pending}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder={
-            arabic ? "اكتب ما تبحث عنه…" : "What are you looking for?"
-          }
+          placeholder={arabic ? "اكتب ما تبحث عنه…" : "What are you looking for?"}
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-neutral-200 px-3 text-sm focus-visible:outline-2 focus-visible:outline-[#1769e0]"
         />
         <button
