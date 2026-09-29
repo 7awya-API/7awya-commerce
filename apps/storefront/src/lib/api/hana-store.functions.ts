@@ -158,7 +158,7 @@ function localStoreReply(
       : `I found these results in the published catalog:\n${lines.join("\n")}\nDisplayed prices come from the current catalog; confirm final details on the product and cart pages.`;
   }
 
-  if (products.length === 0) {
+  if (matches.length === 0) {
     return ar
       ? "لم أجد منتجًا مطابقًا في الكتالوج المنشور. جرّب اسم المنتج أو العلامة التجارية بكلمات أخرى."
       : "I could not find a matching published product. Try another product or brand name.";
