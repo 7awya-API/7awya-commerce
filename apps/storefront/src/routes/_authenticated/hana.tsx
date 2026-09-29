@@ -10,6 +10,14 @@ type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  products?: Array<{
+    slug: string;
+    title_ar: string;
+    title_en: string;
+    image_url: string;
+    price: number;
+  }>;
+  currency?: string;
 };
 
 export const Route = createFileRoute("/_authenticated/hana")({
@@ -63,7 +71,7 @@ function HanaStorePage() {
       });
       setMessages((current) => [
         ...current,
-        { id: `a-${++sequence.current}`, role: "assistant", content: response.reply },
+        { id: `a-${++sequence.current}`, role: "assistant", content: response.reply, products: response.products, currency: response.currency },
       ]);
     } catch {
       setError(
@@ -156,7 +164,33 @@ function HanaStorePage() {
                           : "rounded-es-md border border-neutral-200 bg-neutral-50 text-neutral-800"
                       }`}
                     >
-                      {message.content}
+                      <p>{message.content}</p>
+                      {message.products?.length ? (
+                        <ul className="mt-3 space-y-2">
+                          {message.products.map((product) => (
+                            <li key={product.slug}>
+                              <Link
+                                to="/product/$slug"
+                                params={{ slug: product.slug }}
+                                className="flex min-h-16 items-center gap-3 rounded-xl border border-neutral-200 bg-white p-2 text-start text-neutral-900 focus-visible:outline-2 focus-visible:outline-[#1769e0]"
+                              >
+                                {product.image_url ? (
+                                  <img src={product.image_url} alt="" width={48} height={48} loading="lazy" className="h-12 w-12 shrink-0 object-contain" />
+                                ) : null}
+                                <span className="min-w-0 flex-1">
+                                  <strong className="block text-sm">{ar ? product.title_ar : product.title_en}</strong>
+                                  <span className="text-xs text-[#1769e0]">
+                                    {new Intl.NumberFormat(ar ? "ar" : "en", {
+                                      style: "currency",
+                                      currency: message.currency || "OMR",
+                                    }).format(product.price)}
+                                  </span>
+                                </span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                     </div>
                   </div>
                 ))
