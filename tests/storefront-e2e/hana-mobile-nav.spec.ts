@@ -36,4 +36,11 @@ test('HANA is a full-body floating assistant outside the mobile navigation', asy
   await expect(panel.locator('[data-hana-panel-figure]')).toBeVisible();
   await expect(panel.getByText('HANA', { exact: true })).toBeVisible();
   await expect(panel.locator('[data-hana-quick-actions]')).toBeVisible();
+
+  // A guest can search the published fixture catalog without signing in or invoking AI.
+  const input = panel.getByRole('textbox', { name: /HANA/ });
+  await expect(input).toBeVisible();
+  await input.fill('GARHY');
+  await panel.getByRole('button', { name: /إرسال|Send/ }).click();
+  await expect(panel.getByRole('link', { name: /GARHY/ }).first()).toBeVisible();
 });
