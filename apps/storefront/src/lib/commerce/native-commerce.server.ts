@@ -435,6 +435,50 @@ export async function listNativeProducts(
   return { products: rows.map(mapProduct), total: offset + rows.length };
 }
 
+
+/**
+ * Search the published catalog at the database boundary, independently of
+ * storefront pagination. Filter syntax is built only from Unicode letters and
+ * digits so user input cannot add PostgREST operators.
+ */
+export async function searchNativeProducts(query: string): Promise<NativeCatalogProduct[]> {
+  const terms = query
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
+    .split(/\\s+/)
+    .filter((term) => term.length >= 3)
+    .slice(0, 4);
+  if (!terms.length) return [];
+  if (fixtureMode()) {
+    return fixtureProducts.filter((product) => {
+      const text = [
+        product.title_ar,
+        product.title_en,
+        product.brand_name,
+        product.description_ar,
+        product.description_en,
+      ].join(" ").toLocaleLowerCase();
+      return terms.some((term) => text.includes(term));
+    });
+  }
+
+  const fields = ["title_ar", "title_en", "brand_name", "description_ar", "description_en"];
+  const clauses = terms.flatMap((term) =>
+    fields.map((field) => `${field}.ilike.*${term}*`),
+  );
+  const rows = await restRows<ProductRow>("commerce_products", {
+    select:
+      "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
+    is_active: "eq.true",
+    status: "eq.active",
+    or: `(${clauses.join(",")})`,
+    order: "merchandising_rank.desc,id.desc",
+    limit: "100",
+  });
+  return rows.map(mapProduct);
+}
+
 export async function findNativeProductBySlug(slug: string): Promise<NativeCatalogProduct | null> {
   if (fixtureMode()) return fixtureProducts.find((product) => product.slug === slug) ?? null;
   const rows = await restRows<ProductRow>("commerce_products", {
