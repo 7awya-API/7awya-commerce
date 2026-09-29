@@ -435,7 +435,6 @@ export async function listNativeProducts(
   return { products: rows.map(mapProduct), total: offset + rows.length };
 }
 
-
 /**
  * Search the published catalog at the database boundary, independently of
  * storefront pagination. Filter syntax is built only from Unicode letters and
@@ -452,7 +451,27 @@ export async function searchNativeProducts(
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
-    .filter((term) => term.length >= 3 && !(hasBudget && /^\d+$/.test(term)) && !new Set(["budget", "under", "below", "compare", "versus", "ميزانية", "بميزانية", "اقل", "أقل", "تحت", "قارن", "مقارنة", "منتجات", "products"]).has(term))
+    .filter(
+      (term) =>
+        term.length >= 3 &&
+        !(hasBudget && /^\d+$/.test(term)) &&
+        !new Set([
+          "budget",
+          "under",
+          "below",
+          "compare",
+          "versus",
+          "ميزانية",
+          "بميزانية",
+          "اقل",
+          "أقل",
+          "تحت",
+          "قارن",
+          "مقارنة",
+          "منتجات",
+          "products",
+        ]).has(term),
+    )
     .slice(0, 4);
   if (!terms.length && !hasBudget) return [];
   if (fixtureMode()) {
@@ -465,15 +484,15 @@ export async function searchNativeProducts(
         product.brand_name,
         product.description_ar,
         product.description_en,
-      ].join(" ").toLocaleLowerCase();
+      ]
+        .join(" ")
+        .toLocaleLowerCase();
       return terms.some((term) => text.includes(term));
     });
   }
 
   const fields = ["title_ar", "title_en", "brand_name", "description_ar", "description_en"];
-  const clauses = terms.flatMap((term) =>
-    fields.map((field) => `${field}.ilike.*${term}*`),
-  );
+  const clauses = terms.flatMap((term) => fields.map((field) => `${field}.ilike.*${term}*`));
   const rows = await restRows<ProductRow>("commerce_products", {
     select:
       "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
