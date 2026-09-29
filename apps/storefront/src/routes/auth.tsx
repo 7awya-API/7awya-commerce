@@ -28,8 +28,8 @@ import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search) => ({
-    next: safeAuthDestination(search.next),
+  validateSearch: (search): { next?: string } => ({
+    next: typeof search.next === "string" ? safeAuthDestination(search.next) : undefined,
   }),
   head: () => ({ meta: [{ title: "Sign in — GARHY Market" }] }),
   component: AuthPage,
@@ -92,7 +92,7 @@ function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
 
 function AuthPage() {
   const { t, lang, setLang } = useLanguage();
-  const { next } = Route.useSearch();
+  const next = safeAuthDestination(Route.useSearch().next);
   const [mobileAuthOpen, setMobileAuthOpen] = useState(false);
   const mobileAuthTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileAuthDialogRef = useRef<HTMLDivElement>(null);
@@ -427,7 +427,7 @@ function AuthPage() {
 
 function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
-  const { next } = Route.useSearch();
+  const next = safeAuthDestination(Route.useSearch().next);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
