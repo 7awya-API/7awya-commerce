@@ -91,6 +91,35 @@ export type NativeCheckoutResult = {
   redirectUrl: string;
 };
 
+export type NativeCustomerOrder = {
+  orderNumber: number;
+  status: string;
+  paymentStatus: string;
+  total: number;
+  currencyCode: string;
+  createdAt: string;
+};
+
+type CustomerOrderRow = {
+  order_number: number;
+  status: string;
+  payment_status: string;
+  total: number | string;
+  currency_code: string;
+  created_at: string;
+};
+
+function mapCustomerOrder(row: CustomerOrderRow): NativeCustomerOrder {
+  return {
+    orderNumber: Number(row.order_number),
+    status: row.status,
+    paymentStatus: row.payment_status,
+    total: Number(row.total),
+    currencyCode: row.currency_code,
+    createdAt: row.created_at,
+  };
+}
+
 export type NativeAddress = {
   first_name: string;
   last_name: string;
@@ -567,6 +596,47 @@ export async function findNativeProductBySlug(
     limit: "1",
   });
   return rows[0] ? mapProduct(rows[0]) : null;
+}
+
+/** The caller must pass a user ID verified at the authenticated server boundary. */
+export async function listNativeCustomerOrders(
+  customerId: string,
+): Promise<NativeCustomerOrder[]> {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      customerId,
+    )
+  )
+    throw new Error("Invalid customer identity.");
+  if (fixtureMode()) return [];
+  const rows = await restRows<CustomerOrderRow>("commerce_orders", {
+    select: "order_number,status,payment_status,total,currency_code,created_at",
+    customer_id: `eq.${customerId}`,
+    order: "created_at.desc",
+    limit: "50",
+  });
+  return rows.map(mapCustomerOrder);
+}
+
+export async function findNativeCustomerOrder(
+  customerId: string,
+  orderNumber: number,
+): Promise<NativeCustomerOrder | null> {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      customerId,
+    )
+  )
+    throw new Error("Invalid customer identity.");
+  if (!Number.isSafeInteger(orderNumber) || orderNumber <= 0) return null;
+  if (fixtureMode()) return null;
+  const rows = await restRows<CustomerOrderRow>("commerce_orders", {
+    select: "order_number,status,payment_status,total,currency_code,created_at",
+    customer_id: `eq.${customerId}`,
+    order_number: `eq.${orderNumber}`,
+    limit: "1",
+  });
+  return rows[0] ? mapCustomerOrder(rows[0]) : null;
 }
 
 function fixtureCart(token: string): Map<number, number> {

@@ -14,12 +14,19 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { AnimatedCounter, FadeIn, Stagger, StaggerItem } from "@/components/motion";
+import {
+  AnimatedCounter,
+  FadeIn,
+  Stagger,
+  StaggerItem,
+} from "@/components/motion";
 import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
+import { listCustomerOrders } from "@/lib/api/customer-orders.functions";
 
 export const Route = createFileRoute("/_authenticated/account/")({
   head: () => ({ meta: [{ title: "Account — GARHY Market" }] }),
+  loader: () => listCustomerOrders(),
   component: AccountOverview,
 });
 
@@ -27,6 +34,7 @@ function AccountOverview() {
   const { lang, t } = useLanguage();
   const wish = useWishlist();
   const cart = useCart();
+  const orders = Route.useLoaderData();
 
   return (
     <div className="space-y-8">
@@ -40,7 +48,9 @@ function AccountOverview() {
                 {t("account.welcome")}
               </p>
               <h1 className="mt-2 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
-                {lang === "ar" ? "لوحة التحكم الخاصة بك" : "Your premium dashboard"}
+                {lang === "ar"
+                  ? "لوحة التحكم الخاصة بك"
+                  : "Your premium dashboard"}
               </h1>
               <p className="mt-2 max-w-md text-sm opacity-90">
                 {lang === "ar"
@@ -70,7 +80,7 @@ function AccountOverview() {
       <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile
           label={lang === "ar" ? "الطلبات" : "Orders"}
-          value={0}
+          value={orders.length}
           icon={Package}
           accent="brand"
         />
@@ -132,7 +142,11 @@ function AccountOverview() {
             <div className="mt-5 grid place-items-center rounded-xl border border-dashed border-hairline bg-surface/40 px-6 py-10 text-center">
               <motion.div
                 animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 2.4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand"
               >
                 <Package className="h-5 w-5" />
@@ -191,7 +205,9 @@ function AccountOverview() {
                     <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-soft text-[10px] font-bold text-brand">
                       {i + 1}
                     </span>
-                    <span className="font-medium">{lang === "ar" ? step.ar : step.en}</span>
+                    <span className="font-medium">
+                      {lang === "ar" ? step.ar : step.en}
+                    </span>
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
                 </Link>
@@ -287,7 +303,9 @@ function QuickCard({
         to={to}
         className="group flex h-full items-center gap-3 rounded-2xl border border-hairline bg-card p-4 transition-shadow hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}>
+        <span
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}
+        >
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
