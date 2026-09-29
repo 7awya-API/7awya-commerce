@@ -5,6 +5,7 @@ import type { Product } from "@/contexts/commerce-context";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 import type { StorePresentation } from "@/lib/commerce/store-presentation.server";
 import { logWarn } from "@/lib/observability";
+import { createRateLimit } from "@/lib/rate-limit";
 
 export type CatalogCategory = {
   id: string;
@@ -69,7 +70,10 @@ export function toProduct(product: CatalogProduct, lang: string): Product {
     title: locale === "ar" ? product.title_ar : product.title_en,
     brand: product.brand_name ?? undefined,
     price: Number(product.price),
-    compareAt: product.compare_at_price !== null ? Number(product.compare_at_price) : undefined,
+    compareAt:
+      product.compare_at_price !== null
+        ? Number(product.compare_at_price)
+        : undefined,
     image: product.image_url,
     imageAlt: locale === "ar" ? product.title_ar : product.title_en,
     rating: product.rating,
@@ -123,21 +127,29 @@ export const getHomePageData = createServerFn({ method: "GET" }).handler(
         "presentation",
         emptyPresentation(),
         async () => {
-          const presentation = await import("@/lib/commerce/store-presentation.server");
+          const presentation =
+            await import("@/lib/commerce/store-presentation.server");
           return presentation.getPublishedStorePresentation();
         },
       );
 
-      const [categories, brands, bestSellers, newArrivals, recommended, trending, presentation] =
-        await Promise.all([
-          commerce.listNativeCategories(),
-          commerce.listNativeBrands(),
-          commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),
-          commerce.listNativeProducts({ segment: "new", limit: 8 }),
-          commerce.listNativeProducts({ segment: "recommended", limit: 8 }),
-          commerce.listNativeProducts({ segment: "trending", limit: 8 }),
-          presentationPromise,
-        ]);
+      const [
+        categories,
+        brands,
+        bestSellers,
+        newArrivals,
+        recommended,
+        trending,
+        presentation,
+      ] = await Promise.all([
+        commerce.listNativeCategories(),
+        commerce.listNativeBrands(),
+        commerce.listNativeProducts({ segment: "best-seller", limit: 8 }),
+        commerce.listNativeProducts({ segment: "new", limit: 8 }),
+        commerce.listNativeProducts({ segment: "recommended", limit: 8 }),
+        commerce.listNativeProducts({ segment: "trending", limit: 8 }),
+        presentationPromise,
+      ]);
 
       return {
         categories,
@@ -169,16 +181,17 @@ export const getCatalogProducts = createServerFn({ method: "GET" })
       offset: z.number().int().min(0).default(0),
     }),
   )
-  .handler(async ({ data }): Promise<{ products: CatalogProduct[]; total: number }> =>
-    safePublicCatalogRead("catalog", { products: [], total: 0 }, async () => {
-      const commerce = await service();
-      return commerce.listNativeProducts({
-        segment: "all",
-        categorySlug: data.category,
-        limit: data.limit,
-        offset: data.offset,
-      });
-    }),
+  .handler(
+    async ({ data }): Promise<{ products: CatalogProduct[]; total: number }> =>
+      safePublicCatalogRead("catalog", { products: [], total: 0 }, async () => {
+        const commerce = await service();
+        return commerce.listNativeProducts({
+          segment: "all",
+          categorySlug: data.category,
+          limit: data.limit,
+          offset: data.offset,
+        });
+      }),
   );
 
 export const getNavCategories = createServerFn({ method: "GET" }).handler(
@@ -188,3 +201,29 @@ export const getNavCategories = createServerFn({ method: "GET" }).handler(
       return commerce.listNativeCategories();
     }),
 );
+
+const publicSearchRateLimit = createRateLimit({
+  name: "catalog-search",
+  limit: 60,
+  windowMs: 60_000,
+});
+
+export const searchCatalogProducts = createServerFn({ method: "GET" })
+  .middleware([publicSearchRateLimit])
+  .validator(z.object({ query: z.string().trim().min(2).max(120) }))
+  .handler(
+    async ({
+      data,
+    }): Promise<{ products: CatalogProduct[]; unavailable: boolean }> => {
+      try {
+        const commerce = await service();
+        return {
+          products: await commerce.searchNativeProducts(data.query),
+          unavailable: false,
+        };
+      } catch {
+        logWarn("commerce.catalog.read_unavailable", { operation: "search" });
+        return { products: [], unavailable: true };
+      }
+    },
+  );

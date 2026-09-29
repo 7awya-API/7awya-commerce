@@ -388,6 +388,7 @@ export function GTBotPanel() {
             <div className="grid grid-cols-2 gap-2" data-hana-quick-actions>
               <Link
                 to="/search"
+                search={{ q: "" }}
                 onClick={closePanel}
                 className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
               >

@@ -4,7 +4,10 @@ import { Search, X, Clock, Sparkles, LayoutGrid, Mic } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
-import { getNavCategories, type CatalogCategory } from "@/lib/api/catalog.functions";
+import {
+  getNavCategories,
+  type CatalogCategory,
+} from "@/lib/api/catalog.functions";
 
 const RECENT_KEY = "rw_recent_searches";
 const MAX_RECENT = 6;
@@ -28,7 +31,8 @@ function getSearchUi(locale: string): SearchUi {
   if (value.startsWith("ar")) {
     return {
       start: "ابدأ البحث",
-      emptyHint: "اكتب اسم المنتج أو القسم الذي تبحث عنه وسنساعدك في الوصول إليه بسرعة.",
+      emptyHint:
+        "اكتب اسم المنتج أو القسم الذي تبحث عنه وسنساعدك في الوصول إليه بسرعة.",
       recent: "عمليات البحث الأخيرة",
       suggestions: "اقتراحات",
       categories: "أقسام مقترحة",
@@ -62,7 +66,8 @@ function getSearchUi(locale: string): SearchUi {
       recent: "Recherches récentes",
       suggestions: "Suggestions",
       categories: "Catégories suggérées",
-      voiceUnsupported: "La recherche vocale n'est pas prise en charge par ce navigateur",
+      voiceUnsupported:
+        "La recherche vocale n'est pas prise en charge par ce navigateur",
       voice: "Recherche vocale",
       close: "Fermer",
       bestDeals: "meilleures offres",
@@ -152,12 +157,20 @@ type SpeechRecognitionInstance = {
   onstart: () => void;
   onerror: () => void;
   onend: () => void;
-  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+  onresult: (e: {
+    results: ArrayLike<ArrayLike<{ transcript: string }>>;
+  }) => void;
   start: () => void;
 };
 type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
-export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SearchOverlay({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const { t, lang, locale, dir } = useLanguage();
   const copy = useMemo(() => getMarketExperience(locale), [locale]);
   const ui = useMemo(() => getSearchUi(locale), [locale]);
@@ -215,10 +228,10 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   const commit = (term: string) => {
     const q = term.trim();
     if (!q) return;
-    const next = [q, ...recent.filter((item) => item.toLowerCase() !== q.toLowerCase())].slice(
-      0,
-      MAX_RECENT,
-    );
+    const next = [
+      q,
+      ...recent.filter((item) => item.toLowerCase() !== q.toLowerCase()),
+    ].slice(0, MAX_RECENT);
     try {
       localStorage.setItem(RECENT_KEY, JSON.stringify(next));
     } catch {
@@ -226,7 +239,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     }
     setRecent(next);
     onClose();
-    navigate({ to: "/search" });
+    navigate({ to: "/search", search: { q } });
   };
 
   const startVoice = () => {
@@ -249,7 +262,9 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
       recognition.onstart = () => setListening(true);
       recognition.onerror = () => setListening(false);
       recognition.onend = () => setListening(false);
-      recognition.onresult = (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => {
+      recognition.onresult = (event: {
+        results: ArrayLike<ArrayLike<{ transcript: string }>>;
+      }) => {
         const text = event.results[0][0].transcript;
         setQuery(text);
         setListening(false);
@@ -261,15 +276,22 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   const suggestions = query
-    ? [`${query} — ${ui.bestDeals}`, `${query} — ${ui.bestSellers}`, `${query} — ${ui.newArrivals}`]
+    ? [
+        `${query} — ${ui.bestDeals}`,
+        `${query} — ${ui.bestSellers}`,
+        `${query} — ${ui.newArrivals}`,
+      ]
     : [];
 
-  const hasContent = recent.length > 0 || categories.length > 0 || query.length > 0;
+  const hasContent =
+    recent.length > 0 || categories.length > 0 || query.length > 0;
 
   return (
     <div
       className={`fixed inset-0 z-[60] bg-foreground/55 transition-opacity duration-150 motion-reduce:transition-none ${
-        open ? "visible pointer-events-auto opacity-100" : "invisible pointer-events-none opacity-0"
+        open
+          ? "visible pointer-events-auto opacity-100"
+          : "invisible pointer-events-none opacity-0"
       }`}
       onClick={onClose}
       role="dialog"
@@ -338,8 +360,12 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               <div className="grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand">
                 <Search className="h-6 w-6" />
               </div>
-              <p className="mt-3 font-display text-base font-bold">{ui.start}</p>
-              <p className="mt-1 max-w-xs text-xs text-muted-foreground">{ui.emptyHint}</p>
+              <p className="mt-3 font-display text-base font-bold">
+                {ui.start}
+              </p>
+              <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+                {ui.emptyHint}
+              </p>
             </div>
           ) : null}
 
@@ -414,8 +440,15 @@ function Section({
   );
 }
 
-function Chips({ items, onPick }: { items: string[]; onPick: (value: string) => void }) {
-  if (items.length === 0) return <p className="text-xs text-muted-foreground">—</p>;
+function Chips({
+  items,
+  onPick,
+}: {
+  items: string[];
+  onPick: (value: string) => void;
+}) {
+  if (items.length === 0)
+    return <p className="text-xs text-muted-foreground">—</p>;
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((item) => (
