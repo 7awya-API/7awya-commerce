@@ -26,7 +26,7 @@ test("HANA catalog retrieval discovers a published product beyond the first page
     title_ar: `منتج ${index + 1}`,
     title_en: index === 120 ? "Beyond Hundred Camera" : `Generic item ${index + 1}`,
     brand_name: null,
-    price: 20,
+    price: index % 2 === 0 ? 20 : 40,
     compare_at_price: null,
     primary_image_url: "",
     gallery_urls: [],
@@ -56,9 +56,16 @@ test("HANA catalog retrieval discovers a published product beyond the first page
       assert.equal(url.pathname, "/rest/v1/commerce_products");
       const filter = url.searchParams.get("or");
       queriedEntireCatalog = Boolean(filter?.includes("title_en.ilike.*beyond*"));
+      const priceFilter = url.searchParams.get("price");
+      if (priceFilter) {
+        assert.equal(priceFilter, "lte.25");
+        assert.equal(filter, null);
+      }
       const selected = queriedEntireCatalog
         ? rows.filter((row) => row.title_en.includes("Beyond"))
-        : rows;
+        : priceFilter
+          ? rows.filter((row) => row.price <= 25)
+          : rows;
       return new Response(JSON.stringify(selected.slice(0, Number(url.searchParams.get("limit")))), {
         status: 200,
         headers: { "Content-Type": "application/json" },
@@ -68,6 +75,10 @@ test("HANA catalog retrieval discovers a published product beyond the first page
     const results = await searchNativeProducts("Beyond Hundred");
     assert.equal(queriedEntireCatalog, true);
     assert.deepEqual(results.map((product) => product.slug), ["catalog-item-121"]);
+
+    const budgetResults = await searchNativeProducts("under 25", { maxPrice: 25 });
+    assert.equal(budgetResults.length, 65);
+    assert.ok(budgetResults.every((product) => product.price <= 25));
   } finally {
     globalThis.fetch = previousFetch;
     if (previousUrl === undefined) delete process.env.SUPABASE_URL;
