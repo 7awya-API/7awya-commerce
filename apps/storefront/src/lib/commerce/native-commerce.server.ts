@@ -441,17 +441,24 @@ export async function listNativeProducts(
  * storefront pagination. Filter syntax is built only from Unicode letters and
  * digits so user input cannot add PostgREST operators.
  */
-export async function searchNativeProducts(query: string): Promise<NativeCatalogProduct[]> {
+export async function searchNativeProducts(
+  query: string,
+  options: { maxPrice?: number } = {},
+): Promise<NativeCatalogProduct[]> {
   const terms = query
     .normalize("NFKC")
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
-    .filter((term) => term.length >= 3)
+    .filter((term) => term.length >= 3 && !new Set(["budget", "under", "below", "compare", "versus", "ميزانية", "بميزانية", "اقل", "أقل", "تحت", "قارن", "مقارنة", "منتجات", "products"]).has(term))
     .slice(0, 4);
-  if (!terms.length) return [];
+  const maxPrice = options.maxPrice;
+  const hasBudget = typeof maxPrice === "number" && Number.isFinite(maxPrice) && maxPrice > 0;
+  if (!terms.length && !hasBudget) return [];
   if (fixtureMode()) {
     return fixtureProducts.filter((product) => {
+      if (hasBudget && product.price > maxPrice) return false;
+      if (!terms.length) return true;
       const text = [
         product.title_ar,
         product.title_en,
@@ -472,7 +479,8 @@ export async function searchNativeProducts(query: string): Promise<NativeCatalog
       "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
     is_active: "eq.true",
     status: "eq.active",
-    or: `(${clauses.join(",")})`,
+    ...(clauses.length ? { or: `(${clauses.join(",")})` } : {}),
+    ...(hasBudget ? { price: `lte.${maxPrice}` } : {}),
     order: "merchandising_rank.desc,id.desc",
     limit: "100",
   });
