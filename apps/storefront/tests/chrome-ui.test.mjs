@@ -322,7 +322,8 @@ test("HANA owns a full-body floating storefront entry without drag persistence",
   assert.match(gtBot, /to="\/contact"/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
-  assert.match(gtBot, /Guests consume no AI credits|الزائر/);
+  assert.match(gtBot, /Ask about published products and prices without signing in/);
+  assert.match(gtBot, /authenticated=\{authenticated\}/);
 
   assert.match(bottomNav, /grid-cols-5/);
   assert.doesNotMatch(
