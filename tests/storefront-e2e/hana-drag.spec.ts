@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana desktop navigation routes to the canonical production assistant', async ({ page }) => {
+test('HANA full-body launcher coexists with the canonical desktop assistant route', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/');
 
-  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
+  const floatingHana = page.locator('[data-hana-fullbody-float]');
+  await expect(floatingHana).toBeVisible();
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
 
   const trigger = page.locator('[data-hana-desktop-trigger]');
