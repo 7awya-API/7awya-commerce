@@ -10,7 +10,11 @@ const require = createRequire(import.meta.url);
 test("HANA catalog retrieval discovers a published product beyond the first page", async () => {
   const source = await readFile(path.resolve("src/lib/commerce/native-commerce.server.ts"), "utf8");
   const compiled = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
   }).outputText;
   const module = { exports: {} };
   new Function("require", "module", "exports", compiled)(require, module, module.exports);
