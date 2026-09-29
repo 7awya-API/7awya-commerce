@@ -383,8 +383,9 @@ jobs:
             test -s "$output"
           done
 
-          grep -Fq 'GARHY TECH' /tmp/garhy-route-_.html || {
-            echo 'Preview home does not contain canonical GARHY TECH identity.' >&2
+          grep -Fq 'GARHY Market' /tmp/garhy-route-_.html &&
+          grep -Fq '/assets/garhy-primary-brand.webp' /tmp/garhy-route-_.html || {
+            echo 'Preview home does not contain the approved GARHY Market identity and brand asset.' >&2
             exit 1
           }
 
