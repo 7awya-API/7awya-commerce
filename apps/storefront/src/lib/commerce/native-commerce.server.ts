@@ -454,7 +454,7 @@ export async function searchNativeProducts(
     .filter(
       (term) =>
         term.length >= 3 &&
-        !(hasBudget && /^\d+$/.test(term)) &&
+        !(hasBudget && /^\p{N}+$/u.test(term)) &&
         !new Set([
           "budget",
           "under",
