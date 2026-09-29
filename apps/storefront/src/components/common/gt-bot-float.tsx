@@ -71,7 +71,6 @@ export function GTBotPanel() {
         : delivery
           ? "delivery"
           : "default";
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const actionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -128,26 +127,34 @@ export function GTBotPanel() {
 
   useEffect(() => {
     if (reduced || open) return;
-    let last = 0;
+    let lastFrame = 0;
+    let lastPeek = performance.now();
+    let peekUntil = 0;
+    let quietTimer: ReturnType<typeof setTimeout> | undefined;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
       if (document.hidden) return;
       const now = performance.now();
-      if (now - last > 90) {
-        last = now;
+      if (quietTimer) clearTimeout(quietTimer);
+      if (idleTimer) clearTimeout(idleTimer);
+      if (now - lastPeek >= 5_000) {
+        lastPeek = now;
+        peekUntil = now + 280;
+        setMotion("peeking");
+      } else if (now - lastFrame > 90 && now >= peekUntil) {
         setMotion("hiding");
       }
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
-        setMotion("peeking");
-        timerRef.current = setTimeout(() => setMotion("returning"), 220);
-        actionRef.current = setTimeout(() => setMotion("idle"), 850);
+      lastFrame = now;
+      quietTimer = setTimeout(() => {
+        setMotion("returning");
+        idleTimer = setTimeout(() => setMotion("idle"), 600);
       }, 650);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (actionRef.current) clearTimeout(actionRef.current);
+      if (quietTimer) clearTimeout(quietTimer);
+      if (idleTimer) clearTimeout(idleTimer);
     };
   }, [open, reduced]);
 
