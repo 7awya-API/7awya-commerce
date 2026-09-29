@@ -445,15 +445,15 @@ export async function searchNativeProducts(
   query: string,
   options: { maxPrice?: number } = {},
 ): Promise<NativeCatalogProduct[]> {
+  const maxPrice = options.maxPrice;
+  const hasBudget = typeof maxPrice === "number" && Number.isFinite(maxPrice) && maxPrice > 0;
   const terms = query
     .normalize("NFKC")
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
-    .filter((term) => term.length >= 3 && !new Set(["budget", "under", "below", "compare", "versus", "ميزانية", "بميزانية", "اقل", "أقل", "تحت", "قارن", "مقارنة", "منتجات", "products"]).has(term))
+    .filter((term) => term.length >= 3 && !(hasBudget && /^\d+$/.test(term)) && !new Set(["budget", "under", "below", "compare", "versus", "ميزانية", "بميزانية", "اقل", "أقل", "تحت", "قارن", "مقارنة", "منتجات", "products"]).has(term))
     .slice(0, 4);
-  const maxPrice = options.maxPrice;
-  const hasBudget = typeof maxPrice === "number" && Number.isFinite(maxPrice) && maxPrice > 0;
   if (!terms.length && !hasBudget) return [];
   if (fixtureMode()) {
     return fixtureProducts.filter((product) => {
