@@ -38,10 +38,19 @@ export function HanaConversation({
   const busy = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
   const lastRequest = useRef("");
+  const requestRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    return () => {
+      requestRef.current?.abort();
+      requestRef.current = null;
+    };
+  }, []);
   useEffect(() => {
     scroller.current?.scrollTo({
       top: scroller.current.scrollHeight,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
     });
   }, [messages, pending, error]);
 
@@ -49,6 +58,8 @@ export function HanaConversation({
     const clean = value.trim().slice(0, 4000);
     if (!clean || busy.current) return;
     busy.current = true;
+    const controller = new AbortController();
+    requestRef.current = controller;
     const next: Message[] = [...messages, { role: "user", content: clean }];
     lastRequest.current = clean;
     setMessages(next);
@@ -59,6 +70,7 @@ export function HanaConversation({
     try {
       const request = authenticated ? askHanaStore : askHanaStoreGuest;
       const result = await request({
+        signal: controller.signal,
         data: {
           locale: arabic ? "ar" : "en",
           messages: next
@@ -66,6 +78,7 @@ export function HanaConversation({
             .map(({ role, content }) => ({ role, content })),
         },
       });
+      if (controller.signal.aborted) return;
       setMessages((current) => [
         ...current,
         {
@@ -77,11 +90,15 @@ export function HanaConversation({
       ]);
       onActivity("idle");
     } catch {
+      if (controller.signal.aborted) return;
       setError(true);
       onActivity("error");
     } finally {
-      busy.current = false;
-      setPending(false);
+      if (!controller.signal.aborted) {
+        requestRef.current = null;
+        busy.current = false;
+        setPending(false);
+      }
     }
   }
 

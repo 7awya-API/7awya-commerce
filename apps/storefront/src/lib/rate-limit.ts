@@ -18,7 +18,9 @@ function clientIp(request: Request | undefined): string {
   const headers = request.headers;
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]!.trim();
-  return headers.get("x-real-ip") ?? headers.get("cf-connecting-ip") ?? "unknown";
+  return (
+    headers.get("x-real-ip") ?? headers.get("cf-connecting-ip") ?? "unknown"
+  );
 }
 
 // Drop expired buckets only once the map grows large, so abusive traffic
@@ -35,6 +37,8 @@ function take(key: string, limit: number, windowMs: number): boolean {
   sweep(now);
   const existing = buckets.get(key);
   if (!existing || existing.resetAt <= now) {
+    // Fail closed rather than allocate unlimited active attacker buckets.
+    if (!existing && buckets.size >= SWEEP_THRESHOLD) return false;
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return true;
   }
@@ -42,7 +46,11 @@ function take(key: string, limit: number, windowMs: number): boolean {
   return existing.count <= limit;
 }
 
-export type RateLimitOptions = { name: string; limit: number; windowMs: number };
+export type RateLimitOptions = {
+  name: string;
+  limit: number;
+  windowMs: number;
+};
 
 /** Build a function middleware that limits calls per client IP per window. */
 export function createRateLimit({ name, limit, windowMs }: RateLimitOptions) {
@@ -50,7 +58,9 @@ export function createRateLimit({ name, limit, windowMs }: RateLimitOptions) {
     const ip = clientIp(getRequest());
     if (!take(`${name}:${ip}`, limit, windowMs)) {
       logWarn("rate_limit.exceeded", { name, ip, limit, windowMs });
-      throw new Error("Too many requests. Please slow down and try again shortly.");
+      throw new Error(
+        "Too many requests. Please slow down and try again shortly.",
+      );
     }
     return next();
   });

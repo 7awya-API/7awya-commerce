@@ -135,7 +135,11 @@ export type NativeAddress = {
 };
 
 type ProductSegment =
-  "all" | "best-seller" | "new" | "recommended" | "trending";
+  | "all"
+  | "best-seller"
+  | "new"
+  | "recommended"
+  | "trending";
 
 type ProductRow = {
   id: number;
@@ -252,18 +256,10 @@ async function safeProviderError(
   response: Response,
   action: string,
 ): Promise<never> {
-  let providerMessage = "";
-  try {
-    const raw = await response.text();
-    if (raw.length <= 4_000) {
-      const parsed = JSON.parse(raw) as { message?: string; code?: string };
-      providerMessage = parsed.message?.trim() || parsed.code?.trim() || "";
-    }
-  } catch {
-    // Keep the externally safe status-only error below.
-  }
-  const suffix = providerMessage ? `: ${providerMessage}` : "";
-  throw new Error(`${action} failed (${response.status})${suffix}`);
+  // Provider bodies can contain customer data or internal database details.
+  // Never serialize them through a server function or an application log.
+  await response.body?.cancel().catch(() => undefined);
+  throw new Error(`${action} failed (${response.status})`);
 }
 
 async function restRows<T>(

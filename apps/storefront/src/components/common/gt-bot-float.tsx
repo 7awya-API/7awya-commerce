@@ -72,21 +72,25 @@ export function GTBotPanel() {
           ? "delivery"
           : "default";
   const actionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusFrameRef = useRef<number | null>(null);
+  const mountedRef = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const arabic = locale.startsWith("ar");
 
   const openPanel = useCallback(() => {
-    if (open) return;
+    if (open || openingRef.current !== null) return;
     restoreFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : launcherRef.current;
     setMotion("opening");
     if (actionRef.current) clearTimeout(actionRef.current);
-    actionRef.current = setTimeout(
+    openingRef.current = setTimeout(
       () => {
+        openingRef.current = null;
         setOpen(true);
         setMotion("idle");
       },
@@ -95,6 +99,16 @@ export function GTBotPanel() {
   }, [open, reduced]);
 
   const closePanel = () => setOpen(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (openingRef.current !== null) clearTimeout(openingRef.current);
+      if (focusFrameRef.current !== null)
+        window.cancelAnimationFrame(focusFrameRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -112,7 +126,11 @@ export function GTBotPanel() {
     const greetingTimer = setTimeout(() => setGreeting(false), 4500);
     if (!media.matches && firstAppearance) {
       setMotion("entering");
-      const timer = setTimeout(() => setMotion("idle"), 820);
+      const timer = setTimeout(
+        () =>
+          setMotion((current) => (current === "entering" ? "idle" : current)),
+        820,
+      );
       return () => {
         media.removeEventListener("change", update);
         clearTimeout(timer);
@@ -133,7 +151,7 @@ export function GTBotPanel() {
     let quietTimer: ReturnType<typeof setTimeout> | undefined;
     let idleTimer: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
-      if (document.hidden) return;
+      if (document.hidden || openingRef.current !== null) return;
       const now = performance.now();
       if (quietTimer) clearTimeout(quietTimer);
       if (idleTimer) clearTimeout(idleTimer);
@@ -161,7 +179,7 @@ export function GTBotPanel() {
   useEffect(() => {
     const onVisibility = () => setVisible(!document.hidden);
     const onAdded = () => {
-      if (open || reduced) return;
+      if (open || reduced || openingRef.current !== null) return;
       setMotion("success");
       if (actionRef.current) clearTimeout(actionRef.current);
       actionRef.current = setTimeout(() => setMotion("idle"), 850);
@@ -194,8 +212,10 @@ export function GTBotPanel() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("keydown", handleKeyDown);
       // The launcher remounts after closing, so restore focus after React commits.
+      if (!mountedRef.current) return;
       const previous = restoreFocusRef.current;
-      window.requestAnimationFrame(() => {
+      focusFrameRef.current = window.requestAnimationFrame(() => {
+        focusFrameRef.current = null;
         const launcher = document.querySelector<HTMLButtonElement>(
           "[data-gt-bot-float]",
         );
@@ -260,6 +280,9 @@ export function GTBotPanel() {
           ref={launcherRef}
           type="button"
           onClick={openPanel}
+          aria-haspopup="dialog"
+          aria-expanded={false}
+          aria-controls="gt-bot-storefront-dialog"
           aria-label={
             arabic
               ? "فتح HANA — مساعدتك الذكية"
@@ -305,6 +328,7 @@ export function GTBotPanel() {
           aria-modal="false"
           aria-labelledby="gt-bot-storefront-title"
           data-gt-bot-panel
+          data-hana-visible={visible}
           data-hana-motion={motion}
           className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+78px)] z-[70] max-h-[min(690px,calc(100dvh-104px))] overflow-y-auto rounded-[26px] border border-blue-100 bg-white text-neutral-950 shadow-[0_30px_90px_-30px_rgba(4,31,78,.48)] md:inset-x-auto md:bottom-5 md:end-5 md:w-[410px]"
         >
@@ -345,7 +369,7 @@ export function GTBotPanel() {
               type="button"
               onClick={closePanel}
               aria-label={arabic ? "إغلاق HANA" : "Close HANA"}
-              className="absolute end-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-white/90 text-neutral-600 shadow-sm transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+              className="absolute end-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-white/90 text-neutral-600 shadow-sm transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>
@@ -505,6 +529,7 @@ export function GTBotPanel() {
               }
             >
               <HanaConversation
+                key={`${locale}:${authenticated}`}
                 arabic={arabic}
                 authenticated={authenticated}
                 onActivity={(activity) => setMotion(activity)}
