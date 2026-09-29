@@ -32,7 +32,6 @@ const CANONICAL_MARKET_CODES = [
   'TW',
 ] as const;
 const MARKETPLACE_CATEGORY_COUNT = 33;
-const GARHY_SUPPORT_WHATSAPP = 'https://wa.me/201222339088';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -74,11 +73,8 @@ async function expectMobileChrome(page: Page) {
   await expect(page.locator('[data-reference-mobile-header]')).toBeVisible();
   await expect(page.locator('[data-reference-mobile-home]')).toBeVisible();
   await expect(page.locator('[data-reference-bottom-nav]')).toBeVisible();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeVisible();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveAttribute(
-    'href',
-    GARHY_SUPPORT_WHATSAPP,
-  );
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveCount(0);
+  await expect(page.locator('[data-reference-bottom-nav] [data-mobile-nav-item]')).toHaveCount(5);
   await expect(page.locator('[data-garhy-marquee-viewport]')).toBeHidden();
 }
 
@@ -87,7 +83,7 @@ async function expectDesktopMarquee(page: Page) {
   await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
   await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
   await expect(page.locator('[data-reference-mobile-header]')).toBeHidden();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeHidden();
+  await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveCount(0);
 }
 
 async function expectMarketplaceDesktop(page: Page) {
