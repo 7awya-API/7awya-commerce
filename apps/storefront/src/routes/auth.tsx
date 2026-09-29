@@ -28,12 +28,35 @@ import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search) => ({
+    next: safeAuthDestination(search.next),
+  }),
   head: () => ({ meta: [{ title: "Sign in — GARHY Market" }] }),
   component: AuthPage,
 });
 
 const EMAIL_OTP_PENDING_KEY = "gt.auth.email-otp.pending.v1";
 const OTP_RESEND_SECONDS = 60;
+
+function safeAuthDestination(value: unknown): string {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
+    return "/account";
+  }
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return "/account";
+  try {
+    const base = "https://garhy.invalid";
+    const url = new URL(value, base);
+    if (
+      url.origin !== base ||
+      ["/auth", "/forgot-password", "/reset-password"].includes(url.pathname)
+    ) {
+      return "/account";
+    }
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/account";
+  }
+}
 
 function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
@@ -69,7 +92,7 @@ function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
 
 function AuthPage() {
   const { t, lang, setLang } = useLanguage();
-  const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [mobileAuthOpen, setMobileAuthOpen] = useState(false);
   const mobileAuthTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileAuthDialogRef = useRef<HTMLDivElement>(null);
@@ -77,18 +100,35 @@ function AuthPage() {
 
   useEffect(() => {
     let active = true;
-    void supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (active && data.session) void navigate({ to: "/account", replace: true });
-      })
-      .catch(() => {
-        // The public auth page remains usable during a transient provider check.
-      });
+    const complete = async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("error")) return;
+      const code = params.get("code");
+      if (code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) {
+          const { data } = await supabase.auth.getUser();
+          if (!data.user) {
+            window.location.replace(`/auth?error=oauth_failed&next=${encodeURIComponent(next)}`);
+            return;
+          }
+        }
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `/auth?next=${encodeURIComponent(next)}`,
+        );
+      }
+      const { data, error } = await supabase.auth.getUser();
+      if (active && !error && data.user) window.location.replace(next);
+    };
+    void complete().catch(() => {
+      // Keep the sign-in form available during a transient provider error.
+    });
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [next]);
 
   useEffect(() => {
     const handlePopState = () => setMobileAuthOpen(false);
@@ -387,13 +427,48 @@ function AuthPage() {
 
 function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
-  const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const arabic = lang === "ar";
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("error")) {
+      setErrorMessage(
+        arabic
+          ? "تعذر إكمال الدخول بواسطة Google. حاول مجددًا أو استخدم البريد الإلكتروني."
+          : "Google sign-in could not be completed. Try again or use email.",
+      );
+    }
+  }, [arabic]);
+
+  const onGoogle = async () => {
+    setErrorMessage("");
+    setGoogleLoading(true);
+    try {
+      const redirectTo = new URL("/auth", window.location.origin);
+      redirectTo.searchParams.set("next", next);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: redirectTo.toString() },
+      });
+      if (error) {
+        setErrorMessage(
+          arabic ? "تعذر بدء الدخول بواسطة Google." : "Google sign-in could not be started.",
+        );
+      }
+    } catch {
+      setErrorMessage(
+        arabic ? "خدمة Google غير متاحة الآن." : "Google sign-in is unavailable right now.",
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -427,7 +502,7 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
         return;
       }
       toast.success(arabic ? "تم تسجيل الدخول بأمان." : "Signed in securely.");
-      await navigate({ to: "/account", replace: true });
+      window.location.replace(next);
     } catch {
       setErrorMessage(
         arabic
@@ -517,6 +592,17 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
         {loading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}
         {arabic ? "تسجيل الدخول" : "Sign in"}
       </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11 w-full"
+        onClick={() => void onGoogle()}
+        disabled={loading || googleLoading}
+        aria-label={arabic ? "المتابعة باستخدام Google" : "Continue with Google"}
+      >
+        {googleLoading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+        {arabic ? "المتابعة باستخدام Google" : "Continue with Google"}
+      </Button>
       <div className="relative py-1" aria-hidden>
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t border-border" />
@@ -541,7 +627,9 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
               {arabic ? "الدخول برمز OTP" : "Sign in with OTP"}
             </strong>
             <span className="mt-0.5 block text-[10px] leading-4 text-muted-foreground">
-              {arabic ? "رمز تحقق عبر بريدك الإلكتروني" : "Use a verification code sent to your email"}
+              {arabic
+                ? "رمز تحقق عبر بريدك الإلكتروني"
+                : "Use a verification code sent to your email"}
             </span>
           </span>
         </span>
