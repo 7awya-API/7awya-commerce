@@ -253,3 +253,141 @@ body {
     font-size: 0.9375rem;
   }
 }
+
+
+/* HANA full-body storefront assistant — 2026-09-29 */
+@keyframes gt-hana-fullbody-idle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-0.35deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(0.35deg);
+  }
+}
+
+@keyframes gt-hana-bubble-idle {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.96;
+  }
+  50% {
+    transform: translateY(-2px) scale(1.015);
+    opacity: 1;
+  }
+}
+
+[data-hana-fullbody-float] {
+  -webkit-tap-highlight-color: transparent;
+  filter: none;
+  contain: layout style;
+}
+
+[data-hana-fullbody-float] [data-hana-figure] {
+  transform-origin: 50% 100%;
+  animation: gt-hana-fullbody-idle 3.8s ease-in-out infinite;
+  will-change: transform;
+  transition: filter 180ms ease, transform 180ms ease;
+}
+
+[data-hana-fullbody-float]:hover [data-hana-figure],
+[data-hana-fullbody-float]:focus-visible [data-hana-figure] {
+  filter: drop-shadow(0 18px 20px rgba(23, 105, 224, 0.25));
+  transform: translateY(-3px) scale(1.02);
+}
+
+[data-hana-speech-bubble] {
+  animation: gt-hana-bubble-idle 3.8s ease-in-out infinite;
+  transform-origin: 100% 100%;
+}
+
+html[dir="ltr"] [data-hana-speech-bubble] {
+  transform-origin: 0 100%;
+}
+
+[data-hana-fullbody-float]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 10px;
+  bottom: -1px;
+  width: 76px;
+  height: 12px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(14, 47, 92, 0.24), rgba(14, 47, 92, 0) 70%);
+  filter: blur(2px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+[data-hana-panel-hero]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.62), transparent 34%),
+    radial-gradient(circle at 88% 76%, rgba(255, 210, 38, 0.18), transparent 26%);
+}
+
+[data-hana-panel-figure] {
+  transform-origin: 50% 100%;
+  animation: gt-hana-fullbody-idle 4.2s ease-in-out infinite;
+}
+
+[data-hana-quick-actions] > a {
+  box-shadow:
+    0 8px 22px -18px rgba(23, 105, 224, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 359px) {
+  [data-hana-fullbody-float] [data-hana-figure] {
+    width: 86px !important;
+  }
+
+  [data-hana-fullbody-float]::after {
+    width: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hana-fullbody-float] [data-hana-figure],
+  [data-hana-speech-bubble],
+  [data-hana-panel-figure] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Bring the mobile storefront closer to the approved clean GARHY/HANA concept
+   while keeping every product, price, rating and availability server-backed. */
+@media (max-width: 767px) {
+  [data-reference-mobile-home] {
+    background:
+      radial-gradient(circle at 95% 1%, rgba(23, 105, 224, 0.075), transparent 24%),
+      linear-gradient(180deg, #f9fbff 0%, #f3f7fd 38%, #f6f8fb 100%) !important;
+  }
+
+  [data-reference-mobile-home] [data-home-auto-hero] {
+    border: 1px solid rgba(91, 151, 239, 0.24);
+    box-shadow:
+      0 20px 42px -28px rgba(3, 30, 82, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  }
+
+  [data-reference-mobile-home] [data-reference-commerce-rail] {
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  [data-reference-product-card] {
+    border-color: rgba(204, 220, 244, 0.92) !important;
+    box-shadow:
+      0 14px 30px -24px rgba(23, 105, 224, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  }
+
+  [data-reference-product-card] > div:first-child {
+    background:
+      radial-gradient(circle at 34% 18%, #ffffff 0%, #f6faff 50%, #edf4ff 100%) !important;
+  }
+}
