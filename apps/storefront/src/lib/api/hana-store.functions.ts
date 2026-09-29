@@ -54,6 +54,19 @@ function normalize(value: string): string {
     .trim();
 }
 
+function budgetFromQuery(query: string): number | null {
+  const westernDigits = query.replace(/[٠-٩۰-۹]/g, (digit) => {
+    const code = digit.charCodeAt(0);
+    return String(code >= 0x6f0 ? code - 0x6f0 : code - 0x660);
+  });
+  const amount = westernDigits.match(
+    /(?:budget|under|below|ميزانية|بميزانية|تحت|أقل من|اقل من)\s*(?:of|than|عن|بـ)?\s*(\d+(?:[.,]\d{1,2})?)/i,
+  );
+  if (!amount) return null;
+  const value = Number(amount[1]!.replace(",", "."));
+  return Number.isFinite(value) && value > 0 && value <= 1_000_000 ? value : null;
+}
+
 function matchingProducts(
   query: string,
   products: ProductContext[],
@@ -92,6 +105,7 @@ function localStoreReply(
   locale: "ar" | "en",
   products: ProductContext[],
   categories: Array<{ name_ar: string; name_en: string }>,
+  selectedProducts?: ProductContext[],
 ): string {
   const ar = locale === "ar";
   const q = normalize(query);
@@ -131,7 +145,15 @@ function localStoreReply(
           .join(", ")}.`;
   }
 
-  const matches = matchingProducts(query, products);
+  const matches = selectedProducts ?? matchingProducts(query, products);
+  if (matches.length >= 2 && /(قارن|مقارنة|compare|versus|\bvs\b)/i.test(q)) {
+    const compared = matches.slice(0, 2).map((product) =>
+      `${ar ? product.title_ar : product.title_en}: ${product.price} — ${product.free_shipping ? (ar ? "شحن مجاني" : "free shipping") : (ar ? "تفاصيل الشحن في صفحة المنتج" : "shipping details on product page")} — /product/${product.slug}`,
+    );
+    return ar
+      ? `مقارنة المنتجات المنشورة:\n${compared.join("\n")}\nالمواصفات غير المتاحة في الكتالوج لا أستطيع تأكيدها.`
+      : `Published product comparison:\n${compared.join("\n")}\nSpecifications absent from the catalog cannot be confirmed.`;
+  }
   if (matches.length > 0) {
     const lines = matches.map((product) => {
       const title = ar ? product.title_ar : product.title_en;
@@ -189,11 +211,15 @@ export const askHanaStore = createServerFn({ method: "POST" })
     const lastUser =
       [...data.messages].reverse().find((message) => message.role === "user")
         ?.content || "";
+    const budget = budgetFromQuery(lastUser);
     const [products, categories] = await Promise.all([
-      commerce.searchNativeProducts(lastUser),
+      commerce.searchNativeProducts(lastUser, budget ? { maxPrice: budget } : {}),
       commerce.listNativeCategories(),
     ]);
-    const candidates = matchingProducts(lastUser, products);
+    const ranked = matchingProducts(lastUser, products);
+    const candidates = budget && ranked.length === 0
+      ? [...products].sort((a, b) => a.price - b.price).slice(0, 5)
+      : ranked.filter((product) => !budget || product.price <= budget);
     const currency = /^[A-Z]{3}$/.test(process.env.GT_COMMERCE_CURRENCY || "")
       ? process.env.GT_COMMERCE_CURRENCY!
       : "OMR";
@@ -207,7 +233,7 @@ export const askHanaStore = createServerFn({ method: "POST" })
       }),
     );
     const fallback = (): HanaStoreReply => ({
-      reply: localStoreReply(lastUser, data.locale, products, categories),
+      reply: localStoreReply(lastUser, data.locale, products, categories, candidates),
       model: "garhy-store-retrieval",
       products: results,
       currency,
