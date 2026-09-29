@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { budgetFromQuery } from "@/lib/api/hana-budget";
 import { createRateLimit } from "@/lib/rate-limit";
 
 const hanaStoreRateLimit = createRateLimit({
@@ -47,19 +48,6 @@ function normalize(value: string): string {
     .replace(/[^\p{L}\p{N}\s-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function budgetFromQuery(query: string): number | null {
-  const westernDigits = query.replace(/[٠-٩۰-۹]/g, (digit) => {
-    const code = digit.charCodeAt(0);
-    return String(code >= 0x6f0 ? code - 0x6f0 : code - 0x660);
-  });
-  const amount = westernDigits.match(
-    /(?:budget|under|below|ميزانية|بميزانية|تحت|أقل من|اقل من)\s*(?:of|than|عن|بـ)?\s*(\d+(?:[.,]\d{1,2})?)/i,
-  );
-  if (!amount) return null;
-  const value = Number(amount[1]!.replace(",", "."));
-  return Number.isFinite(value) && value > 0 && value <= 1_000_000 ? value : null;
 }
 
 function matchingProducts(query: string, products: ProductContext[]): ProductContext[] {
