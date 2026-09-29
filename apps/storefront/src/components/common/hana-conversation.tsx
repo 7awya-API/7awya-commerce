@@ -2,7 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Send, Trash2 } from "lucide-react";
 
-import { askHanaStore } from "@/lib/api/hana-store.functions";
+import {
+  askHanaStore,
+  askHanaStoreGuest,
+} from "@/lib/api/hana-store.functions";
 
 type ProductResult = {
   slug: string;
@@ -18,12 +21,14 @@ type Message = {
   currency?: string;
 };
 
-/** Uses the same authenticated, rate-limited server function as /hana. */
+/** Guests receive public catalog retrieval; members use the authenticated chat. */
 export function HanaConversation({
   arabic,
+  authenticated,
   onActivity,
 }: {
   arabic: boolean;
+  authenticated: boolean;
   onActivity: (activity: "thinking" | "idle" | "error") => void;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -52,7 +57,8 @@ export function HanaConversation({
     setPending(true);
     onActivity("thinking");
     try {
-      const result = await askHanaStore({
+      const request = authenticated ? askHanaStore : askHanaStoreGuest;
+      const result = await request({
         data: {
           locale: arabic ? "ar" : "en",
           messages: next

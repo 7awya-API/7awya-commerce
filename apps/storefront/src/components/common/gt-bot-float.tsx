@@ -369,8 +369,8 @@ export function GTBotPanel() {
                           ? "جاهزة لمساعدتك داخل المتجر"
                           : "Ready to help inside the store"
                         : arabic
-                          ? "الدردشة الذكية للأعضاء"
-                          : "Smart chat is for members"}
+                          ? "البحث والمقارنة للزوار"
+                          : "Guest product search and comparison"}
                   </p>
                   <p className="mt-1 text-[10px] leading-5 text-neutral-600">
                     {authenticated
@@ -378,8 +378,8 @@ export function GTBotPanel() {
                         ? "HANA تستخدم بيانات المتجر المنشورة فقط للمنتجات والأسعار والتوفر والسلة والطلبات والحساب."
                         : "HANA uses published store data only for products, prices, availability, cart, orders and account."
                       : arabic
-                        ? "يمكنك استكشاف المتجر الآن، وسجّل الدخول لاستخدام المحادثة الذكية دون استهلاك أي رصيد للزائر."
-                        : "Explore the store now, then sign in to use smart chat. Guests consume no AI credits."}
+                        ? "اسأل عن المنتجات والأسعار المنشورة دون تسجيل. سجّل الدخول لخدمات الحساب والمحادثة الذكية."
+                        : "Ask about published products and prices without signing in. Sign in for account help and AI chat."}
                   </p>
                 </div>
               </div>
@@ -398,17 +398,33 @@ export function GTBotPanel() {
                 />
                 {arabic ? "ابحثي لي عن منتج" : "Find a product"}
               </Link>
-              <Link
-                to="/hana"
-                onClick={closePanel}
-                className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
-              >
-                <Scale
-                  className="h-4 w-4 shrink-0 text-[#1769e0]"
-                  aria-hidden
-                />
-                {arabic ? "قارني بين منتجين" : "Compare products"}
-              </Link>
+              {authenticated ? (
+                <Link
+                  to="/hana"
+                  onClick={closePanel}
+                  className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
+                >
+                  <Scale
+                    className="h-4 w-4 shrink-0 text-[#1769e0]"
+                    aria-hidden
+                  />
+                  {arabic ? "قارني بين منتجين" : "Compare products"}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById("hana-panel-input")?.focus()
+                  }
+                  className="flex min-h-12 items-center gap-2 rounded-2xl border border-neutral-200 bg-white px-3 text-[10px] font-black shadow-sm transition-[transform,border-color,background-color] hover:border-blue-200 hover:bg-blue-50 active:scale-[.98]"
+                >
+                  <Scale
+                    className="h-4 w-4 shrink-0 text-[#1769e0]"
+                    aria-hidden
+                  />
+                  {arabic ? "قارني بين منتجين" : "Compare products"}
+                </button>
+              )}
               <Link
                 to="/account/orders"
                 onClick={closePanel}
@@ -480,7 +496,7 @@ export function GTBotPanel() {
                   : "Sign in / Create account"}
             </Link>
           </div>
-          {authenticated ? (
+          {authReady ? (
             <Suspense
               fallback={
                 <p role="status" className="p-3 text-xs">
@@ -490,6 +506,7 @@ export function GTBotPanel() {
             >
               <HanaConversation
                 arabic={arabic}
+                authenticated={authenticated}
                 onActivity={(activity) => setMotion(activity)}
               />
             </Suspense>
