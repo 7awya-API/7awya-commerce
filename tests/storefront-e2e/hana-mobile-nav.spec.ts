@@ -1,80 +1,40 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana AI is the centered seventh-navigation focal action and routes to the canonical assistant', async ({
-  page,
-}) => {
+test('HANA is a full-body floating assistant outside the mobile navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
   const nav = page.locator('[data-reference-bottom-nav]');
   await expect(nav).toBeVisible();
-  await expect(nav.locator('li')).toHaveCount(7);
+  await expect(nav.locator('li')).toHaveCount(5);
 
   const navOrder = await nav
     .locator('[data-mobile-nav-item]')
     .evaluateAll((elements) =>
       elements.map((element) => element.getAttribute('data-mobile-nav-item')),
     );
-  expect(navOrder).toEqual(['home', 'categories', 'offers', 'hana', 'whatsapp', 'account', 'cart']);
+  expect(navOrder).toEqual(['home', 'categories', 'offers', 'account', 'cart']);
+  await expect(page.locator('[data-hana-nav-trigger]')).toHaveCount(0);
 
-  const hana = page.locator('[data-hana-nav-trigger]');
+  const hana = page.locator('[data-hana-fullbody-float]');
   await expect(hana).toBeVisible();
+  await expect(hana).toHaveAttribute('aria-label', /HANA/);
+  await expect(hana.locator('[data-hana-figure]')).toHaveAttribute(
+    'src',
+    '/assets/hana-assistant-full.svg',
+  );
+  await expect(hana.locator('[data-hana-speech-bubble]')).toContainText('أقدر أساعدك؟');
 
-  const portraitShell = hana.locator('[data-hana-nav-portrait]');
-  const portraitImage = portraitShell.locator('img');
-  await expect(portraitShell).toBeVisible();
-  await expect(portraitImage).toBeVisible();
-  await expect(portraitImage).toHaveAttribute('src', '/assets/hana-ai-nav-96.svg');
-  await expect(portraitImage).toHaveAttribute('fetchpriority', 'low');
+  const figureBox = await hana.locator('[data-hana-figure]').boundingBox();
+  expect(figureBox).not.toBeNull();
+  if (!figureBox) throw new Error('HANA full-body figure has no bounding box');
+  expect(figureBox.height).toBeGreaterThan(80);
 
-  const hanaLabel = hana.locator('[data-hana-nav-label]');
-  await expect(hanaLabel).toBeVisible();
-  await expect(hanaLabel).toHaveText('Hana AI');
-
-  const whatsapp = page.locator('[data-whatsapp-nav-trigger]');
-  await expect(whatsapp).toBeVisible();
-  await expect(whatsapp).toHaveAttribute('href', 'https://wa.me/201222339088');
-  await expect(whatsapp.locator('[data-whatsapp-nav-icon]')).toBeVisible();
-
-  const [portraitBox, labelBox, navBox] = await Promise.all([
-    portraitShell.boundingBox(),
-    hanaLabel.boundingBox(),
-    nav.boundingBox(),
-  ]);
-  expect(portraitBox).not.toBeNull();
-  expect(labelBox).not.toBeNull();
-  expect(navBox).not.toBeNull();
-  if (!portraitBox || !labelBox || !navBox) {
-    throw new Error('Hana portrait, label or bottom nav has no bounding box');
-  }
-
-  expect(portraitBox.width).toBeGreaterThanOrEqual(47);
-  expect(portraitBox.width).toBeLessThanOrEqual(49);
-  expect(portraitBox.height).toBeGreaterThanOrEqual(47);
-  expect(portraitBox.height).toBeLessThanOrEqual(49);
-
-  const portraitCenter = portraitBox.x + portraitBox.width / 2;
-  const labelCenter = labelBox.x + labelBox.width / 2;
-  const navCenter = navBox.x + navBox.width / 2;
-  expect(Math.abs(portraitCenter - navCenter)).toBeLessThanOrEqual(2);
-  expect(Math.abs(labelCenter - navCenter)).toBeLessThanOrEqual(2);
-
-  expect(labelBox.y).toBeGreaterThanOrEqual(portraitBox.y + portraitBox.height + 4);
-  expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(navBox.y + navBox.height - 4);
-
-  await expect(page.locator('[data-gt-bot-float]')).toHaveCount(0);
   await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
-
-  const hanaUrl = new URL('/hana', page.url()).toString();
-  await page.route('**/hana', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'text/html',
-      body: '<!doctype html><html><head><title>Hana GARHY TECH</title></head><body><main>Hana production assistant</main></body></html>',
-    });
-  });
-
-  await Promise.all([page.waitForURL(hanaUrl), hana.click()]);
-  await expect(page).toHaveURL(hanaUrl);
-  await expect(page).toHaveTitle('Hana GARHY TECH');
+  await hana.click();
+  const panel = page.locator('[data-gt-bot-panel]');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-hana-panel-figure]')).toBeVisible();
+  await expect(panel.getByText('HANA', { exact: true })).toBeVisible();
+  await expect(panel.locator('[data-hana-quick-actions]')).toBeVisible();
 });
