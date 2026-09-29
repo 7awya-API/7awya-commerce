@@ -51,7 +51,7 @@ test("HANA catalog retrieval discovers a published product beyond the first page
       const url = new URL(String(input));
       assert.equal(url.pathname, "/rest/v1/commerce_products");
       const filter = url.searchParams.get("or");
-      queriedEntireCatalog = Boolean(filter?.includes("title_en.ilike.*Beyond*"));
+      queriedEntireCatalog = Boolean(filter?.includes("title_en.ilike.*beyond*"));
       const selected = queriedEntireCatalog
         ? rows.filter((row) => row.title_en.includes("Beyond"))
         : rows;
