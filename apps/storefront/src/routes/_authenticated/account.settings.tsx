@@ -1,5 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/common/page-header";
@@ -13,13 +14,20 @@ export const Route = createFileRoute("/_authenticated/account/settings")({
 });
 
 function SettingsPage() {
-  const { t } = useLanguage();
-  const navigate = useNavigate();
+  const { t, lang } = useLanguage();
+  const [pending, setPending] = useState(false);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    toast.success("Signed out");
-    navigate({ to: "/auth", replace: true });
+    if (pending) return;
+    setPending(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      window.location.replace("/auth");
+    } catch {
+      toast.error(lang === "ar" ? "تعذر تسجيل الخروج. حاول مجددًا." : "Sign-out failed. Try again.");
+      setPending(false);
+    }
   };
 
   return (
@@ -36,7 +44,7 @@ function SettingsPage() {
               <p className="mt-1 text-sm text-muted-foreground">End your current session.</p>
             </div>
           </div>
-          <Button variant="outline" className="mt-5 gap-2" onClick={signOut}>
+          <Button variant="outline" className="mt-5 gap-2" onClick={signOut} disabled={pending}>
             <LogOut className="h-4 w-4" />
             {t("nav.signOut")}
           </Button>
