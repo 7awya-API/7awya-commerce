@@ -125,14 +125,9 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
-  assert.match(bottomNav, /grid-cols-6/);
-  assert.match(bottomNav, /data-hana-nav-trigger/);
-  assert.match(bottomNav, /\/assets\/hana-ai-nav-96\.svg/);
-  assert.match(bottomNav, /fetchPriority="low"/);
-  assert.match(bottomNav, /المساعدة الذكية Hana AI/);
+  assert.match(bottomNav, /grid-cols-5/);
+  assert.doesNotMatch(bottomNav, /data-hana-nav-trigger|hana-ai-nav-96|key: "hana"/);
   assert.doesNotMatch(bottomNav, /data-whatsapp-nav-trigger|PRIMARY_WHATSAPP|@\/lib\/contact-directory|wa\\.me/);
-  assert.match(bottomNav, /href="\/hana"/);
-  assert.match(bottomNav, /href="\/hana"/);
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
@@ -256,7 +251,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
 
-test("Hana owns intentional responsive navigation entry points without a floating duplicate", async () => {
+test("HANA owns a full-body floating storefront entry without drag persistence", async () => {
   const [
     gtBot,
     hanaEvents,
@@ -282,11 +277,13 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   ]);
 
   assert.match(gtBot, /data-gt-bot-panel/);
+  assert.match(gtBot, /data-gt-bot-float/);
+  assert.match(gtBot, /data-hana-fullbody-float/);
+  assert.match(gtBot, /\/assets\/hana-assistant-full\.svg/);
   assert.match(hanaEvents, /export const HANA_OPEN_EVENT = "gt:hana-open"/);
   assert.match(hanaEvents, /window\.dispatchEvent\(new Event\(HANA_OPEN_EVENT\)\)/);
   assert.match(gtBot, /window\.addEventListener\(HANA_OPEN_EVENT/);
-  assert.doesNotMatch(gtBot, /data-gt-bot-float|data-gt-bot-dragging/);
-  assert.doesNotMatch(gtBot, /setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
+  assert.doesNotMatch(gtBot, /data-gt-bot-dragging|setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
   assert.doesNotMatch(gtBot, /PRIMARY_WHATSAPP|data-gt-bot-whatsapp|wa\\.me/);
   assert.match(gtBot, /data-gt-bot-contact/);
   assert.match(gtBot, /to="\\/contact"/);
@@ -294,16 +291,14 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
 
-  assert.match(bottomNav, /grid-cols-6/);
-  assert.match(bottomNav, /key: "hana"/);
-  assert.doesNotMatch(bottomNav, /key: "whatsapp"|data-whatsapp-nav-icon/);
-  assert.match(bottomNav, /href="\/hana"/);
+  assert.match(bottomNav, /grid-cols-5/);
+  assert.doesNotMatch(bottomNav, /key: "hana"|data-hana-nav-trigger|key: "whatsapp"|data-whatsapp-nav-icon/);
   assert.match(header, /data-hana-desktop-trigger/);
   assert.match(header, /href="\/hana"/);
 
-  assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
-  assert.match(brandCss, /\[data-hana-nav-portrait\]/);
-  assert.doesNotMatch(brandCss, /data-gt-bot-float/);
+  assert.match(brandCss, /HANA full-body storefront assistant/);
+  assert.match(brandCss, /\[data-hana-fullbody-float\]/);
+  assert.match(brandCss, /prefers-reduced-motion: reduce/);
 
   assert.match(rootRoute, /<DeferredGlobalUI \/>/);
   assert.doesNotMatch(rootRoute, /<GTBotPanel \/>|<ContactDirectoryFooter \/>/);
