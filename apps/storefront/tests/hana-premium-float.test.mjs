@@ -6,7 +6,7 @@ const componentUrl = new URL("../src/components/common/gt-bot-float.tsx", import
 const eventsUrl = new URL("../src/lib/hana-panel.ts", import.meta.url);
 const brandCssUrl = new URL("../public/assets/gt-brand.css", import.meta.url);
 
-test("Hana panel has no standalone floating launcher or drag persistence", async () => {
+test("HANA uses a full-body floating launcher without drag persistence", async () => {
   const [component, events, brandCss] = await Promise.all([
     readFile(componentUrl, "utf8"),
     readFile(eventsUrl, "utf8"),
@@ -14,9 +14,15 @@ test("Hana panel has no standalone floating launcher or drag persistence", async
   ]);
 
   assert.match(events, /export const HANA_OPEN_EVENT = "gt:hana-open";/);
+  assert.match(component, /data-gt-bot-float/);
+  assert.match(component, /data-hana-fullbody-float/);
+  assert.match(component, /\/assets\/hana-assistant-full\.svg/);
   assert.match(component, /data-gt-bot-panel/);
   assert.match(component, /aria-modal="false"/);
-  assert.doesNotMatch(component, /data-gt-bot-float|HOLD_TO_DRAG|POSITION_STORAGE_KEY/);
+  assert.match(component, /أقدر أساعدك؟/);
+  assert.doesNotMatch(component, /HOLD_TO_DRAG|POSITION_STORAGE_KEY|data-gt-bot-dragging/);
   assert.doesNotMatch(component, /onPointerDown|setPointerCapture|localStorage/);
-  assert.doesNotMatch(brandCss, /data-gt-bot-float/);
+  assert.match(brandCss, /HANA full-body storefront assistant/);
+  assert.match(brandCss, /\[data-hana-fullbody-float\]/);
+  assert.match(brandCss, /prefers-reduced-motion: reduce/);
 });
