@@ -445,8 +445,8 @@ export async function searchNativeProducts(query: string): Promise<NativeCatalog
   const terms = query
     .normalize("NFKC")
     .toLocaleLowerCase()
-    .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
-    .split(/\\s+/)
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
     .filter((term) => term.length >= 3)
     .slice(0, 4);
   if (!terms.length) return [];
