@@ -137,6 +137,8 @@ for (const { width, height, language } of [
     await expect(dialog.locator('input[name="email"]')).toBeEditable();
     await expect(dialog.locator('input[name="password"]')).toBeEditable();
     await expectNoHorizontalPageOverflow(page);
+    // Entry translation can introduce fractional bounding-box dimensions until it settles.
+    await expect(dialog).toHaveCSS('transform', 'none');
     for (const control of await dialog.locator('button, input').all()) {
       const bounds = await control.boundingBox();
       expect(bounds?.width).toBeGreaterThanOrEqual(44);
