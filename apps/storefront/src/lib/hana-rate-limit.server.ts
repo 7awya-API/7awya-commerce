@@ -24,7 +24,9 @@ export function createHanaRateLimit(member: boolean) {
         request?.headers.get("x-forwarded-for") ||
         "unknown"
       : "non-vercel";
-    const userId = (context as { userId?: string }).userId;
+    // The preceding auth middleware supplies this context at runtime. Guests
+    // have no auth context and must still reach their read-only limit safely.
+    const userId = (context as unknown as { userId?: string } | undefined)?.userId;
     if (member && !userId) throw new Error("Unauthorized.");
     const subject = createHash("sha256")
       .update(member ? userId! : ip)

@@ -330,6 +330,8 @@ test('built storefront validates real browser sessions and owner-scoped server r
   let stage = 'build';
   let browser;
   let server;
+  let activePage;
+  const requestPaths = new Set();
   const privateLog = openSync('/tmp/garhy-isolated-storefront.log', 'w', 0o600);
   try {
     const cwd = fileURLToPath(new URL('../../apps/storefront/', import.meta.url));
@@ -379,6 +381,12 @@ test('built storefront validates real browser sessions and owner-scoped server r
       });
     }
     const [a, b] = await Promise.all(contexts.map((context) => context.newPage()));
+    activePage = a;
+    a.on('request', (request) => {
+      if (request.url().startsWith(base) && !request.url().includes('/assets/')) {
+        requestPaths.add(new URL(request.url()).pathname);
+      }
+    });
     stage = 'anonymous protected route';
     await a.goto(`${base}/account/orders`);
     await expect(a).toHaveURL(/\/auth\?/);
@@ -400,8 +408,11 @@ test('built storefront validates real browser sessions and owner-scoped server r
       (response) =>
         response.url().includes('/_serverFn/') && response.url().includes('orderNumber'),
     );
+    void responsePromise.catch(() => undefined);
     await a.goto(`${base}/account/orders/${testOrderNumber}`);
+    stage = 'own order visible details';
     await expect(a.getByText('Order status', { exact: true })).toBeVisible();
+    stage = 'own order response capture';
     const ownResponse = await responsePromise;
     const ownRequest = ownResponse.request();
     const headers = await ownRequest.allHeaders();
@@ -455,6 +466,14 @@ test('built storefront validates real browser sessions and owner-scoped server r
     await a.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(a).toHaveURL(`${base}/account`, { timeout: 15_000 });
   } catch {
+    const headings = await activePage
+      ?.locator('h1,h2,[role="alert"]')
+      .allTextContents()
+      .catch(() => []);
+    console.error(
+      'Isolated QA diagnostic:',
+      JSON.stringify({ stage, headings, requestPaths: [...requestPaths] }),
+    );
     // Playwright call logs can include filled credentials. Never emit them.
     throw new Error(`Isolated storefront browser assertion failed at: ${stage}`);
   } finally {
