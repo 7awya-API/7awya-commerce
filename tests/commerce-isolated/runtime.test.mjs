@@ -287,6 +287,21 @@ test('real cart CRUD persists in PostgreSQL, rejects invalid quantities and neve
   assert.equal(duplicate.lines.length, 1);
   assert.equal(duplicate.count, 3);
   assert.equal((await commerce.getNativeCart(token)).count, 3);
+  const otherCart = await commerce.getNativeCart();
+  await assert.rejects(
+    () =>
+      commerce.updateNativeCartItem({
+        cartToken: otherCart.cartToken,
+        key: duplicate.lines[0].key,
+        quantity: 1,
+      }),
+    'A cart line cannot be accessed through another cart capability',
+  );
+  await commerce.removeNativeCartItem({
+    cartToken: otherCart.cartToken,
+    key: duplicate.lines[0].key,
+  });
+  assert.equal((await commerce.getNativeCart(token)).count, 3);
   await assert.rejects(() =>
     commerce.addNativeCartItem({ cartToken: token, productId: 126, quantity: 1 }),
   );
@@ -330,6 +345,14 @@ test('isolated checkout is authoritative, idempotent and customer order reads ar
   testOrderNumber = order.orderId;
   const retry = await commerce.checkoutNativeCart(payload);
   assert.equal(retry.orderId, order.orderId);
+  await assert.rejects(
+    () => commerce.checkoutNativeCart({ ...payload, customerId: users[1].id }),
+    'Another account must not replay an owned checkout',
+  );
+  await assert.rejects(
+    () => commerce.checkoutNativeCart({ ...payload, customerId: null }),
+    'Anonymous callers must not replay an owned checkout',
+  );
   assert.equal(
     sql(`select total from public.commerce_orders where order_number=${order.orderId}`),
     '50.000',
@@ -403,6 +426,13 @@ test('built storefront validates real browser sessions and owner-scoped server r
     const { chromium, expect } = createRequire('/tmp/garhy-isolated-browser/package.json')(
       '@playwright/test',
     );
+    const { fromJSON } = createRequire('/tmp/garhy-isolated-browser/package.json')('seroval');
+    const decode = async (response) => {
+      const parsed = JSON.parse(await response.text());
+      return Object.hasOwn(parsed, 't') ? fromJSON(parsed) : parsed;
+    };
+    const resultOf = (value) => value?.result ?? value;
+    const errorOf = (value) => value?.error?.message || value?.message || '';
     browser = await chromium.launch({ headless: true });
     const contexts = await Promise.all(
       [0, 1].map(() => browser.newContext({ viewport: { width: 1440, height: 900 } })),
@@ -454,7 +484,14 @@ test('built storefront validates real browser sessions and owner-scoped server r
     assert.ok(ownToken?.startsWith('Bearer '), 'Server requests must carry the real session');
     const replay = async (authorization) => {
       const requestHeaders = new Headers();
-      for (const name of ['content-type', 'x-tsr-serverfn', 'accept']) {
+      for (const name of [
+        'content-type',
+        'x-tsr-serverfn',
+        'accept',
+        'sec-fetch-site',
+        'origin',
+        'referer',
+      ]) {
         if (headers[name]) requestHeaders.set(name, headers[name]);
       }
       if (authorization) requestHeaders.set('authorization', authorization);
@@ -464,15 +501,15 @@ test('built storefront validates real browser sessions and owner-scoped server r
         ...(ownRequest.postData() ? { body: ownRequest.postData() } : {}),
         signal: AbortSignal.timeout(10_000),
       });
-      return result.text();
+      return decode(result);
     };
     stage = 'cross-user server authorization';
     const other = await replay(`Bearer ${users[1].session.access_token}`);
-    assert.ok(other.includes('"order":null'), 'User B must not receive User A order');
+    assert.equal(resultOf(other)?.order, null, 'User B must not receive User A order');
     stage = 'anonymous and invalid bearer server authorization';
     for (const token of [undefined, 'Bearer invalid-session-token']) {
       assert.ok(
-        (await replay(token)).includes('Unauthorized'),
+        errorOf(await replay(token)).includes('Unauthorized'),
         'Protected requests must deny access',
       );
     }
@@ -488,7 +525,7 @@ test('built storefront validates real browser sessions and owner-scoped server r
     await a.getByRole('button', { name: /Sign out/i }).click();
     await expect(a).toHaveURL(`${base}/auth`);
     assert.ok(
-      (await replay(ownToken)).includes('Unauthorized'),
+      errorOf(await replay(ownToken)).includes('Unauthorized'),
       'Logout must revoke server access',
     );
     await a.goto(`${base}/account/orders`);
@@ -505,7 +542,9 @@ test('built storefront validates real browser sessions and owner-scoped server r
     const remaining = Math.max(0, expires + 1000 - Date.now());
     assert.ok(remaining <= 61_000, 'Only a short-lived local test session may be awaited');
     await new Promise((resolve) => setTimeout(resolve, remaining));
-    assert.ok((await replay(`Bearer ${users[1].session.access_token}`)).includes('Unauthorized'));
+    assert.ok(
+      errorOf(await replay(`Bearer ${users[1].session.access_token}`)).includes('Unauthorized'),
+    );
     const recovered = await users[1].auth.auth.refreshSession({
       refresh_token: users[1].session.refresh_token,
     });
@@ -544,23 +583,26 @@ test('built storefront validates real browser sessions and owner-scoped server r
       Array.from({ length: 24 }, async () => {
         const result = await fetch(hanaRequest.url(), {
           method: 'POST',
-          headers: {
-            'content-type': hanaHeaders['content-type'],
-            'x-tsr-serverfn': hanaHeaders['x-tsr-serverfn'] || 'true',
-          },
+          headers: Object.fromEntries(
+            ['content-type', 'x-tsr-serverfn', 'accept', 'sec-fetch-site', 'origin', 'referer']
+              .filter((name) => hanaHeaders[name])
+              .map((name) => [name, hanaHeaders[name]]),
+          ),
           body: hanaRequest.postData(),
           signal: AbortSignal.timeout(15_000),
         });
-        return result.text();
+        return decode(result);
       }),
     );
-    const accepted = bursts.filter((body) => body.includes('isolated-product-1')).length;
+    const accepted = bursts.filter((body) =>
+      resultOf(body)?.products?.some((product) => product.slug === 'isolated-product-1'),
+    ).length;
     assert.equal(
       accepted,
       9,
       'One UI query plus nine concurrent queries exhaust the shared ten-request quota',
     );
-    assert.equal(bursts.filter((body) => body.includes('request limit')).length, 15);
+    assert.equal(bursts.filter((body) => errorOf(body).includes('request limit')).length, 15);
     assert.equal(
       sql('select count(*) from public.commerce_orders'),
       '1',

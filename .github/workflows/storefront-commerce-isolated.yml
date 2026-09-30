@@ -52,7 +52,7 @@ jobs:
         run: corepack enable && pnpm install --frozen-lockfile
       - name: Install pinned isolated browser harness
         run: |
-          npm install --prefix /tmp/garhy-isolated-browser --no-save --ignore-scripts --no-audit --no-fund @playwright/test@1.62.0
+          npm install --prefix /tmp/garhy-isolated-browser --no-save --ignore-scripts --no-audit --no-fund @playwright/test@1.62.0 seroval@1.5.1
           /tmp/garhy-isolated-browser/node_modules/.bin/playwright install --with-deps chromium
       - name: Run real database, Auth, ownership and commerce assertions
         env:
