@@ -1,0 +1,61 @@
+name: Isolated Commerce Auth and RLS
+
+on:
+  pull_request:
+    paths:
+      - 'apps/storefront/**'
+      - 'supabase/migrations/**'
+      - 'tests/commerce-isolated/**'
+      - '.github/workflows/storefront-commerce-isolated.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-commerce-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-auth-commerce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+      - name: Install pinned official Supabase CLI
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/supabase/cli/releases/download/v2.118.0/supabase_linux_amd64.tar.gz \
+            --output /tmp/garhy-supabase-cli.tar.gz
+          printf '%s  %s\n' f6089a86fb9d9221c958193a277338daddd6822f706929943812fa32e106c86d /tmp/garhy-supabase-cli.tar.gz | sha256sum --check --status
+          mkdir -p /tmp/garhy-ci-bin
+          tar -xzf /tmp/garhy-supabase-cli.tar.gz -C /tmp/garhy-ci-bin supabase
+      - name: Prepare isolated local stack with repository migrations
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/garhy-commerce-qa/supabase/migrations
+          cp tests/commerce-isolated/config.toml /tmp/garhy-commerce-qa/supabase/config.toml
+          cp supabase/migrations/202609*.sql /tmp/garhy-commerce-qa/supabase/migrations/
+          # Credentials and local SMTP contents never enter logs or artifacts.
+          umask 077
+          /tmp/garhy-ci-bin/supabase start --workdir /tmp/garhy-commerce-qa \
+            > /tmp/garhy-local-stack.log 2>&1 || { echo 'Isolated Supabase startup failed.'; exit 1; }
+          /tmp/garhy-ci-bin/supabase status --workdir /tmp/garhy-commerce-qa --output json \
+            > /tmp/garhy-local-stack.json 2>/dev/null
+      - name: Install existing storefront dependencies
+        working-directory: apps/storefront
+        run: corepack enable && pnpm install --frozen-lockfile
+      - name: Run real database, Auth, ownership and commerce assertions
+        env:
+          GT_LOCAL_STACK_CONFIG: /tmp/garhy-local-stack.json
+          GT_COMMERCE_TEST_MODE: '1'
+          GT_COMMERCE_FIXTURE_MODE: '0'
+        run: node --test tests/commerce-isolated/runtime.test.mjs
+      - name: Stop isolated services
+        if: always()
+        run: /tmp/garhy-ci-bin/supabase stop --workdir /tmp/garhy-commerce-qa > /dev/null 2>&1 || true

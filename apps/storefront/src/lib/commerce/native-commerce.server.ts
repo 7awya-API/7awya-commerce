@@ -134,12 +134,7 @@ export type NativeAddress = {
   email?: string;
 };
 
-type ProductSegment =
-  | "all"
-  | "best-seller"
-  | "new"
-  | "recommended"
-  | "trending";
+type ProductSegment = "all" | "best-seller" | "new" | "recommended" | "trending";
 
 type ProductRow = {
   id: number;
@@ -203,10 +198,7 @@ type PaymentMethodRow = {
 };
 
 const fixtureCarts = new Map<string, Map<number, number>>();
-const fixtureAddresses = new Map<
-  string,
-  { billing: NativeAddress; shipping: NativeAddress }
->();
+const fixtureAddresses = new Map<string, { billing: NativeAddress; shipping: NativeAddress }>();
 const fixtureShipping = new Map<string, string>();
 let fixtureOrderSequence = 900000;
 
@@ -219,11 +211,8 @@ function fixtureMode(): boolean {
 }
 
 function commerceCurrency(): string {
-  const value = (process.env.GT_COMMERCE_CURRENCY || "OMR")
-    .trim()
-    .toUpperCase();
-  if (!/^[A-Z]{3}$/.test(value))
-    throw new Error("Invalid GT_COMMERCE_CURRENCY configuration.");
+  const value = (process.env.GT_COMMERCE_CURRENCY || "OMR").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(value)) throw new Error("Invalid GT_COMMERCE_CURRENCY configuration.");
   return value;
 }
 
@@ -234,14 +223,18 @@ function serviceConfig(): { url: string; key: string } {
     throw new Error("GARHY Commerce is not configured on this server.");
   }
   const parsed = new URL(url);
-  if (parsed.protocol !== "https:")
+  const isolatedLoopback =
+    process.env.CI === "true" &&
+    process.env.GT_COMMERCE_TEST_MODE === "1" &&
+    process.env.VERCEL_ENV !== "production" &&
+    parsed.protocol === "http:" &&
+    parsed.hostname === "127.0.0.1";
+  if (parsed.protocol !== "https:" && !isolatedLoopback)
     throw new Error("GARHY Commerce database URL must use HTTPS.");
   return { url: parsed.toString().replace(/\/$/, ""), key };
 }
 
-function serviceHeaders(
-  extra: Record<string, string> = {},
-): Record<string, string> {
+function serviceHeaders(extra: Record<string, string> = {}): Record<string, string> {
   const { key } = serviceConfig();
   return {
     apikey: key,
@@ -252,20 +245,14 @@ function serviceHeaders(
   };
 }
 
-async function safeProviderError(
-  response: Response,
-  action: string,
-): Promise<never> {
+async function safeProviderError(response: Response, action: string): Promise<never> {
   // Provider bodies can contain customer data or internal database details.
   // Never serialize them through a server function or an application log.
   await response.body?.cancel().catch(() => undefined);
   throw new Error(`${action} failed (${response.status})`);
 }
 
-async function restRows<T>(
-  table: string,
-  params: Record<string, string>,
-): Promise<T[]> {
+async function restRows<T>(table: string, params: Record<string, string>): Promise<T[]> {
   const { url } = serviceConfig();
   const query = new URLSearchParams(params);
   const response = await fetch(`${url}/rest/v1/${table}?${query.toString()}`, {
@@ -286,8 +273,7 @@ async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T> {
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok)
-    return safeProviderError(response, `Commerce operation ${name}`);
+  if (!response.ok) return safeProviderError(response, `Commerce operation ${name}`);
   return (await response.json()) as T;
 }
 
@@ -376,8 +362,7 @@ function mapProduct(row: ProductRow): NativeCatalogProduct {
     title_en: row.title_en,
     brand_name: row.brand_name,
     price: Number(row.price),
-    compare_at_price:
-      row.compare_at_price === null ? null : Number(row.compare_at_price),
+    compare_at_price: row.compare_at_price === null ? null : Number(row.compare_at_price),
     image_url: row.primary_image_url || "",
     gallery_urls: Array.isArray(row.gallery_urls) ? row.gallery_urls : [],
     rating: Number(row.rating_average) || 0,
@@ -438,12 +423,9 @@ export async function listNativeProducts(
 
   if (fixtureMode()) {
     let rows = fixtureProducts.slice();
-    if (options.categorySlug)
-      rows = rows.filter((row) => row.category === options.categorySlug);
+    if (options.categorySlug) rows = rows.filter((row) => row.category === options.categorySlug);
     if (segment === "best-seller")
-      rows = rows
-        .slice(0, 4)
-        .map((row) => ({ ...row, badge: "best-seller" as const }));
+      rows = rows.slice(0, 4).map((row) => ({ ...row, badge: "best-seller" as const }));
     if (segment === "new")
       rows = rows
         .slice()
@@ -451,9 +433,7 @@ export async function listNativeProducts(
         .map((row) => ({ ...row, badge: "new" as const }));
     if (segment === "recommended") rows = rows.slice(2);
     if (segment === "trending")
-      rows = rows
-        .slice(1, 6)
-        .map((row) => ({ ...row, badge: "trending" as const }));
+      rows = rows.slice(1, 6).map((row) => ({ ...row, badge: "trending" as const }));
     const total = rows.length;
     return { products: rows.slice(offset, offset + limit), total };
   }
@@ -475,10 +455,7 @@ export async function listNativeProducts(
       "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
     is_active: "eq.true",
     status: "eq.active",
-    order:
-      segment === "new"
-        ? "created_at.desc,id.desc"
-        : "merchandising_rank.desc,id.desc",
+    order: segment === "new" ? "created_at.desc,id.desc" : "merchandising_rank.desc,id.desc",
     limit: String(limit),
     offset: String(offset),
   };
@@ -502,8 +479,7 @@ export async function searchNativeProducts(
   options: { maxPrice?: number } = {},
 ): Promise<NativeCatalogProduct[]> {
   const maxPrice = options.maxPrice;
-  const hasBudget =
-    typeof maxPrice === "number" && Number.isFinite(maxPrice) && maxPrice > 0;
+  const hasBudget = typeof maxPrice === "number" && Number.isFinite(maxPrice) && maxPrice > 0;
   const terms = query
     .normalize("NFKC")
     .toLocaleLowerCase()
@@ -555,16 +531,8 @@ export async function searchNativeProducts(
     });
   }
 
-  const fields = [
-    "title_ar",
-    "title_en",
-    "brand_name",
-    "description_ar",
-    "description_en",
-  ];
-  const clauses = terms.flatMap((term) =>
-    fields.map((field) => `${field}.ilike.*${term}*`),
-  );
+  const fields = ["title_ar", "title_en", "brand_name", "description_ar", "description_en"];
+  const clauses = terms.flatMap((term) => fields.map((field) => `${field}.ilike.*${term}*`));
   const rows = await restRows<ProductRow>("commerce_products", {
     select:
       "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
@@ -578,11 +546,8 @@ export async function searchNativeProducts(
   return rows.map(mapProduct);
 }
 
-export async function findNativeProductBySlug(
-  slug: string,
-): Promise<NativeCatalogProduct | null> {
-  if (fixtureMode())
-    return fixtureProducts.find((product) => product.slug === slug) ?? null;
+export async function findNativeProductBySlug(slug: string): Promise<NativeCatalogProduct | null> {
+  if (fixtureMode()) return fixtureProducts.find((product) => product.slug === slug) ?? null;
   const rows = await restRows<ProductRow>("commerce_products", {
     select:
       "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
@@ -595,14 +560,8 @@ export async function findNativeProductBySlug(
 }
 
 /** The caller must pass a user ID verified at the authenticated server boundary. */
-export async function listNativeCustomerOrders(
-  customerId: string,
-): Promise<NativeCustomerOrder[]> {
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      customerId,
-    )
-  )
+export async function listNativeCustomerOrders(customerId: string): Promise<NativeCustomerOrder[]> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(customerId))
     throw new Error("Invalid customer identity.");
   if (fixtureMode()) return [];
   const rows = await restRows<CustomerOrderRow>("commerce_orders", {
@@ -618,11 +577,7 @@ export async function findNativeCustomerOrder(
   customerId: string,
   orderNumber: number,
 ): Promise<NativeCustomerOrder | null> {
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      customerId,
-    )
-  )
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(customerId))
     throw new Error("Invalid customer identity.");
   if (!Number.isSafeInteger(orderNumber) || orderNumber <= 0) return null;
   if (fixtureMode()) return null;
@@ -659,36 +614,27 @@ async function nativeCartRow(token: string): Promise<CartRow> {
   return rows[0];
 }
 
-async function buildNativeCartSnapshot(
-  token: string,
-): Promise<NativeCartSnapshot> {
+async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapshot> {
   if (fixtureMode()) {
     const cart = fixtureCart(token);
-    const lines: NativeCartLine[] = [...cart.entries()].flatMap(
-      ([productId, quantity]) => {
-        const product = fixtureProducts.find(
-          (candidate) => Number(candidate.id) === productId,
-        );
-        if (!product) return [];
-        return [
-          {
-            key: `fixture-line-${productId}`,
-            productId: product.id,
-            quantity,
-            name: product.title_en,
-            slug: product.slug,
-            permalink: `/product/${product.slug}`,
-            image: { src: product.image_url, alt: product.title_en },
-            price: product.price,
-            regularPrice: product.compare_at_price,
-          },
-        ];
-      },
-    );
-    const subtotal = lines.reduce(
-      (sum, line) => sum + line.price * line.quantity,
-      0,
-    );
+    const lines: NativeCartLine[] = [...cart.entries()].flatMap(([productId, quantity]) => {
+      const product = fixtureProducts.find((candidate) => Number(candidate.id) === productId);
+      if (!product) return [];
+      return [
+        {
+          key: `fixture-line-${productId}`,
+          productId: product.id,
+          quantity,
+          name: product.title_en,
+          slug: product.slug,
+          permalink: `/product/${product.slug}`,
+          image: { src: product.image_url, alt: product.title_en },
+          price: product.price,
+          regularPrice: product.compare_at_price,
+        },
+      ];
+    });
+    const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
     const needsShipping = lines.length > 0;
     const hasAddress = Boolean(fixtureAddresses.get(token)?.shipping.country);
     const selected = fixtureShipping.get(token) === "1";
@@ -745,10 +691,7 @@ async function buildNativeCartSnapshot(
     const product = byId.get(item.product_id);
     if (!product) return [];
     const price = Number(product.price);
-    const regular =
-      product.compare_at_price === null
-        ? null
-        : Number(product.compare_at_price);
+    const regular = product.compare_at_price === null ? null : Number(product.compare_at_price);
     return [
       {
         key: item.id,
@@ -764,13 +707,8 @@ async function buildNativeCartSnapshot(
     ];
   });
 
-  const subtotal = lines.reduce(
-    (sum, line) => sum + line.price * line.quantity,
-    0,
-  );
-  const needsShipping = items.some(
-    (item) => byId.get(item.product_id)?.requires_shipping === true,
-  );
+  const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+  const needsShipping = items.some((item) => byId.get(item.product_id)?.requires_shipping === true);
   const country = String(cart.shipping_address?.country ?? "")
     .trim()
     .toUpperCase();
@@ -817,9 +755,7 @@ async function buildNativeCartSnapshot(
   };
 }
 
-export async function getNativeCart(
-  cartToken?: string,
-): Promise<NativeCartSnapshot> {
+export async function getNativeCart(cartToken?: string): Promise<NativeCartSnapshot> {
   const token = normalizeToken(cartToken);
   return buildNativeCartSnapshot(token);
 }
@@ -831,9 +767,7 @@ export async function addNativeCartItem(input: {
 }): Promise<NativeCartSnapshot> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
-    const product = fixtureProducts.find(
-      (candidate) => Number(candidate.id) === input.productId,
-    );
+    const product = fixtureProducts.find((candidate) => Number(candidate.id) === input.productId);
     if (!product) throw new Error("Product unavailable.");
     const cart = fixtureCart(token);
     const next = (cart.get(input.productId) ?? 0) + input.quantity;
@@ -859,14 +793,10 @@ export async function updateNativeCartItem(input: {
   if (fixtureMode()) {
     const productId = Number(input.key.replace(/^fixture-line-/, ""));
     const cart = fixtureCart(token);
-    const product = fixtureProducts.find(
-      (candidate) => Number(candidate.id) === productId,
-    );
-    if (!product || !cart.has(productId))
-      throw new Error("Cart line not found.");
+    const product = fixtureProducts.find((candidate) => Number(candidate.id) === productId);
+    if (!product || !cart.has(productId)) throw new Error("Cart line not found.");
     if (input.quantity <= 0) cart.delete(productId);
-    else if (input.quantity > product.stock)
-      throw new Error("Insufficient stock.");
+    else if (input.quantity > product.stock) throw new Error("Insufficient stock.");
     else cart.set(productId, input.quantity);
     return buildNativeCartSnapshot(token);
   }
@@ -894,9 +824,7 @@ export async function removeNativeCartItem(input: {
   return buildNativeCartSnapshot(token);
 }
 
-export async function clearNativeCart(
-  cartToken: string,
-): Promise<NativeCartSnapshot> {
+export async function clearNativeCart(cartToken: string): Promise<NativeCartSnapshot> {
   const token = normalizeToken(cartToken);
   if (fixtureMode()) {
     fixtureCart(token).clear();
@@ -936,18 +864,14 @@ export async function selectNativeShippingRate(input: {
 }): Promise<NativeCartSnapshot> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
-    if (
-      input.rateId !== "1" ||
-      !fixtureAddresses.get(token)?.shipping.country
-    ) {
+    if (input.rateId !== "1" || !fixtureAddresses.get(token)?.shipping.country) {
       throw new Error("Shipping rate unavailable.");
     }
     fixtureShipping.set(token, input.rateId);
     return buildNativeCartSnapshot(token);
   }
   const rateId = Number(input.rateId);
-  if (!Number.isInteger(rateId) || rateId <= 0)
-    throw new Error("Invalid shipping rate.");
+  if (!Number.isInteger(rateId) || rateId <= 0) throw new Error("Invalid shipping rate.");
   await rpc<string>("garhy_commerce_select_shipping_rate", {
     p_token_hash: tokenHash(token),
     p_rate_id: rateId,
@@ -955,9 +879,7 @@ export async function selectNativeShippingRate(input: {
   return buildNativeCartSnapshot(token);
 }
 
-export async function listNativePaymentMethods(): Promise<
-  NativePaymentMethod[]
-> {
+export async function listNativePaymentMethods(): Promise<NativePaymentMethod[]> {
   if (fixtureMode()) {
     return [
       {
@@ -999,8 +921,7 @@ export async function checkoutNativeCart(input: {
     if (!snapshot.lines.length) throw new Error("Cart is empty.");
     if (snapshot.needsShipping && !fixtureShipping.get(token))
       throw new Error("Shipping rate is required.");
-    if (input.paymentMethod !== "cod")
-      throw new Error("Payment method unavailable.");
+    if (input.paymentMethod !== "cod") throw new Error("Payment method unavailable.");
     fixtureCarts.set(token, new Map());
     fixtureOrderSequence += 1;
     return {
