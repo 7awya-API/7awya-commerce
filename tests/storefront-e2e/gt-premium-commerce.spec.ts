@@ -225,6 +225,16 @@ test('touch pointer interaction pauses native rail motion and resumes only after
   const rail = page.locator('[data-continuous-interest-rail]:visible');
   await rail.scrollIntoViewIfNeeded();
   await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
+  // A drag toward the current loop edge would be clamped by native scrolling.
+  await expect
+    .poll(() =>
+      rail.evaluate((element) =>
+        element.getAttribute('data-rail-direction') === 'reverse'
+          ? element.scrollLeft
+          : element.scrollWidth - element.clientWidth - element.scrollLeft,
+      ),
+    )
+    .toBeGreaterThanOrEqual(96);
   await rail.dispatchEvent('pointerdown', {
     pointerId: 1,
     pointerType: 'touch',
