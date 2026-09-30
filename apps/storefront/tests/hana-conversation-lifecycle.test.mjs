@@ -8,7 +8,7 @@ import ts from "typescript";
 
 const require = createRequire(import.meta.url);
 
-test("shared HANA conversation aborts on unmount and ignores the late reply", async () => {
+test("shared HANA conversation rejects malformed replies, keeps focus and aborts on unmount", async () => {
   const dom = new JSDOM("<div id='root'></div>", { url: "https://example.invalid" });
   const saved = new Map();
   for (const [key, value] of Object.entries({
@@ -81,10 +81,36 @@ test("shared HANA conversation aborts on unmount and ignores the late reply", as
     assert.deepEqual(browserErrors, []);
     assert.deepEqual(activities, ["thinking"]);
     assert.ok(scrollBehaviors.every((behavior) => behavior === "auto"));
+    for (const response of [
+      {},
+      { reply: "", products: [], currency: "OMR" },
+      { reply: "Published result", products: [{ price: "invented" }], currency: "OMR" },
+    ]) {
+      await act(async () => resolve(response));
+      assert.ok(dom.window.document.querySelector('[role="alert"]'));
+      assert.equal(dom.window.document.activeElement.id, "hana-page-input");
+      assert.equal(dom.window.document.querySelector("input").readOnly, false);
+      assert.equal(activities.at(-1), "error");
+      const retry = dom.window.document.querySelector('[role="alert"] button');
+      await act(async () => retry.click());
+      assert.equal(dom.window.document.activeElement.id, "hana-page-input");
+      assert.equal(dom.window.document.querySelector("input").readOnly, true);
+    }
+    await act(async () => resolve({ reply: "Published result", products: [], currency: "OMR" }));
+    assert.equal(dom.window.document.querySelector('[role="alert"]'), null);
+    assert.equal(dom.window.document.activeElement.id, "hana-page-input");
+    assert.equal(dom.window.document.querySelector("input").readOnly, false);
+    assert.equal(activities.at(-1), "idle");
+    await act(async () =>
+      dom.window.document.querySelector('[aria-label="Clear conversation"]').click(),
+    );
+    await act(async () => dom.window.document.querySelector("button").click());
+    const activitiesBeforeUnmount = [...activities];
     await act(async () => root.unmount());
     assert.equal(request.signal.aborted, true);
     await act(async () => resolve({ reply: "Late reply", products: [] }));
-    assert.deepEqual(activities, ["thinking"]);
+    assert.deepEqual(activities, activitiesBeforeUnmount);
+    assert.deepEqual(browserErrors, []);
     assert.equal(dom.window.document.getElementById("root").textContent, "");
   } finally {
     for (const [key, descriptor] of saved) {

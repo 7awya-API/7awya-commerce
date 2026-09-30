@@ -82,6 +82,31 @@ export function HanaConversation({
         },
       });
       if (controller.signal.aborted) return;
+      // Transport failures can resolve to an empty/malformed payload. Validate
+      // before rendering so they produce an announced, retryable error.
+      if (
+        !result ||
+        typeof result.reply !== "string" ||
+        !result.reply.trim() ||
+        result.reply.length > 16_000 ||
+        typeof result.currency !== "string" ||
+        !/^[A-Z]{3}$/.test(result.currency) ||
+        !Array.isArray(result.products) ||
+        result.products.length > 5 ||
+        result.products.some(
+          (product) =>
+            !product ||
+            typeof product.slug !== "string" ||
+            !product.slug.trim() ||
+            typeof product.title_ar !== "string" ||
+            typeof product.title_en !== "string" ||
+            typeof product.image_url !== "string" ||
+            typeof product.price !== "number" ||
+            !Number.isFinite(product.price) ||
+            product.price < 0,
+        )
+      )
+        throw new Error("Invalid store response.");
       setMessages((current) => [
         ...current,
         {
