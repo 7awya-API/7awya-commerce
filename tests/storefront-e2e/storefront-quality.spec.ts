@@ -62,7 +62,9 @@ function watchClientRuntime(page: Page) {
 }
 
 for (const width of [390, 1440]) {
-  test(`stored English and UAE market hydrate across document reloads at ${width}px`, async ({ page }) => {
+  test(`stored English and UAE market hydrate across document reloads at ${width}px`, async ({
+    page,
+  }) => {
     const runtimeIssues = watchClientRuntime(page);
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => {
