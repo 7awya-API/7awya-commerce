@@ -72,11 +72,22 @@ for (const width of [390, 1440]) {
       localStorage.setItem('gt.ui-language.v1', 'en');
       localStorage.setItem('rw_lang', 'en');
     });
-    for (const path of ['/', '/catalog', '/product/garhy-native-qa-1', '/cart', '/auth']) {
+    for (const path of [
+      '/',
+      '/catalog',
+      '/product/garhy-native-qa-1',
+      '/cart',
+      '/auth',
+      '/account/orders',
+    ]) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+      if (path === '/account/orders') {
+        await expect(page).toHaveURL(/\/auth\?next=%2Faccount%2Forders$/);
+        await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+      }
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
