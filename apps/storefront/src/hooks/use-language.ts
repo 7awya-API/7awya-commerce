@@ -123,7 +123,7 @@ export function useLanguage() {
 
     i18n.on("languageChanged", enforceExplicitPreference);
     return () => i18n.off("languageChanged", enforceExplicitPreference);
-  }, [i18n]);
+  }, []);
 
   // Restore an explicit visitor choice after hydration. rw_lang remains a
   // legacy/market fallback only when no explicit UI-language choice exists.
@@ -145,7 +145,7 @@ export function useLanguage() {
         console.error("[GARHY i18n] stored language restore failed", error);
       });
     }
-  }, [i18n, locale]);
+  }, [locale]);
 
   const setLang = async (value: string) => {
     const target = baseLanguage(resolveSupportedLocale(value));
