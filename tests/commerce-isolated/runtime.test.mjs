@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { closeSync, openSync, readFileSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -69,6 +69,7 @@ before(async () => {
     (id,slug,title_ar,title_en,price,stock_quantity,requires_shipping,status,is_active)
     select n, 'isolated-product-'||n, 'منتج اختبار معزول '||n, 'Isolated test product '||n,
       25, 50, false, 'active', true from generate_series(1,125) n;
+    update public.commerce_products set sku='QA-SKU-1',brand_name='HP' where id=1;
     insert into public.commerce_products
       (id,slug,title_ar,title_en,price,stock_quantity,status,is_active)
       values (126,'isolated-unpublished','غير منشور','Unpublished test product',90,0,'draft',false);
@@ -178,8 +179,26 @@ test('profile RLS rejects cross-user access and column grants prevent role/ident
 });
 
 test('real catalog retrieval finds products beyond page 100 and excludes unpublished items', async () => {
-  const found = await commerce.searchNativeProducts('Isolated test product 125');
-  assert.ok(found.some((product) => product.slug === 'isolated-product-125'));
+  const firstPage = await commerce.listNativeProducts({ limit: 100 });
+  assert.equal(firstPage.products.length, 100);
+  const visibleIds = new Set(firstPage.products.map((product) => product.id));
+  const outside = Array.from({ length: 125 }, (_, index) => index + 1).find(
+    (id) => !visibleIds.has(String(id)),
+  );
+  assert.ok(outside, 'The assertion must exercise a product genuinely outside the first 100');
+  const found = await commerce.searchNativeProducts(`Isolated test product ${outside}`);
+  assert.deepEqual(
+    found.map((product) => product.slug),
+    [`isolated-product-${outside}`],
+  );
+  assert.deepEqual(
+    (await commerce.searchNativeProducts('QA-SKU-1')).map((product) => product.slug),
+    ['isolated-product-1'],
+  );
+  assert.deepEqual(
+    (await commerce.searchNativeProducts('HP')).map((product) => product.slug),
+    ['isolated-product-1'],
+  );
   const hidden = await commerce.searchNativeProducts('Unpublished');
   assert.equal(hidden.length, 0);
 });
@@ -350,6 +369,21 @@ test('built storefront validates real browser sessions and owner-scoped server r
       timeout: 240_000,
       stdio: ['ignore', privateLog, privateLog],
     });
+    stage = 'server secret absent from built public assets';
+    const scan = (directory) => {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        const path = `${directory}/${entry.name}`;
+        if (entry.isDirectory()) scan(path);
+        else if (/\.(js|html|json|map|css)$/.test(entry.name)) {
+          assert.equal(
+            readFileSync(path, 'utf8').includes(adminKey),
+            false,
+            'Server credentials must never enter public files',
+          );
+        }
+      }
+    };
+    scan(`${cwd}.output/public`);
     stage = 'startup';
     server = spawn(process.execPath, ['scripts/serve-built-e2e.mjs'], {
       cwd,
@@ -465,6 +499,73 @@ test('built storefront validates real browser sessions and owner-scoped server r
     await a.locator('input[name="password"]:visible').fill(password);
     await a.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(a).toHaveURL(`${base}/account`, { timeout: 15_000 });
+    stage = 'expired signed session and recovery';
+    const expires =
+      JSON.parse(Buffer.from(users[1].session.access_token.split('.')[1], 'base64url')).exp * 1000;
+    const remaining = Math.max(0, expires + 1000 - Date.now());
+    assert.ok(remaining <= 61_000, 'Only a short-lived local test session may be awaited');
+    await new Promise((resolve) => setTimeout(resolve, remaining));
+    assert.ok((await replay(`Bearer ${users[1].session.access_token}`)).includes('Unauthorized'));
+    const recovered = await users[1].auth.auth.refreshSession({
+      refresh_token: users[1].session.refresh_token,
+    });
+    assert.equal(
+      Boolean(recovered.error),
+      false,
+      'Expired access must recover via the real refresh session',
+    );
+    stage = 'HANA real published catalog retrieval';
+    const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await guestContext.addInitScript(() => {
+      localStorage.setItem('gt.ui-language.v1', 'en');
+      localStorage.setItem('rw_lang', 'en');
+      sessionStorage.setItem('hana-entered', '1');
+    });
+    const guest = await guestContext.newPage();
+    activePage = guest;
+    await guest.goto(base);
+    await guest.locator('[data-gt-bot-float]').click();
+    const panel = guest.locator('[data-gt-bot-panel]');
+    const input = panel.getByRole('textbox', { name: /HANA/ });
+    await input.fill('Isolated test product 1');
+    const hanaResponsePromise = guest.waitForResponse(
+      (response) =>
+        response.url().includes('/_serverFn/') && response.request().method() === 'POST',
+    );
+    void hanaResponsePromise.catch(() => undefined);
+    await panel.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(panel.getByRole('link', { name: /Isolated test product 1/ })).toBeVisible();
+    await expect(panel.getByText(/25\.000/)).toBeVisible();
+    const hanaResponse = await hanaResponsePromise;
+    const hanaRequest = hanaResponse.request();
+    const hanaHeaders = await hanaRequest.allHeaders();
+    stage = 'HANA concurrent endpoint abuse protection';
+    const bursts = await Promise.all(
+      Array.from({ length: 24 }, async () => {
+        const result = await fetch(hanaRequest.url(), {
+          method: 'POST',
+          headers: {
+            'content-type': hanaHeaders['content-type'],
+            'x-tsr-serverfn': hanaHeaders['x-tsr-serverfn'] || 'true',
+          },
+          body: hanaRequest.postData(),
+          signal: AbortSignal.timeout(15_000),
+        });
+        return result.text();
+      }),
+    );
+    const accepted = bursts.filter((body) => body.includes('isolated-product-1')).length;
+    assert.equal(
+      accepted,
+      9,
+      'One UI query plus nine concurrent queries exhaust the shared ten-request quota',
+    );
+    assert.equal(bursts.filter((body) => body.includes('request limit')).length, 15);
+    assert.equal(
+      sql('select count(*) from public.commerce_orders'),
+      '1',
+      'Guest HANA must never mutate orders',
+    );
   } catch {
     const headings = await activePage
       ?.locator('h1,h2,[role="alert"]')

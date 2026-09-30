@@ -55,26 +55,48 @@ test("HANA catalog retrieval discovers a published product beyond the first page
       const url = new URL(String(input));
       assert.equal(url.pathname, "/rest/v1/commerce_products");
       const filter = url.searchParams.get("or");
-      queriedEntireCatalog = Boolean(filter?.includes("title_en.ilike.*beyond*"));
+      const intersection = url.searchParams.get("and");
+      queriedEntireCatalog ||= Boolean(`${filter || ""}${intersection || ""}`.includes("beyond"));
+      assert.equal(url.searchParams.get("status"), "eq.active");
+      assert.equal(url.searchParams.get("is_active"), "eq.true");
       const priceFilter = url.searchParams.get("price");
       if (priceFilter) {
         assert.equal(priceFilter, "lte.25");
         assert.equal(filter, null);
+        assert.equal(intersection, null);
       }
-      const selected = queriedEntireCatalog
-        ? rows.filter((row) => row.title_en.includes("Beyond"))
-        : priceFilter
-          ? rows.filter((row) => row.price <= 25)
-          : rows;
-      return new Response(JSON.stringify(selected.slice(0, Number(url.searchParams.get("limit")))), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
+      const matches = (row, expression) =>
+        [...expression.matchAll(/([a-z_]+)\.ilike\.([^,()]+)/g)].some(([, field, pattern]) => {
+          const text = String(row[field] || "").toLocaleLowerCase();
+          return pattern.startsWith("*") ? text.includes(pattern.slice(1, -1)) : text === pattern;
+        });
+      const selected = rows.filter((row) => {
+        if (priceFilter && row.price > 25) return false;
+        if (filter && !matches(row, filter)) return false;
+        if (
+          intersection &&
+          ![...intersection.matchAll(/or\(([^)]+)\)/g)].every(([, expression]) =>
+            matches(row, expression),
+          )
+        )
+          return false;
+        return true;
       });
+      return new Response(
+        JSON.stringify(selected.slice(0, Number(url.searchParams.get("limit")))),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     };
 
     const results = await searchNativeProducts("Beyond Hundred");
     assert.equal(queriedEntireCatalog, true);
-    assert.deepEqual(results.map((product) => product.slug), ["catalog-item-121"]);
+    assert.deepEqual(
+      results.map((product) => product.slug),
+      ["catalog-item-121"],
+    );
 
     const budgetResults = await searchNativeProducts("under 25", { maxPrice: 25 });
     assert.equal(budgetResults.length, 65);

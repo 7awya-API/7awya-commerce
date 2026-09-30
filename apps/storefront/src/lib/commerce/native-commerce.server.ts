@@ -18,6 +18,7 @@ export type NativeCatalogBrand = {
 
 export type NativeCatalogProduct = {
   id: string;
+  sku?: string | null;
   slug: string;
   title_ar: string;
   title_en: string;
@@ -138,6 +139,7 @@ type ProductSegment = "all" | "best-seller" | "new" | "recommended" | "trending"
 
 type ProductRow = {
   id: number;
+  sku?: string | null;
   slug: string;
   title_ar: string;
   title_en: string;
@@ -373,6 +375,7 @@ const fixtureProducts: Array<
 function mapProduct(row: ProductRow): NativeCatalogProduct {
   return {
     id: String(row.id),
+    sku: row.sku ?? null,
     slug: row.slug,
     title_ar: row.title_ar,
     title_en: row.title_en,
@@ -468,7 +471,7 @@ export async function listNativeProducts(
 
   const params: Record<string, string> = {
     select:
-      "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
+      "id,sku,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
     is_active: "eq.true",
     status: "eq.active",
     order: segment === "new" ? "created_at.desc,id.desc" : "merchandising_rank.desc,id.desc",
@@ -496,14 +499,18 @@ export async function searchNativeProducts(
 ): Promise<NativeCatalogProduct[]> {
   const maxPrice = options.maxPrice;
   const hasBudget = typeof maxPrice === "number" && Number.isFinite(maxPrice) && maxPrice > 0;
-  const terms = query
+  const normalized = query
     .normalize("NFKC")
     .toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/[٠-٩۰-۹]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit) % 10))
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const terms = normalized
     .split(/\s+/)
     .filter(
       (term) =>
-        term.length >= 3 &&
+        (term.length >= 2 || /^\p{N}+$/u.test(term)) &&
         !(hasBudget && /^\p{N}+$/u.test(term)) &&
         !new Set([
           "budget",
@@ -511,6 +518,18 @@ export async function searchNativeProducts(
           "below",
           "compare",
           "versus",
+          "find",
+          "search",
+          "show",
+          "looking",
+          "for",
+          "what",
+          "the",
+          "with",
+          "ابحث",
+          "اريد",
+          "أريد",
+          "عن",
           "ميزانية",
           "بميزانية",
           "ألف",
@@ -531,7 +550,7 @@ export async function searchNativeProducts(
     .slice(0, 4);
   if (!terms.length && !hasBudget) return [];
   if (fixtureMode()) {
-    return fixtureProducts.filter((product) => {
+    const candidates = fixtureProducts.filter((product) => {
       if (hasBudget && product.price > maxPrice!) return false;
       if (!terms.length) return true;
       const text = [
@@ -545,20 +564,68 @@ export async function searchNativeProducts(
         .toLocaleLowerCase();
       return terms.some((term) => text.includes(term));
     });
+    const exact = candidates.filter((product) =>
+      [product.title_ar, product.title_en, product.slug, product.brand_name].some(
+        (value) => value?.toLocaleLowerCase() === normalized,
+      ),
+    );
+    if (exact.length) return exact;
+    const specific = candidates.filter((product) => {
+      const text = [product.title_ar, product.title_en, product.slug, product.brand_name]
+        .join(" ")
+        .toLocaleLowerCase();
+      return terms.every((term) => text.includes(term));
+    });
+    return specific.length ? specific : candidates;
   }
 
-  const fields = ["title_ar", "title_en", "brand_name", "description_ar", "description_en"];
+  const fields = [
+    "title_ar",
+    "title_en",
+    "brand_name",
+    "description_ar",
+    "description_en",
+    "sku",
+    "slug",
+  ];
   const clauses = terms.flatMap((term) => fields.map((field) => `${field}.ilike.*${term}*`));
-  const rows = await restRows<ProductRow>("commerce_products", {
+  const params = {
     select:
-      "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
+      "id,sku,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
     is_active: "eq.true",
     status: "eq.active",
-    ...(clauses.length ? { or: `(${clauses.join(",")})` } : {}),
     ...(hasBudget ? { price: `lte.${maxPrice}` } : {}),
-    order: "merchandising_rank.desc,id.desc",
+    order: hasBudget
+      ? "price.asc,merchandising_rank.desc,id.desc"
+      : "merchandising_rank.desc,id.desc",
     limit: "100",
+  };
+  // Exact public identifiers and narrow intersections run over the whole table
+  // before bounded fuzzy results. A common word must not hide a specific item
+  // behind the first 100 merchandising results.
+  if (terms.length && !hasBudget) {
+    const exact = await restRows<ProductRow>("commerce_products", {
+      ...params,
+      or: `(${["title_ar", "title_en", "sku", "slug", "brand_name"].map((field) => `${field}.ilike.${normalized}`).join(",")})`,
+      limit: "20",
+    });
+    if (exact.length) return exact.map(mapProduct);
+  }
+  const rows = await restRows<ProductRow>("commerce_products", {
+    ...params,
+    ...(terms.length
+      ? {
+          and: `(${terms.map((term) => `or(${fields.map((field) => `${field}.ilike.*${term}*`).join(",")})`).join(",")})`,
+        }
+      : {}),
   });
+  if (!rows.length && terms.length > 1) {
+    const alternatives = await restRows<ProductRow>("commerce_products", {
+      ...params,
+      or: `(${clauses.join(",")})`,
+    });
+    return alternatives.map(mapProduct);
+  }
   return rows.map(mapProduct);
 }
 
@@ -566,7 +633,7 @@ export async function findNativeProductBySlug(slug: string): Promise<NativeCatal
   if (fixtureMode()) return fixtureProducts.find((product) => product.slug === slug) ?? null;
   const rows = await restRows<ProductRow>("commerce_products", {
     select:
-      "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
+      "id,sku,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
     slug: `eq.${slug}`,
     is_active: "eq.true",
     status: "eq.active",
@@ -697,7 +764,7 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
   const products = productIds.length
     ? await restRows<ProductRow>("commerce_products", {
         select:
-          "id,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
+          "id,sku,slug,title_ar,title_en,brand_name,price,compare_at_price,primary_image_url,gallery_urls,rating_average,review_count,badge,free_shipping,fast_delivery,stock_quantity,requires_shipping,currency_code,description_ar,description_en",
         id: `in.(${productIds.join(",")})`,
         limit: String(productIds.length),
       })

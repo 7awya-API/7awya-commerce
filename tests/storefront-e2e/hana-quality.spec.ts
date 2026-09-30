@@ -23,7 +23,7 @@ async function expectSafeBounds(page: Page, selector: string, minimumVisible = 4
   expect(bounds.height).toBeGreaterThanOrEqual(44);
   expect(bounds.y).toBeGreaterThanOrEqual(0);
   expect(bounds.bottom).toBeLessThanOrEqual(Math.min(bounds.navTop, bounds.viewportHeight));
-  expect(bounds.overflow).toBeLessThanOrEqual(1);
+  expect(bounds.overflow).toBe(0);
 }
 
 for (const language of ['ar', 'en']) {
@@ -130,6 +130,43 @@ test('HANA reduced motion stops launcher and hero animations', async ({ page }) 
   }));
   expect(style.animation).toBe('none');
   expect(style.transition).toBe('0s');
+});
+
+test('HANA remains operable after orientation changes and a short keyboard viewport', async ({
+  page,
+}) => {
+  for (const locale of ['ar', 'en']) {
+    await page.addInitScript((language) => {
+      localStorage.setItem('gt.ui-language.v1', language);
+      localStorage.setItem('rw_lang', language);
+      sessionStorage.setItem('hana-entered', '1');
+    }, locale);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.locator('[data-gt-bot-float]').click();
+    for (const viewport of [
+      { width: 844, height: 390 },
+      { width: 390, height: 360 },
+      { width: 1024, height: 600 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const panel = page.locator('[data-gt-bot-panel]');
+      await expectSafeBounds(page, '[data-gt-bot-panel]');
+      const input = panel.getByRole('textbox', { name: /HANA/ });
+      await input.focus();
+      await expect(input).toBeFocused();
+      const box = await input.boundingBox();
+      expect(box?.y).toBeGreaterThanOrEqual(0);
+      expect((box?.y || 0) + (box?.height || 0)).toBeLessThanOrEqual(viewport.height);
+      await input.fill(
+        locale === 'ar' ? 'نص عربي طويل '.repeat(15) : 'Long English text '.repeat(15),
+      );
+    }
+    await page.getByRole('textbox', { name: /HANA/ }).press('Escape');
+    await expect(page.locator('[data-gt-bot-panel]')).toHaveCount(0);
+    await expect(page.locator('[data-gt-bot-float]')).toBeFocused();
+  }
 });
 
 test('closing a pending HANA request cannot change a newly opened panel', async ({ page }) => {

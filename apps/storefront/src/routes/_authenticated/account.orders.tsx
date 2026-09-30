@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { EmptyState } from "@/components/common/empty-state";
@@ -9,8 +9,16 @@ import { listCustomerOrders } from "@/lib/api/customer-orders.functions";
 export const Route = createFileRoute("/_authenticated/account/orders")({
   head: () => ({ meta: [{ title: "Orders — GARHY Market" }] }),
   loader: () => listCustomerOrders(),
-  component: OrdersPage,
+  component: OrdersLayout,
 });
+
+function OrdersLayout() {
+  const detail = useRouterState({
+    select: (state) =>
+      state.matches.some((match) => match.routeId === "/_authenticated/account/orders/$id"),
+  });
+  return detail ? <Outlet /> : <OrdersPage />;
+}
 
 function OrdersPage() {
   const { t, lang } = useLanguage();
@@ -30,9 +38,7 @@ function OrdersPage() {
                 <span>
                   <strong className="block">#{order.orderNumber}</strong>
                   <span className="text-sm text-muted-foreground">
-                    {new Date(order.createdAt).toLocaleDateString(
-                      lang === "ar" ? "ar" : "en",
-                    )}
+                    {new Date(order.createdAt).toLocaleDateString(lang === "ar" ? "ar" : "en")}
                   </span>
                 </span>
                 <span className="text-sm">{order.status}</span>
@@ -53,9 +59,7 @@ function OrdersPage() {
           description={t("common.noDataYet")}
           action={
             <Button asChild>
-              <Link to="/catalog">
-                {lang === "ar" ? "ابدأ التسوق" : "Start shopping"}
-              </Link>
+              <Link to="/catalog">{lang === "ar" ? "ابدأ التسوق" : "Start shopping"}</Link>
             </Button>
           }
         />

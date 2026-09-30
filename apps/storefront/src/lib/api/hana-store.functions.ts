@@ -27,6 +27,7 @@ const inputSchema = z
 
 type ProductContext = {
   slug: string;
+  sku?: string | null;
   title_ar: string;
   title_en: string;
   brand_name: string | null;
@@ -49,6 +50,7 @@ type HanaStoreReply = {
 function normalize(value: string): string {
   return value
     .toLocaleLowerCase()
+    .replace(/[٠-٩۰-۹]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit) % 10))
     .replace(/[^\p{L}\p{N}\s-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -57,7 +59,7 @@ function normalize(value: string): string {
 function matchingProducts(query: string, products: ProductContext[]): ProductContext[] {
   const words = normalize(query)
     .split(" ")
-    .filter((word) => word.length > 2);
+    .filter((word) => word.length >= 2 || /^\d+$/.test(word));
   if (words.length === 0) return [];
   return products
     .map((product) => {
@@ -65,6 +67,7 @@ function matchingProducts(query: string, products: ProductContext[]): ProductCon
         [
           product.title_ar,
           product.title_en,
+          product.sku || "",
           product.brand_name || "",
           product.description_ar || "",
           product.description_en || "",
@@ -72,7 +75,21 @@ function matchingProducts(query: string, products: ProductContext[]): ProductCon
       );
       return {
         product,
-        score: words.reduce((score, word) => score + (haystack.includes(word) ? 1 : 0), 0),
+        score: words.reduce(
+          (score, word) =>
+            score +
+            (/^\d+$/.test(word)
+              ? haystack.split(" ").includes(word)
+                ? 2
+                : 0
+              : haystack.includes(word)
+                ? 1
+                : 0),
+          normalize(product.title_ar) === normalize(query) ||
+            normalize(product.title_en) === normalize(query)
+            ? 100
+            : 0,
+        ),
       };
     })
     .filter(({ score }) => score > 0)
@@ -167,6 +184,7 @@ function catalogSummary(products: ProductContext[]): string {
     .map((p) =>
       JSON.stringify({
         slug: p.slug,
+        sku: p.sku || null,
         title_ar: p.title_ar,
         title_en: p.title_en,
         brand: p.brand_name,
