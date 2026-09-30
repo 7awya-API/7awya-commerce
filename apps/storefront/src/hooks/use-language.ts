@@ -1,6 +1,5 @@
-import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
-import { isRTL, resolveSupportedLocale } from "@/lib/i18n";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import i18n, { isRTL, resolveSupportedLocale } from "@/lib/i18n";
 
 export type StorefrontLanguage = "ar" | "en";
 
@@ -55,9 +54,26 @@ function syncDocumentLanguage(target: StorefrontLanguage) {
   document.documentElement.dir = target === "ar" ? "rtl" : "ltr";
 }
 
+function subscribeLanguage(listener: () => void) {
+  i18n.on("languageChanged", listener);
+  return () => i18n.off("languageChanged", listener);
+}
+
+function currentLanguageSnapshot() {
+  return resolveSupportedLocale(i18n.resolvedLanguage || i18n.language);
+}
+
+// A sibling can restore local preferences while another streamed boundary is
+// still dehydrated. Its first render must retain the locale of the server HTML.
+const serverLanguageSnapshot = () => "ar-SA";
+
 export function useLanguage() {
-  const { i18n, t } = useTranslation();
-  const locale = resolveSupportedLocale(i18n.resolvedLanguage || i18n.language);
+  const locale = useSyncExternalStore(
+    subscribeLanguage,
+    currentLanguageSnapshot,
+    serverLanguageSnapshot,
+  );
+  const t = useMemo(() => i18n.getFixedT(locale), [locale]);
   const lang = baseLanguage(locale);
   const dir = isRTL(locale) ? "rtl" : "ltr";
 

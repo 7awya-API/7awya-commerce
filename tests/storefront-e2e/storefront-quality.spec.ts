@@ -61,6 +61,29 @@ function watchClientRuntime(page: Page) {
   return issues;
 }
 
+for (const width of [390, 1440]) {
+  test(`stored English and UAE market hydrate across document reloads at ${width}px`, async ({ page }) => {
+    const runtimeIssues = watchClientRuntime(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => {
+      localStorage.setItem('rwgh.country.v1', JSON.stringify('AE'));
+      localStorage.setItem('gt.ui-language.v1', 'en');
+      localStorage.setItem('rw_lang', 'en');
+    });
+    for (const path of ['/', '/catalog', '/product/garhy-native-qa-1', '/cart', '/auth']) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+    }
+    expect(runtimeIssues).toEqual([]);
+  });
+}
+
 async function expectNoHorizontalPageOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
     const root = document.documentElement;
