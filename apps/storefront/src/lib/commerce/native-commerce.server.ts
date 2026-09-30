@@ -277,6 +277,22 @@ async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** Atomic database counter shared by every serverless instance. */
+export async function takeNativeHanaRequest(input: {
+  scope: "hana-guest" | "hana-member" | "hana-global";
+  subjectHash: string;
+  limit: number;
+  windowSeconds: number;
+}): Promise<boolean> {
+  const allowed = await rpc<unknown>("garhy_hana_take_request", {
+    p_scope: input.scope,
+    p_subject_hash: input.subjectHash,
+    p_limit: input.limit,
+    p_window_seconds: input.windowSeconds,
+  });
+  return allowed === true;
+}
+
 function tokenHash(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
@@ -789,6 +805,8 @@ export async function updateNativeCartItem(input: {
   key: string;
   quantity: number;
 }): Promise<NativeCartSnapshot> {
+  if (!Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > 9999)
+    throw new Error("Invalid cart quantity.");
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
     const productId = Number(input.key.replace(/^fixture-line-/, ""));

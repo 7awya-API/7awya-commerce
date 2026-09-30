@@ -38,13 +38,13 @@ create or replace function public.sync_customer_profile_from_auth()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 begin
   if new.email is null then return new; end if;
 
   insert into public.customer_profiles
-    (user_id, email, full_name, avatar_url, locale, created_at, updated_at)
+    (user_id, email, full_name, avatar_url, locale, role, created_at, updated_at)
   values (
     new.id,
     lower(new.email),
@@ -52,6 +52,9 @@ begin
     nullif(coalesce(new.raw_user_meta_data ->> 'avatar_url',
                     new.raw_user_meta_data ->> 'picture', ''), ''),
     case when coalesce(new.raw_user_meta_data ->> 'locale', 'ar') = 'en' then 'en' else 'ar' end,
+    coalesce((select case when a.is_active and a.role = 'owner' then 'super_admin'
+      when a.is_active and a.role in ('admin', 'editor') then 'admin' else 'user' end
+      from public.commerce_admins a where a.user_id = new.id), 'user'),
     coalesce(new.created_at, now()),
     now()
   )
@@ -61,6 +64,7 @@ begin
                          else public.customer_profiles.full_name end,
         avatar_url = coalesce(excluded.avatar_url, public.customer_profiles.avatar_url),
         locale = excluded.locale,
+        role = excluded.role,
         updated_at = now();
   return new;
 end;
@@ -73,12 +77,16 @@ create or replace function public.sync_customer_profile_role_from_commerce_admin
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   target_user uuid;
   projected_role text;
 begin
+  if tg_op = 'UPDATE' and old.user_id is distinct from new.user_id then
+    update public.customer_profiles set role = 'user', updated_at = now()
+    where user_id = old.user_id and role <> 'user';
+  end if;
   target_user := case when tg_op = 'DELETE' then old.user_id else new.user_id end;
   projected_role := case
     when tg_op = 'DELETE' then 'user'
@@ -97,20 +105,9 @@ revoke all on function public.sync_customer_profile_role_from_commerce_admins()
   from public, anon, authenticated;
 grant execute on function public.sync_customer_profile_role_from_commerce_admins() to service_role;
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_trigger
-    where tgrelid = 'public.commerce_admins'::regclass
-      and tgname = 'on_commerce_admin_profile_role'
-      and not tgisinternal
-  ) then
-    create trigger on_commerce_admin_profile_role
-    after insert or update of role, is_active or delete on public.commerce_admins
-    for each row execute function public.sync_customer_profile_role_from_commerce_admins();
-  end if;
-end;
-$$;
+create or replace trigger on_commerce_admin_profile_role
+  after insert or update of user_id, role, is_active or delete on public.commerce_admins
+  for each row execute function public.sync_customer_profile_role_from_commerce_admins();
 
 -- RLS already limits rows to auth.uid(); column privileges also block changes
 -- to identity, email, role, timestamps and any future sensitive columns.

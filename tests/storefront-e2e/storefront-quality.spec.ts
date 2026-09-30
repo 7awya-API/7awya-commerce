@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const requiredWidths = [1440, 1024, 768, 430, 390, 360, 320] as const;
+const requiredWidths = [1440, 1024, 768, 430, 412, 390, 360, 320] as const;
 const MOBILE_LCP_BUDGET_MS = 2_500;
 const MOBILE_CLS_BUDGET = 0.05;
 const MOBILE_INTERACTION_BUDGET_MS = 200;

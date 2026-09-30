@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const widths = [320, 360, 390, 430, 768, 1024, 1440];
+const widths = [320, 360, 390, 412, 430, 768, 1024, 1440];
 
 async function expectSafeBounds(page: Page, selector: string, minimumVisible = 44) {
   const bounds = await page.locator(selector).evaluate((element) => {

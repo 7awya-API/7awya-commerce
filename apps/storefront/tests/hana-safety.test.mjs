@@ -49,9 +49,9 @@ async function loadChat(commerce) {
     (id) => {
       if (id === "@tanstack/react-start") return { createServerFn: builder };
       if (id.includes("auth-middleware")) return { requireSupabaseAuth: {} };
-      if (id.includes("rate-limit")) return { createRateLimit: () => ({}) };
-      if (id.includes("hana-budget"))
-        return { budgetFromQuery: () => undefined };
+      if (id.includes("rate-limit"))
+        return { createHanaRateLimit: () => ({}), hanaLocalBurstLimit: {} };
+      if (id.includes("hana-budget")) return { budgetFromQuery: () => undefined };
       if (id.includes("native-commerce.server")) return commerce;
       return require(id);
     },
@@ -65,6 +65,7 @@ function input(content) {
   return { locale: "en", messages: [{ role: "user", content }] };
 }
 const catalog = {
+  takeNativeHanaRequest: async () => true,
   searchNativeProducts: async () => [product],
   listNativeProducts: async () => ({ products: [product] }),
   listNativeCategories: async () => [],
@@ -120,9 +121,7 @@ test("available-products quick action browses the published catalog", async () =
       return { products: [product] };
     },
   });
-  const result = await chat.askHanaStoreGuest(
-    input("What products are available?"),
-  );
+  const result = await chat.askHanaStoreGuest(input("What products are available?"));
   assert.equal(calls, 1);
   assert.deepEqual(
     result.products.map((p) => p.slug),
@@ -148,8 +147,7 @@ test("AI prose, invented slugs and extra commerce fields fail closed", async () 
       assert.deepEqual(result.products, []);
       assert.doesNotMatch(result.reply, /999|Invented/);
     }
-    globalThis.fetch = async () =>
-      Response.json({ product_slugs: [product.slug] });
+    globalThis.fetch = async () => Response.json({ product_slugs: [product.slug] });
     const grounded = await chat.askHanaStore(input("xy"));
     assert.equal(grounded.model, "hana-ai-grounded-selection");
     assert.equal(grounded.products[0].price, 25);

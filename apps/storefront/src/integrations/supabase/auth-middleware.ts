@@ -37,8 +37,8 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
       throw new Error("Unauthorized: Only Bearer tokens are supported");
     }
 
-    const token = authHeader.replace("Bearer ", "");
-    if (!token) {
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token || token.length > 8192) {
       throw new Error("Unauthorized: No token provided");
     }
 
@@ -62,6 +62,13 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
 
     if (!data.claims.sub) {
       throw new Error("Unauthorized: No user ID found in token");
+    }
+
+    // Signature verification alone can accept an unexpired JWT after logout.
+    // GoTrue also checks the live session and current account state.
+    const verified = await supabase.auth.getUser(token);
+    if (verified.error || verified.data.user?.id !== data.claims.sub) {
+      throw new Error("Unauthorized: Invalid session");
     }
 
     return next({

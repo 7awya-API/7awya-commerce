@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { closeSync, openSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash, randomBytes } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { before, test } from 'node:test';
 
 // Real ephemeral PostgreSQL/PostgREST/GoTrue. No commerce or Auth mocks.
@@ -25,6 +26,7 @@ const admin = client(adminKey);
 const password = randomBytes(24).toString('base64url');
 const users = [];
 let commerce;
+let testOrderNumber;
 
 function sql(statement) {
   try {
@@ -90,6 +92,13 @@ test('real GoTrue password login, refresh, invalid token and logout boundaries',
     (await client().auth.refreshSession({ refresh_token: refreshToken })).error,
     'Logout must revoke refresh access',
   );
+  assert.ok(
+    (await client().auth.getUser(refreshed.data.session.access_token)).error,
+    'GoTrue must reject the signed-out session even before JWT expiry',
+  );
+  const login = await auth.auth.signInWithPassword({ email: users[1].email, password });
+  assert.equal(Boolean(login.error), false);
+  users[1].session = login.data.session;
 });
 
 test('signup confirmation and password recovery use actual GoTrue token verification', async () => {
@@ -130,7 +139,7 @@ test('signup confirmation and password recovery use actual GoTrue token verifica
 
 test('FORCE RLS and grants deny direct commerce reads, writes and RPCs for both users and anon', async () => {
   const enforced = sql(`select bool_and(relrowsecurity and relforcerowsecurity)
-    from pg_class where relnamespace='public'::regnamespace and relname like 'commerce_%';`);
+    from pg_class where relnamespace='public'::regnamespace and relname like 'commerce_%' and relkind in ('r','p');`);
   assert.equal(enforced, 't');
   for (const auth of [client(), users[0].auth, users[1].auth]) {
     assert.ok((await auth.from('commerce_orders').select('*')).error);
@@ -171,8 +180,73 @@ test('profile RLS rejects cross-user access and column grants prevent role/ident
 test('real catalog retrieval finds products beyond page 100 and excludes unpublished items', async () => {
   const found = await commerce.searchNativeProducts('Isolated test product 125');
   assert.ok(found.some((product) => product.slug === 'isolated-product-125'));
-  const hidden = await commerce.searchNativeProducts('Unpublished test product');
+  const hidden = await commerce.searchNativeProducts('Unpublished');
   assert.equal(hidden.length, 0);
+});
+
+test('role projection handles late profile creation, reassignment, demotion and deletion', () => {
+  sql(
+    `insert into public.commerce_admins (user_id,role,is_active) values ('${users[0].id}','owner',true);`,
+  );
+  assert.equal(
+    sql(`select role from public.customer_profiles where user_id='${users[0].id}'`),
+    'super_admin',
+  );
+  // Remove/recreate only the isolated projection, never a production record.
+  sql(`delete from public.customer_profiles where user_id='${users[0].id}';
+    update auth.users set raw_user_meta_data='{}' where id='${users[0].id}';`);
+  assert.equal(
+    sql(`select role from public.customer_profiles where user_id='${users[0].id}'`),
+    'super_admin',
+  );
+  sql(`update public.commerce_admins set user_id='${users[1].id}' where user_id='${users[0].id}';`);
+  assert.equal(
+    sql(`select role from public.customer_profiles where user_id='${users[0].id}'`),
+    'user',
+  );
+  assert.equal(
+    sql(`select role from public.customer_profiles where user_id='${users[1].id}'`),
+    'super_admin',
+  );
+  sql(`update public.commerce_admins set is_active=false where user_id='${users[1].id}';`);
+  assert.equal(
+    sql(`select role from public.customer_profiles where user_id='${users[1].id}'`),
+    'user',
+  );
+  sql(`delete from public.commerce_admins where user_id='${users[1].id}';`);
+});
+
+test('80 concurrent requests across independent clients share one durable limit', async () => {
+  const subjectHash = hash(randomBytes(24));
+  const options = {
+    p_scope: 'hana-guest',
+    p_subject_hash: subjectHash,
+    p_limit: 10,
+    p_window_seconds: 600,
+  };
+  const clients = Array.from({ length: 4 }, () => client(adminKey));
+  const results = await Promise.all(
+    Array.from({ length: 80 }, async (_, i) => {
+      const result = await clients[i % clients.length].rpc('garhy_hana_take_request', options);
+      assert.equal(
+        Boolean(result.error),
+        false,
+        'Durable counter must be callable by the server role',
+      );
+      return result.data;
+    }),
+  );
+  assert.equal(results.filter(Boolean).length, 10);
+  assert.ok((await users[0].auth.rpc('garhy_hana_take_request', options)).error);
+  assert.equal(
+    await commerce.takeNativeHanaRequest({
+      scope: 'hana-guest',
+      subjectHash,
+      limit: 10,
+      windowSeconds: 600,
+    }),
+    false,
+  );
 });
 
 test('real cart CRUD persists in PostgreSQL, rejects invalid quantities and never accepts browser prices', async () => {
@@ -234,6 +308,7 @@ test('isolated checkout is authoritative, idempotent and customer order reads ar
     total: 0,
   };
   const order = await commerce.checkoutNativeCart(payload);
+  testOrderNumber = order.orderId;
   const retry = await commerce.checkoutNativeCart(payload);
   assert.equal(retry.orderId, order.orderId);
   assert.equal(
@@ -249,4 +324,142 @@ test('isolated checkout is authoritative, idempotent and customer order reads ar
   assert.deepEqual(await commerce.listNativeCustomerOrders(users[1].id), []);
   const unauthenticated = await client().from('commerce_orders').select('*');
   assert.ok(unauthenticated.error);
+});
+
+test('built storefront validates real browser sessions and owner-scoped server requests', async () => {
+  let stage = 'build';
+  let browser;
+  let server;
+  const privateLog = openSync('/tmp/garhy-isolated-storefront.log', 'w', 0o600);
+  try {
+    const cwd = fileURLToPath(new URL('../../apps/storefront/', import.meta.url));
+    const env = {
+      ...process.env,
+      SUPABASE_PUBLISHABLE_KEY: publicKey,
+      VITE_SUPABASE_URL: url,
+      VITE_SUPABASE_PUBLISHABLE_KEY: publicKey,
+      HOST: '127.0.0.1',
+      PORT: '4173',
+      HANA_AI_BACKEND_URL: '',
+    };
+    execFileSync('pnpm', ['run', 'build'], {
+      cwd,
+      env,
+      timeout: 240_000,
+      stdio: ['ignore', privateLog, privateLog],
+    });
+    stage = 'startup';
+    server = spawn(process.execPath, ['scripts/serve-built-e2e.mjs'], {
+      cwd,
+      env,
+      stdio: ['ignore', privateLog, privateLog],
+    });
+    const base = 'http://127.0.0.1:4173';
+    let ready = false;
+    for (let i = 0; i < 120; i++) {
+      try {
+        ready = (await fetch(base, { signal: AbortSignal.timeout(1500) })).ok;
+      } catch {}
+      if (ready) break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    assert.ok(ready, 'Isolated storefront must start');
+    const { chromium, expect } = createRequire('/tmp/garhy-isolated-browser/package.json')(
+      '@playwright/test',
+    );
+    browser = await chromium.launch({ headless: true });
+    const contexts = await Promise.all(
+      [0, 1].map(() => browser.newContext({ viewport: { width: 1440, height: 900 } })),
+    );
+    for (const context of contexts) {
+      await context.addInitScript(() => {
+        localStorage.setItem('gt.ui-language.v1', 'en');
+        localStorage.setItem('rw_lang', 'en');
+        sessionStorage.setItem('hana-entered', '1');
+      });
+    }
+    const [a, b] = await Promise.all(contexts.map((context) => context.newPage()));
+    stage = 'anonymous protected route';
+    await a.goto(`${base}/account/orders`);
+    await expect(a).toHaveURL(/\/auth\?/);
+    const login = async (page, user, next) => {
+      await page.goto(`${base}/auth?next=${encodeURIComponent(next)}`);
+      await page.locator('input[name="email"]:visible').fill(user.email);
+      await page.locator('input[name="password"]:visible').fill(password);
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await expect(page).toHaveURL(`${base}${next}`, { timeout: 15_000 });
+    };
+    stage = 'UI password login';
+    await login(a, users[0], '/account/orders');
+    await expect(a.getByText(`#${testOrderNumber}`, { exact: true })).toBeVisible();
+    stage = 'refresh persistence';
+    await a.reload();
+    await expect(a.getByText(`#${testOrderNumber}`, { exact: true })).toBeVisible();
+    stage = 'own order server request';
+    const responsePromise = a.waitForResponse(
+      (response) =>
+        response.url().includes('/_serverFn/') && response.url().includes('orderNumber'),
+    );
+    await a.goto(`${base}/account/orders/${testOrderNumber}`);
+    await expect(a.getByText('Order status', { exact: true })).toBeVisible();
+    const ownResponse = await responsePromise;
+    const ownRequest = ownResponse.request();
+    const headers = await ownRequest.allHeaders();
+    const ownToken = headers.authorization;
+    assert.ok(ownToken?.startsWith('Bearer '), 'Server requests must carry the real session');
+    const replay = async (authorization) => {
+      const requestHeaders = new Headers();
+      for (const name of ['content-type', 'x-tsr-serverfn', 'accept']) {
+        if (headers[name]) requestHeaders.set(name, headers[name]);
+      }
+      if (authorization) requestHeaders.set('authorization', authorization);
+      const result = await fetch(ownRequest.url(), {
+        method: ownRequest.method(),
+        headers: requestHeaders,
+        ...(ownRequest.postData() ? { body: ownRequest.postData() } : {}),
+        signal: AbortSignal.timeout(10_000),
+      });
+      return result.text();
+    };
+    stage = 'cross-user server authorization';
+    const other = await replay(`Bearer ${users[1].session.access_token}`);
+    assert.ok(other.includes('"order":null'), 'User B must not receive User A order');
+    stage = 'anonymous and invalid bearer server authorization';
+    for (const token of [undefined, 'Bearer invalid-session-token']) {
+      assert.ok(
+        (await replay(token)).includes('Unauthorized'),
+        'Protected requests must deny access',
+      );
+    }
+    stage = 'cross-user browser detail and empty account';
+    await login(b, users[1], `/account/orders/${testOrderNumber}`);
+    await expect(
+      b.getByText('This order was not found in your account.', { exact: true }),
+    ).toBeVisible();
+    await b.goto(`${base}/account/orders`);
+    await expect(b.getByRole('link', { name: 'Start shopping' })).toBeVisible();
+    stage = 'UI logout and revoked bearer';
+    await a.goto(`${base}/account/settings`);
+    await a.getByRole('button', { name: /Sign out/i }).click();
+    await expect(a).toHaveURL(`${base}/auth`);
+    assert.ok(
+      (await replay(ownToken)).includes('Unauthorized'),
+      'Logout must revoke server access',
+    );
+    await a.goto(`${base}/account/orders`);
+    await expect(a).toHaveURL(/\/auth\?/);
+    stage = 'safe auth return URL';
+    await a.goto(`${base}/auth?next=${encodeURIComponent('https://external.invalid/')}`);
+    await a.locator('input[name="email"]:visible').fill(users[0].email);
+    await a.locator('input[name="password"]:visible').fill(password);
+    await a.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(a).toHaveURL(`${base}/account`, { timeout: 15_000 });
+  } catch {
+    // Playwright call logs can include filled credentials. Never emit them.
+    throw new Error(`Isolated storefront browser assertion failed at: ${stage}`);
+  } finally {
+    await browser?.close();
+    server?.kill('SIGTERM');
+    closeSync(privateLog);
+  }
 });

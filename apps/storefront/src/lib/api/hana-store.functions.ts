@@ -3,19 +3,10 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { budgetFromQuery } from "@/lib/api/hana-budget";
-import { createRateLimit } from "@/lib/rate-limit";
+import { createHanaRateLimit, hanaLocalBurstLimit } from "@/lib/hana-rate-limit.server";
 
-const hanaStoreRateLimit = createRateLimit({
-  name: "hana-store-chat",
-  limit: 20,
-  windowMs: 10 * 60_000,
-});
-
-const guestStoreRateLimit = createRateLimit({
-  name: "hana-store-guest",
-  limit: 10,
-  windowMs: 10 * 60_000,
-});
+const hanaStoreRateLimit = createHanaRateLimit(true);
+const guestStoreRateLimit = createHanaRateLimit(false);
 
 const messageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -29,10 +20,8 @@ const inputSchema = z
   })
   .refine(
     (data) =>
-      data.messages.reduce(
-        (size, message) => size + message.content.length,
-        0,
-      ) <= 16_000 && data.messages.at(-1)?.role === "user",
+      data.messages.reduce((size, message) => size + message.content.length, 0) <= 16_000 &&
+      data.messages.at(-1)?.role === "user",
     { message: "Invalid conversation size or last message." },
   );
 
@@ -53,12 +42,7 @@ type ProductContext = {
 type HanaStoreReply = {
   reply: string;
   model: string;
-  products: Array<
-    Pick<
-      ProductContext,
-      "slug" | "title_ar" | "title_en" | "image_url" | "price"
-    >
-  >;
+  products: Array<Pick<ProductContext, "slug" | "title_ar" | "title_en" | "image_url" | "price">>;
   currency: string;
 };
 
@@ -70,10 +54,7 @@ function normalize(value: string): string {
     .trim();
 }
 
-function matchingProducts(
-  query: string,
-  products: ProductContext[],
-): ProductContext[] {
+function matchingProducts(query: string, products: ProductContext[]): ProductContext[] {
   const words = normalize(query)
     .split(" ")
     .filter((word) => word.length > 2);
@@ -91,10 +72,7 @@ function matchingProducts(
       );
       return {
         product,
-        score: words.reduce(
-          (score, word) => score + (haystack.includes(word) ? 1 : 0),
-          0,
-        ),
+        score: words.reduce((score, word) => score + (haystack.includes(word) ? 1 : 0), 0),
       };
     })
     .filter(({ score }) => score > 0)
@@ -163,16 +141,8 @@ function localStoreReply(
   if (matches.length > 0) {
     const lines = matches.map((product) => {
       const title = ar ? product.title_ar : product.title_en;
-      const shipping = product.free_shipping
-        ? ar
-          ? " · شحن مجاني"
-          : " · free shipping"
-        : "";
-      const fast = product.fast_delivery
-        ? ar
-          ? " · توصيل سريع"
-          : " · fast delivery"
-        : "";
+      const shipping = product.free_shipping ? (ar ? " · شحن مجاني" : " · free shipping") : "";
+      const fast = product.fast_delivery ? (ar ? " · توصيل سريع" : " · fast delivery") : "";
       return `• ${title} — ${product.price}${shipping}${fast} — /product/${product.slug}`;
     });
     return ar
@@ -215,8 +185,7 @@ async function replyToHanaStore(
 ): Promise<HanaStoreReply> {
   const commerce = await import("@/lib/commerce/native-commerce.server");
   const lastUser =
-    [...data.messages].reverse().find((message) => message.role === "user")
-      ?.content || "";
+    [...data.messages].reverse().find((message) => message.role === "user")?.content || "";
   const budget = budgetFromQuery(lastUser);
   const browse =
     /^(ما المنتجات المتاحة|المنتجات المتاحة|what products are available|available products)[؟?!.]*$/i.test(
@@ -227,13 +196,8 @@ async function replyToHanaStore(
   try {
     [products, categories] = await Promise.all([
       browse
-        ? commerce
-            .listNativeProducts({ limit: 5 })
-            .then((result) => result.products)
-        : commerce.searchNativeProducts(
-            lastUser,
-            budget ? { maxPrice: budget } : {},
-          ),
+        ? commerce.listNativeProducts({ limit: 5 }).then((result) => result.products)
+        : commerce.searchNativeProducts(lastUser, budget ? { maxPrice: budget } : {}),
       commerce.listNativeCategories(),
     ]);
   } catch {
@@ -256,23 +220,15 @@ async function replyToHanaStore(
   const currency = /^[A-Z]{3}$/.test(process.env.GT_COMMERCE_CURRENCY || "")
     ? process.env.GT_COMMERCE_CURRENCY!
     : "OMR";
-  const results = candidates.map(
-    ({ slug, title_ar, title_en, image_url, price }) => ({
-      slug,
-      title_ar,
-      title_en,
-      image_url,
-      price,
-    }),
-  );
+  const results = candidates.map(({ slug, title_ar, title_en, image_url, price }) => ({
+    slug,
+    title_ar,
+    title_en,
+    image_url,
+    price,
+  }));
   const fallback = (): HanaStoreReply => ({
-    reply: localStoreReply(
-      lastUser,
-      data.locale,
-      products,
-      categories,
-      candidates,
-    ),
+    reply: localStoreReply(lastUser, data.locale, products, categories, candidates),
     model: "garhy-store-retrieval",
     products: results,
     currency,
@@ -320,6 +276,13 @@ async function replyToHanaStore(
   ].join("\n");
 
   try {
+    const globalAllowed = await commerce.takeNativeHanaRequest({
+      scope: "hana-global",
+      subjectHash: "0".repeat(64),
+      limit: 100,
+      windowSeconds: 600,
+    });
+    if (!globalAllowed) return fallback();
     const response = await fetch(backendUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -368,27 +331,19 @@ async function replyToHanaStore(
       products.find((product) => product.slug === slug),
     );
     if (selected.some((product) => !product)) return fallback();
-    const grounded = [...new Set(selected)].filter(
-      (product): product is ProductContext => Boolean(product),
+    const grounded = [...new Set(selected)].filter((product): product is ProductContext =>
+      Boolean(product),
     );
     return {
-      reply: localStoreReply(
-        lastUser,
-        data.locale,
-        products,
-        categories,
-        grounded,
-      ),
+      reply: localStoreReply(lastUser, data.locale, products, categories, grounded),
       model: "hana-ai-grounded-selection",
-      products: grounded.map(
-        ({ slug, title_ar, title_en, image_url, price }) => ({
-          slug,
-          title_ar,
-          title_en,
-          image_url,
-          price,
-        }),
-      ),
+      products: grounded.map(({ slug, title_ar, title_en, image_url, price }) => ({
+        slug,
+        title_ar,
+        title_en,
+        image_url,
+        price,
+      })),
       currency,
     };
   } catch {
@@ -397,12 +352,12 @@ async function replyToHanaStore(
 }
 
 export const askHanaStore = createServerFn({ method: "POST" })
-  .middleware([hanaStoreRateLimit, requireSupabaseAuth])
+  .middleware([hanaLocalBurstLimit, requireSupabaseAuth, hanaStoreRateLimit])
   .validator(inputSchema)
   .handler(async ({ data }) => replyToHanaStore(data, true));
 
 /** Public catalog guidance only. Guests never invoke the paid AI backend. */
 export const askHanaStoreGuest = createServerFn({ method: "POST" })
-  .middleware([guestStoreRateLimit])
+  .middleware([hanaLocalBurstLimit, guestStoreRateLimit])
   .validator(inputSchema)
   .handler(async ({ data }) => replyToHanaStore(data, false));

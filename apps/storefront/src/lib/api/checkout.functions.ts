@@ -84,6 +84,10 @@ async function optionalAuthenticatedUserId(): Promise<string | null> {
   if (error || typeof userId !== "string" || !userId) {
     throw new Error("Unauthorized checkout session.");
   }
+  const verified = await client.auth.getUser(token);
+  if (verified.error || verified.data.user?.id !== userId) {
+    throw new Error("Unauthorized checkout session.");
+  }
   return userId;
 }
 
