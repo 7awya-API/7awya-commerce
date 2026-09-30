@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { closeSync, openSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname, extname, join } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { before, test } from 'node:test';
@@ -104,16 +105,25 @@ test('real GoTrue password login, refresh, invalid token and logout boundaries',
 
 test('signup confirmation and password recovery use actual GoTrue token verification', async () => {
   const email = 'garhy-qa-confirm@example.test';
-  const signup = await admin.auth.admin.generateLink({ type: 'signup', email, password });
-  assert.equal(Boolean(signup.error), false, 'Local signup link must be generated');
   const auth = client();
+  const signup = await auth.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: 'http://127.0.0.1:4173/auth' },
+  });
+  assert.equal(Boolean(signup.error), false, 'Public signup must succeed against real GoTrue');
+  assert.equal(
+    signup.data.session,
+    null,
+    'Email verification must precede an authenticated session',
+  );
   assert.ok(
     (await auth.auth.signInWithPassword({ email, password })).error,
     'Unconfirmed signup must not log in',
   );
   const confirmation = await auth.auth.verifyOtp({
     type: 'signup',
-    token_hash: signup.data.properties.hashed_token,
+    token_hash: sql(`select confirmation_token from auth.users where id='${signup.data.user.id}'`),
   });
   assert.equal(Boolean(confirmation.error), false, 'Actual confirmation token must verify');
   await auth.auth.signOut();
@@ -121,11 +131,9 @@ test('signup confirmation and password recovery use actual GoTrue token verifica
     redirectTo: 'http://127.0.0.1:4173/reset-password',
   });
   assert.equal(Boolean(request.error), false, 'Real recovery request must succeed');
-  const recovery = await admin.auth.admin.generateLink({ type: 'recovery', email });
-  assert.equal(Boolean(recovery.error), false);
   const recoverySession = await auth.auth.verifyOtp({
     type: 'recovery',
-    token_hash: recovery.data.properties.hashed_token,
+    token_hash: sql(`select recovery_token from auth.users where id='${signup.data.user.id}'`),
   });
   assert.equal(Boolean(recoverySession.error), false);
   const changed = randomBytes(24).toString('base64url');
@@ -373,6 +381,7 @@ test('built storefront validates real browser sessions and owner-scoped server r
   let browser;
   let server;
   let activePage;
+  let wireShape;
   const requestPaths = new Set();
   const privateLog = openSync('/tmp/garhy-isolated-storefront.log', 'w', 0o600);
   try {
@@ -426,10 +435,28 @@ test('built storefront validates real browser sessions and owner-scoped server r
     const { chromium, expect } = createRequire('/tmp/garhy-isolated-browser/package.json')(
       '@playwright/test',
     );
-    const { fromJSON } = createRequire('/tmp/garhy-isolated-browser/package.json')('seroval');
+    const { fromJSON, fromCrossJSON } = createRequire('/tmp/garhy-isolated-browser/package.json')(
+      'seroval',
+    );
+    const coreEntry = createRequire(require.resolve('@tanstack/react-router')).resolve(
+      '@tanstack/router-core',
+    );
+    const { ShallowErrorPlugin } = require(
+      join(dirname(coreEntry), 'ssr', 'serializer', `ShallowErrorPlugin${extname(coreEntry)}`),
+    );
+    const deserializeOptions = { plugins: [ShallowErrorPlugin] };
     const decode = async (response) => {
       const parsed = JSON.parse(await response.text());
-      return Object.hasOwn(parsed, 't') ? fromJSON(parsed) : parsed;
+      wireShape = {
+        status: response.status,
+        type: response.headers.get('content-type'),
+        keys: Object.keys(parsed),
+        tagType: typeof parsed.t,
+      };
+      if (typeof parsed.t === 'number') {
+        return fromCrossJSON(parsed, { ...deserializeOptions, refs: new Map() });
+      }
+      return Object.hasOwn(parsed, 't') ? fromJSON(parsed, deserializeOptions) : parsed;
     };
     const resultOf = (value) => value?.result ?? value;
     const errorOf = (value) => value?.error?.message || value?.message || '';
@@ -504,6 +531,9 @@ test('built storefront validates real browser sessions and owner-scoped server r
       return decode(result);
     };
     stage = 'cross-user server authorization';
+    const freshB = await users[1].auth.auth.signInWithPassword({ email: users[1].email, password });
+    assert.equal(Boolean(freshB.error), false);
+    users[1].session = freshB.data.session;
     const other = await replay(`Bearer ${users[1].session.access_token}`);
     assert.equal(resultOf(other)?.order, null, 'User B must not receive User A order');
     stage = 'anonymous and invalid bearer server authorization';
@@ -536,6 +566,20 @@ test('built storefront validates real browser sessions and owner-scoped server r
     await a.locator('input[name="password"]:visible').fill(password);
     await a.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(a).toHaveURL(`${base}/account`, { timeout: 15_000 });
+    stage = 'authenticated HANA uses verified server identity';
+    await a.goto(base);
+    await a.locator('[data-gt-bot-float]').click();
+    const memberPanel = a.locator('[data-gt-bot-panel]');
+    await memberPanel.getByRole('textbox', { name: /HANA/ }).fill('Isolated test product 1');
+    await memberPanel.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(memberPanel.getByRole('link', { name: /Isolated test product 1/ })).toBeVisible();
+    assert.equal(
+      sql(
+        `select request_count from public.commerce_request_limits where scope='hana-member' and subject_hash='${hash(users[0].id)}'`,
+      ),
+      '1',
+      'Authenticated HANA must use the server-verified user identity for its durable quota',
+    );
     stage = 'expired signed session and recovery';
     const expires =
       JSON.parse(Buffer.from(users[1].session.access_token.split('.')[1], 'base64url')).exp * 1000;
@@ -562,6 +606,26 @@ test('built storefront validates real browser sessions and owner-scoped server r
     });
     const guest = await guestContext.newPage();
     activePage = guest;
+    stage = 'real browser cart add, persistence, quantity and removal';
+    await guest.goto(`${base}/catalog`);
+    const productCard = guest.locator('[data-reference-product-card]:visible').first();
+    await expect(productCard).toBeVisible();
+    await productCard.getByRole('button', { name: 'Add to cart', exact: true }).click();
+    await expect(guest.locator('[data-mobile-nav-item="cart"]')).toContainText('1');
+    await guest.locator('[data-mobile-nav-item="cart"] a').click();
+    const line = guest.locator('[data-cart-line]');
+    await expect(line).toHaveCount(1);
+    await expect(line.locator('[data-cart-line-quantity]')).toHaveText('1');
+    await guest.reload();
+    await expect(line.locator('[data-cart-line-quantity]')).toHaveText('1');
+    await line.getByRole('button', { name: 'Increase quantity' }).click();
+    await expect(line.locator('[data-cart-line-quantity]')).toHaveText('2');
+    await line.getByRole('button', { name: 'Decrease quantity' }).click();
+    await expect(line.locator('[data-cart-line-quantity]')).toHaveText('1');
+    await line.getByRole('button', { name: 'Remove item' }).click();
+    await expect(line).toHaveCount(0);
+    await expect(guest.locator('[data-reference-empty-cart]:visible')).toBeVisible();
+    stage = 'HANA real published catalog retrieval';
     await guest.goto(base);
     await guest.locator('[data-gt-bot-float]').click();
     const panel = guest.locator('[data-gt-bot-panel]');
@@ -608,14 +672,23 @@ test('built storefront validates real browser sessions and owner-scoped server r
       '1',
       'Guest HANA must never mutate orders',
     );
-  } catch {
+  } catch (error) {
     const headings = await activePage
       ?.locator('h1,h2,[role="alert"]')
       .allTextContents()
       .catch(() => []);
     console.error(
       'Isolated QA diagnostic:',
-      JSON.stringify({ stage, headings, requestPaths: [...requestPaths] }),
+      JSON.stringify({
+        stage,
+        headings,
+        requestPaths: [...requestPaths],
+        wireShape,
+        errorName: error.name,
+        errorCode: error.code,
+        actualType: typeof error.actual,
+        expectedType: typeof error.expected,
+      }),
     );
     // Playwright call logs can include filled credentials. Never emit them.
     throw new Error(`Isolated storefront browser assertion failed at: ${stage}`);
