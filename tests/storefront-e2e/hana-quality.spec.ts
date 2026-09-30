@@ -217,6 +217,59 @@ test('closing a pending HANA request cannot change a newly opened panel', async 
   await expect(panel.getByRole('textbox', { name: /HANA/ })).toBeEnabled();
 });
 
+for (const submitMethod of ['keyboard', 'button']) {
+  test(`HANA ${submitMethod} submit preserves focus while pending and after failure`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const launcher = page.locator('[data-gt-bot-float]');
+    await launcher.click();
+    const panel = page.locator('[data-gt-bot-panel]');
+    const input = panel.getByRole('textbox', { name: /HANA/ });
+    await expect(input).toBeVisible();
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let intercepted: (() => void) | undefined;
+    const started = new Promise<void>((resolve) => {
+      intercepted = resolve;
+    });
+    let requests = 0;
+    await page.route('**/*', async (route) => {
+      if (
+        route.request().method() === 'POST' &&
+        route.request().postData()?.includes('hana-focus-probe')
+      ) {
+        requests++;
+        intercepted?.();
+        await held;
+        // A deliberate UI transport failure; this is not Commerce evidence.
+        await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+      } else await route.continue();
+    });
+    try {
+      await input.fill('hana-focus-probe');
+      if (submitMethod === 'keyboard') await input.press('Enter');
+      else await panel.getByRole('button', { name: /إرسال|Send/ }).click();
+      await started;
+      await expect(input).toBeEnabled();
+      await expect(input).not.toBeEditable();
+      await expect(input).toBeFocused();
+      await input.press('Enter');
+      expect(requests).toBe(1);
+      release?.();
+      await expect(panel.getByRole('alert')).toBeVisible();
+      await expect(input).toBeEditable();
+      await expect(input).toBeFocused();
+      await input.press('Escape');
+      await expect(launcher).toBeFocused();
+    } finally {
+      release?.();
+    }
+  });
+}
+
 test('cart-added during opening does not cancel the HANA panel', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-gt-bot-float]').click();

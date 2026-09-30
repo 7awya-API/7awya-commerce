@@ -4,7 +4,6 @@ import { createRequire } from "node:module";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
@@ -21,6 +20,11 @@ test("shared HANA conversation aborts on unmount and ignores the late reply", as
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
   }
   dom.window.matchMedia = () => ({ matches: true });
+  // React must detect the DOM after jsdom globals are installed; importing
+  // before them incorrectly selects its legacy non-browser input polyfill.
+  const { createRoot } = await import("react-dom/client");
+  const browserErrors = [];
+  dom.window.addEventListener("error", (event) => browserErrors.push(event.message));
   const scrollBehaviors = [];
   dom.window.HTMLElement.prototype.scrollTo = (options) => scrollBehaviors.push(options.behavior);
   let request;
@@ -71,6 +75,10 @@ test("shared HANA conversation aborts on unmount and ignores the late reply", as
     assert.equal(dom.window.document.querySelector("label").htmlFor, "hana-page-input");
     await act(async () => dom.window.document.querySelector("button").click());
     assert.equal(request.signal.aborted, false);
+    assert.equal(dom.window.document.activeElement.id, "hana-page-input");
+    assert.equal(dom.window.document.querySelector("input").readOnly, true);
+    assert.equal(dom.window.document.querySelector("input").disabled, false);
+    assert.deepEqual(browserErrors, []);
     assert.deepEqual(activities, ["thinking"]);
     assert.ok(scrollBehaviors.every((behavior) => behavior === "auto"));
     await act(async () => root.unmount());

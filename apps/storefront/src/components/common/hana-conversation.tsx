@@ -39,6 +39,7 @@ export function HanaConversation({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const busy = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const lastRequest = useRef("");
   const requestRef = useRef<AbortController | null>(null);
@@ -58,6 +59,9 @@ export function HanaConversation({
   async function send(value: string) {
     const clean = value.trim().slice(0, 4000);
     if (!clean || busy.current) return;
+    // Keep keyboard focus on a reachable field while the response is pending,
+    // including requests started by a suggestion, retry or send button.
+    input.current?.focus();
     busy.current = true;
     const controller = new AbortController();
     requestRef.current = controller;
@@ -214,10 +218,12 @@ export function HanaConversation({
           {arabic ? "رسالتك إلى HANA" : "Message HANA"}
         </label>
         <input
+          ref={input}
           id={inputId}
           value={draft}
           maxLength={4000}
-          disabled={pending}
+          readOnly={pending}
+          aria-busy={pending}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={arabic ? "اكتب ما تبحث عنه…" : "What are you looking for?"}
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-neutral-200 px-3 text-sm focus-visible:outline-2 focus-visible:outline-[#1769e0]"
