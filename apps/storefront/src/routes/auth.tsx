@@ -74,8 +74,8 @@ function isValidEmail(value: string): boolean {
 function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
   const { t } = useLanguage();
   return (
-    <Tabs defaultValue="email">
-      <TabsList className="grid w-full grid-cols-2">
+    <Tabs defaultValue="email" className="[&_button]:min-h-11 [&_input]:min-h-11">
+      <TabsList className="grid h-auto w-full grid-cols-2">
         <TabsTrigger value="email">
           <Mail className="me-2 h-3.5 w-3.5" />
           {t("auth.tabEmail")}
@@ -293,14 +293,14 @@ function AuthPage() {
                 <button
                   type="button"
                   onClick={() => void setLang("ar")}
-                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "ar" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
+                  className={`min-h-11 min-w-11 rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "ar" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
                 >
                   العربية
                 </button>
                 <button
                   type="button"
                   onClick={() => void setLang("en")}
-                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "en" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
+                  className={`min-h-11 min-w-11 rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "en" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
                 >
                   English
                 </button>
@@ -366,7 +366,7 @@ function AuthPage() {
                 type="button"
                 onClick={closeMobileAuth}
                 aria-label={lang === "ar" ? "إغلاق" : "Close"}
-                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white shadow-sm"
+                className="grid h-11 w-11 place-items-center rounded-full border border-neutral-200 bg-white shadow-sm"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -552,7 +552,7 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
           <Label htmlFor={`${idPrefix}password`}>{t("auth.password")}</Label>
           <Link
             to="/forgot-password"
-            className="text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="inline-flex min-h-11 items-center text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
           >
             {arabic ? "هل نسيت كلمة السر؟" : "Forgot password?"}
           </Link>

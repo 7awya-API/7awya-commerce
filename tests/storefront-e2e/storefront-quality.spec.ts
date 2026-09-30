@@ -61,6 +61,17 @@ function watchClientRuntime(page: Page) {
   return issues;
 }
 
+async function expectAccessibleAuth(page: Page) {
+  const moduleName = '@axe-core/playwright';
+  const { default: AxeBuilder } = await import(moduleName);
+  const result = await new AxeBuilder({ page }).analyze();
+  expect(
+    result.violations.filter((violation: { impact: string }) =>
+      ['serious', 'critical'].includes(violation.impact),
+    ),
+  ).toEqual([]);
+}
+
 for (const width of [390, 1440]) {
   test(`stored English and UAE market hydrate across document reloads at ${width}px`, async ({
     page,
@@ -94,6 +105,7 @@ for (const width of [390, 1440]) {
       await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
       if (path === '/account/orders') {
         await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+        await expectAccessibleAuth(page);
       }
     }
     expect(runtimeIssues).toEqual([]);
@@ -125,6 +137,11 @@ for (const { width, height, language } of [
     await expect(dialog.locator('input[name="email"]')).toBeEditable();
     await expect(dialog.locator('input[name="password"]')).toBeEditable();
     await expectNoHorizontalPageOverflow(page);
+    for (const control of await dialog.locator('button, input').all()) {
+      const bounds = await control.boundingBox();
+      expect(bounds?.width).toBeGreaterThanOrEqual(44);
+      expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    }
 
     await page.reload();
     await expect(dialog).toBeVisible();
