@@ -97,11 +97,20 @@ function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
 
 function AuthPage() {
   const { t, lang, setLang } = useLanguage();
-  const next = safeAuthDestination(Route.useSearch().next);
+  const requestedNext = Route.useSearch().next;
+  const next = safeAuthDestination(requestedNext);
   const [mobileAuthOpen, setMobileAuthOpen] = useState(false);
   const mobileAuthTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileAuthDialogRef = useRef<HTMLDivElement>(null);
   const mobileAuthCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    // A denied protected route should expose sign-in immediately on phones.
+    // Open after hydration so the server and first client render stay aligned.
+    if (requestedNext && window.matchMedia("(max-width: 1023px)").matches) {
+      setMobileAuthOpen(true);
+    }
+  }, [requestedNext]);
 
   useEffect(() => {
     let active = true;

@@ -92,7 +92,57 @@ for (const width of [390, 1440]) {
       await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       await expect(page.locator('[data-gt-bot-float]')).toBeVisible();
+      if (path === '/account/orders') {
+        await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+      }
     }
+    expect(runtimeIssues).toEqual([]);
+  });
+}
+
+for (const { width, height, language } of [
+  { width: 320, height: 844, language: 'ar' },
+  { width: 390, height: 844, language: 'en' },
+  { width: 430, height: 900, language: 'ar' },
+  { width: 844, height: 390, language: 'en' },
+]) {
+  test(`protected-route sign-in opens, reloads and restores focus at ${width}px in ${language}`, async ({
+    page,
+  }) => {
+    const runtimeIssues = watchClientRuntime(page);
+    await page.setViewportSize({ width, height });
+    await selectStoredMarket(page, 'AE');
+    await page.addInitScript((lang) => {
+      localStorage.setItem('gt.ui-language.v1', lang);
+      localStorage.setItem('rw_lang', lang);
+    }, language);
+    await page.goto('/account/orders');
+    await expect(page).toHaveURL(/\/auth\?next=%2Faccount%2Forders$/);
+    const dialog = page.getByRole('dialog');
+    const googleName = language === 'ar' ? 'المتابعة باستخدام Google' : 'Continue with Google';
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: googleName, exact: true })).toBeVisible();
+    await expect(dialog.locator('input[name="email"]')).toBeEditable();
+    await expect(dialog.locator('input[name="password"]')).toBeEditable();
+    await expectNoHorizontalPageOverflow(page);
+
+    await page.reload();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: googleName, exact: true })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    const trigger = page.getByRole('button', {
+      name: language === 'ar' ? 'تسجيل الدخول / إنشاء حساب' : 'Login / Sign up',
+      exact: true,
+    });
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: googleName, exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
     expect(runtimeIssues).toEqual([]);
   });
 }
