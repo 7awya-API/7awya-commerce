@@ -73,3 +73,21 @@ test("protected route denial loads a sign-in document and retains server session
     assert.equal(serverChecks, scenario.configured && scenario.user && !scenario.invalid ? 1 : 0);
   }
 });
+
+
+test("Vercel Preview auth fails closed without an isolated Supabase binding", async () => {
+  const [publicConfig, viteConfig] = await Promise.all([
+    readFile(new URL("../src/integrations/supabase/public-config.ts", import.meta.url), "utf8"),
+    readFile(new URL("../vite.config.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(viteConfig, /import\.meta\.env\.GT_VERCEL_ENV/);
+  assert.match(viteConfig, /process\.env\.VERCEL_ENV/);
+  assert.match(publicConfig, /isVercelPreview\s*=\s*import\.meta\.env\.GT_VERCEL_ENV\s*===\s*["']preview["']/);
+  assert.match(publicConfig, /isVercelPreview\s*\?\s*previewSupabaseUrl/);
+  assert.match(publicConfig, /isVercelPreview\s*\?\s*previewPublishableKey/);
+  assert.doesNotMatch(
+    publicConfig,
+    /import\.meta\.env\.VITE_SUPABASE_URL\s*\|\|\s*["']https:\/\/zuvcvsrmrhgybgwkuvfo\.supabase\.co["']/,
+  );
+});
