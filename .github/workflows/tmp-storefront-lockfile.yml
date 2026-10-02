@@ -7,6 +7,10 @@ on:
     paths:
       - apps/storefront/package.json
       - .github/workflows/tmp-storefront-lockfile.yml
+  pull_request:
+    paths:
+      - apps/storefront/package.json
+      - .github/workflows/tmp-storefront-lockfile.yml
 
 permissions:
   contents: read
