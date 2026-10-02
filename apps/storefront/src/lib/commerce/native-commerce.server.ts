@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import process from "node:process";
-import { assertPreviewSupabaseUrlIsIsolated } from "../../integrations/supabase/preview-isolation";
+import { assertPreviewSupabaseUrlIsIsolated } from "../../integrations/supabase/preview-isolation.ts";
 
 export type NativeCatalogCategory = {
   id: string;
