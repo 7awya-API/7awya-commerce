@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import process from "node:process";
+import { assertPreviewSupabaseUrlIsIsolated } from "@/integrations/supabase/preview-isolation";
 
 export type NativeCatalogCategory = {
   id: string;
@@ -219,7 +220,10 @@ function commerceCurrency(): string {
 }
 
 function serviceConfig(): { url: string; key: string } {
-  const url = (process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
+  const url = assertPreviewSupabaseUrlIsIsolated(
+    (process.env.SUPABASE_URL || "").trim().replace(/\/$/, ""),
+    process.env.VERCEL_ENV,
+  );
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!url || !key) {
     throw new Error("GARHY Commerce is not configured on this server.");
