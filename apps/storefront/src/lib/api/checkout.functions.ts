@@ -7,6 +7,7 @@ import {
   GT_SUPABASE_PUBLISHABLE_KEY,
   GT_SUPABASE_URL,
 } from "@/integrations/supabase/public-config";
+import { assertPreviewSupabaseUrlIsIsolated } from "@/integrations/supabase/preview-isolation";
 
 const addressSchema = z.object({
   first_name: z.string().trim().min(1).max(100),
@@ -66,7 +67,10 @@ async function optionalAuthenticatedUserId(): Promise<string | null> {
     throw new Error("Unauthorized checkout session.");
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL || GT_SUPABASE_URL;
+  const supabaseUrl = assertPreviewSupabaseUrlIsIsolated(
+    process.env.SUPABASE_URL || GT_SUPABASE_URL,
+    process.env.VERCEL_ENV,
+  );
   const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || GT_SUPABASE_PUBLISHABLE_KEY;
   if (!supabaseUrl || !publishableKey) {
     throw new Error("Authenticated checkout is temporarily unavailable.");
