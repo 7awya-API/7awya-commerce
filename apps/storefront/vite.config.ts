@@ -12,6 +12,9 @@ export default defineConfig(({ command, mode }) => {
   for (const [key, value] of Object.entries(env)) {
     define[`import.meta.env.${key}`] = JSON.stringify(value);
   }
+  // VERCEL_ENV itself is not a secret. Inline it explicitly so browser-public
+  // configuration can fail closed on Preview instead of falling back to Production.
+  define["import.meta.env.GT_VERCEL_ENV"] = JSON.stringify(process.env.VERCEL_ENV || "");
 
   return {
     base: "/",
