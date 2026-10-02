@@ -8,6 +8,7 @@ import {
   GT_SUPABASE_PUBLISHABLE_KEY,
   GT_SUPABASE_URL,
 } from "@/integrations/supabase/public-config";
+import { assertPreviewSupabaseUrlIsIsolated } from "@/integrations/supabase/preview-isolation";
 import { authGuardRateLimit, authOtpRequestRateLimit } from "@/lib/rate-limit";
 
 export type EmailOtpRequestResult =
@@ -26,7 +27,10 @@ export const requestEmailSignInOtp = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<EmailOtpRequestResult> => {
     try {
       const client = createClient(
-        process.env.SUPABASE_URL || GT_SUPABASE_URL,
+        assertPreviewSupabaseUrlIsIsolated(
+          process.env.SUPABASE_URL || GT_SUPABASE_URL,
+          process.env.VERCEL_ENV,
+        ),
         process.env.SUPABASE_PUBLISHABLE_KEY || GT_SUPABASE_PUBLISHABLE_KEY,
         {
           auth: {
