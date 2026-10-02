@@ -5,7 +5,15 @@ import path from "node:path";
 import test from "node:test";
 import ts from "typescript";
 
+import { assertPreviewSupabaseUrlIsIsolated } from "../src/integrations/supabase/preview-isolation.ts";
+
 const require = createRequire(import.meta.url);
+const testRequire = (specifier) => {
+  if (specifier === "../../integrations/supabase/preview-isolation.ts") {
+    return { assertPreviewSupabaseUrlIsIsolated };
+  }
+  return require(specifier);
+};
 
 test("HANA catalog retrieval discovers a published product beyond the first page", async () => {
   const source = await readFile(path.resolve("src/lib/commerce/native-commerce.server.ts"), "utf8");
@@ -17,7 +25,7 @@ test("HANA catalog retrieval discovers a published product beyond the first page
     },
   }).outputText;
   const module = { exports: {} };
-  new Function("require", "module", "exports", compiled)(require, module, module.exports);
+  new Function("require", "module", "exports", compiled)(testRequire, module, module.exports);
   const { searchNativeProducts } = module.exports;
 
   const rows = Array.from({ length: 130 }, (_, index) => ({
