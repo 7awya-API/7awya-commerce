@@ -1,0 +1,180 @@
+name: Amira memorial production
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/invitations/amira-memorial-2026/**'
+      - '.github/workflows/amira-memorial-production.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_CLI_VERSION: '59.1.4'
+  VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+  VERCEL_PROJECT_ID: prj_7r5uJUxlMQ6odx99vehYHYBIXJC3
+  RELEASE_DIR: projects/invitations/amira-memorial-2026
+  CANONICAL_DOMAIN: amira-wedding.garhy.tech
+  PROJECT_ALIAS_PREFIX: princess-amira-wedding
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '24'
+
+      - name: Validate memorial source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${VERCEL_TOKEN:-}" || { echo 'VERCEL_TOKEN is required.' >&2; exit 1; }
+          node --check "$RELEASE_DIR/app.js"
+          grep -Fq 'في ذكرى أميرة' "$RELEASE_DIR/index.html"
+          grep -Fq 'سورة البقرة' "$RELEASE_DIR/index.html"
+          grep -Fq "https://garhy.ai/api/wird-amira" "$RELEASE_DIR/app.js"
+          grep -Fq 'اللهم ارحم أميرة' "$RELEASE_DIR/app.js"
+          if grep -RniE --exclude-dir=.vercel -- '(daweta-zewace|music-player|wedding music)' "$RELEASE_DIR"; then
+            echo 'Legacy wedding audio reference found in memorial release.' >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('projects/invitations/amira-memorial-2026')
+          forbidden=('mostafa','مصطفى')
+          bad=[]
+          for path in root.rglob('*'):
+              if not path.is_file():
+                  continue
+              try:
+                  text=path.read_text(encoding='utf-8').lower()
+              except UnicodeDecodeError:
+                  continue
+              for term in forbidden:
+                  if term in text:
+                      bad.append((str(path),term))
+          if bad:
+              raise SystemExit('Forbidden legacy name found: '+repr(bad))
+          print('MEMORIAL_SOURCE_GUARD=PASS')
+          PY
+
+      - name: Bind existing Vercel project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RELEASE_DIR/.vercel"
+          node -e "const fs=require('fs');fs.writeFileSync(process.argv[1],JSON.stringify({orgId:process.argv[2],projectId:process.argv[3]})+'\n')"             "$RELEASE_DIR/.vercel/project.json" "$VERCEL_TEAM_ID" "$VERCEL_PROJECT_ID"
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" pull --yes --environment=production --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN"
+
+      - name: Deploy memorial to production
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="$(npx --yes "vercel@${VERCEL_CLI_VERSION}" deploy --prod --yes --cwd "$RELEASE_DIR" --token="$VERCEL_TOKEN" | tail -n 1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$url"
+
+      - name: Verify production memorial
+        shell: bash
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            if npx --yes "vercel@${VERCEL_CLI_VERSION}" curl / --deployment "$DEPLOYMENT_URL" > /tmp/amira-memorial.html 2>/tmp/amira-vercel.err; then
+              if grep -Fq 'في ذكرى أميرة' /tmp/amira-memorial.html && grep -Fq 'سورة البقرة' /tmp/amira-memorial.html; then
+                break
+              fi
+            fi
+            sleep $((attempt * 2))
+          done
+          grep -Fq 'في ذكرى أميرة' /tmp/amira-memorial.html
+          grep -Fq 'سورة البقرة' /tmp/amira-memorial.html
+          ! grep -qiE 'daweta-zewace|music-player' /tmp/amira-memorial.html
+          python3 - <<'PY'
+          from pathlib import Path
+          text=Path('/tmp/amira-memorial.html').read_text(encoding='utf-8').lower()
+          for term in ('mostafa','مصطفى'):
+              if term in text:
+                  raise SystemExit('Forbidden legacy name present in deployed HTML')
+          print('DEPLOYED_MEMORIAL_GUARD=PASS')
+          PY
+          npx --yes "vercel@${VERCEL_CLI_VERSION}" curl /app.js --deployment "$DEPLOYMENT_URL" > /tmp/amira-app.js
+          grep -Fq 'https://garhy.ai/api/wird-amira' /tmp/amira-app.js
+          grep -Fq 'cdn.islamic.network/quran/audio/128/ar.alafasy/' /tmp/amira-app.js
+
+      - name: Remove stale project domains and aliases
+        shell: bash
+        run: |
+          set -euo pipefail
+          auth=(-H "Authorization: Bearer ${VERCEL_TOKEN}")
+          team="?teamId=${VERCEL_TEAM_ID}"
+
+          curl --fail --silent --show-error "${auth[@]}"             "https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/domains?limit=100&teamId=${VERCEL_TEAM_ID}"             > /tmp/amira-domains.json
+
+          node - <<'NODE' > /tmp/amira-domain-remove.txt
+          const fs=require('fs');
+          const payload=JSON.parse(fs.readFileSync('/tmp/amira-domains.json','utf8'));
+          const keep=process.env.CANONICAL_DOMAIN;
+          for(const item of payload.domains||[]) if(item.name && item.name!==keep) console.log(item.name);
+          NODE
+
+          while IFS= read -r domain; do
+            [ -n "$domain" ] || continue
+            encoded="$(node -p "encodeURIComponent(process.argv[1])" "$domain")"
+            code="$(curl --silent --show-error --output /tmp/remove-domain.json --write-out '%{http_code}'               --request DELETE "${auth[@]}"               "https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/domains/${encoded}${team}")"
+            test "$code" = '200' || test "$code" = '404' || {
+              echo "Failed to remove stale project domain: HTTP $code" >&2
+              cat /tmp/remove-domain.json >&2 || true
+              exit 1
+            }
+          done < /tmp/amira-domain-remove.txt
+
+          curl --fail --silent --show-error "${auth[@]}"             "https://api.vercel.com/v4/aliases?projectId=${VERCEL_PROJECT_ID}&limit=100&teamId=${VERCEL_TEAM_ID}"             > /tmp/amira-aliases.json
+
+          node - <<'NODE' > /tmp/amira-alias-remove.txt
+          const fs=require('fs');
+          const payload=JSON.parse(fs.readFileSync('/tmp/amira-aliases.json','utf8'));
+          const keepDomain=process.env.CANONICAL_DOMAIN;
+          const keepPrefix=process.env.PROJECT_ALIAS_PREFIX;
+          for(const item of payload.aliases||[]){
+            const alias=String(item.alias||'');
+            if(!alias || alias===keepDomain || alias.startsWith(keepPrefix)) continue;
+            if(item.uid) console.log(item.uid);
+          }
+          NODE
+
+          while IFS= read -r uid; do
+            [ -n "$uid" ] || continue
+            code="$(curl --silent --show-error --output /tmp/remove-alias.json --write-out '%{http_code}'               --request DELETE "${auth[@]}"               "https://api.vercel.com/v2/aliases/${uid}${team}")"
+            test "$code" = '200' || test "$code" = '404' || {
+              echo "Failed to remove stale alias: HTTP $code" >&2
+              cat /tmp/remove-alias.json >&2 || true
+              exit 1
+            }
+          done < /tmp/amira-alias-remove.txt
+
+      - name: Verify canonical domain assignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error             -H "Authorization: Bearer ${VERCEL_TOKEN}"             "https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/domains?limit=100&teamId=${VERCEL_TEAM_ID}"             > /tmp/amira-final-domains.json
+          node - <<'NODE'
+          const fs=require('fs');
+          const p=JSON.parse(fs.readFileSync('/tmp/amira-final-domains.json','utf8'));
+          const names=(p.domains||[]).map(x=>x.name);
+          if(!names.includes(process.env.CANONICAL_DOMAIN)) throw new Error('Canonical domain missing');
+          if(names.some(x=>x!==process.env.CANONICAL_DOMAIN)) throw new Error('Unexpected stale project domain remains');
+          console.log('CANONICAL_DOMAIN_GUARD=PASS');
+          NODE
