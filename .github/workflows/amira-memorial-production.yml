@@ -14,6 +14,7 @@ permissions:
 env:
   VERCEL_CLI_VERSION: '59.1.4'
   VERCEL_TEAM_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
+  VERCEL_ORG_ID: team_mZ52AwdCUXSmkLKH3YMqqf5U
   VERCEL_PROJECT_ID: prj_7r5uJUxlMQ6odx99vehYHYBIXJC3
   RELEASE_DIR: projects/invitations/amira-memorial-2026
   DOMAIN_LABEL: amira-wedding
