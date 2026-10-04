@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">رمز ذكرى أميرة</title><desc id="d">تاج ذهبي داخل دائرة من الورد الأبيض</desc>
+<defs>
+  <radialGradient id="bg" cx="50%" cy="42%"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#efe3c9"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7e581d"/><stop offset=".45" stop-color="#d6ad55"/><stop offset="1" stop-color="#8d641f"/></linearGradient>
+</defs>
+<circle cx="256" cy="256" r="244" fill="url(#bg)" stroke="#cda557" stroke-width="8"/>
+<circle cx="256" cy="256" r="216" fill="none" stroke="#e0c481" stroke-width="3" stroke-dasharray="4 13"/>
+<g fill="#fffdf8" stroke="#d1ad64" stroke-width="4">
+  <circle cx="96" cy="182" r="36"/><circle cx="118" cy="130" r="27"/><circle cx="416" cy="182" r="36"/><circle cx="394" cy="130" r="27"/>
+  <circle cx="112" cy="362" r="34"/><circle cx="400" cy="362" r="34"/>
+</g>
+<g fill="url(#gold)">
+  <path d="M146 260h220l-24 56H170z"/>
+  <path d="M171 252l25-100 60 70 60-70 25 100-57-39-28 34-28-34z"/>
+  <circle cx="196" cy="152" r="12"/><circle cx="256" cy="126" r="14"/><circle cx="316" cy="152" r="12"/>
+</g>
+<g fill="#fdf8ed" stroke="#bb8d36" stroke-width="3"><circle cx="206" cy="276" r="8"/><circle cx="232" cy="276" r="8"/><circle cx="258" cy="276" r="8"/><circle cx="284" cy="276" r="8"/><circle cx="310" cy="276" r="8"/></g>
+<text x="256" y="371" text-anchor="middle" font-size="54" font-family="serif" fill="#7a551b">AMIRA</text>
+</svg>
