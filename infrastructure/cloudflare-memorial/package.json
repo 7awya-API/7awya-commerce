@@ -1,0 +1,8 @@
+{
+  "name": "garhy-cloudflare-runtime-migration",
+  "private": true,
+  "version": "1.0.0",
+  "devDependencies": {
+    "wrangler": "4.149.0"
+  }
+}
