@@ -1,11 +1,11 @@
 # All changes require review by the repository owner.
-* @Garhy-tech
+* @gar7y-tech
 
 # Security-sensitive deployment and application surfaces.
-/.github/ @Garhy-tech
-/deploy/ @Garhy-tech
-/scripts/ @Garhy-tech
-/supabase/ @Garhy-tech
-/wp-content/mu-plugins/ @Garhy-tech
-/wp-content/plugins/gt-marketplace-core/ @Garhy-tech
-/wp-content/themes/gt-marketplace-theme/ @Garhy-tech
+/.github/ @gar7y-tech
+/deploy/ @gar7y-tech
+/scripts/ @gar7y-tech
+/supabase/ @gar7y-tech
+/wp-content/mu-plugins/ @gar7y-tech
+/wp-content/plugins/gt-marketplace-core/ @gar7y-tech
+/wp-content/themes/gt-marketplace-theme/ @gar7y-tech
