@@ -327,7 +327,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
   assert.match(contactDirectory, /PRIMARY_PHONE_DISPLAY = "\+20 122 233 9088"/);
   assert.match(contactDirectory, /PRIMARY_WHATSAPP = "201222339088"/);
-  assert.doesNotMatch(contactDirectory, /96876642688/);
+  assert.doesNotMatch(contactDirectory, /(?:\+968|968)[\s.-]*\d{8}\b/);
 
   for (const address of [
     "finance@garhy.ai",
