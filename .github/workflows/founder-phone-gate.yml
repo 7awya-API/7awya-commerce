@@ -1,0 +1,21 @@
+name: GARHY TECH - Founder-only Contact Gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  founder-phone-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source at exact commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Verify contact gate is functioning
+        run: python3 scripts/security/founder_phone_gate.py --self-test
+      - name: Enforce single authorized company phone in tracked text
+        run: python3 scripts/security/founder_phone_gate.py
