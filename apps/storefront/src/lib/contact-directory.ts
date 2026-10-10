@@ -37,8 +37,8 @@ export const CONTACT_DEPARTMENTS: ContactDepartment[] = [
     email: "founder@garhy.ai",
     title: { ar: "مكتب المؤسس", en: "Founder Office" },
     description: {
-      ar: "المراسلات التنفيذية والاستراتيجية — Ahmed Atef El Garhy.",
-      en: "Executive and strategic correspondence — Ahmed Atef El Garhy.",
+      ar: "المراسلات التنفيذية والاستراتيجية — أحمد عاطف علي سالم الجارحي (أحمد الجارحي).",
+      en: "Executive and strategic correspondence — Ahmed Atef Ali Salem El Garhy (Ahmed El Garhy).",
     },
   },
   {
