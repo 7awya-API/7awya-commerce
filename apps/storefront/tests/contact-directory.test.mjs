@@ -88,6 +88,6 @@ test("GARHY public contact directory uses the Egyptian phone and all approved de
     );
   }
 
-  assert.match(directory, /Ahmed Atef El Garhy/);
-  assert.match(channels, /Ahmed Atef El Garhy/);
+  assert.match(directory, /Ahmed Atef Ali Salem El Garhy/);
+  assert.match(channels, /Ahmed Atef Ali Salem El Garhy/);
 });
