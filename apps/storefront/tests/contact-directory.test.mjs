@@ -24,7 +24,6 @@ const EXPECTED_EMAILS = [
   "notifications@garhy.ai",
 ];
 
-const LEGACY_OMAN_NUMBER = "96876642688";
 const EGYPT_NUMBER = "201222339088";
 
 test("GARHY public contact directory uses the Egyptian phone and all approved department routes", async () => {
@@ -68,7 +67,7 @@ test("GARHY public contact directory uses the Egyptian phone and all approved de
     override,
   ].join("\n");
 
-  assert.doesNotMatch(publicContactSources, new RegExp(LEGACY_OMAN_NUMBER));
+  assert.doesNotMatch(publicContactSources, /(?:\+968|968)[\s.-]*\d{8}\b/);
   assert.match(publicContactSources, new RegExp(EGYPT_NUMBER));
   assert.match(directory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
   assert.match(directory, /PRIMARY_WHATSAPP = "201222339088"/);
