@@ -30,9 +30,12 @@ SPECIAL_TEXT_NAMES = frozenset({
 # Concrete phone number shapes, not short country dialing codes or examples
 # such as +20 (Egypt) and +968 (Oman) alone.
 PATTERNS = (
-    re.compile(r"(?<![A-Za-z0-9])(?:\+|00)\s?(?:\d[\s().-]?){8,16}(?!\d)"),
-    re.compile(r"(?<![A-Za-z0-9])(?:20|968|964|971|966|965|973|974|962)(?:[\s().-]?\d){8,12}(?!\d)"),
-    re.compile(r"(?<![A-Za-z0-9])0(?:10|11|12|15)(?:[\s().-]?\d){8}(?!\d)"),
+    # Prefix + or 00 is unambiguous when followed by a complete dialable number.
+    re.compile(r"(?<![\w@])(?:\+|00)\s?[1-9](?:[\d\s().-]{7,21})\d(?!\w)"),
+    # Strict complete E.164 numeric formats; never flag dates, hashes or version IDs.
+    re.compile(r"(?<!\w)(?:201[0125]\d{8}|968\d{8}|9647\d{9}|9715\d{8}|9665\d{8})(?!\w)"),
+    # Egyptian national phone format (not an arbitrary 0-leading numeric ID).
+    re.compile(r"(?<!\w)01[0125]\d{8}(?!\w)"),
 )
 CONTEXTUAL_LOCAL = re.compile(r"(?<![A-Za-z0-9])(?:[5-9]\d{7}|0[2-9]\d{7,9})(?![A-Za-z0-9])")
 PHONE_CONTEXT = re.compile(
