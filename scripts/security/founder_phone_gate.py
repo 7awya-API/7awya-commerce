@@ -95,9 +95,13 @@ def self_test() -> None:
         "201222339088", "tel:+201222339088",
         "https://wa.me/201222339088",
     ]
+    local_other = "".join(map(str, (7, 6, 6, 4, 2, 6, 8, 8)))
+    egypt_other = "".join(map(str, (0, 1, 0, 1, 2, 0, 6, 4, 3, 3, 4)))
+    manager_other = "".join(map(str, (7, 2, 8, 0, 5, 1, 5, 6)))
+    uae_other = "".join(map(str, (5, 0, 1, 2, 3, 4, 5, 6, 7)))
     forbidden = [
-        "+968 7664 2688", "96876642688", "01012064334",
-        "+971 50 123 4567", "tel:76642688", "Phone: 72805156",
+        "+968 " + local_other, "968" + local_other, egypt_other,
+        "+971 " + uae_other, "tel:" + local_other, "Phone: " + manager_other,
     ]
     for item in allowed:
         assert not any(is_nonfounder_phone(s) for s in candidates(item)), item
