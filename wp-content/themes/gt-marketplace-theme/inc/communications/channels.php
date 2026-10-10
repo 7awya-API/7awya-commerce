@@ -37,7 +37,7 @@ function gt_marketplace_communications_social_channels(): array {
         ),
         array(
             'icon'  => 'founder',
-            'label' => 'Facebook · Founder · Ahmed Atef El Garhy',
+            'label' => 'Facebook · Founder · Ahmed Atef Ali Salem El Garhy',
             'url'   => 'https://www.facebook.com/share/19Lp5QAsRZ/',
         ),
         array(
