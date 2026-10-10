@@ -345,7 +345,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   ]) {
     assert.match(contactDirectory, new RegExp(address.replace(".", "\\.")));
   }
-  assert.match(contactDirectory, /Ahmed Atef El Garhy/);
+  assert.match(contactDirectory, /Ahmed Atef Ali Salem El Garhy/);
 
   assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
