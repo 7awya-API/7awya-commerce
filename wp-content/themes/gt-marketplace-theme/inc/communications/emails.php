@@ -27,7 +27,7 @@ function gt_marketplace_communications_email_routes(): array {
         array(
             'group'       => 'executive',
             'label'       => 'مكتب المؤسس · Founder Office',
-            'description' => 'المراسلات التنفيذية والاستراتيجية — Ahmed Atef El Garhy.',
+            'description' => 'المراسلات التنفيذية والاستراتيجية — أحمد عاطف علي سالم الجارحي (أحمد الجارحي).',
             'email'       => 'founder@garhy.ai',
         ),
         array(
