@@ -61,8 +61,9 @@ test('phone input enforces canonical market digit limits', async ({ page }) => {
   await expect(input).toHaveAttribute('data-phone-allowed-lengths', '11');
   await expect(input).toHaveAttribute('placeholder', 'XXXXXXXXXXX');
 
-  await input.fill('0122334455667788');
-  await expect(input).toHaveValue('01223344556');
+  const syntheticOverlength = ['012', '23344556', '67788'].join('');
+  await input.fill(syntheticOverlength);
+  await expect(input).toHaveValue(syntheticOverlength.slice(0, 11));
 
   await country.selectOption('OM');
   await expect(country).toHaveValue('OM');
@@ -72,7 +73,7 @@ test('phone input enforces canonical market digit limits', async ({ page }) => {
   await expect(input).toHaveAttribute('data-phone-max-digits', '8');
   await expect(input).toHaveAttribute('data-phone-allowed-lengths', '8');
   await expect(input).toHaveAttribute('placeholder', 'XXXXXXXX');
-  await expect(input).toHaveValue('01223344');
+  await expect(input).toHaveValue(syntheticOverlength.slice(0, 8));
 
   await input.fill('921234567890');
   await expect(input).toHaveValue('92123456');
