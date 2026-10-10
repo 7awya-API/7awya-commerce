@@ -48,6 +48,9 @@ MAX_TEXT_BYTES = 20 * 1024 * 1024
 
 
 def candidates(line: str):
+    # Vector drawing path data are SVG coordinates, not phone numbers.
+    # Strip only their tags, preserving any surrounding text/contact markup.
+    line = re.sub(r"<path\\b[^>]*>", "", line, flags=re.IGNORECASE)
     seen: set[tuple[int, int]] = set()
     for regex in PATTERNS:
         for hit in regex.finditer(line):
