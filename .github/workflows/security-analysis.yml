@@ -41,6 +41,8 @@ jobs:
         run: composer audit
       - name: Install locked Node dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify patched Git dependency guard and CLI compatibility
+        run: node --test scripts/dependency-security.test.mjs
       - name: Block high-severity runtime dependency findings
         run: npm audit --omit=dev --audit-level=high
       - name: Block critical development-tool findings

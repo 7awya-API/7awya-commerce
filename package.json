@@ -42,5 +42,8 @@
     "@wordpress/scripts": "33.0.0",
     "prettier": "3.9.6",
     "typescript": "5.9.2"
+  },
+  "overrides": {
+    "@simple-git/argv-parser": "2.0.1"
   }
 }

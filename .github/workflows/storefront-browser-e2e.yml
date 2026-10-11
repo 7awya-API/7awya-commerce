@@ -146,20 +146,32 @@ jobs:
       - name: Run hydrated storefront browser and accessibility suite
         env:
           STOREFRONT_BASE_URL: http://127.0.0.1:4173
-        run: npx playwright test --config=playwright.storefront.config.ts
+          PLAYWRIGHT_JSON_OUTPUT_FILE: storefront-browser-report.json
+        run: npx playwright test --config=playwright.storefront.config.ts --reporter=line,html,json
 
-      - name: Upload storefront browser evidence
+      - name: Save browser acceptance evidence in the workflow summary
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: storefront-browser-evidence-${{ github.run_id }}
-          if-no-files-found: warn
-          retention-days: 14
-          path: |
-            storefront-playwright-report/
-            storefront-test-results/
-            storefront-build.log
-            storefront-server.log
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          report = json.loads(Path('storefront-browser-report.json').read_text())
+          stats = report.get('stats', {})
+          evidence = {
+              'source_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'scope': 'Local hydrated storefront with fixture commerce; not production owner E2E',
+              'stats': stats,
+              'screenshots_retained': False,
+              'artifact_note': 'GitHub artifact storage quota is exhausted; acceptance statistics are retained in this summary and job logs.',
+          }
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('### Storefront browser acceptance evidence\n\n')
+              summary.write('```json\n' + json.dumps(evidence, indent=2) + '\n```\n')
+          print(json.dumps(evidence))
+          if stats.get('unexpected', 0) > 0:
+              raise SystemExit('Browser tests contain unexpected failures.')
+          PY
 
       - name: Stop local storefront
         if: always()
