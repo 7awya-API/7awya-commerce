@@ -45,3 +45,9 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Block critical development-tool findings
         run: npm audit --include=dev --audit-level=critical
+      - name: Audit separate storefront production dependencies
+        run: |
+          corepack enable
+          cd apps/storefront
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm audit --prod --audit-level high
