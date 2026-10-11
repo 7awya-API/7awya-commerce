@@ -53,8 +53,9 @@ jobs:
           upload: never
           upload-database: false
 
-      - name: Upload CodeQL SARIF evidence
+      - name: Upload CodeQL SARIF evidence (best-effort, quota-safe)
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: codeql-sarif-${{ matrix.language }}-${{ github.sha }}
