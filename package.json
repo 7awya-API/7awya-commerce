@@ -36,7 +36,7 @@
     "wp:validate": "wp-env run cli wp theme status gt-marketplace-theme && wp-env run cli wp plugin status woocommerce && wp-env run cli wp plugin status gt-marketplace-core && wp-env run cli wp plugin status gt-marketplace-e2e-fixtures"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.0",
+    "@playwright/test": "1.64.0",
     "@types/node": "22.20.1",
     "@wordpress/env": "11.11.0",
     "@wordpress/scripts": "33.0.0",
