@@ -26,7 +26,6 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
-import { requestEmailSignInOtp } from "@/lib/api/auth.functions";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import {
   DEFAULT_PHONE_COUNTRY,
@@ -363,7 +362,7 @@ function AuthPage() {
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">
                 <Sparkles className="h-3 w-3 text-[#1769e0]" aria-hidden />
-                {lang === "ar" ? "Hana AI" : "Hana AI"}
+                Hana AI
               </span>
             </div>
           </div>
@@ -426,9 +425,7 @@ function AuthPage() {
           <div className="rounded-2xl border border-neutral-200 bg-white p-4 text-center shadow-[0_12px_28px_-28px_rgba(23,105,224,.55)]">
             <div className="flex items-center justify-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#1769e0]" aria-hidden />
-              <p className="text-[10px] font-black text-neutral-700">
-                {lang === "ar" ? "GARHY Market" : "GARHY Market"}
-              </p>
+              <p className="text-[10px] font-black text-neutral-700">GARHY Market</p>
             </div>
             <p className="mx-auto mt-1.5 max-w-[280px] text-[9px] font-medium leading-4 text-neutral-500">
               {lang === "ar"
@@ -579,9 +576,13 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
             ? arabic
               ? "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا."
               : "Too many attempts. Wait a moment, then try again."
-            : arabic
-              ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
-              : "Sign-in failed. Check your email and password.",
+            : error.code === "email_not_confirmed"
+              ? arabic
+                ? "لم يتم تأكيد بريدك بعد. افتح تبويب «إنشاء حساب» لإدخال رمز التحقق."
+                : "Your email is not confirmed yet. Open “Create account” to enter the verification code."
+              : arabic
+                ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
+                : "Sign-in failed. Check your email and password.",
         );
         return;
       }
@@ -680,6 +681,35 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   );
 }
 
+type PendingSignup = { email: string; sentAt: number };
+
+const RESEND_COOLDOWN_SECONDS = 60;
+
+function readPendingSignup(): PendingSignup | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(EMAIL_OTP_PENDING_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingSignup>;
+    if (typeof parsed.email !== "string" || typeof parsed.sentAt !== "number") return null;
+    // A Supabase signup code expires after one hour; never resurrect stale state.
+    if (Date.now() - parsed.sentAt > 60 * 60 * 1000) return null;
+    return { email: parsed.email, sentAt: parsed.sentAt };
+  } catch {
+    return null;
+  }
+}
+
+function writePendingSignup(value: PendingSignup | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (value) window.sessionStorage.setItem(EMAIL_OTP_PENDING_KEY, JSON.stringify(value));
+    else window.sessionStorage.removeItem(EMAIL_OTP_PENDING_KEY);
+  } catch {
+    // Storage can be unavailable (private mode); the in-memory state still works.
+  }
+}
+
 function Register({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
   const [name, setName] = useState("");
@@ -688,6 +718,8 @@ function Register({ idPrefix }: { idPrefix: string }) {
   const [countryIso, setCountryIso] = useState(DEFAULT_PHONE_COUNTRY.iso2);
   const [localPhone, setLocalPhone] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState<PendingSignup | null>(null);
+  const arabic = lang === "ar";
   const country = useMemo(
     () =>
       PHONE_COUNTRY_CODES.find((candidate) => candidate.iso2 === countryIso) ||
@@ -696,29 +728,44 @@ function Register({ idPrefix }: { idPrefix: string }) {
   );
   const phone = normalizeInternationalPhone(country, localPhone);
 
+  useEffect(() => {
+    setPending(readPendingSignup());
+  }, []);
+
+  const startVerification = (address: string) => {
+    const next = { email: address, sentAt: Date.now() };
+    writePendingSignup(next);
+    setPending(next);
+  };
+
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const normalizedEmail = normalizeEmail(email);
     if (name.trim().length < 2) {
-      return toast.error(lang === "ar" ? "أدخل اسمك الكامل." : "Enter your full name.");
+      return toast.error(arabic ? "أدخل اسمك الكامل." : "Enter your full name.");
     }
     if (!isValidEmail(normalizedEmail)) {
-      return toast.error(
-        lang === "ar" ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.",
-      );
+      return toast.error(arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.");
     }
     if (!isValidLocalPhone(country, localPhone) || !isValidInternationalPhone(phone)) {
       return toast.error(phoneLengthError(country, lang));
     }
+    if (password.length < 8) {
+      return toast.error(
+        arabic
+          ? "كلمة المرور يجب ألا تقل عن 8 أحرف."
+          : "The password must be at least 8 characters.",
+      );
+    }
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: normalizedEmail,
         password,
         options: {
           emailRedirectTo:
-            typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined,
+            typeof window !== "undefined" ? `${window.location.origin}/account` : undefined,
           data: {
             full_name: name.trim(),
             phone,
@@ -734,22 +781,39 @@ function Register({ idPrefix }: { idPrefix: string }) {
           error.code === "over_request_rate_limit";
         return toast.error(
           rateLimited
-            ? lang === "ar"
+            ? arabic
               ? "تمت محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة."
               : "Too many attempts. Wait a moment, then try again."
-            : lang === "ar"
+            : arabic
               ? "تعذر إنشاء الحساب بهذه البيانات. راجعها أو سجّل الدخول إذا كان لديك حساب."
               : "We could not create the account with these details. Review them or sign in if you already have an account.",
         );
       }
+
+      // Supabase returns a user with no identities when the address is already registered.
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        return toast.error(
+          arabic
+            ? "هذا البريد مسجل بالفعل. سجّل الدخول أو استخدم «هل نسيت كلمة السر؟»."
+            : "This email is already registered. Sign in or use “Forgot password?”.",
+        );
+      }
+
+      if (data.session) {
+        toast.success(arabic ? "تم إنشاء حسابك بنجاح." : "Your account is ready.");
+        window.location.assign("/account");
+        return;
+      }
+
+      startVerification(normalizedEmail);
       toast.success(
-        lang === "ar"
-          ? "تم إنشاء الطلب. راجع بريدك لتأكيد الحساب."
-          : "Registration received. Check your email to confirm the account.",
+        arabic
+          ? "أرسلنا رمز تحقق من 6 أرقام إلى بريدك."
+          : "We sent a 6-digit verification code to your email.",
       );
     } catch {
       toast.error(
-        lang === "ar"
+        arabic
           ? "خدمة التسجيل غير متاحة الآن. حاول مجددًا بعد قليل."
           : "Registration is unavailable. Try again shortly.",
       );
@@ -758,8 +822,26 @@ function Register({ idPrefix }: { idPrefix: string }) {
     }
   };
 
+  if (pending) {
+    return (
+      <SignupCodeStep
+        idPrefix={idPrefix}
+        pending={pending}
+        onResent={(sentAt) => {
+          const next = { email: pending.email, sentAt };
+          writePendingSignup(next);
+          setPending(next);
+        }}
+        onChangeEmail={() => {
+          writePendingSignup(null);
+          setPending(null);
+        }}
+      />
+    );
+  }
+
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <div className="space-y-2">
         <Label htmlFor={`${idPrefix}name`}>{t("auth.name")}</Label>
         <Input
@@ -777,6 +859,7 @@ function Register({ idPrefix }: { idPrefix: string }) {
         <Input
           id={`${idPrefix}r-email`}
           type="email"
+          inputMode="email"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -796,7 +879,7 @@ function Register({ idPrefix }: { idPrefix: string }) {
           disabled={loading}
         />
         <p className="text-[11px] leading-4 text-muted-foreground">
-          {lang === "ar"
+          {arabic
             ? "اختر مفتاح الدولة ثم اكتب الرقم المحلي؛ عدد الخانات والحد الأقصى يتغيران تلقائيًا حسب الدولة."
             : "Choose the country code and enter the local number; the allowed length and maximum update automatically by country."}
         </p>
@@ -815,10 +898,208 @@ function Register({ idPrefix }: { idPrefix: string }) {
           maxLength={128}
         />
       </div>
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+      <Button type="submit" className="min-h-11 w-full" disabled={loading}>
+        {loading && <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden />}
         {t("auth.signUp")}
       </Button>
+    </form>
+  );
+}
+
+function SignupCodeStep({
+  idPrefix,
+  pending,
+  onResent,
+  onChangeEmail,
+}: {
+  idPrefix: string;
+  pending: PendingSignup;
+  onResent: (sentAt: number) => void;
+  onChangeEmail: () => void;
+}) {
+  const { lang } = useLanguage();
+  const arabic = lang === "ar";
+  const [code, setCode] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const secondsLeft = Math.max(
+    0,
+    RESEND_COOLDOWN_SECONDS - Math.floor((now - pending.sentAt) / 1000),
+  );
+
+  const verify = async (token: string) => {
+    if (verifying) return;
+    if (!new RegExp(`^\\d{${EMAIL_OTP_LENGTH}}$`).test(token)) {
+      setErrorMessage(arabic ? "أدخل الرمز المكون من 6 أرقام." : "Enter the 6-digit code.");
+      return;
+    }
+    setErrorMessage("");
+    setVerifying(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: pending.email,
+        token,
+        type: "signup",
+      });
+      if (error || !data.session) {
+        setErrorMessage(verificationErrorMessage(error, arabic));
+        setCode("");
+        inputRef.current?.focus();
+        return;
+      }
+      writePendingSignup(null);
+      toast.success(arabic ? "تم تأكيد حسابك بنجاح." : "Your account is verified.");
+      window.location.assign("/account");
+    } catch {
+      setErrorMessage(
+        arabic
+          ? "تعذر الوصول إلى خدمة التحقق. تحقق من الاتصال ثم حاول مجددًا."
+          : "The verification service is unavailable. Check your connection and try again.",
+      );
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const resend = async () => {
+    if (resending || secondsLeft > 0) return;
+    setResending(true);
+    setErrorMessage("");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: pending.email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/account`,
+        },
+      });
+      if (error) {
+        setErrorMessage(verificationErrorMessage(error, arabic));
+        return;
+      }
+      onResent(Date.now());
+      toast.success(arabic ? "أرسلنا رمزًا جديدًا." : "A new code was sent.");
+    } catch {
+      setErrorMessage(
+        arabic ? "تعذر إرسال رمز جديد الآن." : "We could not send a new code right now.",
+      );
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void verify(code);
+      }}
+      className="space-y-4"
+      noValidate
+      data-signup-otp-step
+    >
+      <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
+        <div className="flex items-start gap-2.5">
+          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+          <div className="min-w-0">
+            <p className="text-sm font-black text-neutral-900">
+              {arabic ? "أكّد بريدك الإلكتروني" : "Confirm your email"}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-neutral-600">
+              {arabic
+                ? "أرسلنا رمز تحقق من 6 أرقام إلى:"
+                : "We sent a 6-digit verification code to:"}
+            </p>
+            <p className="mt-0.5 truncate text-xs font-bold text-neutral-900" dir="ltr">
+              {pending.email}
+            </p>
+            <p className="mt-1 text-[11px] leading-4 text-neutral-500">
+              {arabic
+                ? "إذا لم تجده خلال دقيقة، راجع مجلد الرسائل غير المرغوب فيها (Spam)."
+                : "If it does not arrive within a minute, check your Spam folder."}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor={`${idPrefix}signup-code`}>
+          {arabic ? "رمز التحقق" : "Verification code"}
+        </Label>
+        <Input
+          ref={inputRef}
+          id={`${idPrefix}signup-code`}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          maxLength={EMAIL_OTP_LENGTH}
+          value={code}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/\D/g, "").slice(0, EMAIL_OTP_LENGTH);
+            setCode(digits);
+            if (digits.length === EMAIL_OTP_LENGTH) void verify(digits);
+          }}
+          disabled={verifying}
+          aria-invalid={Boolean(errorMessage)}
+          aria-describedby={`${idPrefix}signup-code-error`}
+          className="h-12 text-center font-mono text-xl font-black tracking-[0.5em]"
+          dir="ltr"
+          placeholder="••••••"
+          required
+        />
+      </div>
+
+      <div id={`${idPrefix}signup-code-error`} className="min-h-5 text-xs" aria-live="polite">
+        {errorMessage ? (
+          <p role="alert" className="font-semibold text-destructive">
+            {errorMessage}
+          </p>
+        ) : null}
+      </div>
+
+      <Button type="submit" className="min-h-11 w-full" disabled={verifying}>
+        {verifying ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+        {arabic ? "تأكيد الحساب" : "Verify account"}
+      </Button>
+
+      <div className="flex items-center justify-between gap-3 text-xs">
+        <button
+          type="button"
+          onClick={() => void resend()}
+          disabled={resending || secondsLeft > 0}
+          className="font-bold text-[#1769e0] disabled:cursor-not-allowed disabled:text-neutral-400"
+        >
+          {resending
+            ? arabic
+              ? "جارٍ الإرسال…"
+              : "Sending…"
+            : secondsLeft > 0
+              ? arabic
+                ? `إعادة الإرسال بعد ${secondsLeft} ث`
+                : `Resend in ${secondsLeft}s`
+              : arabic
+                ? "إعادة إرسال الرمز"
+                : "Resend code"}
+        </button>
+        <button
+          type="button"
+          onClick={onChangeEmail}
+          disabled={verifying}
+          className="font-semibold text-neutral-600 underline-offset-4 hover:underline"
+        >
+          {arabic ? "تغيير البريد" : "Change email"}
+        </button>
+      </div>
     </form>
   );
 }
