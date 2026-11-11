@@ -88,8 +88,11 @@ function HanaStorePage() {
         <section className="overflow-hidden rounded-[28px] border border-blue-100 bg-white shadow-[0_22px_70px_-35px_rgba(23,105,224,.35)]">
           <header className="border-b border-neutral-100 bg-[radial-gradient(circle_at_top_right,rgba(23,105,224,.12),transparent_42%),linear-gradient(180deg,#fff,#f9fbff)] px-4 py-5 sm:px-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-pink-100 bg-pink-50 shadow-sm">
-                <img src="/assets/hana-ai.webp" alt="Hana AI" width={320} height={320} className="h-full w-full object-contain" />
+              <span
+                aria-hidden
+                className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#1769e0,#6d4aff_55%,#d13f85)] text-white shadow-sm"
+              >
+                <Sparkles className="h-7 w-7" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
