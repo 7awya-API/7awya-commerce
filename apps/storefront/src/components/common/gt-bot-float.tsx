@@ -1,5 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { LockKeyhole, MessageCircle, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import {
+  LockKeyhole,
+  MessageCircle,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
@@ -109,15 +117,11 @@ export function GTBotPanel() {
     >
       <header className="flex items-center justify-between gap-3 border-b border-neutral-100 px-3.5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-pink-200 bg-pink-50">
-            <img
-              src="/assets/hana-ai.webp"
-              alt=""
-              width={320}
-              height={320}
-              className="h-full w-full object-contain"
-              decoding="async"
-            />
+          <span
+            aria-hidden
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#1769e0,#6d4aff_55%,#d13f85)] text-white"
+          >
+            <Sparkles className="h-5 w-5" />
           </span>
           <div className="min-w-0">
             <strong id="gt-bot-storefront-title" className="block text-sm font-black">

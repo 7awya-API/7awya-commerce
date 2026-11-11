@@ -1,5 +1,4 @@
-export type CustomerAvatarId =
-  "gt-orbit" | "gt-nova" | "gt-pulse" | "gt-cyber" | "gt-lumen" | "hana-ai";
+export type CustomerAvatarId = "gt-orbit" | "gt-nova" | "gt-pulse" | "gt-cyber" | "gt-lumen";
 
 export type CustomerAvatar = {
   id: CustomerAvatarId;
@@ -38,12 +37,6 @@ export const CUSTOMER_AVATARS: readonly CustomerAvatar[] = [
     src: "/assets/avatars/gt-lumen.svg",
     labelAr: "لومن",
     labelEn: "Lumen",
-  },
-  {
-    id: "hana-ai",
-    src: "/assets/hana-ai-nav-96.svg",
-    labelAr: "Hana AI",
-    labelEn: "Hana AI",
   },
 ] as const;
 

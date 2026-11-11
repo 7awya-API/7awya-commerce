@@ -8,20 +8,17 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { StoreAnnouncementBars } from "@/components/layout/store-announcement-bars";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
-const MOBILE_MASTHEAD_SRC_SET =
-  "/assets/gt-mobile-header.webp 887w, /assets/gt-mobile-header-hd.webp 1774w";
+const MOBILE_MASTHEAD_SRC = "/assets/gt-mobile-header-hd.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     links: [
       {
         rel: "preload",
-        href: "/assets/gt-mobile-header.webp",
+        href: MOBILE_MASTHEAD_SRC,
         as: "image",
         type: "image/webp",
         media: "(max-width: 767px)",
-        imageSrcSet: MOBILE_MASTHEAD_SRC_SET,
-        imageSizes: "100vw",
       },
     ],
   }),

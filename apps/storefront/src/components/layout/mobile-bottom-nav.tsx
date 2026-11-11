@@ -1,5 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { Home, LayoutGrid, MessageCircle, ShoppingCart, Tag, UserRound } from "lucide-react";
+import {
+  Home,
+  LayoutGrid,
+  MessageCircle,
+  ShoppingCart,
+  Sparkles,
+  Tag,
+  UserRound,
+} from "lucide-react";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { PRIMARY_PHONE_DISPLAY, PRIMARY_WHATSAPP } from "@/lib/contact-directory";
@@ -88,27 +96,18 @@ export function MobileBottomNav() {
                   href="/hana"
                   aria-label={item.triggerLabel}
                   data-hana-nav-trigger
-                  className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d13f85]/35 focus-visible:ring-offset-2"
+                  className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
                 >
                   <span
                     aria-hidden
-                    data-hana-nav-portrait
-                    className="gt-hana-nav-orbit relative -mt-4 grid h-12 w-12 place-items-center rounded-full"
+                    data-hana-nav-mark
+                    className="relative -mt-4 grid h-12 w-12 place-items-center rounded-full bg-[linear-gradient(135deg,#1769e0,#6d4aff_55%,#d13f85)] text-white shadow-[0_10px_22px_-10px_rgba(23,105,224,.85)] ring-4 ring-white"
                   >
-                    <img
-                      src="/assets/hana-ai-nav-96.svg"
-                      alt=""
-                      width={96}
-                      height={96}
-                      className="h-full w-full rounded-full object-contain"
-                      loading="eager"
-                      fetchPriority="low"
-                      decoding="async"
-                    />
+                    <Sparkles className="h-[22px] w-[22px]" strokeWidth={2.2} />
                   </span>
                   <span
                     data-hana-nav-label
-                    className="mt-1.5 block min-h-[11px] whitespace-nowrap text-[9px] font-black leading-[11px] tracking-[-0.015em] text-[#542777]"
+                    className="mt-1.5 block min-h-[11px] whitespace-nowrap text-[9px] font-black leading-[11px] tracking-[-0.015em] text-[#1d3f8f]"
                   >
                     Hana AI
                   </span>
