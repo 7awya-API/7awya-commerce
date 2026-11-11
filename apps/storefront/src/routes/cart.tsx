@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { Minus, Plus, ShieldCheck, Tag, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { CartHeroArtwork } from "@/components/commerce/cart-hero-artwork";
 import { GTEmptyCartIllustration } from "@/components/commerce/gt-empty-cart-illustration";
 import { MobileReferenceEmptyCart } from "@/components/commerce/mobile-reference-empty-cart";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -37,6 +38,7 @@ function CartPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1 bg-surface/40">
+        <CartHeroArtwork label={lang === "ar" ? "سلة GARHY Market" : "GARHY Market cart"} />
         {lines.length === 0 ? (
           <>
             <MobileReferenceEmptyCart products={referenceProducts} />
