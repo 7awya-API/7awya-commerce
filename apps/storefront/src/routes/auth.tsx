@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 import { requestEmailSignInOtp } from "@/lib/api/auth.functions";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import {
   DEFAULT_PHONE_COUNTRY,
   PHONE_COUNTRY_CODES,
@@ -218,6 +219,7 @@ function AuthTabs({ idPrefix = "" }: { idPrefix?: string }) {
       <TabsContent value="register" className="mt-6">
         <Register idPrefix={idPrefix} />
       </TabsContent>
+      <SocialSignIn />
     </Tabs>
   );
 }
