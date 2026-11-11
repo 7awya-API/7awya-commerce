@@ -26,8 +26,8 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
 
-const MOBILE_MASTHEAD_SRC_SET =
-  "/assets/gt-mobile-header.webp 887w, /assets/gt-mobile-header-hd.webp 1774w";
+// Hana AI running with the shopping cart — the single approved mobile masthead.
+const MOBILE_MASTHEAD_SRC = "/assets/gt-mobile-header-hd.webp";
 
 export function SiteHeader() {
   const { t, locale } = useLanguage();
@@ -46,9 +46,7 @@ export function SiteHeader() {
     <>
       <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
         <img
-          src="/assets/gt-mobile-header.webp"
-          srcSet={MOBILE_MASTHEAD_SRC_SET}
-          sizes="100vw"
+          src={MOBILE_MASTHEAD_SRC}
           alt=""
           width="1774"
           height="887"
