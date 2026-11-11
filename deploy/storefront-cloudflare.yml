@@ -1,0 +1,97 @@
+name: GARHY Market storefront to Cloudflare
+
+on:
+  push:
+    branches: [release/garhy-store-hana-auth-20261111]
+    paths: [apps/storefront/**, .github/workflows/storefront-cloudflare.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storefront-cloudflare
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_ACCOUNT_ID: fce0c8f95ecef52d81bccc558c0508a4
+      WORKER_NAME: garhy-market-store
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: apps/storefront/.nvmrc
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install locked dependencies
+        working-directory: apps/storefront
+        run: pnpm install --frozen-lockfile
+
+      - name: Build for Cloudflare Workers
+        working-directory: apps/storefront
+        env:
+          NITRO_PRESET: cloudflare_module
+          NODE_ENV: production
+        run: |
+          pnpm run build
+          ls -la .output .output/server | head -50
+
+      - name: Write Wrangler configuration
+        working-directory: apps/storefront
+        run: |
+          cat > wrangler.storefront.json <<EOF
+          {
+            "name": "${WORKER_NAME}",
+            "account_id": "${CLOUDFLARE_ACCOUNT_ID}",
+            "main": ".output/server/index.mjs",
+            "compatibility_date": "2026-10-10",
+            "compatibility_flags": ["nodejs_compat"],
+            "workers_dev": true,
+            "preview_urls": false,
+            "assets": { "directory": ".output/public", "binding": "ASSETS" },
+            "observability": { "enabled": true },
+            "vars": {
+              "SUPABASE_URL": "https://uogjtebmwlholssfejnm.supabase.co",
+              "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_MmJvh7yAJRawqKinia7U_w_mj8iV8pG",
+              "GT_PUBLIC_SITE_URL": "https://store.garhy.tech"
+            }
+          }
+          EOF
+
+      - name: Deploy Worker
+        working-directory: apps/storefront
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --config wrangler.storefront.json
+
+      - name: Set server secrets
+        working-directory: apps/storefront
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$SERVICE_ROLE" ]; then
+            printf '%s' "$SERVICE_ROLE" | npx --yes wrangler@4 secret put SUPABASE_SERVICE_ROLE_KEY --config wrangler.storefront.json
+          else
+            echo "::warning::SUPABASE_SERVICE_ROLE_KEY repository secret is not set"
+          fi
+
+      - name: Smoke test
+        run: |
+          sleep 5
+          url="https://${WORKER_NAME}.garhy-tech.workers.dev"
+          for path in / /auth /cart /assets/gt-mobile-header-hd.webp /assets/gt-mobile-header.webp; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url$path")
+            echo "$path -> $code"
+          done
+          for gone in /assets/hana-ai.webp /assets/hana-ai-nav-96.svg; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url$gone")
+            echo "$gone (must be removed) -> $code"
+          done
