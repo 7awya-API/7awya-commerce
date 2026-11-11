@@ -37,6 +37,8 @@ const CANONICAL_MARKET_CODES = [
 const CARD_ARROW_ICON =
   /\b(?:ChevronLeft|ChevronRight|ArrowLeft|ArrowRight|ArrowUpLeft|ArrowUpRight|ArrowDownLeft|ArrowDownRight)\b/;
 
+const PHONE_OR_MESSENGER = /PRIMARY_PHONE|PRIMARY_WHATSAPP|wa\.me|tel:|whatsapp/i;
+
 test("mobile commerce chrome follows the approved marketplace flows without copying third-party branding", async () => {
   const [
     header,
@@ -125,17 +127,11 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(countrySwitcher, /MARKET_GROUPS/);
 
   assert.match(bottomNav, /data-reference-bottom-nav/);
-  assert.match(bottomNav, /grid-cols-7/);
+  assert.match(bottomNav, /grid-cols-6/);
   assert.match(bottomNav, /data-hana-nav-trigger/);
-  assert.match(bottomNav, /\/assets\/hana-ai-nav-96\.svg/);
-  assert.match(bottomNav, /fetchPriority="low"/);
-  assert.match(bottomNav, /المساعدة الذكية Hana AI/);
-  assert.match(bottomNav, /data-whatsapp-nav-trigger/);
-  assert.match(bottomNav, /PRIMARY_WHATSAPP/);
-  assert.match(bottomNav, /@\/lib\/contact-directory/);
-  assert.match(bottomNav, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
   assert.match(bottomNav, /href="\/hana"/);
-  assert.match(bottomNav, /href="\/hana"/);
+  assert.doesNotMatch(bottomNav, /hana-ai(?:-nav)?(?:-96)?\.(?:svg|webp)/);
+  assert.doesNotMatch(bottomNav, PHONE_OR_MESSENGER);
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
   assert.match(bottomNav, /badge: cart\.count/);
@@ -198,6 +194,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(auth, /data-reference-account-guest/);
   assert.match(auth, /<CountrySwitcher compact \/>/);
   assert.match(auth, /<AuthTabs \/>/);
+  assert.match(auth, /data-signup-otp-step/);
+  assert.match(auth, /verifyOtp\(/);
 
   const marketCodes = [...markets.matchAll(/code:\s*"([A-Z]{2})"/g)].map((match) => match[1]);
   assert.deepEqual(marketCodes, CANONICAL_MARKET_CODES);
@@ -260,29 +258,18 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
 });
 
 test("Hana owns intentional responsive navigation entry points without a floating duplicate", async () => {
-  const [
-    gtBot,
-    hanaEvents,
-    rootRoute,
-    footer,
-    globalDirectory,
-    logo,
-    brandCss,
-    bottomNav,
-    header,
-    contactDirectory,
-  ] = await Promise.all([
-    source("components/common/gt-bot-float.tsx"),
-    source("lib/hana-panel.ts"),
-    source("routes/__root.tsx"),
-    source("components/layout/site-footer.tsx"),
-    source("components/layout/contact-directory-footer.tsx"),
-    source("components/common/logo.tsx"),
-    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
-    source("components/layout/mobile-bottom-nav.tsx"),
-    source("components/layout/site-header.tsx"),
-    source("lib/contact-directory.ts"),
-  ]);
+  const [gtBot, hanaEvents, rootRoute, footer, globalDirectory, logo, bottomNav, header, contactDirectory] =
+    await Promise.all([
+      source("components/common/gt-bot-float.tsx"),
+      source("lib/hana-panel.ts"),
+      source("routes/__root.tsx"),
+      source("components/layout/site-footer.tsx"),
+      source("components/layout/contact-directory-footer.tsx"),
+      source("components/common/logo.tsx"),
+      source("components/layout/mobile-bottom-nav.tsx"),
+      source("components/layout/site-header.tsx"),
+      source("lib/contact-directory.ts"),
+    ]);
 
   assert.match(gtBot, /data-gt-bot-panel/);
   assert.match(hanaEvents, /export const HANA_OPEN_EVENT = "gt:hana-open"/);
@@ -290,24 +277,16 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(gtBot, /window\.addEventListener\(HANA_OPEN_EVENT/);
   assert.doesNotMatch(gtBot, /data-gt-bot-float|data-gt-bot-dragging/);
   assert.doesNotMatch(gtBot, /setPointerCapture|localStorage|HOLD_TO_DRAG|POSITION_STORAGE/);
-  assert.match(gtBot, /PRIMARY_WHATSAPP/);
-  assert.match(gtBot, /data-gt-bot-whatsapp/);
-  assert.match(gtBot, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
+  assert.doesNotMatch(gtBot, PHONE_OR_MESSENGER);
+  assert.match(gtBot, /data-gt-bot-contact/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
 
-  assert.match(bottomNav, /grid-cols-7/);
   assert.match(bottomNav, /key: "hana"/);
-  assert.match(bottomNav, /key: "whatsapp"/);
-  assert.match(bottomNav, /data-whatsapp-nav-icon/);
-  assert.match(bottomNav, /href="\/hana"/);
+  assert.doesNotMatch(bottomNav, /key: "whatsapp"/);
   assert.match(header, /data-hana-desktop-trigger/);
   assert.match(header, /href="\/hana"/);
-
-  assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
-  assert.match(brandCss, /\[data-hana-nav-portrait\]/);
-  assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 
   assert.match(rootRoute, /<DeferredGlobalUI \/>/);
   assert.doesNotMatch(rootRoute, /<GTBotPanel \/>|<ContactDirectoryFooter \/>/);
@@ -321,31 +300,12 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.doesNotMatch(footer, /data-contact-directory/);
   assert.match(globalDirectory, /data-contact-directory/);
   assert.match(globalDirectory, /data-global-contact-directory/);
-  assert.match(globalDirectory, /CONTACT_DEPARTMENTS/);
-  assert.match(globalDirectory, /PRIMARY_PHONE_E164/);
-  assert.match(globalDirectory, /PRIMARY_WHATSAPP/);
-  assert.match(contactDirectory, /PRIMARY_PHONE_E164 = "\+201222339088"/);
-  assert.match(contactDirectory, /PRIMARY_PHONE_DISPLAY = "\+20 122 233 9088"/);
-  assert.match(contactDirectory, /PRIMARY_WHATSAPP = "201222339088"/);
-  assert.doesNotMatch(contactDirectory, /96876642688/);
-
-  for (const address of [
-    "finance@garhy.ai",
-    "founder@garhy.ai",
-    "abuse@garhy.ai",
-    "careers@garhy.ai",
-    "noreply@garhy.ai",
-    "privacy@garhy.ai",
-    "support@garhy.ai",
-    "security@garhy.ai",
-    "business@garhy.ai",
-    "legal@garhy.ai",
-    "partnerships@garhy.ai",
-    "notifications@garhy.ai",
-  ]) {
-    assert.match(contactDirectory, new RegExp(address.replace(".", "\\.")));
+  assert.match(globalDirectory, /<ContactButtons tone="dark"/);
+  assert.doesNotMatch(globalDirectory, PHONE_OR_MESSENGER);
+  assert.doesNotMatch(contactDirectory, PHONE_OR_MESSENGER);
+  for (const address of ["founder@garhy.tech", "founder@garhy.ai", "security@garhy.tech"]) {
+    assert.match(contactDirectory, new RegExp(address.replaceAll(".", "\\.")));
   }
-  assert.match(contactDirectory, /Ahmed Atef El Garhy/);
 
   assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
   assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
