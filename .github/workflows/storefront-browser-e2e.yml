@@ -44,6 +44,11 @@ jobs:
 
       - name: Build storefront with strict bundle budget
         working-directory: apps/storefront
+        env:
+          GARHY_DEPLOYMENT_ENV: preview
+          GT_COMMERCE_FIXTURE_MODE: '1'
+          GT_COMMERCE_CURRENCY: OMR
+          NODE_ENV: production
         shell: bash
         run: |
           set -euo pipefail
@@ -63,7 +68,7 @@ jobs:
               GT_COMMERCE_CURRENCY=OMR \
               HOST=127.0.0.1 \
               PORT=4173 \
-              node scripts/serve-built-e2e.mjs > ../../storefront-server.log 2>&1
+              pnpm run preview -- --host 127.0.0.1 --port 4173
           ) &
           echo $! > /tmp/storefront-server.pid
 
