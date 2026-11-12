@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garhy-market-store",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-11-12",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "VERCEL_ENV": "production",
+    "GT_COMMERCE_CURRENCY": "OMR"
+  },
+  "previews": {
+    "vars": {
+      "VERCEL_ENV": "preview",
+      "GT_COMMERCE_FIXTURE_MODE": "1",
+      "GT_COMMERCE_CURRENCY": "OMR"
+    }
+  }
+}
