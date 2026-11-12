@@ -22,21 +22,32 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 500,
       rolldownOptions: {
-        // This is a top-level Rolldown option, not an output option. It must
-        // override the SSR environment's strict signature default when custom
-        // code-splitting groups are enabled.
+        // Keep SSR entry signatures compatible with TanStack Start's server entry.
         preserveEntrySignatures: "allow-extension",
         output: {
           strictExecutionOrder: true,
-          codeSplitting: {
-            groups: [
-              {
-                name: "animation",
-                test: /node_modules[\\/].*(?:framer-motion|motion-dom|motion-utils)[\\/]/,
-                includeDependenciesRecursively: false,
-                priority: 20,
+        },
+      },
+    },
+    // The animation split is a browser-delivery optimization. Keep its
+    // non-recursive grouping out of the SSR Worker bundle, where Rolldown
+    // requires non-strict entry signatures for this code-splitting mode.
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: "animation",
+                    test: /node_modules[\\/].*(?:framer-motion|motion-dom|motion-utils)[\\/]/,
+                    includeDependenciesRecursively: false,
+                    priority: 20,
+                  },
+                ],
               },
-            ],
+            },
           },
         },
       },
