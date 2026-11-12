@@ -36,21 +36,23 @@ test("storefront keeps one marquee engine with deterministic RTL isolation", asy
 });
 
 test("Cloudflare Worker Previews stay non-indexable and isolated from production", async () => {
-  const [securityHeaders, wranglerConfigRaw, packageJson] = await Promise.all([
+  const [securityHeaders, wranglerConfigRaw, packageJson, redirects] = await Promise.all([
     read("src/lib/security-headers.ts"),
     read("wrangler.jsonc"),
     read("package.json"),
+    read("public/_redirects"),
   ]);
   const wranglerConfig = JSON.parse(wranglerConfigRaw);
 
-  assert.match(securityHeaders, /process\\.env\\.GARHY_DEPLOYMENT_ENV === "preview"/);
-  assert.match(securityHeaders, /headers\\.set\\("X-Robots-Tag", "noindex, nofollow, noarchive"\\)/);
-  assert.match(securityHeaders, /headers\\.set\\("Cache-Control", "no-store"\\)/);
-  assert.match(securityHeaders, /headers\\.set\\("CDN-Cache-Control", "no-store"\\)/);
+  assert.ok(securityHeaders.includes('process.env.GARHY_DEPLOYMENT_ENV === "preview"'));
+  assert.ok(securityHeaders.includes('headers.set("X-Robots-Tag", "noindex, nofollow, noarchive")'));
+  assert.ok(securityHeaders.includes('headers.set("Cache-Control", "no-store")'));
+  assert.ok(securityHeaders.includes('headers.set("CDN-Cache-Control", "no-store")'));
   assert.doesNotMatch(securityHeaders, /Vercel-CDN-Cache-Control/);
-  assert.match(redirects, /^\/work \/platform-work-index\.html 200$/m);
-  assert.match(redirects, /^\/invite \/platform-invite-index\.html 200$/m);
-  assert.doesNotMatch(redirects, /vercel\.app/i);
+
+  assert.match(redirects, /^\\/work \\/platform-work-index\\.html 200$/m);
+  assert.match(redirects, /^\\/invite \\/platform-invite-index\\.html 200$/m);
+  assert.doesNotMatch(redirects, /vercel\\.app/i);
   assert.equal(existsSync(path.resolve("vercel.json")), false);
 
   assert.equal(wranglerConfig.name, "garhy-market-store");
@@ -59,6 +61,7 @@ test("Cloudflare Worker Previews stay non-indexable and isolated from production
   assert.equal(wranglerConfig.previews.vars.GARHY_DEPLOYMENT_ENV, "preview");
   assert.equal(wranglerConfig.previews.vars.GT_COMMERCE_FIXTURE_MODE, "1");
   assert.equal(wranglerConfig.previews.vars.NODE_ENV, "production");
+  assert.ok(wranglerConfig.compatibility_flags.includes("nodejs_compat"));
 
   assert.equal(packageJson.devDependencies["@cloudflare/vite-plugin"], "1.69.0");
   assert.equal(packageJson.devDependencies.wrangler, "4.160.1");
