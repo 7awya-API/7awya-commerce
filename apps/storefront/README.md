@@ -23,15 +23,15 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 | --------------------- | ----------------------------------------- |
 | Framework             | TanStack Start + TanStack Router          |
 | UI runtime            | React 19 SSR                              |
-| Server bundle         | Nitro / Node server                       |
+| Server bundle         | Cloudflare Workers SSR                    |
 | Commerce              | WordPress + WooCommerce Store API         |
 | Auth/support services | Supabase where explicitly required        |
 | Styling               | Tailwind CSS v4 + Lightning CSS           |
 | i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Node.js 24.x on Vercel                    |
+| Runtime               | Cloudflare Workers (Workers Builds)       |
 | Package manager       | pnpm                                      |
 
-## Local development
+## Cloudflare deployment\n\nThe production Worker is `garhy-market-store`. Cloudflare Workers Builds watches `main` and builds only `apps/storefront`. Feature branches use isolated Worker Previews; they do not replace the production deployment.\n\nThe app uses `@cloudflare/vite-plugin` and `wrangler.jsonc`. Do not add Nitro or a second hosting provider to the storefront build.\n\nBefore enabling production traffic, configure the required server-side values as Cloudflare Worker secrets/variables. Never place `SUPABASE_SERVICE_ROLE_KEY` in a `VITE_` variable or repository file.\n\n```bash\npnpm install --frozen-lockfile\npnpm run typecheck\npnpm run lint\npnpm run test\npnpm run build\npnpm exec wrangler preview\n```\n\nProduction deployment is intentionally gated: use `pnpm run deploy` only from the approved `main` source after exact-SHA validation and explicit release approval.\n\n## Local development
 
 ```bash
 corepack enable
