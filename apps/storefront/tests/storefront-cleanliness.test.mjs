@@ -52,7 +52,7 @@ test("Cloudflare Worker Previews stay non-indexable and isolated from production
 
   assert.ok(redirects.includes("/work /platform-work-index.html 200"));
   assert.ok(redirects.includes("/invite /platform-invite-index.html 200"));
-  assert.doesNotMatch(redirects, /vercel\\.app/i);
+  assert.ok(!redirects.includes("vercel.app"));
   assert.equal(existsSync(path.resolve("vercel.json")), false);
 
   assert.equal(wranglerConfig.name, "garhy-market-store");
