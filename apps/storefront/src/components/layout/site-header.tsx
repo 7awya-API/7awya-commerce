@@ -10,6 +10,7 @@ import {
   Tag,
 } from "lucide-react";
 import { useState } from "react";
+import { LivingMasthead } from "@/components/brand/living-masthead";
 import { AnnouncementMarquee } from "@/components/common/announcement-marquee";
 import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { LanguageToggle } from "@/components/common/language-toggle";
@@ -28,9 +29,6 @@ import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
 import { HANA_MARKET } from "@/lib/hana-brand";
 
-// The single approved mobile masthead artwork (3D GARHY Market cart).
-const MOBILE_MASTHEAD_SRC = "/assets/gt-mobile-header-hd.webp";
-
 export function SiteHeader() {
   const { t, locale } = useLanguage();
   const ui = getMarketUi(locale);
@@ -46,19 +44,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
-        <img
-          src={MOBILE_MASTHEAD_SRC}
-          alt=""
-          width="1774"
-          height="887"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          draggable={false}
-          data-mobile-masthead-image
-        />
-      </div>
+      <LivingMasthead />
 
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
