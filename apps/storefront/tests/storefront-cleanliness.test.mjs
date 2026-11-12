@@ -66,6 +66,7 @@ test("Cloudflare Worker Previews stay non-indexable and isolated from production
   assert.equal(packageJson.devDependencies["@cloudflare/vite-plugin"], "1.69.0");
   assert.equal(packageJson.devDependencies.wrangler, "4.160.1");
   assert.equal(packageJson.devDependencies.nitro, undefined);
+  assert.deepEqual(packageJson.pnpm.onlyBuiltDependencies, ["esbuild", "workerd"]);
   assert.match(packageJson.scripts.deploy, /wrangler deploy --keep-vars/);
   assert.doesNotMatch(packageJson, /workbox|vite-plugin-pwa/i);
   assert.equal(existsSync(path.resolve("public/sw.js")), false);
