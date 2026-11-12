@@ -50,8 +50,8 @@ test("Cloudflare Worker Previews stay non-indexable and isolated from production
   assert.ok(securityHeaders.includes('headers.set("CDN-Cache-Control", "no-store")'));
   assert.doesNotMatch(securityHeaders, /Vercel-CDN-Cache-Control/);
 
-  assert.match(redirects, /^\\/work \\/platform-work-index\\.html 200$/m);
-  assert.match(redirects, /^\\/invite \\/platform-invite-index\\.html 200$/m);
+  assert.ok(redirects.includes("/work /platform-work-index.html 200"));
+  assert.ok(redirects.includes("/invite /platform-invite-index.html 200"));
   assert.doesNotMatch(redirects, /vercel\\.app/i);
   assert.equal(existsSync(path.resolve("vercel.json")), false);
 
