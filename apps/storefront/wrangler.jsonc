@@ -7,12 +7,14 @@
     "enabled": true
   },
   "vars": {
-    "VERCEL_ENV": "production",
+    "NODE_ENV": "production",
+    "GARHY_DEPLOYMENT_ENV": "production",
     "GT_COMMERCE_CURRENCY": "OMR"
   },
   "previews": {
     "vars": {
-      "VERCEL_ENV": "preview",
+      "NODE_ENV": "production",
+      "GARHY_DEPLOYMENT_ENV": "preview",
       "GT_COMMERCE_FIXTURE_MODE": "1",
       "GT_COMMERCE_CURRENCY": "OMR"
     }
