@@ -33,10 +33,10 @@ The canonical Worker is `garhy-market-store`. Workers Builds watches `main` and 
 - Production branch: `main`.
 - Preview branches: isolated Cloudflare Worker Previews.
 - Build command: `pnpm run build`.
-- Production deploy command: `pnpm exec wrangler deploy`.
+- Production deploy command: `pnpm exec wrangler deploy --keep-vars`.
 - Preview command: `pnpm exec wrangler preview`.
 
-Do not add Nitro, Vercel adapters, or another hosting provider to this application. The `store.garhy.tech` custom domain is managed by Cloudflare and must remain attached to the existing Worker during migration.
+Do not add Nitro, Vercel adapters, or another hosting provider to this application. The `store.garhy.tech` custom domain is managed by Cloudflare and must remain attached to the existing Worker during migration. Internal `/work` and `/invite` pages are served by Cloudflare static-asset rewrites; the external invitation application remains a separate Cloudflare migration item.
 
 ## Runtime environment
 
