@@ -366,7 +366,7 @@ test("existing marketplace security and deterministic motion contracts remain in
   assert.match(announcement, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(announcement, /Math\.random/);
 
-  assert.match(securityHeaders, /process\.env\.VERCEL_ENV === "preview"/);
+  assert.match(securityHeaders, /process.env.GARHY_DEPLOYMENT_ENV === "preview"/);
   assert.match(securityHeaders, /X-Robots-Tag", "noindex, nofollow, noarchive"/);
   assert.match(securityHeaders, /Cache-Control", "no-store"/);
 
