@@ -20,7 +20,7 @@ Configure the existing Worker build connection with these values:
 | Setting | Production | Preview |
 |---|---|---|
 | Root directory | `apps/storefront` | `apps/storefront` |
-| Build command | `pnpm run build` | `pnpm run build` |
+| Build command | `pnpm run ci` | `pnpm run ci` |
 | Deploy command | `pnpm exec wrangler deploy --keep-vars` | `pnpm exec wrangler preview` |
 | Branch | `main` | Any non-production branch |
 | Build cache | Enabled | Enabled |
