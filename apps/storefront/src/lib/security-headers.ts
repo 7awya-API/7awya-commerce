@@ -2,15 +2,15 @@ import process from "node:process";
 import { GT_SUPABASE_URL } from "@/integrations/supabase/public-config";
 
 // Server-side response hardening. Applied from the request middleware
-// (src/start.ts) and the Nitro fetch boundary (src/server.ts) so every
+// (src/start.ts) and the Cloudflare Worker fetch boundary (src/server.ts) so every
 // document, server-function, and fallback error response carries them.
 
 function isProduction(): boolean {
   return process.env.NODE_ENV === "production";
 }
 
-function isVercelPreview(): boolean {
-  return process.env.VERCEL_ENV === "preview";
+function isPreviewDeployment(): boolean {
+  return process.env.GARHY_DEPLOYMENT_ENV === "preview";
 }
 
 function supabaseOrigin(): string {
@@ -51,11 +51,10 @@ export function applySecurityHeaders<T extends { headers: Headers }>(
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
     if (requestId) headers.set("X-Request-Id", requestId);
 
-    if (isVercelPreview()) {
+    if (isPreviewDeployment()) {
       headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.set("Cache-Control", "no-store");
       headers.set("CDN-Cache-Control", "no-store");
-      headers.set("Vercel-CDN-Cache-Control", "no-store");
     }
 
     if (isProduction()) {
