@@ -46,10 +46,10 @@ Cloudflare Worker Production variables:
 - `GARHY_DEPLOYMENT_ENV=production`
 - `GT_COMMERCE_CURRENCY=OMR` (change only with an approved commerce currency decision)
 
-Required server-only Worker secrets:
+Required server-side Worker configuration:
 
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_URL` (plain-text runtime variable)
+- `SUPABASE_SERVICE_ROLE_KEY` (secret)
 
 Optional server-side key:
 
