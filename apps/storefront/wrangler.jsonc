@@ -18,5 +18,8 @@
       "GT_COMMERCE_FIXTURE_MODE": "1",
       "GT_COMMERCE_CURRENCY": "OMR"
     }
-  }
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
 }
