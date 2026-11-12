@@ -3,6 +3,7 @@ import { LockKeyhole, Mail, Search, ShoppingBag, Sparkles, UserRound, X } from "
 import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
+import { HANA_MARKET } from "@/lib/hana-brand";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
 
 /**
@@ -115,10 +116,10 @@ export function GTBotPanel() {
           </span>
           <div className="min-w-0">
             <strong id="gt-bot-storefront-title" className="block text-sm font-black">
-              Hana AI
+              {HANA_MARKET.name}
             </strong>
             <span className="block truncate text-[10px] font-semibold text-neutral-500">
-              {arabic ? "مساعدتك الذكية من GARHY Market" : "GARHY Market smart assistant"}
+              {arabic ? HANA_MARKET.tagline.ar : HANA_MARKET.tagline.en}
             </span>
           </div>
         </div>
@@ -126,7 +127,7 @@ export function GTBotPanel() {
           ref={closeRef}
           type="button"
           onClick={() => setOpen(false)}
-          aria-label={arabic ? "إغلاق GT BOT" : "Close GT BOT"}
+          aria-label={arabic ? `إغلاق ${HANA_MARKET.name}` : `Close ${HANA_MARKET.name}`}
           className="grid h-10 w-10 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
         >
           <X className="h-4 w-4" aria-hidden />
@@ -157,8 +158,8 @@ export function GTBotPanel() {
                     ? "نطاق المساعدة يقتصر على المنتجات والأسعار والتوفر والسلة والطلبات والحساب وسياسات المتجر."
                     : "Help is limited to products, prices, availability, cart, orders, account and store policies."
                   : arabic
-                    ? "سجّل الدخول لاستخدام GT BOT دون استهلاك أي رصيد للزائر."
-                    : "Sign in to use GT BOT. Guests consume no AI credits."}
+                    ? `سجّل الدخول لاستخدام ${HANA_MARKET.name} دون استهلاك أي رصيد للزائر.`
+                    : `Sign in to use ${HANA_MARKET.name}. Guests consume no AI credits.`}
               </p>
             </div>
           </div>

@@ -5,6 +5,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { useLanguage } from "@/hooks/use-language";
 import { askHanaStore } from "@/lib/api/hana-store.functions";
+import { HANA_MARKET, HANA_PRO } from "@/lib/hana-brand";
 
 type ChatMessage = {
   id: string;
@@ -15,10 +16,10 @@ type ChatMessage = {
 export const Route = createFileRoute("/_authenticated/hana")({
   head: () => ({
     meta: [
-      { title: "Hana AI — GARHY Market" },
+      { title: `${HANA_MARKET.name} — GARHY Market` },
       {
         name: "description",
-        content: "Hana AI is the smart shopping assistant for GARHY Market products, shopping, cart, account, orders and store support.",
+        content: `${HANA_MARKET.name} is the smart shopping assistant for GARHY Market products, shopping, cart, account, orders and store support.`,
       },
       { name: "robots", content: "noindex,follow" },
     ],
@@ -68,8 +69,8 @@ function HanaStorePage() {
     } catch {
       setError(
         ar
-          ? "تعذر الوصول إلى Hana الآن. حاول مرة أخرى بعد قليل."
-          : "Hana is temporarily unavailable. Please try again shortly.",
+          ? `تعذر الوصول إلى ${HANA_MARKET.name} الآن. حاول مرة أخرى بعد قليل.`
+          : `${HANA_MARKET.name} is temporarily unavailable. Please try again shortly.`,
       );
     } finally {
       setSending(false);
@@ -96,7 +97,7 @@ function HanaStorePage() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-black sm:text-2xl">Hana AI</h1>
+                  <h1 className="text-xl font-black sm:text-2xl">{HANA_MARKET.name}</h1>
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-[10px] font-black text-[#1769e0]">
                     <Sparkles className="h-3 w-3" aria-hidden />
                     {ar ? "GARHY Market فقط" : "GARHY Market only"}
@@ -168,7 +169,7 @@ function HanaStorePage() {
                 <div className="flex justify-start">
                   <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-bold text-neutral-500">
                     <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-                    {ar ? "Hana تفكر..." : "Hana is thinking..."}
+                    {ar ? `${HANA_MARKET.name} تفكر...` : `${HANA_MARKET.name} is thinking...`}
                   </div>
                 </div>
               ) : null}
@@ -180,7 +181,7 @@ function HanaStorePage() {
                 <textarea
                   value={input}
                   onChange={(event) => setInput(event.target.value.slice(0, 4_000))}
-                  placeholder={ar ? "اكتب رسالتك إلى Hana..." : "Message Hana..."}
+                  placeholder={ar ? `اكتب رسالتك إلى ${HANA_MARKET.name}...` : `Message ${HANA_MARKET.name}...`}
                   rows={1}
                   disabled={sending}
                   className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-3 text-sm outline-none placeholder:text-neutral-400"
@@ -196,8 +197,8 @@ function HanaStorePage() {
               </div>
               <p className="mt-2 text-center text-[10px] font-semibold leading-4 text-neutral-400">
                 {ar
-                  ? "Hana Store Assistant مخصصة لـ GARHY Market فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم Hana AI Pro على garhy.ai."
-                  : "Hana Store Assistant is limited to GARHY Market. For professional coding, development and audits, use Hana AI Pro at garhy.ai."}
+                  ? `${HANA_MARKET.name} مخصصة لـ GARHY Market فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم ${HANA_PRO.name} على garhy.ai.`
+                  : `${HANA_MARKET.name} is limited to GARHY Market. For professional coding, development and audits, use ${HANA_PRO.name} at garhy.ai.`}
               </p>
             </form>
           </div>

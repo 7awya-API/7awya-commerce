@@ -25,8 +25,9 @@ import { Button } from "@/components/ui/button";
 import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
+import { HANA_MARKET } from "@/lib/hana-brand";
 
-// Hana AI running with the shopping cart — the single approved mobile masthead.
+// The single approved mobile masthead artwork (3D GARHY Market cart).
 const MOBILE_MASTHEAD_SRC = "/assets/gt-mobile-header-hd.webp";
 
 export function SiteHeader() {
@@ -203,7 +204,7 @@ export function SiteHeader() {
               className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 px-3 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              Hana AI
+              {HANA_MARKET.name}
             </a>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
