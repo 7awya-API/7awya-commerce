@@ -1,25 +1,16 @@
-/**
- * Cart-only artwork. The flying yellow cart illustration lives exclusively in
- * the cart experience; the storefront masthead uses the Hana artwork instead.
- */
+import { LivingBackdrop } from "@/components/brand/living-masthead";
+import { CART_TAGLINE } from "@/lib/brand-taglines";
+
+/** Cart page banner: the living GT next-gen cart over the data-flow scene. */
 export function CartHeroArtwork({ label }: { label: string }) {
   return (
-    <div
-      className="mx-auto mb-4 w-full max-w-7xl px-3 pt-3 sm:px-6 lg:px-8"
-      data-cart-hero-artwork
-    >
-      <div className="overflow-hidden rounded-[24px] border border-blue-100 bg-[#0b2a6b] shadow-[0_20px_50px_-36px_rgba(23,105,224,.8)]">
-        <img
-          src="/assets/gt-mobile-header.webp"
-          alt={label}
-          width={887}
-          height={444}
-          loading="eager"
-          decoding="async"
-          draggable={false}
-          className="mx-auto block h-auto max-h-[220px] w-full object-contain"
-        />
-      </div>
-    </div>
+    <section aria-label={label} className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-6 lg:px-8" data-cart-hero>
+      <LivingBackdrop
+        primarySrc="/assets/gt-hero-flow.webp"
+        lines={[CART_TAGLINE]}
+        eyebrow={label}
+        className="h-[clamp(150px,42vw,240px)] rounded-3xl border border-white/10 shadow-[0_24px_60px_-34px_rgba(3,18,47,.85)]"
+      />
+    </section>
   );
 }

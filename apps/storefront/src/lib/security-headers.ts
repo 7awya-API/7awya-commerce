@@ -28,17 +28,37 @@ function buildContentSecurityPolicy(): string {
 
   return [
     "default-src 'self'",
+    // TanStack Start streams inline hydration scripts; everything else is first-party.
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: https:",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self'",
     `connect-src ${connectSrc}`,
-    "frame-ancestors 'self'",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
+    "upgrade-insecure-requests",
   ].join("; ");
 }
+
+const PERMISSIONS_POLICY = [
+  "camera=()",
+  "microphone=()",
+  "geolocation=(self)",
+  "payment=(self)",
+  "usb=()",
+  "serial=()",
+  "bluetooth=()",
+  "magnetometer=()",
+  "gyroscope=()",
+  "accelerometer=()",
+  "browsing-topics=()",
+].join(", ");
 
 export function applySecurityHeaders<T extends { headers: Headers }>(
   response: T,
@@ -48,7 +68,12 @@ export function applySecurityHeaders<T extends { headers: Headers }>(
     const headers = response.headers;
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+    headers.set("Permissions-Policy", PERMISSIONS_POLICY);
+    headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+    headers.set("X-DNS-Prefetch-Control", "off");
+    headers.set("X-Permitted-Cross-Domain-Policies", "none");
+    headers.delete("X-Powered-By");
+    headers.delete("Server");
     if (requestId) headers.set("X-Request-Id", requestId);
 
     if (isVercelPreview()) {
@@ -61,7 +86,7 @@ export function applySecurityHeaders<T extends { headers: Headers }>(
     if (isProduction()) {
       headers.set("Content-Security-Policy", buildContentSecurityPolicy());
       headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-      headers.set("X-Frame-Options", "SAMEORIGIN");
+      headers.set("X-Frame-Options", "DENY");
     }
   } catch {
     // Security headers must not break response delivery.
