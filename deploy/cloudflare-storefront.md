@@ -51,7 +51,6 @@ Preview configuration must not inherit production database secrets or bindings. 
 Keep `SUPABASE_URL` as a plain-text Worker runtime variable. Store the privileged service-role credential in the Cloudflare Worker Production secret store:
 
 ```bash
-pnpm exec wrangler secret put SUPABASE_URL
 pnpm exec wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 ```
 
