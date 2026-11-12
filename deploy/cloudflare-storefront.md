@@ -71,7 +71,7 @@ pnpm exec wrangler preview
 
 The CI gate validates the exact candidate source. Workers Builds creates the Cloudflare Preview for non-production branches.
 
-## Production release boundary
+Internal `/work` and `/invite` pages are served from the repository's static HTML through `public/_redirects`. The old external invitation rewrites are archived and are not redirected to Vercel; their destination must be migrated to Cloudflare before restoring those paths.\n\n## Production release boundary
 
 A successful Preview does not authorize a Production cutover. Before merging or deploying to `main`, require:
 
