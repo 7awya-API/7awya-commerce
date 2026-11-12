@@ -1,105 +1,93 @@
-# GARHY«GT»TECH Storefront
+# GARHY Market Storefront
 
-TanStack Start storefront for GT Marketplace. The application is bilingual (Arabic/English), supports RTL/LTR, and runs as an SSR application.
+TanStack Start storefront for GARHY Market. The application is bilingual (Arabic/English), supports RTL/LTR, and runs as a server-rendered application on Cloudflare Workers.
 
 ## Commerce authority
 
-**WordPress + WooCommerce is the only commerce source of truth.**
+GARHY Native Commerce is the authoritative commerce runtime. The storefront uses bounded TanStack server functions to access the dedicated Supabase PostgreSQL `commerce_*` schema and transactional RPCs.
 
-The storefront uses WooCommerce for:
-
-- products, categories, brands, prices, and inventory;
-- cart state and WooCommerce Cart Tokens;
-- billing and shipping addresses;
-- shipping packages, rates, and selected methods;
-- checkout and real WooCommerce order creation;
-- payment-method discovery and headless gateway eligibility.
-
-Supabase is not a parallel commerce database. It may be used for authentication, authorization, account-support features, and backend integration/audit functions that do not become authoritative for commerce data.
+- Browser code never receives `SUPABASE_SERVICE_ROLE_KEY`.
+- Browser code never writes directly to commerce tables.
+- Inventory-sensitive checkout operations remain transactional in PostgreSQL.
+- WordPress/WooCommerce remain legacy rollback assets only; they are not a runtime dependency of this storefront.
 
 ## Tech stack
 
-| Concern               | Choice                                    |
-| --------------------- | ----------------------------------------- |
-| Framework             | TanStack Start + TanStack Router          |
-| UI runtime            | React 19 SSR                              |
-| Server bundle         | Nitro / Node server                       |
-| Commerce              | WordPress + WooCommerce Store API         |
-| Auth/support services | Supabase where explicitly required        |
-| Styling               | Tailwind CSS v4 + Lightning CSS           |
-| i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Node.js 24.x on Vercel                    |
-| Package manager       | pnpm                                      |
+| Concern | Choice |
+|---|---|
+| Framework | TanStack Start + TanStack Router |
+| UI runtime | React 19 SSR |
+| Edge runtime | Cloudflare Workers |
+| Vite integration | `@cloudflare/vite-plugin` |
+| Deployment | Cloudflare Workers Builds + Wrangler |
+| Data | Supabase PostgreSQL / native commerce RPCs |
+| Styling | Tailwind CSS v4 + Lightning CSS |
+| i18n | i18next / react-i18next, Arabic + English |
+| Node toolchain | Node.js 24.x |
+| Package manager | pnpm 10.28.0 (explicit `esbuild` and `workerd` build-script allowlist) |
 
-## Local development
+## Cloudflare deployment
+
+The canonical Worker is `garhy-market-store`. Workers Builds watches `main` and builds from this directory only.
+
+- Production branch: `main`.
+- Preview branches: isolated Cloudflare Worker Previews.
+- Build command: `pnpm run ci` (typecheck, lint, fixture tests, production build).
+- Production deploy command: `pnpm exec wrangler deploy --keep-vars`.
+- Preview command: `pnpm exec wrangler preview`.
+
+Do not add Nitro, Vercel adapters, or another hosting provider to this application. The `store.garhy.tech` custom domain is managed by Cloudflare and must remain attached to the existing Worker during migration. Internal `/work` and `/invite` pages are served by Cloudflare static-asset rewrites; the external invitation application remains a separate Cloudflare migration item.
+
+## Runtime environment
+
+Cloudflare Worker Production variables:
+
+- `NODE_ENV=production`
+- `GARHY_DEPLOYMENT_ENV=production`
+- `GT_COMMERCE_CURRENCY=OMR` (change only with an approved commerce currency decision)
+
+Required server-side Worker configuration:
+
+- `SUPABASE_URL` (plain-text runtime variable)
+- `SUPABASE_SERVICE_ROLE_KEY` (secret)
+
+Optional server-side key:
+
+- `SUPABASE_PUBLISHABLE_KEY`
+
+Browser-public build variables, if required:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Never set a service-role credential in a `VITE_` variable or Workers Builds build-time environment. Store privileged values only as Cloudflare Worker secrets.
+
+Worker Preview settings are isolated from Production and use:
+
+- `NODE_ENV=production`
+- `GARHY_DEPLOYMENT_ENV=preview`
+- `GT_COMMERCE_FIXTURE_MODE=1`
+- `GT_COMMERCE_CURRENCY=OMR`
+
+Do not copy Production database credentials into Preview. Fixture mode is forbidden in Production.
+
+## Local development and validation
 
 ```bash
 corepack enable
 pnpm install --frozen-lockfile
 pnpm run dev
-```
-
-Before exercising commerce routes, configure the server-side WordPress/WooCommerce endpoint variables described below. Do not commit real secrets or `.env` files.
-
-## Environment variables
-
-### WordPress / WooCommerce — server-side
-
-Use one of these endpoint configurations:
-
-- `GT_WOOCOMMERCE_STORE_API_BASE` — explicit WooCommerce Store API base, for example the site-specific `/wp-json/wc/store/v1` base.
-- `GT_WORDPRESS_ORIGIN` — WordPress origin; the storefront derives `/wp-json/wc/store/v1` from it when an explicit Store API base is not supplied.
-- `GT_WORDPRESS_API_BASE` — optional explicit WordPress REST base used by custom GT Marketplace REST endpoints such as payment-method discovery.
-
-Production WordPress/WooCommerce endpoints must use HTTPS. These values identify the backend endpoint; WooCommerce consumer secrets are not required by the public Store API flows implemented here.
-
-### Supabase — only where required by non-commerce features
-
-Server-side:
-
-- `SUPABASE_URL`
-- `SUPABASE_PUBLISHABLE_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` — privileged and server-only; never expose it to browser code.
-
-Browser-safe authentication configuration:
-
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-
-The canonical GT Marketplace project also has a checked-in browser-public
-fallback in `src/integrations/supabase/public-config.ts`. This contains only a
-Supabase project URL and modern `sb_publishable_` key—never a service-role or
-secret key—so `/auth` remains functional when a build system does not expose
-`VITE_` values. Environment variables still take precedence for isolated
-Previews.
-
-The `SUPABASE_SERVICE_ROLE_KEY` must be stored only in deployment secrets/environment configuration. It must never use a `VITE_` prefix.
-
-## Validation
-
-```bash
-pnpm install --frozen-lockfile
 pnpm run typecheck
 pnpm run lint
 pnpm run test
 pnpm run build
+pnpm exec wrangler preview
 ```
 
-The canonical repository also runs WordPress/PHP validation from the repository root.
-
-## Runtime commerce contract
-
-The commerce server functions are under `src/lib/api/`:
-
-- `catalog.functions.ts` — WooCommerce products, categories, brands, and store currency;
-- `cart.functions.ts` — Cart Token, cart mutations, customer addresses, real shipping rates;
-- `checkout.functions.ts` — WooCommerce checkout and real order creation;
-- `payment-methods.functions.ts` — GT Marketplace WordPress endpoint for gateway discovery and explicit headless eligibility.
-
-Third-party payment gateways are not treated as headless-compatible unless the WordPress integration explicitly opts them in through the project’s gateway-support filter/adapter contract.
+Use `pnpm run deploy` only from an approved `main` source after exact-SHA validation and explicit release approval.
 
 ## Repository model
 
-This storefront is physically tracked inside the canonical repository at `apps/storefront/`. It is not a Git submodule and has no build-time dependency on the recovery repository.
+This storefront is physically tracked inside the canonical repository at `apps/storefront/`. It is not a Git submodule and has no build-time dependency on another repository.
 
 `src/routeTree.gen.ts` is generated by TanStack Router and should not be edited manually.

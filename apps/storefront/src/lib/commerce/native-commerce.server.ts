@@ -175,7 +175,7 @@ let fixtureOrderSequence = 900000;
 
 function fixtureMode(): boolean {
   const enabled = process.env.GT_COMMERCE_FIXTURE_MODE === "1";
-  if (enabled && process.env.VERCEL_ENV === "production") {
+  if (enabled && process.env.GARHY_DEPLOYMENT_ENV === "production") {
     throw new Error("GARHY commerce fixture mode is forbidden in production.");
   }
   return enabled;

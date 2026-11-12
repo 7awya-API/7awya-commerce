@@ -8,7 +8,7 @@ on:
       - 'apps/storefront/**'
       - 'packages/**'
       - 'supabase/migrations/**'
-      - 'deploy/vercel-storefront.md'
+      - 'deploy/cloudflare-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
   push:
     branches:
@@ -19,7 +19,7 @@ on:
       - 'apps/storefront/**'
       - 'packages/**'
       - 'supabase/migrations/**'
-      - 'deploy/vercel-storefront.md'
+      - 'deploy/cloudflare-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
   workflow_dispatch:
 
@@ -65,12 +65,17 @@ jobs:
           set -euo pipefail
           test -f docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md
           test -f docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md
-          test -f deploy/vercel-storefront.md
+          test -f deploy/cloudflare-storefront.md
           test -f apps/README.md
           test -f packages/api-client/README.md
           test -f packages/shared-types/README.md
           test -f packages/design-system/README.md
           test -f apps/storefront/src/lib/commerce/native-commerce.server.ts
+          test -f apps/storefront/wrangler.jsonc
+          test -f apps/storefront/public/_headers
+          test -f apps/storefront/public/_redirects
+          test ! -f apps/storefront/vercel.json
+          test -f docs/legacy/storefront-vercel-routing.json
           test -f supabase/migrations/20260904033000_garhy_native_commerce_core.sql
           test -f supabase/migrations/20260904040000_garhy_native_commerce_health.sql
 
@@ -140,7 +145,8 @@ jobs:
             '@tanstack/react-router',
             'react',
             'react-dom',
-            'nitro'
+            '@cloudflare/vite-plugin',
+            'wrangler'
           ];
           for (const name of required) {
             if (!(name in (pkg.dependencies || {})) && !(name in (pkg.devDependencies || {}))) {
@@ -186,7 +192,7 @@ jobs:
         env:
           GT_COMMERCE_FIXTURE_MODE: '1'
           GT_COMMERCE_CURRENCY: OMR
-          VERCEL_ENV: preview
+          GARHY_DEPLOYMENT_ENV: preview
         run: pnpm run test
 
       - name: Build storefront
@@ -194,5 +200,5 @@ jobs:
         env:
           GT_COMMERCE_FIXTURE_MODE: '1'
           GT_COMMERCE_CURRENCY: OMR
-          VERCEL_ENV: preview
+          GARHY_DEPLOYMENT_ENV: preview
         run: pnpm run build

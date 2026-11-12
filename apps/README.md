@@ -38,22 +38,18 @@ Ownership boundary:
 
 The Worker source is integrated only after its exact official brand asset can be preserved and clean-install/security gates pass. Do not substitute, redraw, vectorize, or AI-recreate the GARHY TECH logo.
 
-## Vercel boundary
+## Cloudflare Workers boundary
 
-Do **not** create another Vercel project from the Import Repository screen.
+The storefront is hosted exclusively on Cloudflare Workers. The canonical Worker is
+`garhy-market-store`, built from `apps/storefront` in this repository.
 
-The existing Vercel project `gt-marketplace` is the only customer-facing storefront project that should survive.
+- Production branch: `main`; production deployment requires the exact-SHA release gate and explicit approval.
+- Preview branches: Cloudflare Worker Previews, isolated from production.
+- Build root: `apps/storefront`.
+- Runtime: TanStack Start with `@cloudflare/vite-plugin` and Wrangler.
+- CI validates the build and browser behavior; Workers Builds owns deployment and Preview URLs.
 
-Canonical Vercel Git configuration:
+Do not create, configure, or deploy the storefront through Vercel. Existing Vercel
+configuration documents are historical and are not part of the active deployment path.
 
-- Repository: `Garhy-tech/gt-marketplace-wordpress`
-- Preview source: pull-request branches validated by the repository Preview workflows; no permanent preview branch is required
-- Production source: `main`, promoted only through the explicit exact-SHA release process
-- Root Directory: `apps/storefront`
-- Framework: TanStack Start
-- Build Command: automatic
-- Output Directory: automatic / empty
-
-WordPress, WooCommerce, PHP, Docker, backup tooling, the protected WordPress origin, and the email Worker remain outside the Vercel storefront build root.
-
-See `docs/architecture/SINGLE_REPOSITORY_FINAL_STATE.md` for the production invariant and release gates.
+See `deploy/cloudflare-storefront.md` for the active deployment contract.
