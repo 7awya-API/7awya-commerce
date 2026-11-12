@@ -73,6 +73,9 @@ jobs:
           test -f apps/storefront/src/lib/commerce/native-commerce.server.ts
           test -f apps/storefront/wrangler.jsonc
           test -f apps/storefront/public/_headers
+          test -f apps/storefront/public/_redirects
+          test ! -f apps/storefront/vercel.json
+          test -f docs/legacy/storefront-vercel-routing.json
           test -f apps/storefront/wrangler.jsonc
           test -f apps/storefront/public/_headers
           test -f supabase/migrations/20260904033000_garhy_native_commerce_core.sql
