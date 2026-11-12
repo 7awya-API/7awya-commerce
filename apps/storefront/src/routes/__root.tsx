@@ -13,6 +13,7 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
+import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
@@ -108,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         {
           name: "description",
           content:
-            "GARHY Market منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
+            "GARHY Market منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة HANA Market ضمن نطاق المتجر.",
         },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow" },
         { property: "og:title", content: "GARHY Market" },
@@ -125,15 +126,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/jpeg" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "GARHY Market — metallic GT and star emblem" },
-        { name: "twitter:card", content: "summary" },
+        { property: "og:image:alt", content: "GARHY Market" },
+        { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: "GARHY Market" },
         {
           name: "twitter:description",
           content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY Market.",
         },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "GARHY Market — metallic GT and star emblem" },
+        { name: "twitter:image:alt", content: "GARHY Market" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -171,6 +172,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="ar-SA" dir="rtl" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <style>{HANA_FACE_CSS}</style>
         <style>{`
           /* Search and other primary modal surfaces avoid full-screen backdrop
              filtering. This preserves the same geometry while removing an
