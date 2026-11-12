@@ -7,7 +7,7 @@
 The target production boundary is:
 
 ```text
-GARHY TECH customer storefront (TanStack Start / Vercel)
+GARHY TECH customer storefront (TanStack Start / Cloudflare Workers)
         |
         | validated server functions only
         v
@@ -67,7 +67,7 @@ TanStack `createServerFn` handlers expose bounded commerce contracts and dynamic
 4. delegates inventory-sensitive mutations and checkout to transactional PostgreSQL RPCs;
 5. returns only the fields required by the storefront.
 
-The service-role credential is privileged by design and must exist only in the Vercel server environment. It must never use a `VITE_` prefix or be included in browser bundles, logs, artifacts or Git history.
+The service-role credential is privileged by design and must exist only as a Cloudflare Worker Production secret. It must never use a `VITE_` prefix or be included in browser bundles, logs, artifacts or Git history.
 
 ## Cart and checkout integrity
 
@@ -88,9 +88,9 @@ Payment gateways that require browser/provider-specific fields remain disabled u
 
 ## QA fixture boundary
 
-`GT_COMMERCE_FIXTURE_MODE=1` exists exclusively for CI and protected Vercel Preview. Fixture products are clearly marked QA data and do not represent commercial truth.
+`GT_COMMERCE_FIXTURE_MODE=1` exists exclusively for CI and Cloudflare Worker Preview. Fixture products are clearly marked QA data and do not represent commercial truth.
 
-The native server throws if fixture mode is enabled while `VERCEL_ENV=production`. Production readiness also rejects any production fixture-mode configuration.
+The native server throws if fixture mode is enabled while `GARHY_DEPLOYMENT_ENV=production`. Production readiness also rejects any production fixture-mode configuration.
 
 ## Production readiness
 
@@ -103,7 +103,7 @@ Production promotion must fail when any of these conditions is false:
 - at least one active category exists;
 - at least one active headless-supported payment method exists;
 - if active products require shipping, at least one active shipping rate exists;
-- Vercel Production has valid server-only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configuration;
+- Cloudflare Worker Production has valid server-only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configuration;
 - fixture mode is absent from Production.
 
 ## Security requirements
@@ -127,6 +127,6 @@ Do not delete legacy WordPress/WooCommerce data or infrastructure as part of the
 
 ## Public routing
 
-`garhy.ai` and `www.garhy.ai` remain the customer-facing TanStack storefront on Vercel.
+`garhy.ai` and `www.garhy.ai` remain the customer-facing TanStack storefront on Cloudflare Workers.
 
 There is no WordPress/WooCommerce origin in the target GARHY-native architecture. Commerce server functions communicate outbound to the GARHY Supabase/PostgreSQL backend over HTTPS; no customer-facing database hostname or privileged key is exposed in the browser.
