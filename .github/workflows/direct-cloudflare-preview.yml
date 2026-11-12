@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 105
     env:
       STOREFRONT_DIR: apps/storefront
-      VERCEL_ENV: preview
+      GARHY_DEPLOYMENT_ENV: preview
       NODE_ENV: production
       PORT: '4173'
       HOST: 127.0.0.1
