@@ -1,0 +1,7 @@
+# Cloudflare Workers Static Assets rewrites for pages shipped with the storefront.
+# The external invitation runtime is intentionally not redirected to a Vercel host.
+
+/work /platform-work-index.html 200
+/work/gt-marketplace /platform-work-gt-marketplace.html 200
+/work/mostafa-amira-2026 /platform-work-mostafa-amira-2026.html 200
+/invite /platform-invite-index.html 200
