@@ -24,7 +24,7 @@ GARHY Native Commerce is the authoritative commerce runtime. The storefront uses
 | Styling | Tailwind CSS v4 + Lightning CSS |
 | i18n | i18next / react-i18next, Arabic + English |
 | Node toolchain | Node.js 24.x |
-| Package manager | pnpm 10.28.0 |
+| Package manager | pnpm 10.28.0 (explicit `esbuild` and `workerd` build-script allowlist) |
 
 ## Cloudflare deployment
 
