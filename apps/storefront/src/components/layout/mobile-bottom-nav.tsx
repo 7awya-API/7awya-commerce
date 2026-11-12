@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Home, LayoutGrid, ShoppingCart, Sparkles, Tag, UserRound } from "lucide-react";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
+import { HANA_MARKET } from "@/lib/hana-brand";
 
 export function MobileBottomNav() {
   const { t, locale } = useLanguage();
@@ -38,9 +39,7 @@ export function MobileBottomNav() {
     {
       kind: "hana" as const,
       key: "hana",
-      triggerLabel: arabic
-        ? "فتح GT BOT — المساعدة الذكية Hana AI"
-        : "Open GT BOT — Hana AI smart help",
+      triggerLabel: arabic ? `فتح ${HANA_MARKET.name}` : `Open ${HANA_MARKET.name}`,
     },
     {
       kind: "link" as const,
@@ -88,9 +87,9 @@ export function MobileBottomNav() {
                   </span>
                   <span
                     data-hana-nav-label
-                    className="mt-1.5 block min-h-[11px] whitespace-nowrap text-[9px] font-black leading-[11px] tracking-[-0.015em] text-[#1d3f8f]"
+                    className="mt-1.5 block min-h-[11px] whitespace-nowrap text-[8px] font-black leading-[11px] tracking-[-0.02em] text-[#1d3f8f]"
                   >
-                    Hana AI
+                    {HANA_MARKET.name}
                   </span>
                 </a>
               </li>
