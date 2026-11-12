@@ -22,6 +22,9 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 500,
       rolldownOptions: {
+        // This is a top-level Rolldown option, not an output option. It must
+        // override the SSR environment's strict signature default when custom
+        // code-splitting groups are enabled.
         preserveEntrySignatures: "allow-extension",
         output: {
           strictExecutionOrder: true,
