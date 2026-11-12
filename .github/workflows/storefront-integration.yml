@@ -186,7 +186,7 @@ jobs:
         env:
           GT_COMMERCE_FIXTURE_MODE: '1'
           GT_COMMERCE_CURRENCY: OMR
-          VERCEL_ENV: preview
+          GARHY_DEPLOYMENT_ENV: preview
         run: pnpm run test
 
       - name: Build storefront
@@ -194,5 +194,5 @@ jobs:
         env:
           GT_COMMERCE_FIXTURE_MODE: '1'
           GT_COMMERCE_CURRENCY: OMR
-          VERCEL_ENV: preview
+          GARHY_DEPLOYMENT_ENV: preview
         run: pnpm run build
