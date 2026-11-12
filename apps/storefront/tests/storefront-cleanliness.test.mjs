@@ -36,13 +36,14 @@ test("storefront keeps one marquee engine with deterministic RTL isolation", asy
 });
 
 test("Cloudflare Worker Previews stay non-indexable and isolated from production", async () => {
-  const [securityHeaders, wranglerConfigRaw, packageJson, redirects] = await Promise.all([
+  const [securityHeaders, wranglerConfigRaw, packageJsonRaw, redirects] = await Promise.all([
     read("src/lib/security-headers.ts"),
     read("wrangler.jsonc"),
     read("package.json"),
     read("public/_redirects"),
   ]);
   const wranglerConfig = JSON.parse(wranglerConfigRaw);
+  const packageJson = JSON.parse(packageJsonRaw);
 
   assert.ok(securityHeaders.includes('process.env.GARHY_DEPLOYMENT_ENV === "preview"'));
   assert.ok(securityHeaders.includes('headers.set("X-Robots-Tag", "noindex, nofollow, noarchive")'));
