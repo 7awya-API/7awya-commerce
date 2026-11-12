@@ -58,18 +58,18 @@ jobs:
             exit 1
           fi
 
-      - name: Start production-like GARHY native storefront
+      - name: Start Cloudflare Vite Preview runtime
         shell: bash
         run: |
           set -euo pipefail
           (
             cd apps/storefront
-            GT_COMMERCE_FIXTURE_MODE=1 \
+            GARHY_DEPLOYMENT_ENV=preview \
+              GT_COMMERCE_FIXTURE_MODE=1 \
               GT_COMMERCE_CURRENCY=OMR \
-              HOST=127.0.0.1 \
-              PORT=4173 \
+              NODE_ENV=production \
               pnpm run preview -- --host 127.0.0.1 --port 4173
-          ) &
+          ) > storefront-server.log 2>&1 &
           echo $! > /tmp/storefront-server.pid
 
           for attempt in $(seq 1 40); do
@@ -80,7 +80,7 @@ jobs:
           done
 
           if [ ! -s /tmp/storefront-home.html ]; then
-            echo 'GARHY native storefront production-like harness did not become ready.' >&2
+            echo 'Cloudflare Vite Preview runtime did not become ready.' >&2
             cat storefront-server.log >&2 || true
             exit 1
           fi
