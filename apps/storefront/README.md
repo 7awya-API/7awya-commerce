@@ -31,7 +31,26 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 | Runtime               | Cloudflare Workers (Workers Builds)       |
 | Package manager       | pnpm                                      |
 
-## Cloudflare deployment\n\nThe production Worker is `garhy-market-store`. Cloudflare Workers Builds watches `main` and builds only `apps/storefront`. Feature branches use isolated Worker Previews; they do not replace the production deployment.\n\nThe app uses `@cloudflare/vite-plugin` and `wrangler.jsonc`. Do not add Nitro or a second hosting provider to the storefront build.\n\nBefore enabling production traffic, configure the required server-side values as Cloudflare Worker secrets/variables. Never place `SUPABASE_SERVICE_ROLE_KEY` in a `VITE_` variable or repository file.\n\n```bash\npnpm install --frozen-lockfile\npnpm run typecheck\npnpm run lint\npnpm run test\npnpm run build\npnpm exec wrangler preview\n```\n\nProduction deployment is intentionally gated: use `pnpm run deploy` only from the approved `main` source after exact-SHA validation and explicit release approval.\n\n## Local development
+## Cloudflare deployment
+
+The production Worker is `garhy-market-store`. Cloudflare Workers Builds watches `main` and builds only `apps/storefront`. Feature branches use isolated Worker Previews; they do not replace the production deployment.
+
+The app uses `@cloudflare/vite-plugin` and `wrangler.jsonc`. Do not add Nitro or a second hosting provider to the storefront build.
+
+Before enabling production traffic, configure the required server-side values as Cloudflare Worker secrets/variables. Never place `SUPABASE_SERVICE_ROLE_KEY` in a `VITE_` variable or repository file.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm run lint
+pnpm run test
+pnpm run build
+pnpm exec wrangler preview
+```
+
+Production deployment is intentionally gated: use `pnpm run deploy` only from the approved `main` source after exact-SHA validation and explicit release approval.
+
+## Local development
 
 ```bash
 corepack enable
