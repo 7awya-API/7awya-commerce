@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Home, LayoutGrid, ShoppingCart, Sparkles, Tag, UserRound } from "lucide-react";
+import { Home, LayoutGrid, ShoppingCart, Tag, UserRound } from "lucide-react";
+import { HanaBadge } from "@/components/hana/hana-face";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { HANA_MARKET } from "@/lib/hana-brand";
@@ -78,12 +79,8 @@ export function MobileBottomNav() {
                   data-hana-nav-trigger
                   className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
                 >
-                  <span
-                    aria-hidden
-                    data-hana-nav-mark
-                    className="relative -mt-4 grid h-12 w-12 place-items-center rounded-full bg-[linear-gradient(135deg,#1769e0,#6d4aff_55%,#d13f85)] text-white shadow-[0_10px_22px_-10px_rgba(23,105,224,.85)] ring-4 ring-white"
-                  >
-                    <Sparkles className="h-[22px] w-[22px]" strokeWidth={2.2} />
+                  <span data-hana-nav-mark className="relative -mt-5 rounded-full ring-4 ring-white shadow-[0_10px_22px_-10px_rgba(23,105,224,.85)]">
+                    <HanaBadge size={50} />
                   </span>
                   <span
                     data-hana-nav-label
