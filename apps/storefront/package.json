@@ -17,7 +17,8 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "lint": "prettier --write src vite.config.ts eslint.config.js && eslint src vite.config.ts eslint.config.js",
     "format": "prettier --write src vite.config.ts eslint.config.js",
-    "typecheck": "vite build --mode development >/dev/null && tsc --noEmit"
+    "typecheck": "vite build --mode development >/dev/null && tsc --noEmit",
+    "ci": "pnpm run typecheck && pnpm run lint && GARHY_DEPLOYMENT_ENV=preview GT_COMMERCE_FIXTURE_MODE=1 GT_COMMERCE_CURRENCY=OMR NODE_ENV=production pnpm run test && pnpm run build"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.8",
