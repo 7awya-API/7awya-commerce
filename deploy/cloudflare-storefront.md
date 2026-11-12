@@ -21,7 +21,7 @@ Configure the existing Worker build connection with these values:
 |---|---|---|
 | Root directory | `apps/storefront` | `apps/storefront` |
 | Build command | `pnpm run build` | `pnpm run build` |
-| Deploy command | `pnpm exec wrangler deploy` | `pnpm exec wrangler preview` |
+| Deploy command | `pnpm exec wrangler deploy --keep-vars` | `pnpm exec wrangler preview` |
 | Branch | `main` | Any non-production branch |
 | Build cache | Enabled | Enabled |
 
@@ -29,7 +29,7 @@ Only paths under `apps/storefront/**` should trigger storefront builds. Workers 
 
 ## Runtime isolation
 
-The checked-in `wrangler.jsonc` is the source of truth for non-secret runtime settings.
+The checked-in `wrangler.jsonc` is the source of truth for deployment-specific runtime settings. The deploy command uses `--keep-vars` to preserve existing dashboard-managed variables and secrets during the migration.
 
 Production variables:
 
