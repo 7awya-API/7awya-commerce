@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Bot, LoaderCircle, MessageCircleMore, Send, ShoppingBag, Sparkles } from "lucide-react";
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { LoaderCircle, MessageCircleMore, Send, ShoppingBag, Sparkles } from "lucide-react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
+import { HanaBadge, HanaFace } from "@/components/hana/hana-face";
 import { SiteHeader } from "@/components/layout/site-header";
 import { useLanguage } from "@/hooks/use-language";
 import { askHanaStore } from "@/lib/api/hana-store.functions";
@@ -33,8 +34,19 @@ function HanaStorePage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [joy, setJoy] = useState(false);
   const [error, setError] = useState("");
   const sequence = useRef(0);
+  const joyTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(joyTimer.current), []);
+
+  const celebrate = () => {
+    window.clearTimeout(joyTimer.current);
+    setJoy(false);
+    window.requestAnimationFrame(() => setJoy(true));
+    joyTimer.current = window.setTimeout(() => setJoy(false), 700);
+  };
 
   const suggestions = useMemo(
     () =>
@@ -66,6 +78,7 @@ function HanaStorePage() {
         ...current,
         { id: `a-${++sequence.current}`, role: "assistant", content: response.reply },
       ]);
+      celebrate();
     } catch {
       setError(
         ar
@@ -89,12 +102,7 @@ function HanaStorePage() {
         <section className="overflow-hidden rounded-[28px] border border-blue-100 bg-white shadow-[0_22px_70px_-35px_rgba(23,105,224,.35)]">
           <header className="border-b border-neutral-100 bg-[radial-gradient(circle_at_top_right,rgba(23,105,224,.12),transparent_42%),linear-gradient(180deg,#fff,#f9fbff)] px-4 py-5 sm:px-6">
             <div className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,#1769e0,#6d4aff_55%,#d13f85)] text-white shadow-sm"
-              >
-                <Sparkles className="h-7 w-7" />
-              </span>
+              <HanaBadge size={60} state={sending ? "think" : "idle"} joy={joy} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl font-black sm:text-2xl">{HANA_MARKET.name}</h1>
@@ -126,9 +134,7 @@ function HanaStorePage() {
             <div className="flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-6" aria-live="polite">
               {messages.length === 0 ? (
                 <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center sm:py-14">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-[#1769e0]">
-                    <Bot className="h-7 w-7" aria-hidden />
-                  </span>
+                  <HanaFace size={84} state="look" />
                   <h2 className="mt-4 text-lg font-black">
                     {ar ? "كيف أساعدك داخل GARHY Market؟" : "How can I help inside GARHY Market?"}
                   </h2>
@@ -167,8 +173,8 @@ function HanaStorePage() {
               )}
               {sending ? (
                 <div className="flex justify-start">
-                  <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-bold text-neutral-500">
-                    <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+                  <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-500">
+                    <HanaFace size={26} state="think" />
                     {ar ? `${HANA_MARKET.name} تفكر...` : `${HANA_MARKET.name} is thinking...`}
                   </div>
                 </div>
