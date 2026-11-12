@@ -19,6 +19,19 @@
   },
   "variables": [
     {
+      "name": "GARHY_DEPLOYMENT_ENV",
+      "owner": "storefront-runtime",
+      "runtime": "storefront-server",
+      "scope": "infrastructure",
+      "visibility": "internal",
+      "required": true,
+      "description": "Explicit runtime marker used to apply Preview protections and reject QA fixture mode in Production.",
+      "environments": [
+        "preview",
+        "production"
+      ]
+    },
+    {
       "name": "GT_COMMERCE_CURRENCY",
       "owner": "storefront-commerce-server",
       "runtime": "storefront-server",
@@ -26,7 +39,10 @@
       "visibility": "internal",
       "required": false,
       "description": "GARHY native commerce transaction currency. Defaults to OMR when omitted and must be a three-letter ISO-style currency code.",
-      "environments": ["preview", "production"]
+      "environments": [
+        "preview",
+        "production"
+      ]
     },
     {
       "name": "GT_COMMERCE_FIXTURE_MODE",
@@ -35,8 +51,11 @@
       "scope": "ci-only",
       "visibility": "internal",
       "required": false,
-      "description": "Isolated QA commerce fixture switch. Allowed only in CI/Preview and explicitly forbidden in Vercel Production.",
-      "environments": ["ci", "preview"]
+      "description": "Isolated QA commerce fixture switch. Allowed only in CI and Cloudflare Worker Preview; forbidden in Production.",
+      "environments": [
+        "ci",
+        "preview"
+      ]
     },
     {
       "name": "VITE_SUPABASE_URL",
@@ -46,7 +65,10 @@
       "visibility": "public-browser-config",
       "required": false,
       "description": "Public Supabase project URL for browser account/auth features.",
-      "environments": ["preview", "production"]
+      "environments": [
+        "preview",
+        "production"
+      ]
     },
     {
       "name": "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -56,7 +78,10 @@
       "visibility": "public-browser-config",
       "required": false,
       "description": "Supabase publishable browser key; never service_role.",
-      "environments": ["preview", "production"]
+      "environments": [
+        "preview",
+        "production"
+      ]
     },
     {
       "name": "SUPABASE_URL",
@@ -66,7 +91,9 @@
       "visibility": "internal",
       "required": true,
       "description": "Server-side Supabase HTTPS origin used by GARHY native commerce and server-side account operations.",
-      "environments": ["production"]
+      "environments": [
+        "production"
+      ]
     },
     {
       "name": "SUPABASE_PUBLISHABLE_KEY",
@@ -76,7 +103,10 @@
       "visibility": "internal",
       "required": false,
       "description": "Server-side fallback for the Supabase publishable key; not a service-role secret.",
-      "environments": ["preview", "production"]
+      "environments": [
+        "preview",
+        "production"
+      ]
     },
     {
       "name": "SUPABASE_SERVICE_ROLE_KEY",
@@ -86,7 +116,9 @@
       "visibility": "secret",
       "required": true,
       "description": "GARHY native commerce server credential. It bypasses RLS and must never be exposed to browser bundles, logs or public environment variables.",
-      "environments": ["production"]
+      "environments": [
+        "production"
+      ]
     },
     {
       "name": "GT_MARKETPLACE_COPILOT_BRIDGE_URL",
@@ -96,7 +128,9 @@
       "visibility": "internal",
       "required": false,
       "description": "Legacy GT BOT caller bridge endpoint retained only until the GT BOT caller is extracted from WordPress.",
-      "environments": ["production"]
+      "environments": [
+        "production"
+      ]
     },
     {
       "name": "GT_MARKETPLACE_COPILOT_BRIDGE_SECRET",
@@ -106,7 +140,9 @@
       "visibility": "secret",
       "required": false,
       "description": "Legacy GT BOT caller HMAC secret retained only during WordPress-to-GARHY extraction; never browser-readable.",
-      "environments": ["production"]
+      "environments": [
+        "production"
+      ]
     },
     {
       "name": "GT_COPILOT_BRIDGE_SECRET",
@@ -116,7 +152,9 @@
       "visibility": "secret",
       "required": true,
       "description": "Bridge-side HMAC verifier secret; never browser-readable.",
-      "environments": ["production"]
+      "environments": [
+        "production"
+      ]
     },
     {
       "name": "COPILOT_GITHUB_TOKEN",
@@ -126,7 +164,9 @@
       "visibility": "secret",
       "required": true,
       "description": "GitHub credential used only by the isolated Copilot CLI bridge.",
-      "environments": ["production"]
+      "environments": [
+        "production"
+      ]
     },
     {
       "name": "GT_COPILOT_HOST",
@@ -136,7 +176,10 @@
       "visibility": "internal",
       "required": false,
       "description": "Bridge listen host; defaults to loopback.",
-      "environments": ["development", "production"]
+      "environments": [
+        "development",
+        "production"
+      ]
     },
     {
       "name": "GT_COPILOT_PORT",
@@ -146,7 +189,10 @@
       "visibility": "internal",
       "required": false,
       "description": "Bridge listen port.",
-      "environments": ["development", "production"]
+      "environments": [
+        "development",
+        "production"
+      ]
     },
     {
       "name": "GT_COPILOT_MODEL",
@@ -156,7 +202,10 @@
       "visibility": "internal",
       "required": false,
       "description": "Pinned bridge model selection.",
-      "environments": ["development", "production"]
+      "environments": [
+        "development",
+        "production"
+      ]
     },
     {
       "name": "GT_COPILOT_MAX_AI_CREDITS",
@@ -166,57 +215,10 @@
       "visibility": "internal",
       "required": false,
       "description": "Server-side bridge credit ceiling; does not replace per-user/global rate limits.",
-      "environments": ["development", "production"]
-    },
-    {
-      "name": "VERCEL_TOKEN",
-      "owner": "github-actions-preview",
-      "runtime": "github-actions",
-      "scope": "ci-only",
-      "visibility": "secret",
-      "required": true,
-      "description": "GitHub Actions credential for GARHY Vercel preview and exact authorized infrastructure operations.",
-      "environments": ["ci"]
-    },
-    {
-      "name": "VERCEL_TEAM_ID",
-      "owner": "github-actions-preview",
-      "runtime": "github-actions",
-      "scope": "ci-only",
-      "visibility": "internal",
-      "required": true,
-      "description": "Canonical GARHY Vercel team identity.",
-      "environments": ["ci"]
-    },
-    {
-      "name": "VERCEL_TEAM_SLUG",
-      "owner": "github-actions-preview",
-      "runtime": "github-actions",
-      "scope": "ci-only",
-      "visibility": "internal",
-      "required": true,
-      "description": "Canonical GARHY Vercel team slug.",
-      "environments": ["ci"]
-    },
-    {
-      "name": "VERCEL_PROJECT_NAME",
-      "owner": "github-actions-preview",
-      "runtime": "github-actions",
-      "scope": "ci-only",
-      "visibility": "internal",
-      "required": true,
-      "description": "Canonical Vercel project name for the unified web platform.",
-      "environments": ["ci"]
-    },
-    {
-      "name": "VERCEL_ORG_ID",
-      "owner": "github-actions-preview",
-      "runtime": "github-actions",
-      "scope": "ci-only",
-      "visibility": "internal",
-      "required": true,
-      "description": "Runtime alias of the canonical GARHY team ID passed to Vercel tooling.",
-      "environments": ["ci"]
+      "environments": [
+        "development",
+        "production"
+      ]
     },
     {
       "name": "ADMIN_USER_IDS",
@@ -226,7 +228,9 @@
       "visibility": "secret",
       "required": true,
       "description": "Authorized Telegram administrator identifiers; never committed as real values.",
-      "environments": ["automation"]
+      "environments": [
+        "automation"
+      ]
     },
     {
       "name": "ADMIN_PRIVATE_CHAT_ID",
@@ -236,7 +240,9 @@
       "visibility": "secret",
       "required": true,
       "description": "Private Telegram review/diagnostic destination; placeholder only in source.",
-      "environments": ["automation"]
+      "environments": [
+        "automation"
+      ]
     },
     {
       "name": "SUPERGROUP_CHAT_ID",
@@ -246,7 +252,9 @@
       "visibility": "secret",
       "required": true,
       "description": "Telegram supergroup destination identifier; placeholder only in source.",
-      "environments": ["automation"]
+      "environments": [
+        "automation"
+      ]
     }
   ]
 }
