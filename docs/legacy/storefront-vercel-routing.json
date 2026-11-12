@@ -1,0 +1,95 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/work",
+      "destination": "/platform-work-index.html"
+    },
+    {
+      "source": "/work/gt-marketplace",
+      "destination": "/platform-work-gt-marketplace.html"
+    },
+    {
+      "source": "/work/mostafa-amira-2026",
+      "destination": "/platform-work-mostafa-amira-2026.html"
+    },
+    {
+      "source": "/invite",
+      "destination": "/platform-invite-index.html"
+    },
+    {
+      "source": "/invite/mostafa-amira-2026",
+      "destination": "https://mostafa-amira-2026.vercel.app/"
+    },
+    {
+      "source": "/invite/mostafa-amira-2026/:path*",
+      "destination": "https://mostafa-amira-2026.vercel.app/:path*"
+    },
+    {
+      "source": "/assets/v2/:path*",
+      "destination": "https://mostafa-amira-2026.vercel.app/assets/v2/:path*"
+    },
+    {
+      "source": "/app-v2/:path*",
+      "destination": "https://mostafa-amira-2026.vercel.app/app-v2/:path*"
+    },
+    {
+      "source": "/platform/runtime/:path*",
+      "destination": "https://mostafa-amira-2026.vercel.app/platform/runtime/:path*"
+    },
+    {
+      "source": "/schemas/:path*",
+      "destination": "https://mostafa-amira-2026.vercel.app/schemas/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "host",
+          "value": {
+            "suf": ".vercel.app"
+          }
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/invite/mostafa-amira-2026",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "source": "/invite/mostafa-amira-2026/:path*",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
+        }
+      ]
+    }
+  ]
+}
