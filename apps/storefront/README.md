@@ -32,7 +32,7 @@ The canonical Worker is `garhy-market-store`. Workers Builds watches `main` and 
 
 - Production branch: `main`.
 - Preview branches: isolated Cloudflare Worker Previews.
-- Build command: `pnpm run build`.
+- Build command: `pnpm run ci` (typecheck, lint, fixture tests, production build).
 - Production deploy command: `pnpm exec wrangler deploy --keep-vars`.
 - Preview command: `pnpm exec wrangler preview`.
 
