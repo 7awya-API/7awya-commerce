@@ -27,6 +27,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
+import { HanaFace } from "@/components/hana/hana-face";
+import { HANA_MARKET } from "@/lib/hana-brand";
 import {
   DEFAULT_PHONE_COUNTRY,
   PHONE_COUNTRY_CODES,
@@ -361,8 +363,8 @@ function AuthPage() {
                 {lang === "ar" ? "حساب موحد" : "One account"}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">
-                <Sparkles className="h-3 w-3 text-[#1769e0]" aria-hidden />
-                Hana AI
+                <HanaFace size={16} />
+                {HANA_MARKET.name}
               </span>
             </div>
           </div>
