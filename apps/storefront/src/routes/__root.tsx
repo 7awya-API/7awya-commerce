@@ -104,20 +104,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "theme-color", content: "#1769e0" },
-        { title: "GARHY Market — تقنية تُلهم. جودة تُوثق." },
+        { title: "SUPER Store — تقنية تُلهم. جودة تُوثق." },
         {
           name: "description",
           content:
-            "GARHY Market منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
+            "SUPER Store منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
         },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow" },
-        { property: "og:title", content: "GARHY Market" },
+        { property: "og:title", content: "SUPER Store" },
         {
           property: "og:description",
           content: "تقنية تُلهم. جودة تُوثق. منصة ذكية للتسوق والتقنية والخدمات الرقمية.",
         },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "GARHY Market" },
+        { property: "og:site_name", content: "SUPER Store" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:url", content: canonicalHref },
         { property: "og:image", content: socialImage },
@@ -125,15 +125,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/jpeg" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "GARHY Market — metallic GT and star emblem" },
+        { property: "og:image:alt", content: "SUPER Store — metallic GT and star emblem" },
         { name: "twitter:card", content: "summary" },
-        { name: "twitter:title", content: "GARHY Market" },
+        { name: "twitter:title", content: "SUPER Store" },
         {
           name: "twitter:description",
-          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY Market.",
+          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية SUPER Store.",
         },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "GARHY Market — metallic GT and star emblem" },
+        { name: "twitter:image:alt", content: "SUPER Store — metallic GT and star emblem" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -186,7 +186,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the production GARHY Market
+          /* Keep account/auth identity coherent using the production SUPER Store
              brand asset. The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
