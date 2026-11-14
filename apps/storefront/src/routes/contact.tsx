@@ -7,10 +7,10 @@ import { useLanguage } from "@/hooks/use-language";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — GARHY Market" },
+      { title: "Contact — SUPER Store" },
       {
         name: "description",
-        content: "Reach the right GARHY Market team through the channel that fits your inquiry.",
+        content: "Reach the right SUPER Store team through the channel that fits your inquiry.",
       },
     ],
   }),
