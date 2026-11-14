@@ -29,7 +29,7 @@ export const Route = createFileRoute("/product/$slug")({
   head: ({ params }) => ({
     meta: [
       {
-        title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — GARHY Market`,
+        title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — SUPER Store`,
       },
     ],
   }),
