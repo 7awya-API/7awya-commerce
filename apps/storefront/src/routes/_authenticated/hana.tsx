@@ -15,10 +15,10 @@ type ChatMessage = {
 export const Route = createFileRoute("/_authenticated/hana")({
   head: () => ({
     meta: [
-      { title: "Hana AI — GARHY Market" },
+      { title: "Hana AI — SUPER Store" },
       {
         name: "description",
-        content: "Hana AI is the smart shopping assistant for GARHY Market products, shopping, cart, account, orders and store support.",
+        content: "Hana AI is the smart shopping assistant for SUPER Store products, shopping, cart, account, orders and store support.",
       },
       { name: "robots", content: "noindex,follow" },
     ],
@@ -96,7 +96,7 @@ function HanaStorePage() {
                   <h1 className="text-xl font-black sm:text-2xl">Hana AI</h1>
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-[10px] font-black text-[#1769e0]">
                     <Sparkles className="h-3 w-3" aria-hidden />
-                    {ar ? "GARHY Market فقط" : "GARHY Market only"}
+                    {ar ? "SUPER Store فقط" : "SUPER Store only"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs font-semibold leading-5 text-neutral-500 sm:text-sm">
@@ -126,7 +126,7 @@ function HanaStorePage() {
                     <Bot className="h-7 w-7" aria-hidden />
                   </span>
                   <h2 className="mt-4 text-lg font-black">
-                    {ar ? "كيف أساعدك داخل GARHY Market؟" : "How can I help inside GARHY Market?"}
+                    {ar ? "كيف أساعدك داخل SUPER Store؟" : "How can I help inside SUPER Store?"}
                   </h2>
                   <p className="mt-2 max-w-md text-sm leading-6 text-neutral-500">
                     {ar
@@ -193,8 +193,8 @@ function HanaStorePage() {
               </div>
               <p className="mt-2 text-center text-[10px] font-semibold leading-4 text-neutral-400">
                 {ar
-                  ? "Hana Store Assistant مخصصة لـ GARHY Market فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم Hana AI Pro على garhy.ai."
-                  : "Hana Store Assistant is limited to GARHY Market. For professional coding, development and audits, use Hana AI Pro at garhy.ai."}
+                  ? "Hana Store Assistant مخصصة لـ SUPER Store فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم Hana AI Pro على garhy.ai."
+                  : "Hana Store Assistant is limited to SUPER Store. For professional coding, development and audits, use Hana AI Pro at garhy.ai."}
               </p>
             </form>
           </div>
