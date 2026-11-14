@@ -5,11 +5,11 @@ export function Logo({ className = "" }: { className?: string }) {
     <Link
       to="/"
       className={`inline-flex min-w-0 shrink-0 items-center gap-2.5 ${className}`}
-      aria-label="GARHY Market"
+      aria-label="SUPER Store"
     >
       <img
         src="/assets/garhy-primary-brand.webp"
-        alt="GARHY Market"
+        alt="SUPER Store"
         width={256}
         height={256}
         data-primary-brand-image
