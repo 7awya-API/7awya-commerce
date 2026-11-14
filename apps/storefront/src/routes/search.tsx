@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/search")({
-  head: () => ({ meta: [{ title: "Search — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Search — SUPER Store" }] }),
   component: SearchPage,
 });
 
