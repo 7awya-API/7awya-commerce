@@ -1,6 +1,6 @@
 # SUPER Store Rebrand Plan
 
-**Status:** Approved scope; implementation not yet started  
+**Status:** Approved scope; initial implementation committed on the working branch; verification pending  
 **Product name:** SUPER Store  
 **Repository:** gar7y-tech/gt-marketplace-wordpress  
 **Production domain:** https://store.garhy.tech (unchanged)  
@@ -57,7 +57,7 @@ The first repository search identified old product-name references in at least:
 - Authenticated account/admin routes, assistant UI, header/footer, and mobile homepage components.
 - AGENTS.md and selected public documentation.
 
-This is an initial search inventory, not a claim that every occurrence has been enumerated. The implementation audit must also inspect exact case variants, translated brand strings, HTML/PHP/WordPress templates, email/notification templates, public assets and metadata, and references generated from configuration.
+This is an initial search inventory, not a claim that every occurrence has been enumerated. Exact product-name references in the active storefront were updated on the working branch, including locale dictionaries, checkout copy, route metadata, account/admin views, header/footer, the visible wordmark, and PWA install metadata. Internal identifiers, historical records, company-owned email identities, and legacy WordPress rollback assets were preserved. The implementation audit must still inspect any remaining case variants, customer communication templates, public assets, and references generated from configuration.
 
 ## 4. Execution phases
 
@@ -86,7 +86,7 @@ This is an initial search inventory, not a claim that every occurrence has been 
    - Update current product identity guidance in AGENTS.md, storefront README, and brand documentation.
    - Preserve historical ADRs, migration history, audit evidence, and rollback records; annotate only where needed to avoid current-vs-historical ambiguity.
 
-6. **Verification**
+6. **Verification — pending**
    - Run repository-wide residual searches and review every remaining old-name match.
    - Run storefront formatting/lint, typecheck, unit tests, production build, and relevant browser/E2E and security gates.
    - Verify Arabic/English and supported locales, route metadata, PWA manifest, accessibility labels, and customer communications.
@@ -114,3 +114,13 @@ This is an initial search inventory, not a claim that every occurrence has been 
 - No database migration or customer/order data mutation.
 - No payment/shipping integration changes.
 - No production deployment or direct modification of main in this plan phase.
+
+## 7. Implementation checkpoint (2026-11-14)
+
+- Updated the active storefront's customer-facing product name to SUPER Store on `chore/super-store-rebrand`.
+- Updated Arabic and English locale brand names, plus German, French, Italian, Chinese, Japanese, and Malay locale overrides.
+- Updated storefront route titles/descriptions and social metadata, commerce/shipping/payment copy, customer/account/admin screens, header/footer, logo text and accessible labels, and PWA `name`, `short_name`, and description.
+- Updated the current product/store identity rule in `AGENTS.md`.
+- Preserved the logo image asset and its geometry, company identity (`GARHY TECH`), domains, package/repository identifiers, API/database identifiers, and historical rebranding announcement.
+- GitHub Actions push runs were created for the latest commits but reported `startup_failure` with zero jobs exposed by the Jobs API. This is not evidence of a code/test failure and does not count as successful validation. Local lint/typecheck/test/build and browser checks remain pending.
+- No PR, merge, production deployment, DNS, or infrastructure change has been performed.
