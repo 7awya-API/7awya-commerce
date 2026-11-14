@@ -1,6 +1,6 @@
 export const ar = {
   brand: {
-    name: "GARHY Market",
+    name: "SUPER Store",
     tagline: "وجهتك الفاخرة للتسوق العالمي الذكي",
   },
   nav: {
