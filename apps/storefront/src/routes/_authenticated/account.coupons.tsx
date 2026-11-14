@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/coupons")({
-  head: () => ({ meta: [{ title: "Coupons — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Coupons — SUPER Store" }] }),
   component: CouponsPage,
 });
 
