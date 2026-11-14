@@ -66,8 +66,8 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    eyebrowAr: "GARHY Market",
-    eyebrowEn: "GARHY Market",
+    eyebrowAr: "SUPER Store",
+    eyebrowEn: "SUPER Store",
     titleAr: "تسوّق من واجهة أسرع وأوضح",
     titleEn: "Shop through a faster, clearer marketplace",
     bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",
@@ -96,8 +96,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     key: "account",
-    eyebrowAr: "حساب GARHY Market",
-    eyebrowEn: "GARHY Market ACCOUNT",
+    eyebrowAr: "حساب SUPER Store",
+    eyebrowEn: "SUPER Store ACCOUNT",
     titleAr: "ادخل إلى حسابك وأكمل تجربتك",
     titleEn: "Sign in and continue your shopping experience",
     bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
