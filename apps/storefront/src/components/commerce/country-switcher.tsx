@@ -12,7 +12,7 @@ function marketSelectorCopy(locale: string) {
   const arabic = locale.toLowerCase().startsWith("ar");
   return arabic
     ? {
-        label: "اختيار سوق GARHY Market",
+        label: "اختيار سوق SUPER Store",
         title: "اختر السوق",
         subtitle: "اختر دولتك لتحديث العملة وتجربة التسوق",
         available: `${COUNTRIES.length} أسواق متاحة`,
@@ -26,7 +26,7 @@ function marketSelectorCopy(locale: string) {
         fxData: "ExchangeRate-API",
       }
     : {
-        label: "Choose GARHY Market market",
+        label: "Choose SUPER Store market",
         title: "Choose market",
         subtitle: "Select your country to update currency and shopping experience",
         available: `${COUNTRIES.length} markets available`,
