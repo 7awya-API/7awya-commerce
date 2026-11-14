@@ -25,7 +25,7 @@ import {
 import { GT_BALANCE_POLICY } from "@/lib/commerce/gt-balance-policy";
 
 export const Route = createFileRoute("/_authenticated/account/wallet")({
-  head: () => ({ meta: [{ title: "GT Balance — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "GT Balance — SUPER Store" }] }),
   component: WalletPage,
 });
 
