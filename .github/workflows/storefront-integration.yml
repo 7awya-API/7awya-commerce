@@ -185,14 +185,14 @@ jobs:
         working-directory: apps/storefront
         env:
           GT_COMMERCE_FIXTURE_MODE: '1'
-          GT_COMMERCE_CURRENCY: OMR
-          VERCEL_ENV: preview
+          GT_COMMERCE_CURRENCY: USD
+          GT_RUNTIME_ENV: test
         run: pnpm run test
 
       - name: Build storefront
         working-directory: apps/storefront
         env:
           GT_COMMERCE_FIXTURE_MODE: '1'
-          GT_COMMERCE_CURRENCY: OMR
-          VERCEL_ENV: preview
-        run: pnpm run build
+          GT_COMMERCE_CURRENCY: USD
+          GT_RUNTIME_ENV: test
+        run: pnpm run buildط
