@@ -22,13 +22,13 @@ function BrandsAuthorityPage() {
           icon={<Tags className="h-6 w-6" />}
           title={
             lang === "ar"
-              ? "تتم إدارة العلامات التجارية من WooCommerce"
-              : "Brands are managed in WooCommerce"
+              ? "تتم إدارة العلامات التجارية من GARHY Native Commerce"
+              : "Brands are managed in GARHY Native Commerce"
           }
           description={
             lang === "ar"
-              ? "بيانات العلامات التجارية المعروضة في المتجر مصدرها WooCommerce فقط. تم إيقاف إدارة العلامات التجارية التجارية عبر Supabase."
-              : "Storefront brand data is sourced only from WooCommerce. Supabase-based commerce brand administration is disabled."
+              ? "بيانات العلامات التجارية المعروضة في المتجر مصدرها جدول commerce_brands في GARHY Native Commerce فقط، ولا تُحرَّر من هذه الصفحة."
+              : "Storefront brand data is sourced only from the commerce_brands table in GARHY Native Commerce; it is not edited from this page."
           }
         />
       </FadeIn>

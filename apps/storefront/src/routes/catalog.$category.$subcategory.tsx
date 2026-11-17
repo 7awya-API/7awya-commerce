@@ -6,7 +6,7 @@ import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.funct
 
 export const Route = createFileRoute("/catalog/$category/$subcategory")({
   head: ({ params }) => ({
-    meta: [{ title: `${params.subcategory} — GARHY Market by GARHY Market` }],
+    meta: [{ title: `${params.subcategory} — GARHY Market` }],
   }),
   loader: ({ params }) =>
     getCatalogProducts({ data: { category: params.subcategory, limit: 24, offset: 0 } }),
@@ -25,8 +25,8 @@ function SubcategoryPage() {
       <PageHeader eyebrow={category.replace(/-/g, " ")} title={subcategory.replace(/-/g, " ")} />
       <p className="mb-8 max-w-2xl text-sm leading-6 text-muted-foreground">
         {ar
-          ? "تُعرض منتجات هذه الفئة الفرعية من WooCommerce مباشرة، مع قالب بطاقات فارغ عند عدم وجود محتوى بعد."
-          : "Products in this subcategory are loaded directly from WooCommerce, with a finished empty-card template when inventory is not available yet."}
+          ? "تظهر هنا منتجات هذه الفئة الفرعية فور توفرها."
+          : "Products in this subcategory appear here as soon as they are available."}
       </p>
       <ProductGrid products={products} emptySlots={8} />
     </div>

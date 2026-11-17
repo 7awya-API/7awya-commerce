@@ -22,13 +22,13 @@ function CategoriesAuthorityPage() {
           icon={<FolderTree className="h-6 w-6" />}
           title={
             lang === "ar"
-              ? "تتم إدارة الفئات من WooCommerce"
-              : "Categories are managed in WooCommerce"
+              ? "تتم إدارة الفئات من GARHY Native Commerce"
+              : "Categories are managed in GARHY Native Commerce"
           }
           description={
             lang === "ar"
-              ? "تصنيفات المتجر تأتي مباشرة من WooCommerce Store API. لا توجد نسخة تجارة موازية داخل Supabase."
-              : "Store categories come directly from the WooCommerce Store API. No parallel commerce copy is maintained in Supabase."
+              ? "تصنيفات المتجر تأتي مباشرة من جدول commerce_categories في GARHY Native Commerce، ولا تُحرَّر من هذه الصفحة."
+              : "Store categories come directly from the commerce_categories table in GARHY Native Commerce and are not edited from this page."
           }
         />
       </FadeIn>

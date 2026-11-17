@@ -22,13 +22,13 @@ function PromotionsAuthorityPage() {
           icon={<BadgePercent className="h-6 w-6" />}
           title={
             lang === "ar"
-              ? "العروض التجارية تُدار من WooCommerce"
-              : "Commerce promotions are managed in WooCommerce"
+              ? "العروض التجارية تُدار من GARHY Native Commerce"
+              : "Commerce promotions are managed in GARHY Native Commerce"
           }
           description={
             lang === "ar"
-              ? "أي سعر مخفّض أو عرض يؤثر في التجارة يجب أن يأتي من WooCommerce. لا يستخدم المتجر جدول عروض مستقلًا في Supabase."
-              : "Any discount or promotion that affects commerce must originate in WooCommerce. The storefront does not use a parallel Supabase deals table."
+              ? "أي سعر مخفّض يجب أن يُسجَّل في سعر المنتج (compare_at_price) داخل GARHY Native Commerce؛ لا يستخدم المتجر جدول عروض موازيًا."
+              : "Any discount must be recorded on the product price (compare_at_price) in GARHY Native Commerce; the storefront does not use a parallel deals table."
           }
         />
       </FadeIn>

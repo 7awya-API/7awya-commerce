@@ -22,7 +22,7 @@ function marketSelectorCopy(locale: string) {
         refreshing: "جارٍ تحديث سعر الصرف...",
         unavailable: "تعذر تحديث سعر الصرف مؤقتًا",
         disclaimer:
-          "تحويل السعر للعرض فقط، وتظل التسوية النهائية وفق عملة متجر WooCommerce حتى تفعيل multi-currency settlement.",
+          "الأسعار الأساسية بالدولار الأمريكي (USD). تحويل العملة للعرض فقط، وتتم التسوية النهائية بالدولار حتى تفعيل multi-currency settlement.",
         fxData: "ExchangeRate-API",
       }
     : {
@@ -36,7 +36,7 @@ function marketSelectorCopy(locale: string) {
         refreshing: "Refreshing exchange rate...",
         unavailable: "Exchange rate is temporarily unavailable",
         disclaimer:
-          "Price conversion is for display only; final settlement remains in the WooCommerce store currency until multi-currency settlement is enabled.",
+          "Base prices are in US dollars (USD). Conversion is for display only; final settlement is in USD until multi-currency settlement is enabled.",
         fxData: "ExchangeRate-API",
       };
 }
@@ -238,7 +238,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
           className="hidden rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-extrabold text-[#1769e0] min-[350px]:inline-flex"
           dir="ltr"
         >
-          {country.currency}
+          {displayCurrencyCode || country.currency}
         </span>
         <ChevronDown
           className={cn(

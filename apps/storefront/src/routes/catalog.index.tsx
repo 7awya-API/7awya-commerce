@@ -12,10 +12,10 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 export const Route = createFileRoute("/catalog/")({
   head: () => ({
     meta: [
-      { title: "Catalog — GARHY Market by GARHY Market" },
+      { title: "Catalog — GARHY Market" },
       {
         name: "description",
-        content: "Browse the GARHY Market catalog by GARHY Market.",
+        content: "Browse the GARHY Market catalog by GARHY TECH.",
       },
     ],
   }),

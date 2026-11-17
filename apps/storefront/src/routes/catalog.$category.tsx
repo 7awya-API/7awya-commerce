@@ -8,7 +8,7 @@ import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.funct
 export const Route = createFileRoute("/catalog/$category")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.category} — GARHY Market by GARHY Market` },
+      { title: `${params.category} — GARHY Market` },
       { name: "description", content: `Browse ${params.category} products in GARHY Market.` },
     ],
   }),
@@ -32,8 +32,8 @@ function CategoryPage() {
         <PageHeader eyebrow={t("catalog.category")} title={category.replace(/-/g, " ")} />
         <p className="mb-8 max-w-2xl text-sm leading-6 text-muted-foreground">
           {ar
-            ? "هذه الصفحة مرتبطة بفئة WooCommerce نفسها، وتبقى بطاقاتها فارغة حتى تضيف منتجات الفئة وصورها."
-            : "This page is connected to the matching WooCommerce category and keeps its card layout ready until products and imagery are added."}
+            ? "تظهر هنا منتجات هذا القسم فور توفرها. تابعنا لتكون أول من يطّلع على المنتجات الجديدة."
+            : "Products in this department appear here as soon as they are available. Check back soon for new arrivals."}
         </p>
         <ProductGrid products={products} emptySlots={8} />
       </div>
