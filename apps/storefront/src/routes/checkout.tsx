@@ -41,10 +41,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — GARHY Market" },
+      { title: "Checkout — SUPER Store" },
       {
         name: "description",
-        content: "Secure checkout powered by GARHY Native Commerce.",
+        content: "Secure SUPER Store checkout with server-verified prices, stock and shipping.",
       },
     ],
   }),
