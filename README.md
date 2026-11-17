@@ -7,7 +7,8 @@ Private, production-oriented marketplace platform for **GARHY TECH**.
 - Official domain: **https://garhy.ai**
 - Default storefront language/direction: **Arabic / RTL**
 - Secondary language/direction: **English / LTR**
-- Customer web runtime: **TanStack Start on Vercel**
+- Customer web runtime: **TanStack Start on Cloudflare** (Vercel retired)
+- Settlement currency: **USD** (`GT_COMMERCE_CURRENCY`, default `USD`); other currencies are display-only FX conversions
 - Target commerce runtime: **GARHY Native Commerce on PostgreSQL/Supabase**
 - Release policy: **exact-SHA gates + explicit owner approval**
 
@@ -69,7 +70,7 @@ The schema changes are additive. No production Supabase migration is considered 
 
 Protected Preview and browser E2E use isolated GARHY QA fixture data through `GT_COMMERCE_FIXTURE_MODE=1`.
 
-Fixture mode is forbidden in Vercel Production. Production commerce readiness is read-only and must fail closed if authoritative products/categories/payment/shipping prerequisites are not present.
+Fixture mode is forbidden in production on every host: it is allowed only when `GT_RUNTIME_ENV` (or legacy `VERCEL_ENV` / Cloudflare `CF_PAGES_BRANCH` != `main`) resolves to `preview`, `development` or `test`; unknown runtimes fail closed as production. Production commerce readiness is read-only and must fail closed if authoritative products/categories/payment/shipping prerequisites are not present.
 
 No fake product ratings, reviews, stock, discounts, orders or payment claims may be seeded into Production to satisfy a test.
 
@@ -98,13 +99,28 @@ pnpm run build
 
 Repository validation/security commands remain available through the root workflows and `.codex` scripts.
 
+## Runtime configuration
+
+Server-only environment variables (never exposed to the browser):
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | GARHY Native Commerce database access |
+| `GT_RUNTIME_ENV` | `production`, `preview`, `development` or `test`; set `production` on the live store |
+| `GT_COMMERCE_CURRENCY` | Settlement currency, default `USD` |
+| `RESEND_API_KEY`, `GT_ORDER_EMAIL_FROM` | Optional order confirmation email (Resend free tier) |
+| `GT_ORDER_NOTIFY_EMAIL` | Optional internal copy of every new order |
+| `GT_PUBLIC_SITE_URL` | Public origin used in emails, default `https://store.garhy.tech` |
+
 ## Security baseline
 
 - no secrets or `.env` files in Git;
 - no service-role credentials in browser variables or bundles;
 - no browser-direct privileged commerce CRUD;
 - transactional stock/order integrity in PostgreSQL;
-- idempotent checkout per source cart;
+- idempotent checkout per source cart (confirmation emails are never re-sent on replay);
+- rate-limited cart mutations and checkout using edge-set client IPs;
+- database/provider error text is never returned to shoppers (stable `GARHY_COMMERCE:<CODE>` errors only);
 - payment providers disabled until reviewed GARHY adapters implement callback/webhook verification and reconciliation;
 - production DNS/domain promotion remains separate from code migration.
 
