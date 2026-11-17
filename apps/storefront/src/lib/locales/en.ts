@@ -1,6 +1,6 @@
 export const en = {
   brand: {
-    name: "GARHY Market",
+    name: "SUPER Store",
     tagline: "Your luxury destination for global commerce",
   },
   nav: {
@@ -248,11 +248,11 @@ export const en = {
     privacy: "We respect your privacy. Unsubscribe anytime.",
   },
   marquee: {
-    m1: "Free express shipping across the GCC on orders over 50 OMR",
+    m1: "Free express shipping across the GCC on orders over $50",
     m2: "A curated marketplace — new products added regularly",
     m3: "100% authentic products from global brands",
     m4: "Secure payments • Cash on delivery available",
-    m5: "Now shipping to 15 countries worldwide",
+    m5: "Shipping to the GCC and Egypt",
     m6: "24/7 customer support in Arabic and English",
   },
 };
