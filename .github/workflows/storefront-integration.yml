@@ -195,4 +195,4 @@ jobs:
           GT_COMMERCE_FIXTURE_MODE: '1'
           GT_COMMERCE_CURRENCY: USD
           GT_RUNTIME_ENV: test
-        run: pnpm run buildط
+        run: pnpm run build
