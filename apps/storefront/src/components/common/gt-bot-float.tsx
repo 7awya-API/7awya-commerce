@@ -7,11 +7,12 @@ import { PRIMARY_WHATSAPP } from "@/lib/contact-directory";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
 
 const SUPPORT_MESSAGE =
-  "مرحبًا GARHY Market، أريد المساعدة في منتج أو طلب أو خدمة متاحة في GARHY Market.";
+  "مرحبًا SUPER Store، أريد المساعدة في منتج أو طلب أو خدمة متاحة في SUPER Store.";
 
 /**
- * Global Hana panel with no standalone launcher. Mobile and desktop navigation
- * own the intentional entry controls and open this non-modal dialog by event.
+ * Global HANA Market panel with no standalone launcher. Mobile and desktop
+ * navigation own the intentional entry controls and open this non-modal dialog
+ * by event.
  */
 export function GTBotPanel() {
   const { locale } = useLanguage();
@@ -121,10 +122,10 @@ export function GTBotPanel() {
           </span>
           <div className="min-w-0">
             <strong id="gt-bot-storefront-title" className="block text-sm font-black">
-              Hana AI
+              HANA Market
             </strong>
             <span className="block truncate text-[10px] font-semibold text-neutral-500">
-              {arabic ? "مساعدتك الذكية من GARHY Market" : "GARHY Market smart assistant"}
+              {arabic ? "مساعدتك الذكية في SUPER Store" : "SUPER Store smart assistant"}
             </span>
           </div>
         </div>
@@ -132,7 +133,7 @@ export function GTBotPanel() {
           ref={closeRef}
           type="button"
           onClick={() => setOpen(false)}
-          aria-label={arabic ? "إغلاق GT BOT" : "Close GT BOT"}
+          aria-label={arabic ? "إغلاق HANA Market" : "Close HANA Market"}
           className="grid h-10 w-10 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
         >
           <X className="h-4 w-4" aria-hidden />
@@ -163,8 +164,8 @@ export function GTBotPanel() {
                     ? "نطاق المساعدة يقتصر على المنتجات والأسعار والتوفر والسلة والطلبات والحساب وسياسات المتجر."
                     : "Help is limited to products, prices, availability, cart, orders, account and store policies."
                   : arabic
-                    ? "يمكنك استخدام التواصل السريع الآن، أو تسجيل الدخول لاستخدام GT BOT دون استهلاك أي رصيد للزائر."
-                    : "Use quick contact now, or sign in to use GT BOT. Guests consume no AI credits."}
+                    ? "يمكنك استخدام التواصل السريع الآن، أو تسجيل الدخول لاستخدام HANA Market دون استهلاك أي رصيد للزائر."
+                    : "Use quick contact now, or sign in to use HANA Market. Guests consume no AI credits."}
               </p>
             </div>
           </div>
