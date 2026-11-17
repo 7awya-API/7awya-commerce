@@ -292,8 +292,8 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     {
       key: "electric",
       Icon: Globe2,
-      titleAr: "اكتشف GARHY Market",
-      titleEn: "Discover GARHY Market",
+      titleAr: "اكتشف SUPER Store",
+      titleEn: "Discover SUPER Store",
       bodyAr: "تصفح الأقسام والمنتجات المتاحة من واجهة واحدة سريعة وواضحة.",
       bodyEn: "Browse available categories and products through one fast, clear storefront.",
     },
@@ -328,7 +328,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       data-auto-scroll-speed="20"
       data-rail-direction={rail.direction}
       data-rail-motion-state="initializing"
-      aria-label={arabic ? "مناطق GARHY Market" : "GARHY Market marketplace zones"}
+      aria-label={arabic ? "مناطق SUPER Store" : "SUPER Store marketplace zones"}
     >
       <div className="gt-continuous-track">
         {[0, 1].map((copy) => (
@@ -383,7 +383,7 @@ export function GTPremiumDiscovery() {
         <div className="mx-auto mb-3 flex w-full max-w-7xl items-start justify-between gap-3 px-4 sm:items-end sm:px-6 lg:px-8">
           <div className="min-w-0">
             <span className="text-[9px] font-black tracking-[.14em] text-[#1769e0]">
-              GARHY DISCOVERY
+              SUPER DISCOVERY
             </span>
             <h2 className="mt-1 text-[16px] font-black leading-tight text-foreground sm:text-lg md:text-xl">
               {arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
@@ -401,7 +401,9 @@ export function GTPremiumDiscovery() {
         data-gt-campaign-zone
       >
         <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-[9px] font-black tracking-[.14em] text-cyan-200">GT CAMPAIGNS</span>
+          <span className="text-[9px] font-black tracking-[.14em] text-cyan-200">
+            SUPER CAMPAIGNS
+          </span>
           <h2 className="mt-1 text-[16px] font-black leading-tight text-white sm:text-lg md:text-xl">
             {arabic ? "اكتشف مناطق المتجر" : "Discover marketplace zones"}
           </h2>
