@@ -15,10 +15,10 @@ type ChatMessage = {
 export const Route = createFileRoute("/_authenticated/hana")({
   head: () => ({
     meta: [
-      { title: "Hana AI — GARHY Market" },
+      { title: "HANA Market — SUPER Store" },
       {
         name: "description",
-        content: "Hana AI is the smart shopping assistant for GARHY Market products, shopping, cart, account, orders and store support.",
+        content: "HANA Market is the smart shopping assistant for SUPER Store products, shopping, cart, account, orders and store support.",
       },
       { name: "robots", content: "noindex,follow" },
     ],
@@ -68,8 +68,8 @@ function HanaStorePage() {
     } catch {
       setError(
         ar
-          ? "تعذر الوصول إلى Hana الآن. حاول مرة أخرى بعد قليل."
-          : "Hana is temporarily unavailable. Please try again shortly.",
+          ? "تعذر الوصول إلى HANA Market الآن. حاول مرة أخرى بعد قليل."
+          : "HANA Market is temporarily unavailable. Please try again shortly.",
       );
     } finally {
       setSending(false);
@@ -89,14 +89,14 @@ function HanaStorePage() {
           <header className="border-b border-neutral-100 bg-[radial-gradient(circle_at_top_right,rgba(23,105,224,.12),transparent_42%),linear-gradient(180deg,#fff,#f9fbff)] px-4 py-5 sm:px-6">
             <div className="flex items-center gap-3">
               <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-pink-100 bg-pink-50 shadow-sm">
-                <img src="/assets/hana-ai.webp" alt="Hana AI" width={320} height={320} className="h-full w-full object-contain" />
+                <img src="/assets/hana-ai.webp" alt="HANA Market" width={320} height={320} className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-black sm:text-2xl">Hana AI</h1>
+                  <h1 className="text-xl font-black sm:text-2xl">HANA Market</h1>
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-[10px] font-black text-[#1769e0]">
                     <Sparkles className="h-3 w-3" aria-hidden />
-                    {ar ? "GARHY Market فقط" : "GARHY Market only"}
+                    {ar ? "SUPER Store فقط" : "SUPER Store only"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs font-semibold leading-5 text-neutral-500 sm:text-sm">
@@ -126,7 +126,7 @@ function HanaStorePage() {
                     <Bot className="h-7 w-7" aria-hidden />
                   </span>
                   <h2 className="mt-4 text-lg font-black">
-                    {ar ? "كيف أساعدك داخل GARHY Market؟" : "How can I help inside GARHY Market?"}
+                    {ar ? "كيف أساعدك داخل SUPER Store؟" : "How can I help inside SUPER Store?"}
                   </h2>
                   <p className="mt-2 max-w-md text-sm leading-6 text-neutral-500">
                     {ar
@@ -165,7 +165,7 @@ function HanaStorePage() {
                 <div className="flex justify-start">
                   <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs font-bold text-neutral-500">
                     <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-                    {ar ? "Hana تفكر..." : "Hana is thinking..."}
+                    {ar ? "HANA Market تفكر..." : "HANA Market is thinking..."}
                   </div>
                 </div>
               ) : null}
@@ -177,9 +177,10 @@ function HanaStorePage() {
                 <textarea
                   value={input}
                   onChange={(event) => setInput(event.target.value.slice(0, 4_000))}
-                  placeholder={ar ? "اكتب رسالتك إلى Hana..." : "Message Hana..."}
+                  placeholder={ar ? "اكتب رسالتك إلى HANA Market..." : "Message HANA Market..."}
                   rows={1}
                   disabled={sending}
+                  aria-label={ar ? "رسالتك" : "Your message"}
                   className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-3 text-sm outline-none placeholder:text-neutral-400"
                 />
                 <button
@@ -193,8 +194,8 @@ function HanaStorePage() {
               </div>
               <p className="mt-2 text-center text-[10px] font-semibold leading-4 text-neutral-400">
                 {ar
-                  ? "Hana Store Assistant مخصصة لـ GARHY Market فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم Hana AI Pro على garhy.ai."
-                  : "Hana Store Assistant is limited to GARHY Market. For professional coding, development and audits, use Hana AI Pro at garhy.ai."}
+                  ? "HANA Market مخصصة لـ SUPER Store فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم Hana AI Pro على garhy.ai."
+                  : "HANA Market is limited to SUPER Store. For professional coding, development and audits, use Hana AI Pro at garhy.ai."}
               </p>
             </form>
           </div>
