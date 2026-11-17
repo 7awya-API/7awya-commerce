@@ -7,7 +7,7 @@ import { Stagger, StaggerItem } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/admin/integrations")({
-  head: () => ({ meta: [{ title: "Integrations — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Integrations — SUPER Store" }] }),
   component: IntegrationsPage,
 });
 
