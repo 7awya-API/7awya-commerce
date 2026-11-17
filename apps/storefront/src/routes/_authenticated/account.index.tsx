@@ -19,7 +19,7 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/")({
-  head: () => ({ meta: [{ title: "Account — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Account — SUPER Store" }] }),
   component: AccountOverview,
 });
 
@@ -44,8 +44,8 @@ function AccountOverview() {
               </h1>
               <p className="mt-2 max-w-md text-sm opacity-90">
                 {lang === "ar"
-                  ? "تابع طلباتك، مكافآتك، ورصيد GARHY في مكان واحد."
-                  : "Track orders, rewards and GARHY Balance — all in one elegant place."}
+                  ? "تابع طلباتك، مكافآتك، ورصيد SUPER في مكان واحد."
+                  : "Track orders, rewards and SUPER Balance — all in one elegant place."}
               </p>
             </div>
             <div className="rounded-2xl bg-background/15 p-4 backdrop-blur sm:min-w-[220px]">
@@ -87,7 +87,7 @@ function AccountOverview() {
           accent="cyan"
         />
         <StatTile
-          label={lang === "ar" ? "رصيد GARHY" : "GARHY Balance"}
+          label={lang === "ar" ? "رصيد SUPER" : "SUPER Balance"}
           valueText="—"
           icon={Wallet}
           accent="gold"
@@ -319,7 +319,7 @@ function QUICK_LINKS(lang: "en" | "ar") {
     },
     {
       to: "/account/wallet",
-      label: L("GARHY Balance", "رصيد GARHY"),
+      label: L("SUPER Balance", "رصيد SUPER"),
       hint: L("Secure balance & top-ups", "الرصيد والشحن الآمن"),
       Icon: Wallet,
       tone: "bg-amber-400/15 text-amber-600 dark:text-amber-400",
