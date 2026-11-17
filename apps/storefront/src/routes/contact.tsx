@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/common/brand-mark";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -7,10 +8,10 @@ import { useLanguage } from "@/hooks/use-language";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — GARHY Market" },
+      { title: "Contact — SUPER Store" },
       {
         name: "description",
-        content: "Reach the right GARHY Market team through the channel that fits your inquiry.",
+        content: "Reach the right SUPER Store team through the channel that fits your inquiry.",
       },
     ],
   }),
@@ -25,16 +26,7 @@ function ContactPage() {
       <SiteHeader />
       <main className="flex-1">
         <div className="relative overflow-hidden border-b border-hairline bg-gradient-to-b from-brand-soft/50 to-background">
-          <img
-            src="/assets/store-identity/04-round-lion-gt-badge.webp"
-            alt=""
-            width={160}
-            height={160}
-            loading="lazy"
-            decoding="async"
-            aria-hidden
-            className="pointer-events-none absolute -end-6 top-1/2 hidden h-36 w-36 -translate-y-1/2 object-contain opacity-[0.16] sm:block lg:end-[8%] lg:h-44 lg:w-44"
-          />
+          <BrandMark className="pointer-events-none absolute -end-6 top-1/2 hidden h-36 w-36 -translate-y-1/2 opacity-[0.16] sm:block lg:end-[8%] lg:h-44 lg:w-44" />
           <div className="relative z-10 mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 lg:px-8">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand">
               {ar ? "مركز التواصل" : "Contact center"}

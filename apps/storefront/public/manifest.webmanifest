@@ -1,21 +1,27 @@
 {
-  "name": "GARHY Market",
-  "short_name": "GARHY",
-  "description": "تقنية تُلهم. جودة تُوثق. منصة GARHY Market للتسوق والتقنية والخدمات الرقمية.",
+  "name": "SUPER Store",
+  "short_name": "SUPER",
+  "description": "تقنية تُلهم. جودة تُوثق. SUPER Store للتسوق والتقنية والخدمات الرقمية.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f7faff",
-  "theme_color": "#1267f3",
+  "background_color": "#050a24",
+  "theme_color": "#1b3cff",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "/assets/garhy-primary-brand.webp",
-      "sizes": "256x256",
-      "type": "image/webp",
-      "purpose": "any maskable"
+      "src": "/assets/super-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
