@@ -85,7 +85,10 @@ export function SiteHeader() {
             >
               <Search className="pointer-events-none h-4 w-4 shrink-0 text-neutral-700" />
               <RotatingSearchHint className="ms-3 min-w-0 flex-1" />
-              <span className="ms-3 hidden rounded-full bg-[#07162d] px-3 py-1.5 text-[10px] font-black tracking-[0.04em] text-white lg:inline-flex">
+              <span
+                aria-hidden="true"
+                className="ms-3 hidden rounded-full bg-[#07162d] px-3 py-1.5 text-[10px] font-black tracking-[0.04em] text-white lg:inline-flex"
+              >
                 {locale.startsWith("ar") ? "بحث ذكي" : "SMART SEARCH"}
               </span>
             </button>
@@ -116,7 +119,7 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Notifications"
+                aria-label={t("account.notifications")}
                 className="rounded-full"
               >
                 <Bell className="h-4 w-4" />

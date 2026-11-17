@@ -337,7 +337,10 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
         >
           <Search className="h-4 w-4 shrink-0 text-card-foreground" aria-hidden />
           <RotatingSearchHint className="min-w-0 flex-1 text-[12px]" />
-          <span className="rounded-full bg-brand-soft px-2 py-1 text-[8px] font-black text-brand">
+          <span
+            aria-hidden="true"
+            className="rounded-full bg-brand-soft px-2 py-1 text-[8px] font-black text-brand"
+          >
             {arabic ? "بحث ذكي" : "SMART"}
           </span>
         </button>

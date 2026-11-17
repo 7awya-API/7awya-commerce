@@ -6,7 +6,8 @@ import { useLanguage } from "@/hooks/use-language";
 import { cn } from "@/lib/utils";
 
 export function ProductGallery({ images, title }: { images: string[]; title: string }) {
-  const { dir } = useLanguage();
+  const { dir, lang } = useLanguage();
+  const ar = lang === "ar";
   const [idx, setIdx] = useState(0);
   const [full, setFull] = useState(false);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
@@ -70,7 +71,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
           <button
             type="button"
             onClick={() => setFull(true)}
-            aria-label="Expand"
+            aria-label={ar ? "تكبير الصورة" : "Expand image"}
             className="absolute end-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-soft backdrop-blur transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <Expand className="h-4 w-4" />
@@ -85,7 +86,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
               <button
                 type="button"
                 onClick={prev}
-                aria-label="Previous"
+                aria-label={ar ? "الصورة السابقة" : "Previous image"}
                 className="absolute start-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground shadow-soft backdrop-blur transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 group-hover:flex"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -93,7 +94,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
               <button
                 type="button"
                 onClick={next}
-                aria-label="Next"
+                aria-label={ar ? "الصورة التالية" : "Next image"}
                 className="absolute end-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 text-foreground shadow-soft backdrop-blur transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 group-hover:flex"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -109,7 +110,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
                 key={i}
                 type="button"
                 onClick={() => setIdx(i)}
-                aria-label={`Image ${i + 1}`}
+                aria-label={ar ? `الصورة ${i + 1}` : `Image ${i + 1}`}
                 className={cn(
                   "h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                   i === idx ? "border-brand" : "border-hairline opacity-70 hover:opacity-100",
@@ -143,7 +144,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
             <button
               type="button"
               onClick={() => setFull(false)}
-              aria-label="Close"
+              aria-label={ar ? "إغلاق" : "Close"}
               className="absolute end-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <X className="h-5 w-5" />
