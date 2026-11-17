@@ -3,6 +3,8 @@ import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import { checkoutRateLimit } from "@/lib/rate-limit";
+
 import {
   GT_SUPABASE_PUBLISHABLE_KEY,
   GT_SUPABASE_URL,
@@ -88,6 +90,7 @@ async function optionalAuthenticatedUserId(): Promise<string | null> {
 }
 
 export const processStoreCheckout = createServerFn({ method: "POST" })
+  .middleware([checkoutRateLimit])
   .validator(
     z.object({
       cartToken: z.string().min(1).max(4096),
@@ -96,6 +99,7 @@ export const processStoreCheckout = createServerFn({ method: "POST" })
       paymentMethod: z.string().trim().min(1).max(120),
       paymentData: paymentDataSchema,
       customerNote: z.string().trim().max(1000).default(""),
+      locale: z.enum(["ar", "en"]).default("ar"),
     }),
   )
   .handler(async ({ data }): Promise<CheckoutResult> => {
@@ -111,7 +115,7 @@ export const processStoreCheckout = createServerFn({ method: "POST" })
       optionalAuthenticatedUserId(),
     ]);
 
-    return commerce.checkoutNativeCart({
+    const result = await commerce.checkoutNativeCart({
       cartToken: data.cartToken,
       billingAddress: data.billingAddress,
       shippingAddress: data.shippingAddress,
@@ -119,4 +123,15 @@ export const processStoreCheckout = createServerFn({ method: "POST" })
       customerNote: data.customerNote,
       customerId,
     });
+
+    // Confirmation is best-effort and never blocks or fails a placed order.
+    const { sendOrderConfirmation } = await import("@/lib/commerce/order-notifications.server");
+    await sendOrderConfirmation({
+      order: result,
+      email: data.billingAddress.email,
+      customerName: `${data.billingAddress.first_name} ${data.billingAddress.last_name}`.trim(),
+      locale: data.locale,
+    });
+
+    return result;
   });

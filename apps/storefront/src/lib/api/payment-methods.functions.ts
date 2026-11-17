@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
 export type StorePaymentMethod = {
   id: string;
@@ -8,9 +9,9 @@ export type StorePaymentMethod = {
   headlessSupported: boolean;
 };
 
-export const getStorePaymentMethods = createServerFn({ method: "GET" }).handler(
-  async (): Promise<StorePaymentMethod[]> => {
+export const getStorePaymentMethods = createServerFn({ method: "GET" })
+  .validator(z.object({ locale: z.enum(["ar", "en"]).default("ar") }).default({ locale: "ar" }))
+  .handler(async ({ data }): Promise<StorePaymentMethod[]> => {
     const commerce = await import("@/lib/commerce/native-commerce.server");
-    return commerce.listNativePaymentMethods();
-  },
-);
+    return commerce.listNativePaymentMethods(data.locale);
+  });

@@ -61,7 +61,7 @@ const productInputSchema = z.object({
     .string()
     .trim()
     .regex(/^[A-Z]{3}$/)
-    .default("OMR"),
+    .default("USD"),
   primaryImageUrl: httpsUrlSchema.default(""),
   galleryUrls: z.array(httpsUrlSchema).max(12).default([]),
   stockQuantity: z.number().int().min(0).max(1_000_000_000).default(0),
@@ -89,7 +89,7 @@ const productWriterInputSchema = z
       .string()
       .trim()
       .regex(/^[A-Z]{3}$/)
-      .default("OMR"),
+      .default("USD"),
     descriptionAr: z.string().trim().max(8_000).default(""),
     descriptionEn: z.string().trim().max(8_000).default(""),
   })
@@ -288,6 +288,11 @@ export const getCommerceStudioSnapshot = createServerFn({ method: "GET" })
     return { products, categories, brands, visualSlots, announcements, media };
   });
 
+function settlementCurrency(): string {
+  const value = (process.env.GT_COMMERCE_CURRENCY || "USD").trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(value) ? value : "USD";
+}
+
 export const saveCommerceProduct = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .validator(productInputSchema)
@@ -302,7 +307,9 @@ export const saveCommerceProduct = createServerFn({ method: "POST" })
       brand_name: data.brandName || null,
       price: data.price,
       compare_at_price: data.compareAtPrice ?? null,
-      currency_code: data.currencyCode,
+      // The settlement currency is server-authoritative: a product priced in any
+      // other currency could never be checked out (mixed-currency guard).
+      currency_code: settlementCurrency(),
       primary_image_url: data.primaryImageUrl,
       gallery_urls: data.galleryUrls,
       badge: data.badge ?? null,

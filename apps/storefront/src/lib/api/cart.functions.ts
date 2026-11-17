@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { cartMutationRateLimit } from "@/lib/rate-limit";
+
 export type StoreCartImage = {
   src: string;
   alt: string;
@@ -64,22 +66,25 @@ const customerAddressSchema = z.object({
 });
 
 const cartTokenSchema = z.string().min(1).max(4096).optional();
+const localeSchema = z.enum(["ar", "en"]).default("ar");
 
 async function service() {
   return import("@/lib/commerce/native-commerce.server");
 }
 
 export const getStoreCart = createServerFn({ method: "GET" })
-  .validator(z.object({ cartToken: cartTokenSchema }))
+  .validator(z.object({ cartToken: cartTokenSchema, locale: localeSchema }))
   .handler(async ({ data }): Promise<StoreCartSnapshot> => {
     const commerce = await service();
-    return commerce.getNativeCart(data.cartToken);
+    return commerce.getNativeCart(data.cartToken, data.locale);
   });
 
 export const addStoreCartItem = createServerFn({ method: "POST" })
+  .middleware([cartMutationRateLimit])
   .validator(
     z.object({
       cartToken: z.string().min(1).max(4096),
+      locale: localeSchema,
       productId: z.coerce.number().int().positive(),
       quantity: z.number().int().min(1).max(9999),
     }),
@@ -90,9 +95,11 @@ export const addStoreCartItem = createServerFn({ method: "POST" })
   });
 
 export const removeStoreCartItem = createServerFn({ method: "POST" })
+  .middleware([cartMutationRateLimit])
   .validator(
     z.object({
       cartToken: z.string().min(1).max(4096),
+      locale: localeSchema,
       key: z.string().min(1).max(128),
     }),
   )
@@ -102,9 +109,11 @@ export const removeStoreCartItem = createServerFn({ method: "POST" })
   });
 
 export const updateStoreCartItem = createServerFn({ method: "POST" })
+  .middleware([cartMutationRateLimit])
   .validator(
     z.object({
       cartToken: z.string().min(1).max(4096),
+      locale: localeSchema,
       key: z.string().min(1).max(128),
       quantity: z.number().int().min(1).max(9999),
     }),
@@ -115,16 +124,19 @@ export const updateStoreCartItem = createServerFn({ method: "POST" })
   });
 
 export const clearStoreCart = createServerFn({ method: "POST" })
-  .validator(z.object({ cartToken: z.string().min(1).max(4096) }))
+  .middleware([cartMutationRateLimit])
+  .validator(z.object({ cartToken: z.string().min(1).max(4096), locale: localeSchema }))
   .handler(async ({ data }): Promise<StoreCartSnapshot> => {
     const commerce = await service();
-    return commerce.clearNativeCart(data.cartToken);
+    return commerce.clearNativeCart(data.cartToken, data.locale);
   });
 
 export const updateStoreCustomer = createServerFn({ method: "POST" })
+  .middleware([cartMutationRateLimit])
   .validator(
     z.object({
       cartToken: z.string().min(1).max(4096),
+      locale: localeSchema,
       billingAddress: customerAddressSchema,
       shippingAddress: customerAddressSchema,
     }),
@@ -135,9 +147,11 @@ export const updateStoreCustomer = createServerFn({ method: "POST" })
   });
 
 export const selectStoreShippingRate = createServerFn({ method: "POST" })
+  .middleware([cartMutationRateLimit])
   .validator(
     z.object({
       cartToken: z.string().min(1).max(4096),
+      locale: localeSchema,
       packageId: z.number().int().min(0),
       rateId: z.string().min(1).max(200),
     }),
@@ -147,5 +161,6 @@ export const selectStoreShippingRate = createServerFn({ method: "POST" })
     return commerce.selectNativeShippingRate({
       cartToken: data.cartToken,
       rateId: data.rateId,
+      locale: data.locale,
     });
   });
