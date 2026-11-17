@@ -34,6 +34,7 @@ import {
   type StorePaymentMethod,
 } from "@/lib/api/payment-methods.functions";
 import { readWooCartToken } from "@/lib/cart-session";
+import { commerceErrorCode, commerceErrorMessage } from "@/lib/commerce/commerce-errors";
 import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
 
@@ -111,9 +112,39 @@ function safePaymentRedirect(urlValue: string): boolean {
 }
 
 function CheckoutPage() {
-  const discoveredPaymentMethods = Route.useLoaderData() as StorePaymentMethod[];
+  const loadedPaymentMethods = Route.useLoaderData() as StorePaymentMethod[];
   const { locale } = useLanguage();
   const ui = getMarketUi(locale);
+  const commerceLocale: "ar" | "en" = locale.toLowerCase().startsWith("ar") ? "ar" : "en";
+  const [discoveredPaymentMethods, setDiscoveredPaymentMethods] =
+    useState<StorePaymentMethod[]>(loadedPaymentMethods);
+
+  // Payment method titles are localized server-side; refresh on language change.
+  useEffect(() => {
+    let active = true;
+    void getStorePaymentMethods({ data: { locale: commerceLocale } })
+      .then((methods) => {
+        if (active) setDiscoveredPaymentMethods(methods);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [commerceLocale]);
+
+  // Known UI-thrown messages pass through; coded commerce errors are localized;
+  // anything else (validation/provider text) is replaced by safe copy.
+  const describeError = (reason: unknown, fallback: string) => {
+    if (reason instanceof Error && reason.message === ui.checkout.cartMissing)
+      return reason.message;
+    const code = commerceErrorCode(reason);
+    if (code === "COMMERCE_UNAVAILABLE") {
+      return reason instanceof Error && /GARHY_COMMERCE:/.test(reason.message)
+        ? commerceErrorMessage(reason, commerceLocale)
+        : fallback;
+    }
+    return commerceErrorMessage(reason, commerceLocale);
+  };
   const { lines, subtotal, clear } = useCart();
   const { country } = useCountry();
 
@@ -132,7 +163,7 @@ function CheckoutPage() {
     const cartToken = readWooCartToken();
     if (!cartToken) return;
 
-    void getStoreCart({ data: { cartToken } })
+    void getStoreCart({ data: { cartToken, locale: commerceLocale } })
       .then((snapshot) => {
         setCart(snapshot);
         const selected = snapshot.shippingRates.find((rate) => rate.selected);
@@ -141,7 +172,7 @@ function CheckoutPage() {
       .catch((reason) => {
         console.error("[checkout] Unable to refresh GARHY Native Commerce cart:", reason);
       });
-  }, [lines.length]);
+  }, [commerceLocale, lines.length]);
 
   const steps = useMemo(
     () => [
@@ -256,7 +287,7 @@ function CheckoutPage() {
       const cartToken = getTokenOrThrow();
       const { billingAddress, shippingAddress } = buildAddresses();
       const snapshot = await updateStoreCustomer({
-        data: { cartToken, billingAddress, shippingAddress },
+        data: { cartToken, billingAddress, shippingAddress, locale: commerceLocale },
       });
       setCart(snapshot);
 
@@ -276,7 +307,7 @@ function CheckoutPage() {
 
       setStep(1);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : ui.checkout.noShippingMethod);
+      setError(describeError(reason, ui.checkout.noShippingMethod));
     } finally {
       setWorking(false);
     }
@@ -288,13 +319,18 @@ function CheckoutPage() {
     try {
       const cartToken = getTokenOrThrow();
       const snapshot = await selectStoreShippingRate({
-        data: { cartToken, packageId: rate.packageId, rateId: rate.rateId },
+        data: {
+          cartToken,
+          packageId: rate.packageId,
+          rateId: rate.rateId,
+          locale: commerceLocale,
+        },
       });
       setCart(snapshot);
       const selected = snapshot.shippingRates.find((candidate) => candidate.selected);
       setShippingRateId(selected?.rateId ?? rate.rateId);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : ui.checkout.noShippingMethod);
+      setError(describeError(reason, ui.checkout.noShippingMethod));
     } finally {
       setWorking(false);
     }
@@ -316,6 +352,7 @@ function CheckoutPage() {
           paymentMethod: selectedPaymentMethod.id,
           paymentData: [],
           customerNote: "",
+          locale: commerceLocale,
         },
       });
 
@@ -330,7 +367,11 @@ function CheckoutPage() {
 
       clear();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : ui.checkout.noEligibleGateway);
+      setError(
+        reason instanceof Error && reason.message === ui.checkout.unsafePaymentRedirect
+          ? reason.message
+          : describeError(reason, ui.checkout.noEligibleGateway),
+      );
     } finally {
       setWorking(false);
     }

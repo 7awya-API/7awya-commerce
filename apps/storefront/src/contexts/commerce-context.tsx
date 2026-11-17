@@ -20,6 +20,14 @@ import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
 import i18n from "@/lib/i18n";
+import { commerceErrorMessage } from "@/lib/commerce/commerce-errors";
+import { toast } from "sonner";
+
+/** Commerce payload language follows the active UI language (Arabic default). */
+export function currentCommerceLocale(): "ar" | "en" {
+  const language = (i18n.resolvedLanguage || i18n.language || "ar").toLowerCase();
+  return language.startsWith("ar") ? "ar" : "en";
+}
 
 export type Product = {
   id: string;
@@ -154,8 +162,11 @@ function validRate(value: unknown): value is number {
 export function CommerceProvider({ children }: { children: ReactNode }) {
   const [countryCode, setCountryCode] = useState("SA");
   const [countryReady, setCountryReady] = useState(false);
-  const [storeCurrencyCode, setStoreCurrencyCode] = useState("");
-  const [storeCurrencySymbol, setStoreCurrencySymbol] = useState("");
+  // Prices display in the settlement currency (USD) until the shopper
+  // explicitly chooses a market; auto-detected locales never convert prices.
+  const [explicitMarket, setExplicitMarket] = useState(false);
+  const [storeCurrencyCode, setStoreCurrencyCode] = useState("USD");
+  const [storeCurrencySymbol, setStoreCurrencySymbol] = useState("$");
   const [fxRates, setFxRates] = useState<Record<string, number>>({});
   const [fxStatus, setFxStatus] = useState<FxStatus>("idle");
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string | null>(null);
@@ -165,6 +176,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
     if (saved && COUNTRIES.some((item) => item.code === saved)) {
       resolvedCountry = saved;
+      setExplicitMarket(true);
     } else {
       try {
         const locale = (navigator.language || "").toUpperCase();
@@ -187,6 +199,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const setCountry = useCallback((code: string) => {
     if (!COUNTRIES.some((item) => item.code === code)) return;
     setCountryCode(code);
+    setExplicitMarket(true);
     ls.set(COUNTRY_KEY, code);
   }, []);
 
@@ -252,10 +265,11 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const conversionRate = useMemo(() => {
     const baseCode = storeCurrencyCode.trim().toUpperCase();
     if (!/^[A-Z]{3}$/.test(baseCode)) return null;
+    if (!explicitMarket) return null;
     if (baseCode === country.currency) return 1;
     const rate = fxRates[country.currency];
     return validRate(rate) ? rate : null;
-  }, [country.currency, fxRates, storeCurrencyCode]);
+  }, [country.currency, explicitMarket, fxRates, storeCurrencyCode]);
 
   const isConverted = Boolean(
     conversionRate && storeCurrencyCode && storeCurrencyCode !== country.currency,
@@ -304,8 +318,8 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     setCartToken(snapshot.cartToken);
     ls.set(WOO_CART_TOKEN_STORAGE_KEY, snapshot.cartToken);
     setCartSubtotal(snapshot.subtotal);
-    setStoreCurrencyCode(snapshot.currencyCode || "");
-    setStoreCurrencySymbol(snapshot.currencySymbol || "");
+    setStoreCurrencyCode(snapshot.currencyCode || "USD");
+    setStoreCurrencySymbol(snapshot.currencySymbol || "$");
     setLines(
       snapshot.lines.map((line) => ({
         id: line.key,
@@ -326,17 +340,37 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     ls.remove(LEGACY_CART_KEY);
     const savedToken = ls.get<string | null>(WOO_CART_TOKEN_STORAGE_KEY, null);
-    void getStoreCart({ data: { cartToken: savedToken ?? undefined } })
+    void getStoreCart({
+      data: { cartToken: savedToken ?? undefined, locale: currentCommerceLocale() },
+    })
       .then(applyCartSnapshot)
       .catch((error) => {
-        console.error("[cart] Unable to initialize WooCommerce cart:", error);
+        console.error("[cart] Unable to initialize GARHY cart:", error);
         if (savedToken) ls.remove(WOO_CART_TOKEN_STORAGE_KEY);
       });
   }, [applyCartSnapshot]);
 
+  // Product names in the cart come from the server in the active language;
+  // refresh them when the shopper switches between Arabic and English.
+  useEffect(() => {
+    const onLanguageChanged = () => {
+      const token = ls.get<string | null>(WOO_CART_TOKEN_STORAGE_KEY, null);
+      if (!token) return;
+      void getStoreCart({ data: { cartToken: token, locale: currentCommerceLocale() } })
+        .then(applyCartSnapshot)
+        .catch(() => undefined);
+    };
+    i18n.on("languageChanged", onLanguageChanged);
+    return () => {
+      i18n.off("languageChanged", onLanguageChanged);
+    };
+  }, [applyCartSnapshot]);
+
   const ensureCartToken = useCallback(async () => {
     if (cartToken) return cartToken;
-    const snapshot = await getStoreCart({ data: { cartToken: undefined } });
+    const snapshot = await getStoreCart({
+      data: { cartToken: undefined, locale: currentCommerceLocale() },
+    });
     applyCartSnapshot(snapshot);
     return snapshot.cartToken;
   }, [applyCartSnapshot, cartToken]);
@@ -353,7 +387,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
           const token = await ensureCartToken();
           const requestedId = Number(variantId || product.id);
           if (!Number.isInteger(requestedId) || requestedId <= 0) {
-            throw new Error("WooCommerce product ID is invalid.");
+            throw new Error("GARHY product ID is invalid.");
           }
           applyCartSnapshot(
             await addStoreCartItem({
@@ -361,11 +395,13 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
                 cartToken: token,
                 productId: requestedId,
                 quantity: Math.max(1, Math.floor(qty)),
+                locale: currentCommerceLocale(),
               },
             }),
           );
         } catch (error) {
           console.error("[cart] Unable to add item:", error);
+          toast.error(commerceErrorMessage(error, currentCommerceLocale()));
         }
       })();
     },
@@ -375,9 +411,14 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const remove = useCallback(
     (lineId: string) => {
       if (!cartToken) return;
-      void removeStoreCartItem({ data: { cartToken, key: lineId } })
+      void removeStoreCartItem({
+        data: { cartToken, key: lineId, locale: currentCommerceLocale() },
+      })
         .then(applyCartSnapshot)
-        .catch((error) => console.error("[cart] Unable to remove item:", error));
+        .catch((error) => {
+          console.error("[cart] Unable to remove item:", error);
+          toast.error(commerceErrorMessage(error, currentCommerceLocale()));
+        });
     },
     [applyCartSnapshot, cartToken],
   );
@@ -388,11 +429,16 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       const quantity = Math.floor(qty);
       const request =
         quantity <= 0
-          ? removeStoreCartItem({ data: { cartToken, key: lineId } })
-          : updateStoreCartItem({ data: { cartToken, key: lineId, quantity } });
-      void request
-        .then(applyCartSnapshot)
-        .catch((error) => console.error("[cart] Unable to update quantity:", error));
+          ? removeStoreCartItem({
+              data: { cartToken, key: lineId, locale: currentCommerceLocale() },
+            })
+          : updateStoreCartItem({
+              data: { cartToken, key: lineId, quantity, locale: currentCommerceLocale() },
+            });
+      void request.then(applyCartSnapshot).catch((error) => {
+        console.error("[cart] Unable to update quantity:", error);
+        toast.error(commerceErrorMessage(error, currentCommerceLocale()));
+      });
     },
     [applyCartSnapshot, cartToken],
   );
@@ -403,7 +449,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       setCartSubtotal(0);
       return;
     }
-    void clearStoreCart({ data: { cartToken } })
+    void clearStoreCart({ data: { cartToken, locale: currentCommerceLocale() } })
       .then(applyCartSnapshot)
       .catch((error) => console.error("[cart] Unable to clear cart:", error));
   }, [applyCartSnapshot, cartToken]);
