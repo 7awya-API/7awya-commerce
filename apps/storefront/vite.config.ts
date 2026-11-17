@@ -69,7 +69,20 @@ export default defineConfig(({ command, mode }) => {
         server: { entry: "server" },
       }),
       // Let Nitro auto-detect the deployment platform (including Vercel).
-      ...(command === "build" ? [nitro()] : []),
+      // The Cloudflare options only apply when the build runs with
+      // NITRO_PRESET=cloudflare_module (see `build:cloudflare`); Vercel builds ignore them.
+      ...(command === "build"
+        ? [
+            nitro({
+              cloudflare: {
+                wrangler: {
+                  name: "garhy-store",
+                  observability: { enabled: true },
+                },
+              },
+            }),
+          ]
+        : []),
       viteReact(),
     ],
     server: {
