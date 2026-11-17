@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
+import { policyLinks } from "@/lib/content/store-policies";
 
 export function SiteFooter() {
-  const { t, locale } = useLanguage();
+  const { t, locale, lang } = useLanguage();
+  const policies = policyLinks(lang === "ar" ? "ar" : "en");
   const copy = getMarketExperience(locale);
   const year = new Date().getFullYear();
 
@@ -19,12 +21,13 @@ export function SiteFooter() {
         aria-hidden
         className="pointer-events-none absolute -bottom-7 start-1/2 w-[310px] -translate-x-1/2 object-contain opacity-[0.055] sm:w-[390px]"
       />
-      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8 lg:py-14">
+      <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_.8fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
           <Link to="/" className="inline-flex items-center gap-3" aria-label="GARHY Market">
             <img
               src="/assets/garhy-primary-brand.webp"
-              alt="GARHY TECH"
+              alt=""
+              aria-hidden="true"
               width={256}
               height={256}
               data-primary-brand-image
@@ -32,12 +35,12 @@ export function SiteFooter() {
               loading="lazy"
               decoding="async"
             />
-            <span>
+            <span aria-hidden="true">
               <span className="block font-display text-lg font-black tracking-[-0.03em] text-white">
                 GARHY <span className="text-blue-300">Market</span>
               </span>
-              <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] text-white/65">
-                GARHY Market
+              <span className="mt-1 block text-[9px] font-bold tracking-[0.16em] text-white/65">
+                {lang === "ar" ? "من GARHY TECH" : "BY GARHY TECH"}
               </span>
             </span>
           </Link>
@@ -60,6 +63,19 @@ export function SiteFooter() {
           <FooterLink to="/rebranding/ma-store-to-garhy-tech">
             {t("footer.about")} · GARHY TECH
           </FooterLink>
+        </FooterColumn>
+
+        <FooterColumn title={lang === "ar" ? "سياسات المتجر" : "Store policies"}>
+          {policies.map((policy) => (
+            <Link
+              key={policy.slug}
+              to="/policies/$page"
+              params={{ page: policy.slug }}
+              className="text-sm text-white/60 transition-colors hover:text-white"
+            >
+              {policy.title}
+            </Link>
+          ))}
         </FooterColumn>
       </div>
 
