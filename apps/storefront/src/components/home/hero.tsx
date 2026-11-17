@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/common/brand-mark";
 import { Link } from "@tanstack/react-router";
 import {
   Grid3X3,
@@ -66,7 +67,7 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black tracking-[.12em] text-white/80 backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                GARHY Market
+                SUPER Store
               </span>
 
               <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[54px]">
@@ -76,8 +77,8 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
               </h1>
               <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-white/72 sm:text-base">
                 {arabic
-                  ? "واجهة GARHY Market للتصفح والشراء والوصول إلى حسابك وخدمات المتجر من مكان واحد."
-                  : "GARHY Market brings browsing, shopping, account access and store services into one marketplace."}
+                  ? "واجهة SUPER Store للتصفح والشراء والوصول إلى حسابك وخدمات المتجر من مكان واحد."
+                  : "SUPER Store brings browsing, shopping, account access and store services into one marketplace."}
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2.5">
@@ -113,16 +114,7 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             >
               <span className="absolute inset-5 rounded-[32px] border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
               <span className="absolute inset-12 rounded-full bg-cyan-200/10 blur-2xl" />
-              <img
-                src="/assets/store-identity/03-lion-gt-emblem.webp"
-                alt=""
-                width={180}
-                height={180}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="relative z-10 h-[220px] w-[220px] object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,.38)]"
-              />
+              <BrandMark className="relative z-10 h-[200px] w-[200px] drop-shadow-[0_24px_34px_rgba(0,0,0,.38)]" />
             </div>
           </div>
         </div>
