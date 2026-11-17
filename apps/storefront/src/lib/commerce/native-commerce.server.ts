@@ -89,7 +89,10 @@ export type NativeCheckoutResult = {
   status: string;
   paymentStatus: string;
   redirectUrl: string;
+  idempotentReplay?: boolean;
 };
+
+export type CommerceLocale = "ar" | "en";
 
 export type NativeAddress = {
   first_name: string;
@@ -173,16 +176,34 @@ const fixtureAddresses = new Map<string, { billing: NativeAddress; shipping: Nat
 const fixtureShipping = new Map<string, string>();
 let fixtureOrderSequence = 900000;
 
+const FIXTURE_ALLOWED_RUNTIMES = new Set(["preview", "development", "test"]);
+
+/**
+ * Resolves the deployment runtime independently of the hosting provider.
+ * GT_RUNTIME_ENV is authoritative; legacy VERCEL_ENV and Cloudflare Pages
+ * branch metadata are honoured so no host can silently become "production
+ * with fixtures". Anything unknown is treated as production (fail closed).
+ */
+export function garhyRuntimeEnv(): string {
+  const explicit = (process.env.GT_RUNTIME_ENV || "").trim().toLowerCase();
+  if (explicit) return explicit;
+  const vercel = (process.env.VERCEL_ENV || "").trim().toLowerCase();
+  if (vercel) return vercel;
+  const pagesBranch = (process.env.CF_PAGES_BRANCH || "").trim();
+  if (pagesBranch) return pagesBranch === "main" ? "production" : "preview";
+  return "production";
+}
+
 function fixtureMode(): boolean {
   const enabled = process.env.GT_COMMERCE_FIXTURE_MODE === "1";
-  if (enabled && process.env.VERCEL_ENV === "production") {
-    throw new Error("GARHY commerce fixture mode is forbidden in production.");
+  if (enabled && !FIXTURE_ALLOWED_RUNTIMES.has(garhyRuntimeEnv())) {
+    throw new Error("GARHY commerce fixture mode is forbidden outside preview/test runtimes.");
   }
   return enabled;
 }
 
 function commerceCurrency(): string {
-  const value = (process.env.GT_COMMERCE_CURRENCY || "OMR").trim().toUpperCase();
+  const value = (process.env.GT_COMMERCE_CURRENCY || "USD").trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(value)) throw new Error("Invalid GT_COMMERCE_CURRENCY configuration.");
   return value;
 }
@@ -209,6 +230,46 @@ function serviceHeaders(extra: Record<string, string> = {}): Record<string, stri
   };
 }
 
+/**
+ * Business-rule exceptions raised by the garhy_commerce_* RPCs. Only these
+ * exact messages are surfaced to shoppers, as stable codes the UI localizes.
+ * Every other database/provider detail is logged server-side and replaced by
+ * a generic error so schema, SQL or infrastructure details never leak.
+ */
+export const COMMERCE_ERROR_CODES = {
+  "cart is empty": "CART_EMPTY",
+  "cart not found": "CART_NOT_FOUND",
+  "insufficient stock": "INSUFFICIENT_STOCK",
+  "product unavailable": "PRODUCT_UNAVAILABLE",
+  "payment method unavailable": "PAYMENT_METHOD_UNAVAILABLE",
+  "shipping rate is required": "SHIPPING_RATE_REQUIRED",
+  "shipping country is required": "SHIPPING_COUNTRY_REQUIRED",
+  "shipping rate unavailable": "SHIPPING_RATE_UNAVAILABLE",
+  "valid email is required": "EMAIL_REQUIRED",
+  "invalid address payload": "INVALID_ADDRESS",
+  "mixed cart currencies are not supported": "CURRENCY_MISMATCH",
+  "quantity exceeds stock": "INSUFFICIENT_STOCK",
+  "cart line not found": "CART_LINE_NOT_FOUND",
+} as const;
+
+export type CommerceErrorCode =
+  (typeof COMMERCE_ERROR_CODES)[keyof typeof COMMERCE_ERROR_CODES] | "COMMERCE_UNAVAILABLE";
+
+export class CommerceError extends Error {
+  constructor(public readonly code: CommerceErrorCode) {
+    super(`GARHY_COMMERCE:${code}`);
+    this.name = "CommerceError";
+  }
+}
+
+function commerceErrorFromMessage(message: string): CommerceError | null {
+  const normalized = message.trim().toLowerCase();
+  for (const [needle, code] of Object.entries(COMMERCE_ERROR_CODES)) {
+    if (normalized.includes(needle)) return new CommerceError(code);
+  }
+  return null;
+}
+
 async function safeProviderError(response: Response, action: string): Promise<never> {
   let providerMessage = "";
   try {
@@ -218,22 +279,40 @@ async function safeProviderError(response: Response, action: string): Promise<ne
       providerMessage = parsed.message?.trim() || parsed.code?.trim() || "";
     }
   } catch {
-    // Keep the externally safe status-only error below.
+    // Unparseable provider bodies are never forwarded.
   }
-  const suffix = providerMessage ? `: ${providerMessage}` : "";
-  throw new Error(`${action} failed (${response.status})${suffix}`);
+  const known = commerceErrorFromMessage(providerMessage);
+  if (known) throw known;
+  console.error(`[garhy-commerce] ${action} failed`, {
+    status: response.status,
+    detail: providerMessage.slice(0, 500),
+  });
+  throw new CommerceError("COMMERCE_UNAVAILABLE");
 }
 
 async function restRows<T>(table: string, params: Record<string, string>): Promise<T[]> {
+  return (await restRowsWithCount<T>(table, params, false)).rows;
+}
+
+async function restRowsWithCount<T>(
+  table: string,
+  params: Record<string, string>,
+  exactCount = true,
+): Promise<{ rows: T[]; total: number | null }> {
   const { url } = serviceConfig();
   const query = new URLSearchParams(params);
   const response = await fetch(`${url}/rest/v1/${table}?${query.toString()}`, {
-    headers: serviceHeaders(),
+    headers: serviceHeaders(exactCount ? { Prefer: "count=exact" } : {}),
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) return safeProviderError(response, `Read ${table}`);
-  return (await response.json()) as T[];
+  const rows = (await response.json()) as T[];
+  // PostgREST: Content-Range: 0-23/137 (or */0 when empty)
+  const range = response.headers.get("content-range") || "";
+  const totalPart = range.split("/")[1];
+  const total = totalPart && totalPart !== "*" ? Number(totalPart) : null;
+  return { rows, total: Number.isFinite(total) ? total : null };
 }
 
 async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T> {
@@ -431,8 +510,8 @@ export async function listNativeProducts(
   if (segment === "recommended") params.is_recommended = "eq.true";
   if (segment === "trending") params.is_trending = "eq.true";
 
-  const rows = await restRows<ProductRow>("commerce_products", params);
-  return { products: rows.map(mapProduct), total: offset + rows.length };
+  const { rows, total } = await restRowsWithCount<ProductRow>("commerce_products", params);
+  return { products: rows.map(mapProduct), total: total ?? offset + rows.length };
 }
 
 export async function findNativeProductBySlug(slug: string): Promise<NativeCatalogProduct | null> {
@@ -472,7 +551,11 @@ async function nativeCartRow(token: string): Promise<CartRow> {
   return rows[0];
 }
 
-async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapshot> {
+async function buildNativeCartSnapshot(
+  token: string,
+  locale: CommerceLocale = "ar",
+): Promise<NativeCartSnapshot> {
+  const ar = locale === "ar";
   if (fixtureMode()) {
     const cart = fixtureCart(token);
     const lines: NativeCartLine[] = [...cart.entries()].flatMap(([productId, quantity]) => {
@@ -483,10 +566,10 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
           key: `fixture-line-${productId}`,
           productId: product.id,
           quantity,
-          name: product.title_en,
+          name: ar ? product.title_ar : product.title_en,
           slug: product.slug,
           permalink: `/product/${product.slug}`,
-          image: { src: product.image_url, alt: product.title_en },
+          image: { src: product.image_url, alt: ar ? product.title_ar : product.title_en },
           price: product.price,
           regularPrice: product.compare_at_price,
         },
@@ -501,9 +584,9 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
           {
             packageId: 0,
             rateId: "1",
-            name: "GARHY QA shipping",
-            description: "Preview-only shipping fixture",
-            deliveryTime: "QA only",
+            name: ar ? "شحن تجريبي GARHY" : "GARHY QA shipping",
+            description: ar ? "شحن تجريبي للمعاينة فقط" : "Preview-only shipping fixture",
+            deliveryTime: ar ? "للاختبار فقط" : "QA only",
             price: 0,
             selected,
             currencyCode: commerceCurrency(),
@@ -555,10 +638,13 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
         key: item.id,
         productId: String(product.id),
         quantity: item.quantity,
-        name: product.title_en,
+        name: ar ? product.title_ar : product.title_en,
         slug: product.slug,
         permalink: `/product/${product.slug}`,
-        image: { src: product.primary_image_url || "", alt: product.title_en },
+        image: {
+          src: product.primary_image_url || "",
+          alt: ar ? product.title_ar : product.title_en,
+        },
         price,
         regularPrice: regular !== null && regular > price ? regular : null,
       },
@@ -585,9 +671,9 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
   const shippingRates = shippingRows.map<NativeShippingRate>((rate) => ({
     packageId: 0,
     rateId: String(rate.id),
-    name: rate.name_en,
-    description: rate.description_en,
-    deliveryTime: rate.delivery_time_en,
+    name: ar ? rate.name_ar : rate.name_en,
+    description: ar ? rate.description_ar : rate.description_en,
+    deliveryTime: ar ? rate.delivery_time_ar : rate.delivery_time_en,
     price: Number(rate.price),
     selected: cart.selected_shipping_rate_id === rate.id,
     currencyCode: rate.currency_code,
@@ -595,7 +681,7 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
   }));
   const selected = shippingRates.find((rate) => rate.selected);
   const shippingTotal = selected?.price ?? 0;
-  const paymentMethods = await listNativePaymentMethods();
+  const paymentMethods = await listNativePaymentMethods(locale);
 
   return {
     cartToken: token,
@@ -613,15 +699,19 @@ async function buildNativeCartSnapshot(token: string): Promise<NativeCartSnapsho
   };
 }
 
-export async function getNativeCart(cartToken?: string): Promise<NativeCartSnapshot> {
+export async function getNativeCart(
+  cartToken?: string,
+  locale: CommerceLocale = "ar",
+): Promise<NativeCartSnapshot> {
   const token = normalizeToken(cartToken);
-  return buildNativeCartSnapshot(token);
+  return buildNativeCartSnapshot(token, locale);
 }
 
 export async function addNativeCartItem(input: {
   cartToken: string;
   productId: number;
   quantity: number;
+  locale?: CommerceLocale;
 }): Promise<NativeCartSnapshot> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
@@ -631,7 +721,7 @@ export async function addNativeCartItem(input: {
     const next = (cart.get(input.productId) ?? 0) + input.quantity;
     if (next > product.stock) throw new Error("Insufficient stock.");
     cart.set(input.productId, next);
-    return buildNativeCartSnapshot(token);
+    return buildNativeCartSnapshot(token, input.locale);
   }
   await rpc<string>("garhy_commerce_add_item", {
     p_token_hash: tokenHash(token),
@@ -639,13 +729,14 @@ export async function addNativeCartItem(input: {
     p_quantity: input.quantity,
     p_currency_code: commerceCurrency(),
   });
-  return buildNativeCartSnapshot(token);
+  return buildNativeCartSnapshot(token, input.locale);
 }
 
 export async function updateNativeCartItem(input: {
   cartToken: string;
   key: string;
   quantity: number;
+  locale?: CommerceLocale;
 }): Promise<NativeCartSnapshot> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
@@ -656,64 +747,70 @@ export async function updateNativeCartItem(input: {
     if (input.quantity <= 0) cart.delete(productId);
     else if (input.quantity > product.stock) throw new Error("Insufficient stock.");
     else cart.set(productId, input.quantity);
-    return buildNativeCartSnapshot(token);
+    return buildNativeCartSnapshot(token, input.locale);
   }
   await rpc<string>("garhy_commerce_update_item", {
     p_token_hash: tokenHash(token),
     p_line_id: input.key,
     p_quantity: input.quantity,
   });
-  return buildNativeCartSnapshot(token);
+  return buildNativeCartSnapshot(token, input.locale);
 }
 
 export async function removeNativeCartItem(input: {
   cartToken: string;
   key: string;
+  locale?: CommerceLocale;
 }): Promise<NativeCartSnapshot> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
     fixtureCart(token).delete(Number(input.key.replace(/^fixture-line-/, "")));
-    return buildNativeCartSnapshot(token);
+    return buildNativeCartSnapshot(token, input.locale);
   }
   await rpc<string>("garhy_commerce_remove_item", {
     p_token_hash: tokenHash(token),
     p_line_id: input.key,
   });
-  return buildNativeCartSnapshot(token);
+  return buildNativeCartSnapshot(token, input.locale);
 }
 
-export async function clearNativeCart(cartToken: string): Promise<NativeCartSnapshot> {
+export async function clearNativeCart(
+  cartToken: string,
+  locale: CommerceLocale = "ar",
+): Promise<NativeCartSnapshot> {
   const token = normalizeToken(cartToken);
   if (fixtureMode()) {
     fixtureCart(token).clear();
-    return buildNativeCartSnapshot(token);
+    return buildNativeCartSnapshot(token, locale);
   }
   await rpc<string>("garhy_commerce_clear_cart", { p_token_hash: tokenHash(token) });
-  return buildNativeCartSnapshot(token);
+  return buildNativeCartSnapshot(token, locale);
 }
 
 export async function updateNativeCartCustomer(input: {
   cartToken: string;
   billingAddress: NativeAddress;
   shippingAddress: NativeAddress;
+  locale?: CommerceLocale;
 }): Promise<NativeCartSnapshot> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
     fixtureAddresses.set(token, { billing: input.billingAddress, shipping: input.shippingAddress });
     fixtureShipping.delete(token);
-    return buildNativeCartSnapshot(token);
+    return buildNativeCartSnapshot(token, input.locale);
   }
   await rpc<string>("garhy_commerce_update_addresses", {
     p_token_hash: tokenHash(token),
     p_billing_address: input.billingAddress,
     p_shipping_address: input.shippingAddress,
   });
-  return buildNativeCartSnapshot(token);
+  return buildNativeCartSnapshot(token, input.locale);
 }
 
 export async function selectNativeShippingRate(input: {
   cartToken: string;
   rateId: string;
+  locale?: CommerceLocale;
 }): Promise<NativeCartSnapshot> {
   const token = normalizeToken(input.cartToken);
   if (fixtureMode()) {
@@ -721,7 +818,7 @@ export async function selectNativeShippingRate(input: {
       throw new Error("Shipping rate unavailable.");
     }
     fixtureShipping.set(token, input.rateId);
-    return buildNativeCartSnapshot(token);
+    return buildNativeCartSnapshot(token, input.locale);
   }
   const rateId = Number(input.rateId);
   if (!Number.isInteger(rateId) || rateId <= 0) throw new Error("Invalid shipping rate.");
@@ -729,16 +826,19 @@ export async function selectNativeShippingRate(input: {
     p_token_hash: tokenHash(token),
     p_rate_id: rateId,
   });
-  return buildNativeCartSnapshot(token);
+  return buildNativeCartSnapshot(token, input.locale);
 }
 
-export async function listNativePaymentMethods(): Promise<NativePaymentMethod[]> {
+export async function listNativePaymentMethods(
+  locale: CommerceLocale = "ar",
+): Promise<NativePaymentMethod[]> {
+  const ar = locale === "ar";
   if (fixtureMode()) {
     return [
       {
         id: "cod",
-        title: "Cash on delivery — QA",
-        description: "Preview-only payment fixture.",
+        title: ar ? "الدفع عند الاستلام — تجريبي" : "Cash on delivery — QA",
+        description: ar ? "وسيلة دفع تجريبية للمعاينة فقط." : "Preview-only payment fixture.",
         requiresFields: false,
         headlessSupported: true,
       },
@@ -753,8 +853,8 @@ export async function listNativePaymentMethods(): Promise<NativePaymentMethod[]>
   });
   return rows.map((row) => ({
     id: row.id,
-    title: row.title_en,
-    description: row.description_en,
+    title: ar ? row.title_ar : row.title_en,
+    description: ar ? row.description_ar : row.description_en,
     requiresFields: row.requires_fields,
     headlessSupported: row.headless_supported,
   }));
@@ -792,6 +892,7 @@ export async function checkoutNativeCart(input: {
     status: string;
     payment_status: string;
     redirect_url: string;
+    idempotent_replay?: boolean;
   }>("garhy_commerce_checkout", {
     p_token_hash: tokenHash(token),
     p_billing_address: input.billingAddress,
@@ -810,5 +911,36 @@ export async function checkoutNativeCart(input: {
     status: result.status,
     paymentStatus: result.payment_status,
     redirectUrl: result.redirect_url || "",
+    idempotentReplay: result.idempotent_replay === true,
+  };
+}
+
+export type NativeOrderSummary = {
+  orderNumber: number;
+  total: number;
+  currencyCode: string;
+  paymentMethodId: string;
+};
+
+/** Server-only lookup used by notifications; keyed by the unguessable order key. */
+export async function findNativeOrderSummary(orderKey: string): Promise<NativeOrderSummary | null> {
+  if (fixtureMode() || !orderKey) return null;
+  const rows = await restRows<{
+    order_number: number;
+    total: number | string;
+    currency_code: string;
+    payment_method_id: string;
+  }>("commerce_orders", {
+    select: "order_number,total,currency_code,payment_method_id",
+    order_key: `eq.${orderKey}`,
+    limit: "1",
+  });
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    orderNumber: Number(row.order_number),
+    total: Number(row.total),
+    currencyCode: row.currency_code,
+    paymentMethodId: row.payment_method_id,
   };
 }

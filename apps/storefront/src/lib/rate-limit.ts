@@ -16,9 +16,13 @@ const SWEEP_THRESHOLD = 5_000;
 function clientIp(request: Request | undefined): string {
   if (!request) return "unknown";
   const headers = request.headers;
+  // Edge-set headers first: Cloudflare overwrites cf-connecting-ip, so a client
+  // cannot spoof it, whereas x-forwarded-for is client-controllable.
+  const edge = headers.get("cf-connecting-ip") ?? headers.get("x-real-ip");
+  if (edge) return edge.trim();
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]!.trim();
-  return headers.get("x-real-ip") ?? headers.get("cf-connecting-ip") ?? "unknown";
+  return "unknown";
 }
 
 // Drop expired buckets only once the map grows large, so abusive traffic
@@ -75,5 +79,19 @@ export const authGuardRateLimit = createRateLimit({
 export const authOtpRequestRateLimit = createRateLimit({
   name: "auth-email-otp",
   limit: 5,
+  windowMs: 10 * 60_000,
+});
+
+// Storefront commerce limits. Browsing a cart is cheap; mutations and order
+// creation are bounded so scripted COD order floods are rejected early.
+export const cartMutationRateLimit = createRateLimit({
+  name: "cart-mutation",
+  limit: 90,
+  windowMs: 60_000,
+});
+
+export const checkoutRateLimit = createRateLimit({
+  name: "checkout",
+  limit: 6,
   windowMs: 10 * 60_000,
 });
