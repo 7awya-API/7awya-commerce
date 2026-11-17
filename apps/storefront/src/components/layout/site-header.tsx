@@ -26,9 +26,6 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
 
-const MOBILE_MASTHEAD_SRC_SET =
-  "/assets/gt-mobile-header.webp 887w, /assets/gt-mobile-header-hd.webp 1774w";
-
 export function SiteHeader() {
   const { t, locale } = useLanguage();
   const ui = getMarketUi(locale);
@@ -44,26 +41,10 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="md:hidden" data-mobile-masthead-artwork aria-hidden="true">
-        <img
-          src="/assets/gt-mobile-header.webp"
-          srcSet={MOBILE_MASTHEAD_SRC_SET}
-          sizes="100vw"
-          alt=""
-          width="1774"
-          height="887"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          draggable={false}
-          data-mobile-masthead-image
-        />
-      </div>
-
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
-        aria-label="GARHY Market navigation"
+        aria-label="SUPER Store navigation"
         data-global-commerce-header
       >
         <div className="hidden md:block">
