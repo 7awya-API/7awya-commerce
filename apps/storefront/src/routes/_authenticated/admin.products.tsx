@@ -56,7 +56,7 @@ const EMPTY_FORM: ProductForm = {
   brandName: "",
   price: "0",
   compareAtPrice: "",
-  currencyCode: "OMR",
+  currencyCode: "USD",
   primaryImageUrl: "",
   galleryUrls: [],
   stockQuantity: "0",
