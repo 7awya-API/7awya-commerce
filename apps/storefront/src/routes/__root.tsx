@@ -17,14 +17,11 @@ import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
-const rebrandingPath = "/rebranding/ma-store-to-garhy-tech";
-const rebrandingCanonical = "https://store.garhy.tech/rebranding/ma-store-to-garhy-tech";
 const canonicalOrigin = "https://store.garhy.tech";
-const socialImage = `${canonicalOrigin}/assets/garhy-social-preview.jpg`;
+const socialImage = `${canonicalOrigin}/og.png`;
 
 function canonicalForPath(pathname?: string) {
   const rawPath = pathname?.startsWith("/") ? pathname : "/";
-  if (rawPath === rebrandingPath) return rebrandingCanonical;
   if (rawPath === "/") return canonicalOrigin;
   const normalizedPath = rawPath.replace(/\/+$/, "") || "/";
   return `${canonicalOrigin}${normalizedPath}`;
@@ -103,60 +100,49 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#1769e0" },
-        { title: "GARHY Market — تقنية تُلهم. جودة تُوثق." },
+        { name: "theme-color", content: "#1b3cff" },
+        { title: "SUPER Store — تقنية تُلهم. جودة تُوثق." },
         {
           name: "description",
           content:
-            "GARHY Market منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة ومساعدة Hana AI ضمن نطاق المتجر.",
+            "SUPER Store منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة.",
         },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow" },
-        { property: "og:title", content: "GARHY Market" },
+        { property: "og:title", content: "SUPER Store" },
         {
           property: "og:description",
           content: "تقنية تُلهم. جودة تُوثق. منصة ذكية للتسوق والتقنية والخدمات الرقمية.",
         },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "GARHY Market" },
+        { property: "og:site_name", content: "SUPER Store" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:url", content: canonicalHref },
         { property: "og:image", content: socialImage },
         { property: "og:image:secure_url", content: socialImage },
-        { property: "og:image:type", content: "image/jpeg" },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "GARHY Market — metallic GT and star emblem" },
-        { name: "twitter:card", content: "summary" },
-        { name: "twitter:title", content: "GARHY Market" },
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "480" },
+        { property: "og:image:height", content: "252" },
+        { property: "og:image:alt", content: "SUPER Store" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: "SUPER Store" },
         {
           name: "twitter:description",
-          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية GARHY Market.",
+          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية SUPER Store.",
         },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "GARHY Market — metallic GT and star emblem" },
+        { name: "twitter:image:alt", content: "SUPER Store" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
-        { rel: "icon", type: "image/webp", href: "/assets/garhy-primary-brand.webp" },
-        {
-          rel: "preload",
-          href: "/assets/garhy-primary-brand.webp",
-          as: "image",
-          type: "image/webp",
-          media: "(min-width: 768px)",
-        },
+        { rel: "icon", type: "image/svg+xml", href: "/assets/super-mark.svg" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
         { rel: "canonical", href: canonicalHref },
         { rel: "alternate", href: canonicalHref, hrefLang: "x-default" },
         { rel: "alternate", href: canonicalHref, hrefLang: "en" },
         { rel: "alternate", href: canonicalHref, hrefLang: "ar" },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;900&display=swap",
-          media: "(min-width: 768px)",
-        },
       ],
     };
   },
@@ -186,7 +172,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the production GARHY Market
+          /* Keep account/auth identity coherent using the production SUPER Store
              brand asset. The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
@@ -200,7 +186,7 @@ function RootShell({ children }: { children: ReactNode }) {
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: url("/assets/garhy-primary-brand.webp");
+            background-image: url("/assets/super-mark.svg");
             background-repeat: no-repeat;
             background-position: 50% 18%;
             background-size: min(46vw, 320px);
@@ -269,27 +255,6 @@ function RootShell({ children }: { children: ReactNode }) {
                the accessibility tree without altering the card geometry. */
             [data-reference-mobile-home] [data-home-hero-card] a {
               display: none !important;
-            }
-
-            [data-mobile-masthead-artwork] {
-              position: relative;
-              isolation: isolate;
-              overflow: hidden;
-              height: clamp(160px, 50vw, 220px);
-              background-color: #eef6ff;
-              box-shadow: 0 18px 38px -28px rgb(3 18 47 / 78%);
-            }
-
-            [data-mobile-masthead-image] {
-              position: absolute;
-              inset: 0;
-              display: block;
-              width: 100%;
-              height: 100%;
-              object-fit: cover;
-              object-position: center center;
-              pointer-events: none;
-              user-select: none;
             }
 
             [data-reference-mobile-header] {
