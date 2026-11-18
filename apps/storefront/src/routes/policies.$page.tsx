@@ -21,7 +21,7 @@ export const Route = createFileRoute("/policies/$page")({
     const en = loaderData ? getPolicy(loaderData.slug, "en") : null;
     return {
       meta: [
-        { title: page ? `${page.title} — GARHY Market` : "GARHY Market" },
+        { title: page ? `${page.title} — SUPER Store` : "SUPER Store" },
         { name: "description", content: page && en ? `${page.summary} ${en.summary}` : "" },
       ],
     };

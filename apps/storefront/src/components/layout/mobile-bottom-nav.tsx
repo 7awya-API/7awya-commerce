@@ -39,10 +39,10 @@ export function MobileBottomNav() {
     {
       kind: "hana" as const,
       key: "hana",
-      label: arabic ? "المساعدة الذكية Hana AI" : "Hana AI smart help",
+      label: arabic ? "المساعدة الذكية HANA Market" : "HANA Market smart help",
       triggerLabel: arabic
-        ? "فتح GT BOT — المساعدة الذكية Hana AI"
-        : "Open GT BOT — Hana AI smart help",
+        ? "فتح المساعدة الذكية HANA Market"
+        : "Open HANA Market smart help",
     },
     {
       kind: "whatsapp" as const,
@@ -50,8 +50,8 @@ export function MobileBottomNav() {
       label: arabic ? "واتساب" : "WhatsApp",
       href: `https://wa.me/${PRIMARY_WHATSAPP}`,
       accessibleLabel: arabic
-        ? `واتساب GARHY TECH على ${PRIMARY_PHONE_DISPLAY}`
-        : `GARHY TECH WhatsApp at ${PRIMARY_PHONE_DISPLAY}`,
+        ? `واتساب SUPER Store على ${PRIMARY_PHONE_DISPLAY}`
+        : `SUPER Store WhatsApp at ${PRIMARY_PHONE_DISPLAY}`,
     },
     {
       kind: "link" as const,
@@ -75,7 +75,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      aria-label="Primary mobile"
+      aria-label={arabic ? "التنقل الرئيسي" : "Primary mobile"}
       className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200/90 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-24px_rgba(15,23,42,.38)] md:hidden"
       data-reference-bottom-nav
     >
@@ -110,7 +110,7 @@ export function MobileBottomNav() {
                     data-hana-nav-label
                     className="mt-1.5 block min-h-[11px] whitespace-nowrap text-[9px] font-black leading-[11px] tracking-[-0.015em] text-[#542777]"
                   >
-                    Hana AI
+                    HANA
                   </span>
                 </a>
               </li>

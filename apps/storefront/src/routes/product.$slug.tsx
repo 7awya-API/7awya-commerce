@@ -25,15 +25,23 @@ import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
 import { getProductBySlug, type CatalogProduct } from "@/lib/api/catalog.functions";
 
+function slugTitle(slug: string): string {
+  return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export const Route = createFileRoute("/product/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      {
-        title: `${params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — GARHY Market`,
-      },
-    ],
-  }),
   loader: ({ params }) => getProductBySlug({ data: { slug: params.slug } }),
+  head: ({ params, loaderData }) => {
+    const product = (loaderData ?? null) as CatalogProduct | null;
+    const name = product?.title_ar || product?.title_en || slugTitle(params.slug);
+    const description = (product?.description_ar || product?.description_en || "").slice(0, 160);
+    return {
+      meta: [
+        { title: `${name} — SUPER Store` },
+        ...(description ? [{ name: "description", content: description }] : []),
+      ],
+    };
+  },
   component: ProductPage,
 });
 

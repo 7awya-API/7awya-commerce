@@ -9,7 +9,7 @@ import { useCart, useCountry, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/wishlist")({
-  head: () => ({ meta: [{ title: "Wishlist — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Wishlist — SUPER Store" }] }),
   component: WishlistPage,
 });
 
@@ -95,7 +95,7 @@ function WishlistPage() {
                         <button
                           type="button"
                           onClick={() => wish.remove(p.id)}
-                          aria-label="Remove"
+                          aria-label={lang === "ar" ? "إزالة" : "Remove"}
                           className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

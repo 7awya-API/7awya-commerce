@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/search")({
-  head: () => ({ meta: [{ title: "Search — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Search — SUPER Store" }] }),
   component: SearchPage,
 });
 
@@ -19,7 +19,7 @@ function SearchPage() {
       <SiteHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-          <PageHeader eyebrow="GARHY" title={t("nav.search")} />
+          <PageHeader eyebrow="SUPER Store" title={t("nav.search")} />
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="h-12 ps-10" placeholder={t("common.search")} />

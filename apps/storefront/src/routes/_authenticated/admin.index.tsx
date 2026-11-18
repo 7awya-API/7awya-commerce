@@ -7,7 +7,7 @@ import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
-  head: () => ({ meta: [{ title: "Admin — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Admin — SUPER Store" }] }),
   component: AdminDashboard,
 });
 

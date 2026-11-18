@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/orders")({
-  head: () => ({ meta: [{ title: "Orders — GARHY Market" }] }),
+  head: () => ({ meta: [{ title: "Orders — SUPER Store" }] }),
   component: OrdersPage,
 });
 

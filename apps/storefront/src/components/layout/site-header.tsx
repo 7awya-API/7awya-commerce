@@ -189,7 +189,7 @@ export function SiteHeader() {
               className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 px-3 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              Hana AI
+              HANA Market
             </a>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />

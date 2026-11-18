@@ -66,8 +66,8 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    eyebrowAr: "GARHY Market",
-    eyebrowEn: "GARHY Market",
+    eyebrowAr: "SUPER Store",
+    eyebrowEn: "SUPER Store",
     titleAr: "تسوّق من واجهة أسرع وأوضح",
     titleEn: "Shop through a faster, clearer marketplace",
     bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",
@@ -96,8 +96,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     key: "account",
-    eyebrowAr: "حساب GARHY Market",
-    eyebrowEn: "GARHY Market ACCOUNT",
+    eyebrowAr: "حساب SUPER Store",
+    eyebrowEn: "SUPER Store ACCOUNT",
     titleAr: "ادخل إلى حسابك وأكمل تجربتك",
     titleEn: "Sign in and continue your shopping experience",
     bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
@@ -280,7 +280,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                         aria-hidden
                       />
                       <span className="absolute bottom-1 text-[7px] font-black tracking-[.18em] text-white/55">
-                        GT
+                        SUPER
                       </span>
                     </div>
                   </div>
@@ -324,7 +324,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                   {index === 7 ? (
                     <span className="absolute -end-0.5 -top-0.5 rounded-full bg-[#1769e0] px-1 py-0.5 text-[6px] font-black text-white">
-                      GT
+                      S
                     </span>
                   ) : null}
                 </span>

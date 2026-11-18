@@ -6,7 +6,7 @@ import test from "node:test";
 const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
-test("mobile account, categories and empty catalog use intentional GARHY surfaces", async () => {
+test("mobile account, categories and empty catalog use intentional SUPER Store surfaces", async () => {
   const [auth, categories, mobileHome, homeRoute] = await Promise.all([
     source("routes/auth.tsx"),
     source("components/commerce/mobile-reference-categories.tsx"),
@@ -14,7 +14,7 @@ test("mobile account, categories and empty catalog use intentional GARHY surface
     source("routes/index.tsx"),
   ]);
 
-  assert.match(auth, /\/assets\/garhy-primary-brand\.webp/);
+  assert.match(auth, /\/assets\/super-mark\.svg/);
   assert.match(auth, /data-reference-account-guest/);
   assert.doesNotMatch(auth, /ImageIcon/);
   assert.doesNotMatch(auth, /Millions of products from global brands/);
