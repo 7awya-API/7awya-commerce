@@ -13,6 +13,7 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
+import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
@@ -205,6 +206,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="ar-SA" dir="rtl" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <style>{HANA_FACE_CSS}</style>
         <style>{`
           /* Search and other primary modal surfaces avoid full-screen backdrop
              filtering. This preserves the same geometry while removing an
