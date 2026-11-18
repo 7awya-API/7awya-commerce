@@ -18,7 +18,58 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
 
 const canonicalOrigin = "https://store.garhy.tech";
-const socialImage = `${canonicalOrigin}/og.png`;
+// Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
+const socialImage = `${canonicalOrigin}/og.png?v=2`;
+
+const SITE_TITLE = "SUPER Store | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
+const SITE_DESCRIPTION =
+  "SUPER Store من GARHY TECH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
+const SITE_KEYWORDS = [
+  "SUPER Store",
+  "سوبر ستور",
+  "GARHY TECH",
+  "متجر إلكتروني",
+  "تسوق أونلاين",
+  "شراء اونلاين",
+  "إلكترونيات",
+  "هواتف ذكية",
+  "لابتوب",
+  "أجهزة منزلية",
+  "أزياء",
+  "عطور",
+  "شحن دولي",
+  "الدفع عند الاستلام",
+  "السعودية",
+  "الإمارات",
+  "عمان",
+  "مصر",
+  "online store",
+  "electronics",
+].join(", ");
+
+const STRUCTURED_DATA = JSON.stringify([
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${canonicalOrigin}/#organization`,
+    name: "SUPER Store",
+    alternateName: ["SUPER Store by GARHY TECH", "سوبر ستور"],
+    url: canonicalOrigin,
+    logo: `${canonicalOrigin}/favicon-96.png`,
+    image: socialImage,
+    parentOrganization: { "@type": "Organization", name: "GARHY TECH", url: "https://garhy.tech" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${canonicalOrigin}/#website`,
+    name: "SUPER Store",
+    alternateName: "سوبر ستور",
+    url: canonicalOrigin,
+    inLanguage: ["ar", "en"],
+    publisher: { "@id": `${canonicalOrigin}/#organization` },
+  },
+]);
 
 function canonicalForPath(pathname?: string) {
   const rawPath = pathname?.startsWith("/") ? pathname : "/";
@@ -101,36 +152,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "theme-color", content: "#1b3cff" },
-        { title: "SUPER Store — تقنية تُلهم. جودة تُوثق." },
-        {
-          name: "description",
-          content:
-            "SUPER Store منصة عربية ذكية للتسوق والتقنية والمنتجات والخدمات الرقمية، مع تجربة سريعة وواضحة.",
-        },
-        { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow" },
-        { property: "og:title", content: "SUPER Store" },
-        {
-          property: "og:description",
-          content: "تقنية تُلهم. جودة تُوثق. منصة ذكية للتسوق والتقنية والخدمات الرقمية.",
-        },
+        { title: SITE_TITLE },
+        { name: "description", content: SITE_DESCRIPTION },
+        { name: "keywords", content: SITE_KEYWORDS },
+        { name: "application-name", content: "SUPER Store" },
+        { name: "apple-mobile-web-app-title", content: "SUPER" },
+        { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
+        { property: "og:title", content: "SUPER Store — تقنية تُلهم. جودة تُوثق." },
+        { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "SUPER Store" },
         { property: "og:locale", content: "ar_SA" },
+        { property: "og:locale:alternate", content: "en_US" },
         { property: "og:url", content: canonicalHref },
         { property: "og:image", content: socialImage },
         { property: "og:image:secure_url", content: socialImage },
         { property: "og:image:type", content: "image/png" },
-        { property: "og:image:width", content: "480" },
-        { property: "og:image:height", content: "252" },
-        { property: "og:image:alt", content: "SUPER Store" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "SUPER Store by GARHY TECH" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "SUPER Store" },
-        {
-          name: "twitter:description",
-          content: "تقنية تُلهم. جودة تُوثق. تجربة تسوق ذكية بهوية SUPER Store.",
-        },
+        { name: "twitter:title", content: "SUPER Store — تقنية تُلهم. جودة تُوثق." },
+        { name: "twitter:description", content: SITE_DESCRIPTION },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "SUPER Store" },
+        { name: "twitter:image:alt", content: "SUPER Store by GARHY TECH" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -138,12 +183,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
         { rel: "icon", type: "image/svg+xml", href: "/assets/super-mark.svg" },
+        { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96.png" },
+        { rel: "shortcut icon", href: "/favicon.ico" },
         { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
         { rel: "canonical", href: canonicalHref },
         { rel: "alternate", href: canonicalHref, hrefLang: "x-default" },
         { rel: "alternate", href: canonicalHref, hrefLang: "en" },
         { rel: "alternate", href: canonicalHref, hrefLang: "ar" },
       ],
+      scripts: [{ type: "application/ld+json", children: STRUCTURED_DATA }],
     };
   },
   shellComponent: RootShell,
