@@ -34,6 +34,11 @@ import {
   type StorePaymentMethod,
 } from "@/lib/api/payment-methods.functions";
 import { readWooCartToken } from "@/lib/cart-session";
+import {
+  clearCheckoutForm,
+  readCheckoutForm,
+  writeCheckoutForm,
+} from "@/lib/commerce/checkout-form-storage";
 import { commerceErrorCode, commerceErrorMessage } from "@/lib/commerce/commerce-errors";
 import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
@@ -178,10 +183,23 @@ function CheckoutPage() {
   const [shippingRateId, setShippingRateId] = useState("");
   const [paymentMethodId, setPaymentMethodId] = useState("");
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [formRestored, setFormRestored] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<CheckoutResult | null>(null);
+
+  // Restore what the customer typed in this tab (after hydration, client only).
+  useEffect(() => {
+    const saved = readCheckoutForm();
+    if (saved) setForm((current) => ({ ...current, ...saved }));
+    setFormRestored(true);
+  }, []);
+
+  // Save as they type, but never before the restore above has run.
+  useEffect(() => {
+    if (formRestored && !order) writeCheckoutForm(form);
+  }, [form, formRestored, order]);
 
   useEffect(() => {
     if (lines.length === 0) return;
@@ -403,6 +421,8 @@ function CheckoutPage() {
       });
 
       setOrder(result);
+      // The order exists now: the saved form is no longer needed.
+      clearCheckoutForm();
 
       if (result.redirectUrl) {
         if (!safePaymentRedirect(result.redirectUrl)) {
