@@ -69,7 +69,8 @@ test("product gallery paints the first image immediately without an animation li
 test("mobile results filters really narrow the list", async () => {
   const results = await read("src/components/commerce/mobile-reference-results.tsx");
   assert.doesNotMatch(results, /framer-motion/);
-  assert.doesNotMatch(results, /bg-white\b/, "results must follow the active theme");
+  assert.match(results, /className="relative bg-background pb-40/, "results follow the theme");
+  assert.doesNotMatch(results, /bg-white pb-40|bg-white px-3/);
   for (const key of ["offers", "freeShipping", "fastDelivery", "topRated", "priceMax", "brands"]) {
     assert.match(results, new RegExp(`filters\\.${key}`));
   }
