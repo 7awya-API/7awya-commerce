@@ -71,16 +71,19 @@ export default defineConfig(({ command, mode }) => {
       // Let Nitro auto-detect the deployment platform.
       // The Cloudflare options only apply when the build runs with
       // NITRO_PRESET=cloudflare_module (see `build:cloudflare` / `ci`).
-      // The wrangler name MUST equal the Worker connected to Workers Builds
-      // (garhy-market-store), otherwise `wrangler deploy` targets another Worker.
-      // `previews: {}` is required by `wrangler preview`, which Workers Builds
-      // runs for non-production branches (pull requests).
+      // - name MUST equal the Worker connected to Workers Builds (garhy-market-store).
+      // - previews: {} is required by `wrangler preview` on pull-request branches.
+      // - keep_vars keeps the variables managed in the Cloudflare dashboard.
+      // - compatibilityDate is pinned to the date the live Worker already runs,
+      //   instead of the build day, which the runtime may not support yet.
       ...(command === "build"
         ? [
             nitro({
+              compatibilityDate: "2026-10-10",
               cloudflare: {
                 wrangler: {
                   name: "garhy-market-store",
+                  keep_vars: true,
                   observability: { enabled: true },
                   previews: {},
                 } as Record<string, unknown>,
