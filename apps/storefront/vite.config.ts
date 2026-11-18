@@ -68,15 +68,17 @@ export default defineConfig(({ command, mode }) => {
         // Route the bundled server entry through src/server.ts (SSR error wrapper).
         server: { entry: "server" },
       }),
-      // Let Nitro auto-detect the deployment platform (including Vercel).
+      // Let Nitro auto-detect the deployment platform.
       // The Cloudflare options only apply when the build runs with
-      // NITRO_PRESET=cloudflare_module (see `build:cloudflare`); Vercel builds ignore them.
+      // NITRO_PRESET=cloudflare_module (see `build:cloudflare` / `ci`).
+      // The wrangler name MUST equal the Worker connected to Workers Builds
+      // (garhy-market-store), otherwise `wrangler deploy` targets another Worker.
       ...(command === "build"
         ? [
             nitro({
               cloudflare: {
                 wrangler: {
-                  name: "garhy-store",
+                  name: "garhy-market-store",
                   observability: { enabled: true },
                 },
               },
