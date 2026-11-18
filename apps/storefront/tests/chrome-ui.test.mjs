@@ -129,12 +129,11 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(bottomNav, /data-hana-nav-trigger/);
   assert.match(bottomNav, /\/assets\/hana-ai-nav-96\.svg/);
   assert.match(bottomNav, /fetchPriority="low"/);
-  assert.match(bottomNav, /المساعدة الذكية Hana AI/);
+  assert.match(bottomNav, /المساعدة الذكية HANA Market/);
   assert.match(bottomNav, /data-whatsapp-nav-trigger/);
   assert.match(bottomNav, /PRIMARY_WHATSAPP/);
   assert.match(bottomNav, /@\/lib\/contact-directory/);
   assert.match(bottomNav, /https:\/\/wa\.me\/\$\{PRIMARY_WHATSAPP\}/);
-  assert.match(bottomNav, /href="\/hana"/);
   assert.match(bottomNav, /href="\/hana"/);
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
   assert.match(bottomNav, /ShoppingCart/);
@@ -347,8 +346,9 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   }
   assert.match(contactDirectory, /Ahmed Atef El Garhy/);
 
-  assert.match(logo, /\/assets\/garhy-primary-brand\.webp/);
-  assert.match(rootRoute, /\/assets\/garhy-primary-brand\.webp/);
+  assert.match(logo, /BrandMark/);
+  assert.match(logo, /BrandWordmark/);
+  assert.match(rootRoute, /\/assets\/super-mark\.svg/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {
