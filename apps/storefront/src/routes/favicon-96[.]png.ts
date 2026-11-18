@@ -1,0 +1,31 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+// 96x96 SUPER Store favicon (multiple of 48px, as Google Search recommends).
+const DATA_BASE64 =
+  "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";
+
+let cached: Uint8Array<ArrayBuffer> | undefined;
+
+function bytes() {
+  if (!cached) {
+    const bin = atob(DATA_BASE64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    cached = out;
+  }
+  return cached;
+}
+
+export const Route = createFileRoute("/favicon-96.png")({
+  server: {
+    handlers: {
+      GET: () =>
+        new Response(bytes(), {
+          headers: {
+            "content-type": "image/png",
+            "cache-control": "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        }),
+    },
+  },
+});
