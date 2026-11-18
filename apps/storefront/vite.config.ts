@@ -73,6 +73,8 @@ export default defineConfig(({ command, mode }) => {
       // NITRO_PRESET=cloudflare_module (see `build:cloudflare` / `ci`).
       // The wrangler name MUST equal the Worker connected to Workers Builds
       // (garhy-market-store), otherwise `wrangler deploy` targets another Worker.
+      // `previews: {}` is required by `wrangler preview`, which Workers Builds
+      // runs for non-production branches (pull requests).
       ...(command === "build"
         ? [
             nitro({
@@ -80,7 +82,8 @@ export default defineConfig(({ command, mode }) => {
                 wrangler: {
                   name: "garhy-market-store",
                   observability: { enabled: true },
-                },
+                  previews: {},
+                } as Record<string, unknown>,
               },
             }),
           ]
