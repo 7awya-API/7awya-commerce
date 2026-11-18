@@ -64,8 +64,10 @@ test("recovery branding uses the SUPER Store emblem without exposing secrets", a
 
   assert.match(client, /persistSession: true/);
   assert.match(client, /autoRefreshToken: true/);
-  assert.match(publicConfig, /https:\/\/zuvcvsrmrhgybgwkuvfo\.supabase\.co/);
-  assert.doesNotMatch(publicConfig, /mtbnoqqfhpplpgzzgnth/);
+  // Browser and Worker must target the same live project (GARHY Platform).
+  assert.match(publicConfig, /https:\/\/uogjtebmwlholssfejnm\.supabase\.co/);
+  assert.match(publicConfig, /sb_publishable_[A-Za-z0-9_]+/);
+  assert.doesNotMatch(publicConfig, /mtbnoqqfhpplpgzzgnth|zuvcvsrmrhgybgwkuvfo/);
   assert.doesNotMatch(publicConfig, /service_role|sb_secret_/i);
 });
 
