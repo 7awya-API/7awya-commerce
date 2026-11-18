@@ -46,17 +46,21 @@ test("reset-password flow validates recovery, updates password, and clears the l
   assert.match(resetRoute, /AuthRecoveryShell/);
 });
 
-test("recovery branding uses the canonical GARHY app icon without exposing secrets", async () => {
-  const [shell, client, publicConfig] = await Promise.all([
+test("recovery branding uses the SUPER Store emblem without exposing secrets", async () => {
+  const [shell, brandMark, client, publicConfig] = await Promise.all([
     read("src/components/auth/auth-recovery-shell.tsx"),
+    read("src/components/common/brand-mark.tsx"),
     read("src/integrations/supabase/client.ts"),
     read("src/integrations/supabase/public-config.ts"),
   ]);
 
-  assert.match(shell, /\/assets\/garhy-primary-brand\.webp/);
+  assert.match(shell, /<BrandMark/);
   assert.match(shell, /pointer-events-none/);
-  assert.match(shell, /aria-hidden="true"/);
-  assert.match(shell, /GARHY Market/);
+  assert.match(shell, /SUPER Store/);
+  assert.match(shell, /SUPER Store by GARHY TECH/);
+  assert.doesNotMatch(shell, /\.webp/);
+  // Decorative marks render without a title and are hidden from assistive tech.
+  assert.match(brandMark, /aria-hidden=\{title \? undefined : true\}/);
 
   assert.match(client, /persistSession: true/);
   assert.match(client, /autoRefreshToken: true/);
