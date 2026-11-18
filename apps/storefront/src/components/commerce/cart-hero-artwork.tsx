@@ -9,7 +9,7 @@ export function CartHeroArtwork({ label }: { label: string }) {
         primarySrc="/assets/gt-hero-flow.webp"
         lines={[CART_TAGLINE]}
         eyebrow={label}
-        className="!aspect-auto h-[clamp(150px,42vw,240px)] !max-h-none rounded-3xl border border-white/10 shadow-[0_24px_60px_-34px_rgba(3,18,47,.85)]"
+        className="!aspect-auto h-[clamp(120px,34vw,210px)] !max-h-none rounded-3xl border border-white/10 shadow-[0_24px_60px_-34px_rgba(3,18,47,.85)]"
       />
     </section>
   );

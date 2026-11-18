@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 
+import { LivingMasthead } from "@/components/brand/living-masthead";
 import { Hero } from "@/components/home/hero";
 import { DeferredHomeSections } from "@/components/home/deferred-home-sections";
 import { MobileReferenceHome } from "@/components/home/mobile-reference-home";
@@ -48,6 +49,9 @@ function HomePage() {
   return (
     <>
       <StoreAnnouncementBars announcements={presentation.announcements} />
+      {/* The living masthead belongs to the home page only, so product,
+          catalog and checkout content stays at the top of the screen. */}
+      <LivingMasthead />
       <SiteHeader />
 
       <main className="bg-background md:min-h-screen" style={runtimeStyle}>

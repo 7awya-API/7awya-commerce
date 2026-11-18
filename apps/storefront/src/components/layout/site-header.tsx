@@ -10,7 +10,6 @@ import {
   Tag,
 } from "lucide-react";
 import { useState } from "react";
-import { LivingMasthead } from "@/components/brand/living-masthead";
 import { AnnouncementMarquee } from "@/components/common/announcement-marquee";
 import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { LanguageToggle } from "@/components/common/language-toggle";
@@ -44,8 +43,6 @@ export function SiteHeader() {
 
   return (
     <>
-      <LivingMasthead />
-
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
@@ -65,11 +62,11 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={openSearch}
-              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-white px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-card px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 dark:border-white/10"
               aria-label={t("nav.search")}
               data-global-smart-search-trigger
             >
-              <Search className="pointer-events-none h-4 w-4 shrink-0 text-neutral-700" />
+              <Search className="pointer-events-none h-4 w-4 shrink-0 text-muted-foreground" />
               <RotatingSearchHint className="ms-3 min-w-0 flex-1" />
               <span
                 aria-hidden="true"
@@ -117,7 +114,7 @@ export function SiteHeader() {
               type="button"
               onClick={() => cart.setOpen(true)}
               aria-label={t("nav.cart")}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
             >
               <ShoppingBag className="h-4 w-4" />
               {cart.count > 0 ? (
@@ -191,7 +188,7 @@ export function SiteHeader() {
             <a
               href="/hana"
               data-hana-desktop-trigger
-              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 pe-3 ps-1.5 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
+              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 pe-3 ps-1.5 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2 dark:text-[#79b8ff]"
             >
               <HanaFace size={24} />
               {HANA_MARKET.name}
