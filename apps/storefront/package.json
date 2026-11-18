@@ -11,6 +11,8 @@
     "dev": "vite dev",
     "build": "vite build",
     "build:cloudflare": "NITRO_PRESET=cloudflare_module vite build",
+    "ci": "pnpm run build:cloudflare",
+    "verify": "pnpm run test && pnpm run build:cloudflare",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "start": "node .output/server/index.mjs",
