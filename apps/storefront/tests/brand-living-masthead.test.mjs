@@ -5,18 +5,23 @@ import test from "node:test";
 
 const read = (relativePath) => readFile(path.resolve(relativePath), "utf8");
 
-test("living masthead and cart banner use the restored brand artwork", async () => {
-  const [living, cartBanner, header, cart, restore, pkg] = await Promise.all([
+test("living masthead renders on the home page only and stays cheap", async () => {
+  const [living, cartBanner, header, home, cart, restore, pkg] = await Promise.all([
     read("src/components/brand/living-masthead.tsx"),
     read("src/components/commerce/cart-hero-artwork.tsx"),
     read("src/components/layout/site-header.tsx"),
+    read("src/routes/index.tsx"),
     read("src/routes/cart.tsx"),
     read("scripts/restore-brand-assets.mjs"),
     read("package.json"),
   ]);
 
-  assert.match(header, /<LivingMasthead \/>/);
+  assert.match(home, /<LivingMasthead \/>/);
+  assert.doesNotMatch(header, /LivingMasthead/, "masthead must not push every page down");
   assert.match(living, /prefers-reduced-motion/);
+  assert.match(living, /IntersectionObserver/);
+  assert.match(living, /animation-play-state:paused/);
+  assert.match(living, /requestIdleCallback/);
   assert.match(living, /\/assets\/garhy-cart-3d\.webp/);
   assert.match(living, /eyebrow = "SUPER Store"/);
   assert.match(cartBanner, /\/assets\/gt-hero-flow\.webp/);
@@ -50,4 +55,23 @@ test("HANA tiara face is the single assistant identity across the chrome", async
   assert.match(bot, /<HanaBadge size=\{42\} \/>/);
   assert.match(hana, /state=\{sending \? "think" : "idle"\}/);
   assert.match(header, /<HanaFace size=\{24\} \/>/);
+});
+
+test("product gallery paints the first image immediately without an animation library", async () => {
+  const gallery = await read("src/components/commerce/product-gallery.tsx");
+  assert.doesNotMatch(gallery, /framer-motion/);
+  assert.match(gallery, /fetchPriority=\{idx === 0 \? "high" : "auto"\}/);
+  assert.match(gallery, /loading="eager"/);
+  assert.match(gallery, /role="dialog"/);
+  assert.match(gallery, /aria-modal="true"/);
+});
+
+test("mobile results filters really narrow the list", async () => {
+  const results = await read("src/components/commerce/mobile-reference-results.tsx");
+  assert.doesNotMatch(results, /framer-motion/);
+  assert.doesNotMatch(results, /bg-white\b/, "results must follow the active theme");
+  for (const key of ["offers", "freeShipping", "fastDelivery", "topRated", "priceMax", "brands"]) {
+    assert.match(results, new RegExp(`filters\\.${key}`));
+  }
+  assert.match(results, /setFilters\(EMPTY_FILTERS\)/);
 });
