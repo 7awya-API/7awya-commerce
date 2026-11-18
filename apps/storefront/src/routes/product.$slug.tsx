@@ -3,11 +3,11 @@ import { motion } from "framer-motion";
 import {
   Award,
   Heart,
+  Lock,
   Minus,
+  PackageCheck,
   PackageX,
   Plus,
-  RotateCcw,
-  ShieldCheck,
   ShoppingBag,
   Star,
   Truck,
@@ -117,7 +117,20 @@ function ProductView({ product }: { product: CatalogProduct }) {
   const addBtnRef = useRef<HTMLButtonElement>(null);
 
   const hasReviews = (p.reviews ?? 0) > 0;
-  const discount = p.compareAt ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0;
+  // A discount is only real when the compare-at price is strictly higher.
+  const hasDiscount =
+    typeof p.compareAt === "number" && Number.isFinite(p.compareAt) && p.compareAt > p.price;
+  const discount = hasDiscount
+    ? Math.round(((p.compareAt! - p.price) / p.compareAt!) * 100)
+    : 0;
+
+  // Only promises backed by the product record (plus secure checkout, which is
+  // always true) are shown. No unconditional returns/authenticity claims.
+  const trustItems = [
+    p.fastDelivery ? { Icon: Truck, label: ui.product.fastDelivery } : null,
+    p.freeShipping ? { Icon: PackageCheck, label: ui.product.freeShipping } : null,
+    { Icon: Lock, label: ui.cart.secureCheckout },
+  ].filter(Boolean) as Array<{ Icon: typeof Truck; label: string }>;
 
   const onAdd = () => {
     cart.add(p, qty, undefined, addBtnRef.current?.getBoundingClientRect() ?? undefined);
@@ -127,7 +140,8 @@ function ProductView({ product }: { product: CatalogProduct }) {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="flex-1 pb-28 sm:pb-12">
+      {/* Mobile: room for the buy bar (~68px) stacked above the bottom nav (72px). */}
+      <main className="flex-1 pb-48 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
             <ProductGallery images={images} title={p.title} />
@@ -168,12 +182,12 @@ function ProductView({ product }: { product: CatalogProduct }) {
                 </div>
 
                 <div className="rounded-2xl border border-hairline bg-card p-5">
-                  <div className="flex items-baseline gap-3">
+                  <div className="flex flex-wrap items-baseline gap-3">
                     <span className="font-display text-3xl font-extrabold">{format(p.price)}</span>
-                    {p.compareAt && (
+                    {hasDiscount && (
                       <>
                         <span className="text-base text-muted-foreground line-through">
-                          {format(p.compareAt)}
+                          {format(p.compareAt!)}
                         </span>
                         <span className="rounded-full bg-conversion px-2 py-0.5 text-[11px] font-extrabold text-conversion-foreground">
                           -{discount}%
@@ -198,6 +212,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
                       initial={{ scale: 0.7 }}
                       animate={{ scale: 1 }}
                       className="w-10 text-center text-sm font-bold"
+                      aria-live="polite"
                     >
                       {qty}
                     </motion.span>
@@ -224,6 +239,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
                     type="button"
                     onClick={() => wish.toggle(p)}
                     aria-label={ui.product.wishlist}
+                    aria-pressed={wish.has(p.id)}
                     className={cn(
                       "inline-flex h-12 w-12 items-center justify-center rounded-full border border-hairline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                       wish.has(p.id)
@@ -235,12 +251,12 @@ function ProductView({ product }: { product: CatalogProduct }) {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 rounded-2xl border border-hairline bg-card p-3 text-center text-[11px]">
-                  {[
-                    { Icon: Truck, label: ui.product.fastDelivery },
-                    { Icon: RotateCcw, label: ui.product.returns14 },
-                    { Icon: ShieldCheck, label: ui.product.authentic },
-                  ].map(({ Icon, label }) => (
+                <div
+                  className="grid gap-2 rounded-2xl border border-hairline bg-card p-3 text-center text-[11px]"
+                  style={{ gridTemplateColumns: `repeat(${trustItems.length}, minmax(0, 1fr))` }}
+                  data-product-trust-strip
+                >
+                  {trustItems.map(({ Icon, label }) => (
                     <div key={label} className="flex flex-col items-center gap-1.5 py-1">
                       <Icon className="h-4 w-4 text-brand" />
                       <span className="font-semibold">{label}</span>
@@ -252,7 +268,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
           </div>
 
           <section className="mt-14">
-            <div className="flex gap-1 border-b border-hairline">
+            <div className="flex gap-1 border-b border-hairline" role="tablist">
               {[
                 { id: "desc" as const, label: ui.product.description },
                 { id: "reviews" as const, label: ui.product.reviews },
@@ -260,6 +276,8 @@ function ProductView({ product }: { product: CatalogProduct }) {
                 <button
                   key={tabItem.id}
                   type="button"
+                  role="tab"
+                  aria-selected={tab === tabItem.id}
                   onClick={() => setTab(tabItem.id)}
                   className={cn(
                     "relative rounded-t-md px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -278,9 +296,11 @@ function ProductView({ product }: { product: CatalogProduct }) {
                 </button>
               ))}
             </div>
-            <div className="py-6 text-sm leading-relaxed text-muted-foreground">
+            <div className="py-6 text-sm leading-relaxed text-muted-foreground" role="tabpanel">
               {tab === "desc" && (
-                <p className="max-w-3xl">{p.description || ui.product.noDescription}</p>
+                <p className="max-w-3xl whitespace-pre-line">
+                  {p.description || ui.product.noDescription}
+                </p>
               )}
               {tab === "reviews" &&
                 (hasReviews ? (
@@ -297,13 +317,17 @@ function ProductView({ product }: { product: CatalogProduct }) {
           </section>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-background/95 px-4 py-3 backdrop-blur sm:hidden">
+        {/* Sits directly above the fixed mobile bottom navigation (72px + safe area). */}
+        <div
+          className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 border-t border-hairline bg-background/95 px-4 py-3 shadow-[0_-10px_24px_-20px_rgba(15,23,42,.5)] backdrop-blur sm:hidden"
+          data-product-mobile-buy-bar
+        >
           <div className="flex items-center gap-3">
             <div className="min-w-0">
               <p className="font-display text-lg font-extrabold leading-none">{format(p.price)}</p>
-              {p.compareAt && (
+              {hasDiscount && (
                 <p className="text-[11px] text-muted-foreground line-through">
-                  {format(p.compareAt)}
+                  {format(p.compareAt!)}
                 </p>
               )}
             </div>

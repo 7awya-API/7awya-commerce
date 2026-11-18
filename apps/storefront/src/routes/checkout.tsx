@@ -81,6 +81,21 @@ const EMPTY_FORM: FormState = {
   zip: "",
 };
 
+const REQUIRED_FIELDS = ["email", "name", "phone", "address", "city"] as const;
+
+/** Pragmatic, permissive email shape check (the server remains authoritative). */
+export function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
+/** Accepts +, spaces, dashes, dots and parentheses; requires 7–15 digits (E.164 max). */
+export function isValidPhone(value: string): boolean {
+  const trimmed = value.trim();
+  if (!/^\+?[\d\s().-]+$/.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
+
 function splitName(fullName: string): { firstName: string; lastName: string } {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   return {
@@ -111,11 +126,21 @@ function safePaymentRedirect(urlValue: string): boolean {
   }
 }
 
+const ORDER_STATUS_LABELS: Record<string, { ar: string; en: string }> = {
+  pending: { ar: "بانتظار الدفع", en: "Awaiting payment" },
+  processing: { ar: "قيد التجهيز", en: "Processing" },
+  "on-hold": { ar: "قيد المراجعة", en: "On hold" },
+  completed: { ar: "مكتمل", en: "Completed" },
+  cancelled: { ar: "ملغى", en: "Cancelled" },
+  failed: { ar: "فشل", en: "Failed" },
+};
+
 function CheckoutPage() {
   const loadedPaymentMethods = Route.useLoaderData() as StorePaymentMethod[];
   const { locale } = useLanguage();
   const ui = getMarketUi(locale);
   const commerceLocale: "ar" | "en" = locale.toLowerCase().startsWith("ar") ? "ar" : "en";
+  const arabic = commerceLocale === "ar";
   const [discoveredPaymentMethods, setDiscoveredPaymentMethods] =
     useState<StorePaymentMethod[]>(loadedPaymentMethods);
 
@@ -184,10 +209,31 @@ function CheckoutPage() {
     [ui],
   );
 
+  // Per-field validation message (empty string = valid).
+  const fieldError = (key: keyof FormState): string => {
+    const value = form[key].trim();
+    const required = (REQUIRED_FIELDS as readonly string[]).includes(key);
+    if (required && !value) return arabic ? "هذا الحقل مطلوب" : "This field is required";
+    if (key === "email" && value && !isValidEmail(value)) {
+      return arabic ? "أدخل بريدًا إلكترونيًا صحيحًا مثل name@example.com" : "Enter a valid email, e.g. name@example.com";
+    }
+    if (key === "phone" && value && !isValidPhone(value)) {
+      return arabic
+        ? "أدخل رقم هاتف صحيحًا (7 إلى 15 رقمًا، مع مفتاح الدولة إن أمكن)"
+        : "Enter a valid phone number (7–15 digits, country code recommended)";
+    }
+    return "";
+  };
+
   const addressValid = useMemo(
     () =>
-      Boolean(form.email && form.name && form.phone && form.address && form.city && country.code),
-    [country.code, form.address, form.city, form.email, form.name, form.phone],
+      Boolean(
+        country.code &&
+          REQUIRED_FIELDS.every((key) => form[key].trim()) &&
+          isValidEmail(form.email) &&
+          isValidPhone(form.phone),
+      ),
+    [country.code, form],
   );
 
   const paymentMethods = useMemo(() => {
@@ -377,6 +423,9 @@ function CheckoutPage() {
     }
   };
 
+  const orderStatusLabel = (status: string) =>
+    ORDER_STATUS_LABELS[status]?.[commerceLocale] ?? status;
+
   if (lines.length === 0 && !order) {
     return (
       <div className="flex min-h-screen flex-col">
@@ -406,7 +455,7 @@ function CheckoutPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="flex-1 bg-surface/40">
+      <main className="flex-1 bg-surface/40 pb-24 md:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-8 flex items-center justify-between gap-2">
             {steps.map((item, index) => {
@@ -424,6 +473,7 @@ function CheckoutPage() {
                             ? "bg-foreground text-background"
                             : "bg-surface text-muted-foreground",
                       )}
+                      aria-current={active ? "step" : undefined}
                     >
                       {completed ? <Check className="h-4 w-4" /> : index + 1}
                     </div>
@@ -497,10 +547,10 @@ function CheckoutPage() {
                           ] as const
                         ).map(([key, label, type]) => {
                           const value = form[key];
-                          const required = ["email", "name", "phone", "address", "city"].includes(
-                            key,
-                          );
-                          const invalid = required && touched[key] && !value;
+                          const required = (REQUIRED_FIELDS as readonly string[]).includes(key);
+                          const message = touched[key] ? fieldError(key) : "";
+                          const invalid = Boolean(message);
+                          const messageId = `checkout-${key}-error`;
                           return (
                             <label
                               key={key}
@@ -516,6 +566,13 @@ function CheckoutPage() {
                               <input
                                 type={type}
                                 value={value}
+                                required={required}
+                                inputMode={
+                                  key === "phone" ? "tel" : key === "email" ? "email" : undefined
+                                }
+                                dir={key === "email" || key === "phone" ? "ltr" : undefined}
+                                aria-invalid={invalid || undefined}
+                                aria-describedby={invalid ? messageId : undefined}
                                 autoComplete={
                                   key === "email"
                                     ? "email"
@@ -544,6 +601,14 @@ function CheckoutPage() {
                                     : "border-hairline focus:border-brand",
                                 )}
                               />
+                              {invalid && (
+                                <span
+                                  id={messageId}
+                                  className="mt-1 block text-[11px] font-medium text-destructive"
+                                >
+                                  {message}
+                                </span>
+                              )}
                             </label>
                           );
                         })}
@@ -570,6 +635,7 @@ function CheckoutPage() {
                               type="button"
                               disabled={working}
                               onClick={() => void chooseShippingRate(rate)}
+                              aria-pressed={shippingRateId === rate.rateId}
                               className={cn(
                                 "flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-60",
                                 shippingRateId === rate.rateId
@@ -591,9 +657,7 @@ function CheckoutPage() {
                                 </div>
                               </div>
                               <span className="font-display text-sm font-extrabold">
-                                {rate.price === 0
-                                  ? ui.cart.free
-                                  : `${rate.currencySymbol} ${rate.price.toFixed(2)}`}
+                                {rate.price === 0 ? ui.cart.free : formatMoney(rate.price)}
                               </span>
                             </button>
                           ))}
@@ -630,6 +694,7 @@ function CheckoutPage() {
                                 type="button"
                                 disabled={unavailable || working}
                                 onClick={() => setPaymentMethodId(method.id)}
+                                aria-pressed={paymentMethodId === method.id && !unavailable}
                                 className={cn(
                                   "flex w-full items-start gap-3 rounded-xl border p-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                                   unavailable && "cursor-not-allowed opacity-50",
@@ -703,8 +768,12 @@ function CheckoutPage() {
                       <div className="mt-4 grid gap-3 rounded-xl bg-surface p-4 text-xs sm:grid-cols-2">
                         <div>
                           <p className="font-bold">{form.name}</p>
-                          <p className="mt-1 text-muted-foreground">{form.email}</p>
-                          <p className="text-muted-foreground">{form.phone}</p>
+                          <p className="mt-1 text-muted-foreground" dir="ltr">
+                            {form.email}
+                          </p>
+                          <p className="text-muted-foreground" dir="ltr">
+                            {form.phone}
+                          </p>
                         </div>
                         <div>
                           <p>{form.address}</p>
@@ -736,6 +805,18 @@ function CheckoutPage() {
                 </motion.section>
               </AnimatePresence>
 
+              {/* Below lg the summary sits after the buttons, so the live total is repeated here. */}
+              <div
+                className="flex items-baseline justify-between gap-3 rounded-2xl border border-hairline bg-card px-4 py-3 lg:hidden"
+                data-checkout-mobile-total
+                aria-live="polite"
+              >
+                <span className="text-sm font-bold">{ui.cart.total}</span>
+                <span className="font-display text-lg font-extrabold">
+                  {formatMoney(currentTotal)}
+                </span>
+              </div>
+
               <div className="flex items-center justify-between gap-3">
                 <button
                   type="button"
@@ -752,9 +833,13 @@ function CheckoutPage() {
                 {step === 0 && (
                   <button
                     type="button"
-                    disabled={working || !addressValid}
+                    disabled={working}
+                    aria-disabled={!addressValid}
                     onClick={() => void syncAddressAndRates()}
-                    className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background transition-opacity hover:opacity-90 disabled:opacity-40"
+                    className={cn(
+                      "inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background transition-opacity hover:opacity-90 disabled:opacity-40",
+                      !addressValid && "opacity-60",
+                    )}
                   >
                     {working && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     {ui.checkout.calculateShipping}
@@ -866,22 +951,29 @@ function CheckoutPage() {
               <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="checkout-order-created-title"
                 className="w-full max-w-md rounded-2xl bg-card p-8 text-center shadow-elevated"
               >
                 <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-conversion text-conversion-foreground">
                   <PackageCheck className="h-10 w-10" />
                 </div>
-                <h3 className="mt-5 font-display text-2xl font-extrabold">
+                <h3
+                  id="checkout-order-created-title"
+                  className="mt-5 font-display text-2xl font-extrabold"
+                >
                   {ui.checkout.orderCreated}
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {ui.checkout.orderNumber}: #{order.orderId}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {ui.checkout.status}: {order.status}
+                  {ui.checkout.status}: {orderStatusLabel(order.status)}
                 </p>
                 <Link
                   to="/"
+                  autoFocus
                   className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-bold text-background"
                 >
                   {ui.checkout.returnHome}
