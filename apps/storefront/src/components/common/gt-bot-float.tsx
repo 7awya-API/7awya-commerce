@@ -1,18 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { LockKeyhole, MessageCircle, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { LockKeyhole, Mail, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { HanaBadge } from "@/components/hana/hana-face";
 import { useLanguage } from "@/hooks/use-language";
-import { PRIMARY_WHATSAPP } from "@/lib/contact-directory";
+import { HANA_MARKET } from "@/lib/hana-brand";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
 
-const SUPPORT_MESSAGE =
-  "مرحبًا SUPER Store، أريد المساعدة في منتج أو طلب أو خدمة متاحة في SUPER Store.";
-
 /**
- * Global HANA Market panel with no standalone launcher. Mobile and desktop
- * navigation own the intentional entry controls and open this non-modal dialog
- * by event.
+ * Global Hana panel with no standalone launcher. Mobile and desktop navigation
+ * own the intentional entry controls and open this non-modal dialog by event.
  */
 export function GTBotPanel() {
   const { locale } = useLanguage();
@@ -22,7 +19,6 @@ export function GTBotPanel() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const arabic = locale.startsWith("ar");
-  const whatsappHref = `https://wa.me/${PRIMARY_WHATSAPP}?text=${encodeURIComponent(SUPPORT_MESSAGE)}`;
 
   useEffect(() => {
     const handleOpen = () => {
@@ -99,6 +95,9 @@ export function GTBotPanel() {
 
   if (!open) return null;
 
+  const tileClass =
+    "flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95";
+
   return (
     <section
       id="gt-bot-storefront-dialog"
@@ -110,22 +109,13 @@ export function GTBotPanel() {
     >
       <header className="flex items-center justify-between gap-3 border-b border-neutral-100 px-3.5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-pink-200 bg-pink-50">
-            <img
-              src="/assets/hana-ai.webp"
-              alt=""
-              width={320}
-              height={320}
-              className="h-full w-full object-contain"
-              decoding="async"
-            />
-          </span>
+          <HanaBadge size={42} />
           <div className="min-w-0">
             <strong id="gt-bot-storefront-title" className="block text-sm font-black">
-              HANA Market
+              {HANA_MARKET.name}
             </strong>
             <span className="block truncate text-[10px] font-semibold text-neutral-500">
-              {arabic ? "مساعدتك الذكية في SUPER Store" : "SUPER Store smart assistant"}
+              {arabic ? HANA_MARKET.tagline.ar : HANA_MARKET.tagline.en}
             </span>
           </div>
         </div>
@@ -133,7 +123,7 @@ export function GTBotPanel() {
           ref={closeRef}
           type="button"
           onClick={() => setOpen(false)}
-          aria-label={arabic ? "إغلاق HANA Market" : "Close HANA Market"}
+          aria-label={arabic ? `إغلاق ${HANA_MARKET.name}` : `Close ${HANA_MARKET.name}`}
           className="grid h-10 w-10 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
         >
           <X className="h-4 w-4" aria-hidden />
@@ -164,48 +154,35 @@ export function GTBotPanel() {
                     ? "نطاق المساعدة يقتصر على المنتجات والأسعار والتوفر والسلة والطلبات والحساب وسياسات المتجر."
                     : "Help is limited to products, prices, availability, cart, orders, account and store policies."
                   : arabic
-                    ? "يمكنك استخدام التواصل السريع الآن، أو تسجيل الدخول لاستخدام HANA Market دون استهلاك أي رصيد للزائر."
-                    : "Use quick contact now, or sign in to use HANA Market. Guests consume no AI credits."}
+                    ? `سجّل الدخول لاستخدام ${HANA_MARKET.name} دون استهلاك أي رصيد للزائر.`
+                    : `Sign in to use ${HANA_MARKET.name}. Guests consume no AI credits.`}
               </p>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-4 gap-1.5">
-          <Link
-            to="/search"
-            onClick={() => setOpen(false)}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95"
-          >
+          <Link to="/search" onClick={() => setOpen(false)} className={tileClass}>
             <Search className="h-4 w-4 text-[#1769e0]" aria-hidden />
             {arabic ? "البحث" : "Search"}
           </Link>
-          <Link
-            to="/cart"
-            onClick={() => setOpen(false)}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95"
-          >
+          <Link to="/cart" onClick={() => setOpen(false)} className={tileClass}>
             <ShoppingBag className="h-4 w-4 text-[#1769e0]" aria-hidden />
             {arabic ? "السلة" : "Cart"}
           </Link>
-          <Link
-            to="/account"
-            onClick={() => setOpen(false)}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95"
-          >
+          <Link to="/account" onClick={() => setOpen(false)} className={tileClass}>
             <UserRound className="h-4 w-4 text-[#1769e0]" aria-hidden />
             {arabic ? "حسابي" : "Account"}
           </Link>
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-gt-bot-whatsapp
-            className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#e9fbef] px-1 text-center text-[9px] font-bold text-[#107c41] transition-transform active:scale-95"
+          <Link
+            to="/contact"
+            onClick={() => setOpen(false)}
+            className={tileClass}
+            data-gt-bot-contact
           >
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            {arabic ? "تواصل سريع" : "Quick contact"}
-          </a>
+            <Mail className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            {arabic ? "تواصل معنا" : "Contact"}
+          </Link>
         </div>
 
         {authReady && !authenticated ? (

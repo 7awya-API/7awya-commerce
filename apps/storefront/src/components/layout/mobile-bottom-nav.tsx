@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Home, LayoutGrid, MessageCircle, ShoppingCart, UserRound } from "lucide-react";
+import { Home, LayoutGrid, ShoppingCart, UserRound } from "lucide-react";
+import { HanaBadge } from "@/components/hana/hana-face";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
-import { PRIMARY_PHONE_DISPLAY, PRIMARY_WHATSAPP } from "@/lib/contact-directory";
+import { HANA_MARKET } from "@/lib/hana-brand";
 
 export function MobileBottomNav() {
   const { t, locale } = useLanguage();
@@ -28,6 +29,13 @@ export function MobileBottomNav() {
       badge: 0,
     },
     {
+      kind: "hana" as const,
+      key: "hana",
+      triggerLabel: arabic
+        ? `فتح المساعدة الذكية ${HANA_MARKET.name}`
+        : `Open ${HANA_MARKET.name} smart help`,
+    },
+    {
       kind: "link" as const,
       key: "cart",
       to: "/cart" as const,
@@ -35,23 +43,6 @@ export function MobileBottomNav() {
       icon: ShoppingCart,
       exact: false,
       badge: cart.count,
-    },
-    {
-      kind: "hana" as const,
-      key: "hana",
-      label: arabic ? "المساعدة الذكية HANA Market" : "HANA Market smart help",
-      triggerLabel: arabic
-        ? "فتح المساعدة الذكية HANA Market"
-        : "Open HANA Market smart help",
-    },
-    {
-      kind: "whatsapp" as const,
-      key: "whatsapp",
-      label: arabic ? "واتساب" : "WhatsApp",
-      href: `https://wa.me/${PRIMARY_WHATSAPP}`,
-      accessibleLabel: arabic
-        ? `واتساب SUPER Store على ${PRIMARY_PHONE_DISPLAY}`
-        : `SUPER Store WhatsApp at ${PRIMARY_PHONE_DISPLAY}`,
     },
     {
       kind: "link" as const,
@@ -70,7 +61,7 @@ export function MobileBottomNav() {
       className="fixed inset-x-0 bottom-0 z-50 border-t border-hairline bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-24px_rgba(15,23,42,.38)] md:hidden"
       data-reference-bottom-nav
     >
-      <ul className="grid min-h-[72px] grid-cols-6 items-end px-1">
+      <ul className="grid min-h-[72px] grid-cols-5 items-end px-1">
         {items.map((item) => {
           if (item.kind === "hana") {
             return (
@@ -79,55 +70,21 @@ export function MobileBottomNav() {
                   to="/hana"
                   aria-label={item.triggerLabel}
                   data-hana-nav-trigger
-                  className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d13f85]/35 focus-visible:ring-offset-2"
+                  className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
                 >
                   <span
-                    aria-hidden
-                    data-hana-nav-portrait
-                    className="gt-hana-nav-orbit relative -mt-4 grid h-12 w-12 place-items-center rounded-full"
+                    data-hana-nav-mark
+                    className="relative -mt-5 rounded-full ring-4 ring-background shadow-[0_10px_22px_-10px_rgba(23,105,224,.85)]"
                   >
-                    <img
-                      src="/assets/hana-ai-nav-96.svg"
-                      alt=""
-                      width={96}
-                      height={96}
-                      className="h-full w-full rounded-full object-contain"
-                      loading="eager"
-                      fetchPriority="low"
-                      decoding="async"
-                    />
+                    <HanaBadge size={50} />
                   </span>
                   <span
                     data-hana-nav-label
-                    className="mt-1.5 block min-h-[12px] whitespace-nowrap text-[10px] font-black leading-[12px] tracking-[-0.01em] text-[#542777] dark:text-[#e3b7ff]"
+                    className="mt-1.5 block min-h-[12px] whitespace-nowrap text-[10px] font-black leading-[12px] tracking-[-0.01em] text-[#1d3f8f] dark:text-[#9fd0ff]"
                   >
-                    HANA
+                    {HANA_MARKET.name}
                   </span>
                 </Link>
-              </li>
-            );
-          }
-
-          if (item.kind === "whatsapp") {
-            return (
-              <li key={item.key} className="min-w-0" data-mobile-nav-item={item.key}>
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={item.accessibleLabel}
-                  data-whatsapp-nav-trigger
-                  className="relative flex min-w-0 flex-col items-center justify-center gap-1 py-2 text-[10px] font-bold text-[#137a42] transition-colors hover:text-[#0f6937] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25d366]/40 focus-visible:ring-offset-2 dark:text-[#4ade80]"
-                >
-                  <span
-                    aria-hidden
-                    data-whatsapp-nav-icon
-                    className="grid h-7 w-7 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_6px_14px_-8px_rgba(18,140,74,.9)]"
-                  >
-                    <MessageCircle className="h-[17px] w-[17px]" strokeWidth={2.4} />
-                  </span>
-                  <span className="max-w-full truncate px-0.5">{item.label}</span>
-                </a>
               </li>
             );
           }

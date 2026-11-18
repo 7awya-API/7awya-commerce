@@ -10,6 +10,7 @@ import {
   Tag,
 } from "lucide-react";
 import { useState } from "react";
+import { LivingMasthead } from "@/components/brand/living-masthead";
 import { AnnouncementMarquee } from "@/components/common/announcement-marquee";
 import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { LanguageToggle } from "@/components/common/language-toggle";
@@ -20,11 +21,13 @@ import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
 import { GtBalanceChip } from "@/components/commerce/gt-balance-chip";
 import { MobileDeliveryHeader } from "@/components/commerce/mobile-delivery-header";
+import { HanaFace } from "@/components/hana/hana-face";
 import { MegaMenu } from "@/components/layout/mega-menu";
 import { Button } from "@/components/ui/button";
 import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
+import { HANA_MARKET } from "@/lib/hana-brand";
 
 export function SiteHeader() {
   const { t, locale } = useLanguage();
@@ -41,6 +44,8 @@ export function SiteHeader() {
 
   return (
     <>
+      <LivingMasthead />
+
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
@@ -186,10 +191,10 @@ export function SiteHeader() {
             <a
               href="/hana"
               data-hana-desktop-trigger
-              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 px-3 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
+              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 pe-3 ps-1.5 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2"
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              HANA Market
+              <HanaFace size={24} />
+              {HANA_MARKET.name}
             </a>
           </div>
           <MegaMenu open={megaOpen} onClose={() => setMegaOpen(false)} />
