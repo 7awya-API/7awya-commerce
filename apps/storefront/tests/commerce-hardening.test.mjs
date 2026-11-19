@@ -253,3 +253,14 @@ test("catalog SEO labels turn URL slugs into readable page titles", async () => 
   assert.equal(slugModule.formatCatalogSlug("mobile-phones"), "Mobile Phones");
   assert.equal(slugModule.isValidCatalogSlug("home-kitchen"), true);
 });
+
+
+test("mobile home hero reserves fixed geometry and pauses auto-advance offscreen", async () => {
+  const home = await read("components/home/mobile-reference-home.tsx");
+  assert.match(home, /h-\[182px\] min-h-\[182px\]/);
+  assert.match(home, /h-\[150px\] min-h-\[150px\]/);
+  assert.match(home, /line-clamp-2 min-h-\[48px\]/);
+  assert.match(home, /line-clamp-2 min-h-\[30px\]/);
+  assert.match(home, /new IntersectionObserver/);
+  assert.match(home, /isIntersecting && !document\.hidden/);
+});
