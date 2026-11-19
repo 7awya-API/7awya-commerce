@@ -226,3 +226,22 @@ test("shopper controls are labelled in the active language", async () => {
   assert.doesNotMatch(drawer, /aria-label="Close"/);
   assert.doesNotMatch(gallery, /aria-label="Close"/);
 });
+
+
+test("catalog routes reject malformed template placeholders before querying products", async () => {
+  const [categoryRoute, subcategoryRoute, slugModule] = await Promise.all([
+    read("routes/catalog.$category.tsx"),
+    read("routes/catalog.$category.$subcategory.tsx"),
+    import(path.resolve("src/lib/commerce/catalog-slug.ts")),
+  ]);
+
+  assert.equal(slugModule.isValidCatalogSlug("electronics"), true);
+  assert.equal(slugModule.isValidCatalogSlug("home-kitchen"), true);
+  assert.equal(slugModule.isValidCatalogSlug("$category"), false);
+  assert.equal(slugModule.isValidCatalogSlug("$subcategory"), false);
+  assert.equal(slugModule.isValidCatalogSlug("%24category"), false);
+  assert.match(categoryRoute, /if \(!isValidCatalogSlug\(params\.category\)\) throw notFound\(\)/);
+  assert.match(subcategoryRoute, /!isValidCatalogSlug\(params\.category\)/);
+  assert.match(subcategoryRoute, /!isValidCatalogSlug\(params\.subcategory\)/);
+  assert.match(subcategoryRoute, /throw notFound\(\)/);
+});
