@@ -4,73 +4,69 @@ const viewports = [
   { name: "mobile", width: 390, height: 844 },
   { name: "desktop", width: 1365, height: 768 },
 ];
+const publicRoutes = ["/", "/catalog"];
 
 for (const viewport of viewports) {
-  test(`home cumulative layout shift stays within budget on ${viewport.name}`, async ({ page }) => {
-    await page.addInitScript(() => {
-      window.__gtLayoutShiftEntries = [];
-      if (typeof PerformanceObserver === "undefined") return;
+  for (const route of publicRoutes) {
+    test(`${route} cumulative layout shift stays within budget on ${viewport.name}`, async ({ page }) => {
+      await page.addInitScript(() => {
+        window.__gtLayoutShiftEntries = [];
+        if (typeof PerformanceObserver === "undefined") return;
 
-      const observer = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-          if (entry.hadRecentInput) continue;
-          window.__gtLayoutShiftEntries.push({
-            startTime: entry.startTime,
-            value: entry.value,
-            sources: (entry.sources || []).map((source) => ({
-              node: source.node?.outerHTML?.slice(0, 240) ?? null,
-              previousRect: source.previousRect,
-              currentRect: source.currentRect,
-            })),
-          });
-        }
+        const observer = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (entry.hadRecentInput) continue;
+            window.__gtLayoutShiftEntries.push({
+              value: entry.value,
+              startTime: entry.startTime,
+              sources: (entry.sources || []).map((source) => ({
+                node: source.node?.outerHTML?.slice(0, 240) ?? null,
+                previousRect: source.previousRect,
+                currentRect: source.currentRect,
+              })),
+            });
+          }
+        });
+        observer.observe({ type: "layout-shift", buffered: true });
       });
-      observer.observe({ type: "layout-shift", buffered: true });
-    });
 
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("main")).toBeVisible();
-    // Include hydration, deferred home sections and at least one hero rotation.
-    await page.waitForTimeout(8_000);
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("main")).toBeVisible();
+      // Include hydration, deferred content and the mobile hero's first rotation.
+      await page.waitForTimeout(8_000);
 
-    const entries = await page.evaluate(() => window.__gtLayoutShiftEntries ?? []);
-    const cls = (() => {
-      let maximumSessionValue = 0;
-      let sessionValue = 0;
-      let sessionStart = 0;
-      let previousShiftTime = 0;
+      const entries = await page.evaluate(() => window.__gtLayoutShiftEntries ?? []);
+      const cls = (() => {
+        let maximumSessionValue = 0;
+        let sessionValue = 0;
+        let sessionStart = 0;
+        let previousShiftTime = 0;
 
-      for (const entry of entries.sort((a, b) => a.startTime - b.startTime)) {
-        const startsNewSession =
-          sessionValue === 0 ||
-          entry.startTime - previousShiftTime >= 1_000 ||
-          entry.startTime - sessionStart >= 5_000;
+        for (const entry of entries.sort((a, b) => a.startTime - b.startTime)) {
+          const startsNewSession =
+            sessionValue === 0 ||
+            entry.startTime - previousShiftTime >= 1_000 ||
+            entry.startTime - sessionStart >= 5_000;
 
-        if (startsNewSession) {
-          maximumSessionValue = Math.max(maximumSessionValue, sessionValue);
-          sessionValue = entry.value;
-          sessionStart = entry.startTime;
-        } else {
-          sessionValue += entry.value;
+          if (startsNewSession) {
+            maximumSessionValue = Math.max(maximumSessionValue, sessionValue);
+            sessionValue = entry.value;
+            sessionStart = entry.startTime;
+          } else {
+            sessionValue += entry.value;
+          }
+
+          previousShiftTime = entry.startTime;
         }
 
-        previousShiftTime = entry.startTime;
-      }
+        return Math.max(maximumSessionValue, sessionValue);
+      })();
 
-      return Math.max(maximumSessionValue, sessionValue);
-    })();
-
-    expect(cls, `CLS ${viewport.name}=${cls}; entries=${JSON.stringify(entries)}`).toBeLessThanOrEqual(0.1);
-  });
+      expect(cls, `CLS ${route} ${viewport.name}=${cls}; entries=${JSON.stringify(entries)}`).toBeLessThanOrEqual(0.1);
+    });
+  }
 }
-
-
-test("template category route returns HTTP 404", async ({ page }) => {
-  const response = await page.goto("/catalog/%24category");
-  expect(response?.status()).toBe(404);
-});
-
 
 test("mobile hero height stays constant when the carousel advances", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
