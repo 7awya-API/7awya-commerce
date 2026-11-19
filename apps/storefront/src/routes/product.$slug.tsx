@@ -1,11 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   Award,
   Heart,
   Lock,
   Minus,
   PackageCheck,
-  PackageX,
   Plus,
   ShoppingBag,
   Star,
@@ -16,7 +15,6 @@ import { useMemo, useRef, useState } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ProductGallery } from "@/components/commerce/product-gallery";
-import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { useCart, useCountry, useWishlist, type Product } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
@@ -29,7 +27,11 @@ function slugTitle(slug: string): string {
 }
 
 export const Route = createFileRoute("/product/$slug")({
-  loader: ({ params }) => getProductBySlug({ data: { slug: params.slug } }),
+  loader: async ({ params }) => {
+    const product = await getProductBySlug({ data: { slug: params.slug } });
+    if (!product) throw notFound();
+    return product;
+  },
   head: ({ params, loaderData }) => {
     const product = (loaderData ?? null) as CatalogProduct | null;
     const name = product?.title_ar || product?.title_en || slugTitle(params.slug);
@@ -66,36 +68,8 @@ function fromDatabase(db: CatalogProduct, lang: string): Product & { description
 }
 
 function ProductPage() {
-  const dbProduct: CatalogProduct | null = Route.useLoaderData();
-  if (!dbProduct) return <ProductNotFound />;
+  const dbProduct: CatalogProduct = Route.useLoaderData();
   return <ProductView product={dbProduct} />;
-}
-
-function ProductNotFound() {
-  const { locale } = useLanguage();
-  const ui = getMarketUi(locale);
-  return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
-          <EmptyState
-            icon={<PackageX className="h-6 w-6" />}
-            title={ui.product.productNotFound}
-            description={ui.product.productNotFoundDescription}
-            action={
-              <Link to="/catalog">
-                <Button size="lg" className="h-11 px-6">
-                  {ui.product.browseCatalog}
-                </Button>
-              </Link>
-            }
-          />
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  );
 }
 
 function ProductView({ product }: { product: CatalogProduct }) {
