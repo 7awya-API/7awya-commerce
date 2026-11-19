@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import {
   Award,
   Heart,
@@ -207,15 +206,13 @@ function ProductView({ product }: { product: CatalogProduct }) {
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <motion.span
+                    <span
                       key={qty}
-                      initial={{ scale: 0.7 }}
-                      animate={{ scale: 1 }}
                       className="w-10 text-center text-sm font-bold"
                       aria-live="polite"
                     >
                       {qty}
-                    </motion.span>
+                    </span>
                     <button
                       type="button"
                       onClick={() => setQty(qty + 1)}
@@ -225,16 +222,15 @@ function ProductView({ product }: { product: CatalogProduct }) {
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
-                  <motion.button
+                  <button
                     ref={addBtnRef}
                     type="button"
                     onClick={onAdd}
-                    whileTap={{ scale: 0.97 }}
-                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-[opacity,transform] hover:opacity-90 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     {ui.product.addToCart}
-                  </motion.button>
+                  </button>
                   <button
                     type="button"
                     onClick={() => wish.toggle(p)}
@@ -288,10 +284,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
                 >
                   {tabItem.label}
                   {tab === tabItem.id && (
-                    <motion.span
-                      layoutId="prod-tab"
-                      className="absolute inset-x-2 -bottom-px h-0.5 bg-foreground"
-                    />
+                    <span className="absolute inset-x-2 -bottom-px h-0.5 bg-foreground" />
                   )}
                 </button>
               ))}
