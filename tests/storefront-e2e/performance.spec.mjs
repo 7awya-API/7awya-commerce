@@ -79,3 +79,8 @@ test("mobile hero height stays constant when the carousel advances", async ({ pa
   expect(firstHeight).toBe(182);
   expect(nextHeight).toBe(182);
 });
+
+test("unknown product route returns HTTP 404 instead of a soft 404", async ({ page }) => {
+  const response = await page.goto("/product/gt-audit-nonexistent-product-404");
+  expect(response?.status()).toBe(404);
+});
