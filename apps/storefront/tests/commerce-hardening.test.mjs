@@ -245,3 +245,11 @@ test("catalog routes reject malformed template placeholders before querying prod
   assert.match(subcategoryRoute, /!isValidCatalogSlug\(params\.subcategory\)/);
   assert.match(subcategoryRoute, /throw notFound\(\)/);
 });
+
+
+test("catalog SEO labels turn URL slugs into readable page titles", async () => {
+  const slugModule = await import(path.resolve("src/lib/commerce/catalog-slug.ts"));
+  assert.equal(slugModule.formatCatalogSlug("home-kitchen"), "Home Kitchen");
+  assert.equal(slugModule.formatCatalogSlug("mobile-phones"), "Mobile Phones");
+  assert.equal(slugModule.isValidCatalogSlug("home-kitchen"), true);
+});
