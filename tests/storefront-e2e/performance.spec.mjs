@@ -34,7 +34,38 @@ for (const viewport of viewports) {
     await page.waitForTimeout(8_000);
 
     const entries = await page.evaluate(() => window.__gtLayoutShiftEntries ?? []);
-    const cls = entries.reduce((total, entry) => total + entry.value, 0);
+    const cls = (() => {
+      let maximumSessionValue = 0;
+      let sessionValue = 0;
+      let sessionStart = 0;
+      let previousShiftTime = 0;
+
+      for (const entry of entries.sort((a, b) => a.startTime - b.startTime)) {
+        const startsNewSession =
+          sessionValue === 0 ||
+          entry.startTime - previousShiftTime >= 1_000 ||
+          entry.startTime - sessionStart >= 5_000;
+
+        if (startsNewSession) {
+          maximumSessionValue = Math.max(maximumSessionValue, sessionValue);
+          sessionValue = entry.value;
+          sessionStart = entry.startTime;
+        } else {
+          sessionValue += entry.value;
+        }
+
+        previousShiftTime = entry.startTime;
+      }
+
+      return Math.max(maximumSessionValue, sessionValue);
+    })();
+
     expect(cls, `CLS ${viewport.name}=${cls}; entries=${JSON.stringify(entries)}`).toBeLessThanOrEqual(0.1);
   });
 }
+
+
+test("template category route returns HTTP 404", async ({ page }) => {
+  const response = await page.goto("/catalog/%24category");
+  expect(response?.status()).toBe(404);
+});
