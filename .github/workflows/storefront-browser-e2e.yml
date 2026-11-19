@@ -60,6 +60,7 @@ jobs:
           (
             cd apps/storefront
             GT_COMMERCE_FIXTURE_MODE=1 \
+              GT_RUNTIME_ENV=test \
               GT_COMMERCE_CURRENCY=OMR \
               HOST=127.0.0.1 \
               PORT=4173 \
