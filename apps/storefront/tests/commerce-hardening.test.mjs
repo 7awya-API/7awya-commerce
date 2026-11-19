@@ -170,6 +170,8 @@ test("store policies exist in both languages and are linked from the footer and 
   }
   assert.match(route, /throw notFound\(\)/);
   assert.match(footer, /policyLinks\(/);
+  assert.match(sitemap, /\/catalog\/beauty</);
+  assert.match(sitemap, /\/catalog\/shoes</);
 });
 
 test("shopper-facing pages no longer describe the retired WooCommerce runtime", async () => {
