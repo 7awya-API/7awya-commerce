@@ -264,3 +264,15 @@ test("mobile home hero reserves fixed geometry and pauses auto-advance offscreen
   assert.match(home, /new IntersectionObserver/);
   assert.match(home, /isIntersecting && !document\.hidden/);
 });
+
+
+test("public catalog and product routes avoid the animation runtime for simple interactions", async () => {
+  const [categories, product] = await Promise.all([
+    read("components/commerce/mobile-reference-categories.tsx"),
+    read("routes/product.$slug.tsx"),
+  ]);
+  assert.doesNotMatch(categories, /from ["']framer-motion["']/);
+  assert.doesNotMatch(product, /from ["']framer-motion["']/);
+  assert.match(categories, /active:scale-\[\.96\]/);
+  assert.match(product, /active:scale-\[\.97\]/);
+});
