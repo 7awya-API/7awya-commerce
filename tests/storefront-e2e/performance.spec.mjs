@@ -15,6 +15,7 @@ for (const viewport of viewports) {
         for (const entry of list.getEntries()) {
           if (entry.hadRecentInput) continue;
           window.__gtLayoutShiftEntries.push({
+            startTime: entry.startTime,
             value: entry.value,
             sources: (entry.sources || []).map((source) => ({
               node: source.node?.outerHTML?.slice(0, 240) ?? null,
