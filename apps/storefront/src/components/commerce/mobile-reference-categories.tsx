@@ -136,7 +136,7 @@ export function MobileReferenceCategories() {
         </div>
       </div>
 
-      {GROUPS.map((group) => (
+      {GROUPS.map((group, groupIndex) => (
         <section
           key={group.titleEn}
           className="border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5"
