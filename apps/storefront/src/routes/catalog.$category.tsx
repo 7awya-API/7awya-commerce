@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { MobileReferenceResults } from "@/components/commerce/mobile-reference-results";
 import { PageHeader } from "@/components/common/page-header";
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
+import { isValidCatalogSlug } from "@/lib/commerce/catalog-slug";
 
 export const Route = createFileRoute("/catalog/$category")({
   head: ({ params }) => ({
@@ -12,8 +13,10 @@ export const Route = createFileRoute("/catalog/$category")({
       { name: "description", content: `Browse ${params.category} products in SUPER Store.` },
     ],
   }),
-  loader: ({ params }) =>
-    getCatalogProducts({ data: { category: params.category, limit: 24, offset: 0 } }),
+  loader: ({ params }) => {
+    if (!isValidCatalogSlug(params.category)) throw notFound();
+    return getCatalogProducts({ data: { category: params.category, limit: 24, offset: 0 } });
+  },
   component: CategoryPage,
 });
 
