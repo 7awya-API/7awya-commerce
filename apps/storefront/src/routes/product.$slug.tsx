@@ -35,11 +35,26 @@ export const Route = createFileRoute("/product/$slug")({
   head: ({ params, loaderData }) => {
     const product = (loaderData ?? null) as CatalogProduct | null;
     const name = product?.title_ar || product?.title_en || slugTitle(params.slug);
+    const title = `${name} — SUPER Store`;
     const description = (product?.description_ar || product?.description_en || "").slice(0, 160);
+    const image = product?.image_url?.startsWith("https://") ? product.image_url : undefined;
+
     return {
       meta: [
-        { title: `${name} — SUPER Store` },
+        { title },
         ...(description ? [{ name: "description", content: description }] : []),
+        { property: "og:title", content: title },
+        ...(description ? [{ property: "og:description", content: description }] : []),
+        { name: "twitter:title", content: title },
+        ...(description ? [{ name: "twitter:description", content: description }] : []),
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { property: "og:image:alt", content: name },
+              { name: "twitter:image", content: image },
+              { name: "twitter:image:alt", content: name },
+            ]
+          : []),
       ],
     };
   },
