@@ -70,3 +70,16 @@ test("template category route returns HTTP 404", async ({ page }) => {
   const response = await page.goto("/catalog/%24category");
   expect(response?.status()).toBe(404);
 });
+
+
+test("mobile hero height stays constant when the carousel advances", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const hero = page.locator("[data-home-auto-hero]");
+  await expect(hero.locator("[data-home-hero-card]")).toBeVisible();
+  const firstHeight = await hero.locator("[data-home-hero-card]").evaluate((node) => node.getBoundingClientRect().height);
+  await page.waitForTimeout(5_800);
+  const nextHeight = await hero.locator("[data-home-hero-card]").evaluate((node) => node.getBoundingClientRect().height);
+  expect(firstHeight).toBe(182);
+  expect(nextHeight).toBe(182);
+});
