@@ -117,6 +117,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const heroCarouselRef = useRef<HTMLDivElement | null>(null);
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
@@ -131,10 +132,40 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
 
   useEffect(() => {
     if (reducedMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
+    const node = heroCarouselRef.current;
+    if (!node) return undefined;
+
+    let timer: number | null = null;
+    let isIntersecting = false;
+
+    const syncTimer = () => {
+      const shouldRun = isIntersecting && !document.hidden;
+      if (shouldRun && timer === null) {
+        timer = window.setInterval(() => {
+          setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
+        }, 5000);
+      } else if (!shouldRun && timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isIntersecting = Boolean(entry?.isIntersecting);
+        syncTimer();
+      },
+      { threshold: 0.25 },
+    );
+
+    observer.observe(node);
+    document.addEventListener("visibilitychange", syncTimer);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncTimer);
+      if (timer !== null) window.clearInterval(timer);
+    };
   }, [reducedMotion]);
 
   const campaignTiles = useMemo<CampaignTile[]>(() => {
@@ -225,6 +256,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         aria-label={arabic ? "عروض المتجر" : "Store highlights"}
       >
         <div
+          ref={heroCarouselRef}
           className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_-24px_rgba(15,43,91,.85)]"
           onTouchStart={(event) => {
             touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -240,7 +272,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
               return (
                 <div
                   key={slide.key}
-                  className={`relative min-h-[166px] overflow-hidden ${slide.surface} px-4 py-4 text-white`}
+                  className={`relative h-[182px] min-h-[182px] overflow-hidden ${slide.surface} px-4 py-4 text-white`}
                   data-home-hero-card
                 >
                   <span
@@ -251,15 +283,15 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                     className="pointer-events-none absolute -bottom-16 -start-10 h-36 w-36 rounded-full bg-white/10 blur-3xl"
                     aria-hidden
                   />
-                  <div className="relative z-10 grid min-h-[134px] grid-cols-[1fr_92px] items-center gap-3">
+                  <div className="relative z-10 grid h-[150px] min-h-[150px] grid-cols-[1fr_92px] items-center gap-3">
                     <div className="min-w-0">
                       <span className="text-[8px] font-black tracking-[.14em] text-white/70">
                         {arabic ? slide.eyebrowAr : slide.eyebrowEn}
                       </span>
-                      <h1 className="mt-2 max-w-[220px] text-[19px] font-black leading-[1.3] tracking-[-.02em]">
+                      <h1 className="mt-2 line-clamp-2 min-h-[48px] max-w-[220px] text-[18px] font-black leading-[1.3] tracking-[-.02em]">
                         {arabic ? slide.titleAr : slide.titleEn}
                       </h1>
-                      <p className="mt-1.5 max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72">
+                      <p className="mt-1.5 line-clamp-2 min-h-[30px] max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72">
                         {arabic ? slide.bodyAr : slide.bodyEn}
                       </p>
                       <Link
