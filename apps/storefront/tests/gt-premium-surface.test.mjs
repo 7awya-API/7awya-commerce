@@ -146,7 +146,6 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
   assert.match(illustration, /data-coded-cart-illustration/);
   assert.match(illustration, /var\(--gt-cart-blue\)/);
   assert.match(css, /--gt-cart-blue:/);
-  assert.match(css, /--gt-cart-blue:/);
   assert.match(css, /data-gt-appearance="night"[\s\S]*--gt-cart-blue:/);
   assert.doesNotMatch(illustration, /<img|backgroundImage|https?:\/\//i);
   assert.doesNotMatch(illustration, /\.(?:png|jpe?g|webp|gif|avif)/i);
@@ -154,6 +153,6 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
 
 test("appearance system exposes exactly two stable modes without a third palette", async () => {
   const providers = await read("components/providers.tsx");
-  assert.doesNotMatch(providers, /oklch\(0\.955 0\.02 65\)/);
-  assert.match(providers, /themes=\{["day", "night"]\}/);
+  assert.match(providers, /themes=\{\["day", "night"\]\}/);
+  assert.match(providers, /theme === "sunset"/, "legacy saved sunset preference must migrate to day");
 });
