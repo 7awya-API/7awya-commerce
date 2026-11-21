@@ -206,52 +206,28 @@
   }
 }
 
-/* ============================================================
-   Ambient page backdrop — a soft token-driven aurora that sits
-   above the base background color and behind all content, giving
-   the storefront a premium "luxury SaaS" sense of depth. Opt-out
-   for users who prefer reduced transparency.
-   ============================================================ */
+/* One lightweight ambient gradient per theme keeps the visual depth without stacking three fixed full-viewport paints. */
+html[data-gt-appearance="day"] { color-scheme: light; }
+html[data-gt-appearance="night"] { color-scheme: dark; }
+
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(
-      42rem 42rem at 6% -12%,
-      color-mix(in oklab, var(--brand) 15%, transparent) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      40rem 40rem at 100% -8%,
-      color-mix(in oklab, var(--luxury-purple) 13%, transparent) 0%,
-      transparent 58%
-    ),
-    radial-gradient(
-      38rem 38rem at 92% 106%,
-      color-mix(in oklab, var(--cyan-accent) 11%, transparent) 0%,
-      transparent 62%
-    );
+  background-image: radial-gradient(
+    44rem 44rem at 100% -10%,
+    color-mix(in oklab, var(--brand) 11%, transparent) 0%,
+    transparent 62%
+  );
 }
 .dark body::before {
-  background-image:
-    radial-gradient(
-      44rem 44rem at 4% -14%,
-      color-mix(in oklab, var(--brand) 26%, transparent) 0%,
-      transparent 62%
-    ),
-    radial-gradient(
-      42rem 42rem at 100% -10%,
-      color-mix(in oklab, var(--luxury-purple) 24%, transparent) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      40rem 40rem at 94% 108%,
-      color-mix(in oklab, var(--cyan-accent) 18%, transparent) 0%,
-      transparent 64%
-    );
+  background-image: radial-gradient(
+    46rem 46rem at 100% -12%,
+    color-mix(in oklab, var(--brand) 20%, transparent) 0%,
+    transparent 64%
+  );
 }
 @media (prefers-reduced-transparency: reduce) {
   body::before {
