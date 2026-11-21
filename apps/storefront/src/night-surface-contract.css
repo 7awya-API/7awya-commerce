@@ -2,7 +2,7 @@
  * GARHY Night surface contract.
  *
  * The reference mobile storefront predates the tokenized appearance system and
- * intentionally keeps a few light-mode utility classes for Day/Sunset. This
+ * keeps its light-mode utility classes token-driven. This
  * layer is scoped to Night only so those reference surfaces inherit the same
  * semantic background, card, border and text tokens as the rest of the app.
  */
