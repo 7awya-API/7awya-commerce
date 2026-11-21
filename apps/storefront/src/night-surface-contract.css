@@ -239,17 +239,7 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
     -webkit-backdrop-filter: blur(8px) saturate(122%);
   }
 
-  html.sunset [data-reference-mobile-header] [data-delivery-location-trigger],
-  html.sunset [data-reference-mobile-header] [data-global-smart-search-trigger],
-  html.sunset [data-reference-mobile-header] [data-appearance-toggle],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-delivery-location-trigger],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-global-smart-search-trigger],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-appearance-toggle] {
-    border-color: rgb(255 255 255 / 52%) !important;
-    background: rgb(255 250 246 / 89%) !important;
-  }
-
-  html.night [data-reference-mobile-header] [data-delivery-location-trigger],
+    html.night [data-reference-mobile-header] [data-delivery-location-trigger],
   html.night [data-reference-mobile-header] [data-global-smart-search-trigger],
   html.night [data-reference-mobile-header] [data-appearance-toggle],
   html[data-gt-appearance="night"] [data-reference-mobile-header] [data-delivery-location-trigger],
