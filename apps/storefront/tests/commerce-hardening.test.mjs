@@ -189,11 +189,12 @@ test("shopper-facing pages no longer describe the retired WooCommerce runtime", 
 });
 
 test("brand marks are not announced twice to assistive technology", async () => {
-  const [logo, footer, header, mobile] = await Promise.all([
+  const [logo, footer, header, mobile, brandMark] = await Promise.all([
     read("components/common/logo.tsx"),
     read("components/layout/site-footer.tsx"),
     read("components/layout/site-header.tsx"),
     read("components/commerce/mobile-delivery-header.tsx"),
+    read("components/common/brand-mark.tsx"),
   ]);
   assert.match(logo, /alt=""\s+aria-hidden="true"/);
   assert.match(logo, /loading="eager"/);
