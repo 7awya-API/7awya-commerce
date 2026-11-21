@@ -201,7 +201,9 @@ test("brand marks are not announced twice to assistive technology", async () => 
   assert.match(logo, /BrandWordmark/);
   assert.match(brandMark, /aria-hidden=\{title \? undefined : true\}/);
   assert.match(brandMark, /aria-hidden="true"/);
-  assert.match(footer, /alt=""\s+aria-hidden="true"/);
+  assert.match(footer, /aria-label="SUPER Store"/);
+  assert.match(footer, /BrandMark/);
+  assert.match(footer, /BrandWordmark/);
   assert.match(header, /<span\s+aria-hidden="true"\s+className="ms-3 hidden rounded-full/);
   assert.match(mobile, /<span\s+aria-hidden="true"\s+className="rounded-full bg-brand-soft/);
 });
