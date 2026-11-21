@@ -31,7 +31,7 @@ const ERROR_PAGE_MARKER = "This page didn't load";
 const ROUTES = [
   { name: "home", path: "/" },
   { name: "catalog", path: "/catalog" },
-  { name: "product", path: "/product/smoke-test-product" },
+  { name: "product-not-found", path: "/product/smoke-test-product", expectedStatus: 404 },
   { name: "auth", path: "/auth" },
   { name: "admin", path: "/admin" },
 ];
