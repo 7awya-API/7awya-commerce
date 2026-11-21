@@ -1,12 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   Award,
   Heart,
   Lock,
   Minus,
   PackageCheck,
-  PackageX,
   Plus,
   ShoppingBag,
   Star,
@@ -17,7 +15,6 @@ import { useMemo, useRef, useState } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ProductGallery } from "@/components/commerce/product-gallery";
-import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { useCart, useCountry, useWishlist, type Product } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
@@ -30,15 +27,34 @@ function slugTitle(slug: string): string {
 }
 
 export const Route = createFileRoute("/product/$slug")({
-  loader: ({ params }) => getProductBySlug({ data: { slug: params.slug } }),
+  loader: async ({ params }) => {
+    const product = await getProductBySlug({ data: { slug: params.slug } });
+    if (!product) throw notFound();
+    return product;
+  },
   head: ({ params, loaderData }) => {
     const product = (loaderData ?? null) as CatalogProduct | null;
     const name = product?.title_ar || product?.title_en || slugTitle(params.slug);
+    const title = `${name} — SUPER Store`;
     const description = (product?.description_ar || product?.description_en || "").slice(0, 160);
+    const image = product?.image_url?.startsWith("https://") ? product.image_url : undefined;
+
     return {
       meta: [
-        { title: `${name} — SUPER Store` },
+        { title },
         ...(description ? [{ name: "description", content: description }] : []),
+        { property: "og:title", content: title },
+        ...(description ? [{ property: "og:description", content: description }] : []),
+        { name: "twitter:title", content: title },
+        ...(description ? [{ name: "twitter:description", content: description }] : []),
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { property: "og:image:alt", content: name },
+              { name: "twitter:image", content: image },
+              { name: "twitter:image:alt", content: name },
+            ]
+          : []),
       ],
     };
   },
@@ -67,36 +83,8 @@ function fromDatabase(db: CatalogProduct, lang: string): Product & { description
 }
 
 function ProductPage() {
-  const dbProduct: CatalogProduct | null = Route.useLoaderData();
-  if (!dbProduct) return <ProductNotFound />;
+  const dbProduct: CatalogProduct = Route.useLoaderData();
   return <ProductView product={dbProduct} />;
-}
-
-function ProductNotFound() {
-  const { locale } = useLanguage();
-  const ui = getMarketUi(locale);
-  return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
-          <EmptyState
-            icon={<PackageX className="h-6 w-6" />}
-            title={ui.product.productNotFound}
-            description={ui.product.productNotFoundDescription}
-            action={
-              <Link to="/catalog">
-                <Button size="lg" className="h-11 px-6">
-                  {ui.product.browseCatalog}
-                </Button>
-              </Link>
-            }
-          />
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  );
 }
 
 function ProductView({ product }: { product: CatalogProduct }) {
@@ -207,15 +195,13 @@ function ProductView({ product }: { product: CatalogProduct }) {
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <motion.span
+                    <span
                       key={qty}
-                      initial={{ scale: 0.7 }}
-                      animate={{ scale: 1 }}
                       className="w-10 text-center text-sm font-bold"
                       aria-live="polite"
                     >
                       {qty}
-                    </motion.span>
+                    </span>
                     <button
                       type="button"
                       onClick={() => setQty(qty + 1)}
@@ -225,16 +211,15 @@ function ProductView({ product }: { product: CatalogProduct }) {
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
-                  <motion.button
+                  <button
                     ref={addBtnRef}
                     type="button"
                     onClick={onAdd}
-                    whileTap={{ scale: 0.97 }}
-                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-[opacity,transform] hover:opacity-90 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     {ui.product.addToCart}
-                  </motion.button>
+                  </button>
                   <button
                     type="button"
                     onClick={() => wish.toggle(p)}
@@ -288,10 +273,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
                 >
                   {tabItem.label}
                   {tab === tabItem.id && (
-                    <motion.span
-                      layoutId="prod-tab"
-                      className="absolute inset-x-2 -bottom-px h-0.5 bg-foreground"
-                    />
+                    <span className="absolute inset-x-2 -bottom-px h-0.5 bg-foreground" />
                   )}
                 </button>
               ))}
