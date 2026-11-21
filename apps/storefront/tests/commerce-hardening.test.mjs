@@ -196,8 +196,11 @@ test("brand marks are not announced twice to assistive technology", async () => 
     read("components/commerce/mobile-delivery-header.tsx"),
     read("components/common/brand-mark.tsx"),
   ]);
-  assert.match(logo, /alt=""\s+aria-hidden="true"/);
-  assert.match(logo, /loading="eager"/);
+  assert.match(logo, /aria-label="SUPER Store"/);
+  assert.match(logo, /BrandMark/);
+  assert.match(logo, /BrandWordmark/);
+  assert.match(brandMark, /aria-hidden=\{title \? undefined : true\}/);
+  assert.match(brandMark, /aria-hidden="true"/);
   assert.match(footer, /alt=""\s+aria-hidden="true"/);
   assert.match(header, /<span\s+aria-hidden="true"\s+className="ms-3 hidden rounded-full/);
   assert.match(mobile, /<span\s+aria-hidden="true"\s+className="rounded-full bg-brand-soft/);
