@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const widths = [320, 390, 430, 768, 1024, 1440] as const;
-const appearances = ['day', 'sunset', 'night'] as const;
+const appearances = ['day', 'night'] as const;
 const locales = ['ar', 'en'] as const;
 
 async function usePresentation(

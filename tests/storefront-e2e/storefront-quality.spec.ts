@@ -429,7 +429,7 @@ test('delivery location uses real browser geolocation and persists only a confir
   expect(runtimeIssues).toEqual([]);
 });
 
-test('day sunset and night appearance modes cycle coherently and persist the active design state', async ({
+test('light and dark appearance modes cycle coherently and persist the active design state', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
@@ -442,10 +442,6 @@ test('day sunset and night appearance modes cycle coherently and persist the act
   await expect(toggle).toHaveCount(1);
   await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
   await page.screenshot({ path: 'storefront-test-results/theme-day-390.png', fullPage: true });
-
-  await toggle.click();
-  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('sunset');
-  await page.screenshot({ path: 'storefront-test-results/theme-sunset-390.png', fullPage: true });
 
   await toggle.click();
   await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('night');

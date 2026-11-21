@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   Baby,
   Camera,
@@ -117,7 +116,6 @@ const ROW_ICONS: LucideIcon[] = [Camera, Headphones, Watch, Wrench];
 export function MobileReferenceCategories() {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const reducedMotion = useReducedMotion();
 
   return (
     <div className="bg-[#f3f6fa] pb-24 md:hidden" data-reference-mobile-categories>
@@ -139,20 +137,8 @@ export function MobileReferenceCategories() {
       </div>
 
       {GROUPS.map((group, groupIndex) => (
-        <motion.section
+        <section
           key={group.titleEn}
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.16 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : {
-                  duration: 0.3,
-                  delay: Math.min(groupIndex * 0.03, 0.12),
-                  ease: [0.22, 1, 0.36, 1],
-                }
-          }
           className="border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -170,19 +156,8 @@ export function MobileReferenceCategories() {
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            {group.tiles.map(([slug, ar, en, Icon], tileIndex) => (
-              <motion.div
-                key={slug}
-                initial={reducedMotion ? false : { opacity: 0, scale: 0.97 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.24, delay: tileIndex * 0.04, ease: [0.22, 1, 0.36, 1] }
-                }
-                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
-              >
+            {group.tiles.map(([slug, ar, en, Icon]) => (
+              <div key={slug} className="transition-transform active:scale-[.96] motion-reduce:transition-none">
                 <Link
                   to="/catalog/$category"
                   params={{ category: slug }}
@@ -202,7 +177,7 @@ export function MobileReferenceCategories() {
                     {arabic ? ar : en}
                   </span>
                 </Link>
-              </motion.div>
+              </div>
             ))}
           </div>
 
@@ -228,7 +203,7 @@ export function MobileReferenceCategories() {
               );
             })}
           </div>
-        </motion.section>
+        </section>
       ))}
     </div>
   );

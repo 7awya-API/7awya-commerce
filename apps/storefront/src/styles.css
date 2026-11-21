@@ -73,24 +73,24 @@
 /* Light — soft-white surfaces, premium blue identity */
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.974 0.005 250);
-  --foreground: oklch(0.23 0.03 264);
+  --background: oklch(0.985 0.006 250);
+  --foreground: oklch(0.22 0.028 264);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.23 0.03 264);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.23 0.03 264);
   --primary: oklch(0.52 0.17 257);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.965 0.012 264);
+  --secondary: oklch(0.965 0.009 250);
   --secondary-foreground: oklch(0.25 0.03 264);
-  --muted: oklch(0.97 0.01 264);
+  --muted: oklch(0.965 0.008 250);
   --muted-foreground: oklch(0.5 0.025 264);
-  --accent: oklch(0.95 0.03 264);
+  --accent: oklch(0.95 0.022 250);
   --accent-foreground: oklch(0.27 0.05 264);
   --destructive: oklch(0.58 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.012 264);
-  --input: oklch(0.92 0.012 264);
+  --border: oklch(0.91 0.012 255);
+  --input: oklch(0.91 0.012 255);
   --ring: oklch(0.52 0.17 257);
 
   --brand: oklch(0.52 0.17 257);
@@ -105,7 +105,7 @@
   --conversion-soft: oklch(0.965 0.04 40);
   --gold: oklch(0.49 0.115 82);
   --gold-foreground: oklch(0.99 0 0);
-  --hairline: oklch(0.92 0.012 264);
+  --hairline: oklch(0.91 0.012 255);
   --surface: oklch(0.985 0.01 264);
   --surface-elevated: oklch(1 0 0);
 
@@ -206,52 +206,28 @@
   }
 }
 
-/* ============================================================
-   Ambient page backdrop — a soft token-driven aurora that sits
-   above the base background color and behind all content, giving
-   the storefront a premium "luxury SaaS" sense of depth. Opt-out
-   for users who prefer reduced transparency.
-   ============================================================ */
+/* One lightweight ambient gradient per theme keeps the visual depth without stacking three fixed full-viewport paints. */
+html[data-gt-appearance="day"] { color-scheme: light; }
+html[data-gt-appearance="night"] { color-scheme: dark; }
+
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(
-      42rem 42rem at 6% -12%,
-      color-mix(in oklab, var(--brand) 15%, transparent) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      40rem 40rem at 100% -8%,
-      color-mix(in oklab, var(--luxury-purple) 13%, transparent) 0%,
-      transparent 58%
-    ),
-    radial-gradient(
-      38rem 38rem at 92% 106%,
-      color-mix(in oklab, var(--cyan-accent) 11%, transparent) 0%,
-      transparent 62%
-    );
+  background-image: radial-gradient(
+    44rem 44rem at 100% -10%,
+    color-mix(in oklab, var(--brand) 11%, transparent) 0%,
+    transparent 62%
+  );
 }
 .dark body::before {
-  background-image:
-    radial-gradient(
-      44rem 44rem at 4% -14%,
-      color-mix(in oklab, var(--brand) 26%, transparent) 0%,
-      transparent 62%
-    ),
-    radial-gradient(
-      42rem 42rem at 100% -10%,
-      color-mix(in oklab, var(--luxury-purple) 24%, transparent) 0%,
-      transparent 60%
-    ),
-    radial-gradient(
-      40rem 40rem at 94% 108%,
-      color-mix(in oklab, var(--cyan-accent) 18%, transparent) 0%,
-      transparent 64%
-    );
+  background-image: radial-gradient(
+    46rem 46rem at 100% -12%,
+    color-mix(in oklab, var(--brand) 20%, transparent) 0%,
+    transparent 64%
+  );
 }
 @media (prefers-reduced-transparency: reduce) {
   body::before {
@@ -294,27 +270,27 @@ body::before {
    ============================================================ */
 .glass-panel {
   background-color: color-mix(in oklab, var(--card) 70%, transparent);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   box-shadow: var(--shadow-soft);
 }
 .glass-strong {
   background-color: color-mix(in oklab, var(--card) 86%, transparent);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   box-shadow: var(--shadow-elevated);
 }
 .glass-header {
   background-color: color-mix(in oklab, var(--background) 72%, transparent);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
 }
 .glass-popover {
   background-color: color-mix(in oklab, var(--popover) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   box-shadow: var(--shadow-elevated);
 }

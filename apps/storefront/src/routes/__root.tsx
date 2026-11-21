@@ -323,13 +323,6 @@ function RootShell({ children }: { children: ReactNode }) {
               display: none !important;
             }
 
-            html.sunset [data-reference-mobile-header] [data-language-active="true"],
-            html[data-gt-appearance="sunset"]
-              [data-reference-mobile-header]
-              [data-language-active="true"] {
-              color: #0f56bd !important;
-            }
-
             html.night [data-reference-mobile-header] [data-language-active="true"],
             html[data-gt-appearance="night"]
               [data-reference-mobile-header]

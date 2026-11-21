@@ -170,6 +170,8 @@ test("store policies exist in both languages and are linked from the footer and 
   }
   assert.match(route, /throw notFound\(\)/);
   assert.match(footer, /policyLinks\(/);
+  assert.match(sitemap, /\/catalog\/beauty</);
+  assert.match(sitemap, /\/catalog\/shoes</);
 });
 
 test("shopper-facing pages no longer describe the retired WooCommerce runtime", async () => {
@@ -187,15 +189,21 @@ test("shopper-facing pages no longer describe the retired WooCommerce runtime", 
 });
 
 test("brand marks are not announced twice to assistive technology", async () => {
-  const [logo, footer, header, mobile] = await Promise.all([
+  const [logo, footer, header, mobile, brandMark] = await Promise.all([
     read("components/common/logo.tsx"),
     read("components/layout/site-footer.tsx"),
     read("components/layout/site-header.tsx"),
     read("components/commerce/mobile-delivery-header.tsx"),
+    read("components/common/brand-mark.tsx"),
   ]);
-  assert.match(logo, /alt=""\s+aria-hidden="true"/);
-  assert.match(logo, /loading="eager"/);
-  assert.match(footer, /alt=""\s+aria-hidden="true"/);
+  assert.match(logo, /aria-label="SUPER Store"/);
+  assert.match(logo, /BrandMark/);
+  assert.match(logo, /BrandWordmark/);
+  assert.match(brandMark, /aria-hidden=\{title \? undefined : true\}/);
+  assert.match(brandMark, /aria-hidden="true"/);
+  assert.match(footer, /aria-label="SUPER Store"/);
+  assert.match(footer, /BrandMark/);
+  assert.match(footer, /BrandWordmark/);
   assert.match(header, /<span\s+aria-hidden="true"\s+className="ms-3 hidden rounded-full/);
   assert.match(mobile, /<span\s+aria-hidden="true"\s+className="rounded-full bg-brand-soft/);
 });
@@ -225,4 +233,54 @@ test("shopper controls are labelled in the active language", async () => {
   assert.doesNotMatch(header, /aria-label="Notifications"/);
   assert.doesNotMatch(drawer, /aria-label="Close"/);
   assert.doesNotMatch(gallery, /aria-label="Close"/);
+});
+
+
+test("catalog routes reject malformed template placeholders before querying products", async () => {
+  const [categoryRoute, subcategoryRoute, slugModule] = await Promise.all([
+    read("routes/catalog.$category.tsx"),
+    read("routes/catalog.$category.$subcategory.tsx"),
+    import(path.resolve("src/lib/commerce/catalog-slug.ts")),
+  ]);
+
+  assert.equal(slugModule.isValidCatalogSlug("electronics"), true);
+  assert.equal(slugModule.isValidCatalogSlug("home-kitchen"), true);
+  assert.equal(slugModule.isValidCatalogSlug("$category"), false);
+  assert.equal(slugModule.isValidCatalogSlug("$subcategory"), false);
+  assert.equal(slugModule.isValidCatalogSlug("%24category"), false);
+  assert.match(categoryRoute, /if \(!isValidCatalogSlug\(params\.category\)\) throw notFound\(\)/);
+  assert.match(subcategoryRoute, /!isValidCatalogSlug\(params\.category\)/);
+  assert.match(subcategoryRoute, /!isValidCatalogSlug\(params\.subcategory\)/);
+  assert.match(subcategoryRoute, /throw notFound\(\)/);
+});
+
+
+test("catalog SEO labels turn URL slugs into readable page titles", async () => {
+  const slugModule = await import(path.resolve("src/lib/commerce/catalog-slug.ts"));
+  assert.equal(slugModule.formatCatalogSlug("home-kitchen"), "Home Kitchen");
+  assert.equal(slugModule.formatCatalogSlug("mobile-phones"), "Mobile Phones");
+  assert.equal(slugModule.isValidCatalogSlug("home-kitchen"), true);
+});
+
+
+test("mobile home hero reserves fixed geometry and pauses auto-advance offscreen", async () => {
+  const home = await read("components/home/mobile-reference-home.tsx");
+  assert.match(home, /h-\[182px\] min-h-\[182px\]/);
+  assert.match(home, /h-\[150px\] min-h-\[150px\]/);
+  assert.match(home, /line-clamp-2 min-h-\[48px\]/);
+  assert.match(home, /line-clamp-2 min-h-\[30px\]/);
+  assert.match(home, /new IntersectionObserver/);
+  assert.match(home, /isIntersecting && !document\.hidden/);
+});
+
+
+test("public catalog and product routes avoid the animation runtime for simple interactions", async () => {
+  const [categories, product] = await Promise.all([
+    read("components/commerce/mobile-reference-categories.tsx"),
+    read("routes/product.$slug.tsx"),
+  ]);
+  assert.doesNotMatch(categories, /from ["']framer-motion["']/);
+  assert.doesNotMatch(product, /from ["']framer-motion["']/);
+  assert.match(categories, /active:scale-\[\.96\]/);
+  assert.match(product, /active:scale-\[\.97\]/);
 });

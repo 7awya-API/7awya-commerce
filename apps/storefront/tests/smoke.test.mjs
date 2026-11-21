@@ -31,7 +31,7 @@ const ERROR_PAGE_MARKER = "This page didn't load";
 const ROUTES = [
   { name: "home", path: "/" },
   { name: "catalog", path: "/catalog" },
-  { name: "product", path: "/product/smoke-test-product" },
+  { name: "product-not-found", path: "/product/smoke-test-product", expectedStatus: 404 },
   { name: "auth", path: "/auth" },
   { name: "admin", path: "/admin" },
 ];
@@ -96,13 +96,13 @@ for (const route of ROUTES) {
       headers: { accept: "text/html" },
     });
 
-    // A redirect (e.g. an auth-gated route bouncing to /auth) is an acceptable,
-    // non-crashing response; only a 4xx/5xx indicates a broken route.
+    // Unknown products are intentional HTTP 404s; other routes must render or redirect.
+    if (route.expectedStatus !== undefined) {
+      assert.equal(res.status, route.expectedStatus, `unexpected status for ${route.path}`);
+      return;
+    }
     const isRedirect = res.status >= 300 && res.status < 400;
-    assert.ok(
-      res.status === 200 || isRedirect,
-      `expected 200 or redirect for ${route.path}, got ${res.status}`,
-    );
+    assert.ok(res.status === 200 || isRedirect, `expected 200 or redirect for ${route.path}, got ${res.status}`);
 
     if (res.status === 200) {
       const body = await res.text();
