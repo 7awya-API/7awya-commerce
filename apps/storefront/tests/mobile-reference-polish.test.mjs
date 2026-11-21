@@ -23,7 +23,8 @@ test("mobile account, categories and empty catalog use intentional SUPER Store s
   assert.match(categories, /data-reference-mobile-categories/);
   assert.match(categories, /Every category in one place/);
   assert.doesNotMatch(categories, /ImageIcon/);
-  assert.doesNotMatch(categories, /framer-motion|useReducedMotion/);\n  assert.match(categories, /active:scale-\\[\\.96\\]/);
+  assert.doesNotMatch(categories, /framer-motion|useReducedMotion/);
+  assert.match(categories, /active:scale-\[\.96\]/);
 
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);
