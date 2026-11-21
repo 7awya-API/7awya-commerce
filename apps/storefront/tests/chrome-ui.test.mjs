@@ -216,7 +216,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(providers, /APPEARANCE_TOKENS/);
   assert.match(providers, /themes=\{\["day", "night"\]\}/);
   assert.match(providers, /root\.dataset\.gtAppearance = isDark \? "night" : "day"/);
-  assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+  assert.match(providers, /root\.classList\.toggle\("dark", isDark\)/);
 
   const arrowlessCardSources = [
     mobileHome,
