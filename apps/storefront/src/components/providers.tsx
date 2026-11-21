@@ -18,15 +18,19 @@ function LangSync({ children }: { children: ReactNode }) {
 }
 
 function AppearanceSync() {
-  const { theme } = useTheme();
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
+    if (theme === "sunset") {
+      document.documentElement.classList.remove("sunset");
+      setTheme("day");
+      return;
+    }
     const isDark = theme === "night";
     const root = document.documentElement;
     root.dataset.gtAppearance = isDark ? "night" : "day";
     root.classList.toggle("dark", isDark);
     root.classList.toggle("night", isDark);
-    root.classList.remove("sunset");
   }, [theme]);
 
   return null;
