@@ -187,15 +187,35 @@ test("shopper-facing pages no longer describe the retired WooCommerce runtime", 
 });
 
 test("brand marks are not announced twice to assistive technology", async () => {
-  const [logo, footer, header, mobile] = await Promise.all([
+  const [logo, footer, header, mobile, mark] = await Promise.all([
     read("components/common/logo.tsx"),
     read("components/layout/site-footer.tsx"),
     read("components/layout/site-header.tsx"),
     read("components/commerce/mobile-delivery-header.tsx"),
+    read("components/common/brand-mark.tsx"),
   ]);
-  assert.match(logo, /alt=""\s+aria-hidden="true"/);
-  assert.match(logo, /loading="eager"/);
-  assert.match(footer, /alt=""\s+aria-hidden="true"/);
+
+  // The brand marks are inline SVG. They must stay decorative unless a title is passed,
+  // so the mark itself never contributes a second accessible name.
+  assert.match(mark, /aria-hidden=\{title \? undefined : true\}/);
+  assert.match(mark, /focusable="false"/);
+  assert.match(
+    mark,
+    /export function BrandWordmark[\s\S]*?aria-hidden="true"[\s\S]*?focusable="false"/,
+  );
+
+  // Every brand link announces exactly one name, supplied by the link, and renders the
+  // marks decoratively (no title prop) with zero network image requests.
+  for (const [name, source] of [
+    ["components/common/logo.tsx", logo],
+    ["components/layout/site-footer.tsx", footer],
+  ]) {
+    assert.match(source, /aria-label="[^"]+"/, name);
+    assert.doesNotMatch(source, /<BrandMark[^>]*\stitle=/, name);
+    assert.doesNotMatch(source, /<BrandWordmark[^>]*\stitle=/, name);
+    assert.doesNotMatch(source, /<img\b/, name);
+  }
+
   assert.match(header, /<span\s+aria-hidden="true"\s+className="ms-3 hidden rounded-full/);
   assert.match(mobile, /<span\s+aria-hidden="true"\s+className="rounded-full bg-brand-soft/);
 });
