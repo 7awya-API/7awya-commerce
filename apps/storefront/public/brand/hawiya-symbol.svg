@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Hawiya">
+  <defs>
+    <linearGradient id="hs" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1769e0"/>
+      <stop offset="1" stop-color="#3df0ff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#hs)" d="M24 20H44V54H76V20H96V100H76V66H44V100H24Z"/>
+  <rect x="100" y="8" width="12" height="12" rx="2" fill="#ffd23f"/>
+</svg>
