@@ -22,12 +22,12 @@ const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
 const socialImage = `${canonicalOrigin}/og.png?v=2`;
 
-const SITE_TITLE = "SUPER Store | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
+const SITE_TITLE = "Hawiya Store | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
 const SITE_DESCRIPTION =
-  "SUPER Store من GARHY TECH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
+  "Hawiya Store من GARHY TECH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
 const SITE_KEYWORDS = [
-  "SUPER Store",
-  "سوبر ستور",
+  "Hawiya Store",
+  "حاوية ستور",
   "GARHY TECH",
   "متجر إلكتروني",
   "تسوق أونلاين",
@@ -53,8 +53,8 @@ const STRUCTURED_DATA = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${canonicalOrigin}/#organization`,
-    name: "SUPER Store",
-    alternateName: ["SUPER Store by GARHY TECH", "سوبر ستور"],
+    name: "Hawiya Store",
+    alternateName: ["Hawiya Store by GARHY TECH", "حاوية ستور"],
     url: canonicalOrigin,
     logo: `${canonicalOrigin}/favicon-96.png`,
     image: socialImage,
@@ -64,8 +64,8 @@ const STRUCTURED_DATA = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${canonicalOrigin}/#website`,
-    name: "SUPER Store",
-    alternateName: "سوبر ستور",
+    name: "Hawiya Store",
+    alternateName: "حاوية ستور",
     url: canonicalOrigin,
     inLanguage: ["ar", "en"],
     publisher: { "@id": `${canonicalOrigin}/#organization` },
@@ -152,17 +152,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#1b3cff" },
+        { name: "theme-color", content: "#1769e0" },
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "application-name", content: "SUPER Store" },
-        { name: "apple-mobile-web-app-title", content: "SUPER" },
+        { name: "application-name", content: "Hawiya Store" },
+        { name: "apple-mobile-web-app-title", content: "Hawiya" },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
-        { property: "og:title", content: "SUPER Store — تقنية تُلهم. جودة تُوثق." },
+        { property: "og:title", content: "Hawiya Store — تقنية تُلهم. جودة تُوثق." },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "SUPER Store" },
+        { property: "og:site_name", content: "Hawiya Store" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:locale:alternate", content: "en_US" },
         { property: "og:url", content: canonicalHref },
@@ -171,19 +171,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "SUPER Store by GARHY TECH" },
+        { property: "og:image:alt", content: "Hawiya Store by GARHY TECH" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "SUPER Store — تقنية تُلهم. جودة تُوثق." },
+        { name: "twitter:title", content: "Hawiya Store — تقنية تُلهم. جودة تُوثق." },
         { name: "twitter:description", content: SITE_DESCRIPTION },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "SUPER Store by GARHY TECH" },
+        { name: "twitter:image:alt", content: "Hawiya Store by GARHY TECH" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
-        { rel: "icon", type: "image/svg+xml", href: "/assets/super-mark.svg" },
+        { rel: "icon", type: "image/svg+xml", href: "/brand/hawiya-symbol.svg" },
         { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96.png" },
         { rel: "shortcut icon", href: "/favicon.ico" },
         { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
@@ -222,8 +222,8 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the production SUPER Store
-             brand asset. The artwork itself is never blurred. */
+          /* Keep account/auth identity coherent using the Hawiya Store brand mark.
+             The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
             isolation: isolate;
@@ -236,7 +236,7 @@ function RootShell({ children }: { children: ReactNode }) {
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: url("/assets/super-mark.svg");
+            background-image: url("/brand/hawiya-symbol.svg");
             background-repeat: no-repeat;
             background-position: 50% 18%;
             background-size: min(46vw, 320px);
