@@ -1,8 +1,17 @@
-import { useId } from "react";
+/**
+ * Hawiya HGT monogram: H over a GT band, drawn inline so it costs no
+ * network request and does not depend on a webfont.
+ *
+ * Letterforms are Inter Black outlines baked to paths. The browser-tab
+ * sizes deliberately use the H on its own — GT is unreadable at 16px —
+ * and are served by the favicon routes rather than this component.
+ */
+const BAND_PATH = "M0 78h120v18a24 24 0 0 1-24 24H24A24 24 0 0 1 0 96z";
+const H_PATH = "M37.4 64H51V43.9H69V64H82.6V14H69V33H51V14H37.4Z";
+const G_PATH =
+  "M47.7 106.3C54.5 106.3 59.4 102.2 59.4 95.1V91.5H47.9V96.5H52.6C52.5 98.8 50.9 100.2 47.8 100.2C44.1 100.2 42.3 97.5 42.3 92.9C42.3 88.4 44.3 85.8 47.8 85.8C50.1 85.8 51.6 86.8 52 88.6H59.1C58.6 83.4 53.8 79.7 47.7 79.7C40.7 79.7 35 84.5 35 93.1C35 101.3 40.1 106.3 47.7 106.3Z";
+const T_PATH = "M62.4 85.7H70.2V106H77.2V85.7H85V80H62.4Z";
 
-const H_PATH = "M24 20H44V54H76V20H96V100H76V66H44V100H24Z";
-
-/** Hawiya emblem: inline SVG, zero network requests, no legacy artwork. */
 export function BrandMark({
   className = "",
   title,
@@ -10,7 +19,6 @@ export function BrandMark({
   className?: string;
   title?: string;
 }) {
-  const id = useId().replace(/:/g, "");
   return (
     <svg
       viewBox="0 0 120 120"
@@ -20,14 +28,11 @@ export function BrandMark({
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <defs>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1769E0" />
-          <stop offset="1" stopColor="#0C447C" />
-        </linearGradient>
-      </defs>
-      <rect width="120" height="120" rx="24" fill={`url(#${id}g)`} />
+      <rect width="120" height="120" rx="24" fill="#1769E0" />
+      <path d={BAND_PATH} fill="#0C447C" />
       <path d={H_PATH} fill="#FFFFFF" />
+      <path d={G_PATH} fill="#FFFFFF" />
+      <path d={T_PATH} fill="#FFFFFF" />
     </svg>
   );
 }
