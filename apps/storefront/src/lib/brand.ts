@@ -3,7 +3,7 @@
  * Internal identifiers (commerce_* tables, GARHY_COMMERCE:* error codes,
  * package names) intentionally keep their historical names.
  */
-export const STORE_NAME = "SUPER Store";
+export const STORE_NAME = "Hawiya Store";
 export const STORE_PUBLISHER = "GARHY TECH";
 export const STORE_BYLINE = `by ${STORE_PUBLISHER}`;
 export const ASSISTANT_NAME = "HANA Market";
