@@ -14,7 +14,7 @@ import { MASTHEAD_TAGLINES, type Tagline } from "@/lib/brand-taglines";
 const LIVING_CSS = `
 .gt-live{position:relative;isolation:isolate;overflow:hidden;background:#06122e;contain:layout paint;aspect-ratio:2/1;max-height:260px;width:100%}
 .gt-live[data-paused] *{animation-play-state:paused!important}
-.gt-live__bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;pointer-events:none;user-select:none;will-change:transform;animation:gt-kb 22s ease-in-out infinite alternate}
+.gt-live__bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;pointer-events:none;user-select:none;will-change:transform;animation:gt-kb 22s ease-in-out infinite alternate}
 .gt-live__bg--b{opacity:0;animation:gt-kb 22s ease-in-out infinite alternate-reverse,gt-xfade 18s ease-in-out infinite}
 .gt-live__scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--gt-live-dir,270deg),rgb(3 10 32/.78) 0%,rgb(3 10 32/.42) 42%,rgb(3 10 32/0) 70%),linear-gradient(0deg,rgb(3 10 32/.55),transparent 45%)}
 .gt-live__sweep{position:absolute;inset:-50% -30%;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgb(140 200 255/.16) 49%,rgb(255 255 255/.28) 50%,rgb(140 200 255/.16) 51%,transparent 58%);mix-blend-mode:screen;animation:gt-sweep 7.5s cubic-bezier(.45,.05,.25,1) infinite}
@@ -27,7 +27,7 @@ const LIVING_CSS = `
 .gt-live__eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:#3df0ff;box-shadow:0 0 8px #3df0ff;animation:gt-pulse 1.8s ease-in-out infinite}
 .gt-live__line{margin:0;font-weight:900;font-size:clamp(15px,4.6vw,21px);line-height:1.35;text-wrap:balance;text-shadow:0 2px 14px rgb(0 10 40/.85);animation:gt-line-in .7s cubic-bezier(.2,.8,.2,1) both}
 .gt-live__line b{background:linear-gradient(90deg,#ffe066,#ffd23f 40%,#7fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-@keyframes gt-kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.5%,-1%,0)}}
+@keyframes gt-kb{from{transform:scale(1.04)}to{transform:scale(1.12)}}
 @keyframes gt-xfade{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 @keyframes gt-sweep{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
 @keyframes gt-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-230px);opacity:0}}
