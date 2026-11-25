@@ -5,16 +5,16 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
-test("SUPER Store social, favicon and app identity use the canonical marks", () => {
+test("Hawiya Store social, favicon and app identity use the canonical marks", () => {
   const route = read("src/routes/__root.tsx");
-  assert.match(route, /\/assets\/super-mark\.svg/);
+  assert.match(route, /\/brand\/hawiya-symbol\.svg/);
   assert.match(route, /image\/svg\+xml/);
   assert.match(route, /\/og\.png\?v=\d+/);
   assert.match(route, /og:image:secure_url/);
   assert.match(route, /og:image:type.*image\/png/);
   assert.match(route, /og:image:width.*1200/);
   assert.match(route, /og:image:height.*630/);
-  assert.match(route, /og:site_name.*SUPER Store/);
+  assert.match(route, /og:site_name.*Hawiya Store/);
   assert.match(route, /twitter:card.*summary_large_image/);
   assert.match(route, /\/favicon-96\.png/);
   assert.match(route, /\/favicon\.ico/);
@@ -24,10 +24,14 @@ test("SUPER Store social, favicon and app identity use the canonical marks", () 
   assert.match(route, /"@type": "Organization"/);
   assert.match(route, /name: "keywords"/);
   assert.match(route, /https:\/\/store\.garhy\.tech/);
+
+  // Retired artwork and names must never come back through this route.
   assert.doesNotMatch(route, /garhy-social-preview\.jpg|garhy-link-preview\.jpg/);
+  assert.doesNotMatch(route, /super-mark/);
+  assert.doesNotMatch(route, /SUPER Store/);
 
   for (const asset of [
-    "public/assets/super-mark.svg",
+    "public/brand/hawiya-symbol.svg",
     "public/assets/hana-ai.webp",
     "public/manifest.webmanifest",
     "src/routes/og[.]png.ts",
@@ -53,8 +57,14 @@ test("embedded raster routes carry valid PNG / ICO signatures and declared sizes
   assert.ok(og.byteLength < 300_000, "social card must stay under platform limits");
 
   const fav = decode("src/routes/favicon-96[.]png.ts");
+  assert.equal(fav.subarray(1, 4).toString("ascii"), "PNG");
   assert.equal(fav.readUInt32BE(16), 96);
   assert.equal(fav.readUInt32BE(20), 96);
+
+  const apple = decode("src/routes/apple-touch-icon[.]png.ts");
+  assert.equal(apple.subarray(1, 4).toString("ascii"), "PNG");
+  assert.equal(apple.readUInt32BE(16), 180);
+  assert.equal(apple.readUInt32BE(20), 180);
 
   const ico = decode("src/routes/favicon[.]ico.ts");
   assert.equal(ico.readUInt16LE(0), 0);
@@ -62,18 +72,19 @@ test("embedded raster routes carry valid PNG / ICO signatures and declared sizes
   assert.ok(ico.readUInt16LE(4) >= 3, "favicon.ico must hold 16/32/48 sizes");
 });
 
-test("brand manifest declares the SUPER Store standalone app identity", () => {
+test("brand manifest declares the Hawiya Store standalone app identity", () => {
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
-  assert.equal(manifest.name, "SUPER Store");
-  assert.equal(manifest.short_name, "SUPER");
+  assert.equal(manifest.name, "Hawiya Store");
+  assert.equal(manifest.short_name, "Hawiya");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.theme_color, "#1b3cff");
+  assert.equal(manifest.theme_color, "#1769e0");
   assert.ok(manifest.icons.length >= 1);
-  assert.equal(manifest.icons[0].src, "/assets/super-mark.svg");
+  assert.equal(manifest.icons[0].src, "/brand/hawiya-symbol.svg");
   assert.equal(manifest.icons[0].sizes, "any");
   assert.equal(manifest.icons[0].type, "image/svg+xml");
   assert.ok(
     manifest.icons.some((icon) => icon.src === "/apple-touch-icon.png" && icon.sizes === "180x180"),
     "manifest must keep a 180x180 PNG icon for iOS",
   );
+  assert.doesNotMatch(JSON.stringify(manifest), /SUPER|super-mark/);
 });
