@@ -66,8 +66,8 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    eyebrowAr: "SUPER Store",
-    eyebrowEn: "SUPER Store",
+    eyebrowAr: "حاوية ستور",
+    eyebrowEn: "Hawiya Store",
     titleAr: "تسوّق من واجهة أسرع وأوضح",
     titleEn: "Shop through a faster, clearer marketplace",
     bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",
@@ -96,8 +96,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     key: "account",
-    eyebrowAr: "حساب SUPER Store",
-    eyebrowEn: "SUPER Store ACCOUNT",
+    eyebrowAr: "حساب حاوية ستور",
+    eyebrowEn: "Hawiya Store ACCOUNT",
     titleAr: "ادخل إلى حسابك وأكمل تجربتك",
     titleEn: "Sign in and continue your shopping experience",
     bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
@@ -279,9 +279,15 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                         strokeWidth={1.55}
                         aria-hidden
                       />
-                      <span className="absolute bottom-1 text-[7px] font-black tracking-[.18em] text-white/55">
-                        SUPER
-                      </span>
+                      <svg
+                        className="absolute bottom-1 h-3 w-3 text-white/55"
+                        viewBox="0 0 120 120"
+                        fill="currentColor"
+                        aria-hidden
+                        focusable="false"
+                      >
+                        <path d="M24 20H44V54H76V20H96V100H76V66H44V100H24Z" />
+                      </svg>
                     </div>
                   </div>
                 </div>
@@ -317,16 +323,11 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           </Link>
         </div>
         <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-3 pb-1 touch-pan-x">
-          {QUICK_CATEGORIES.map(({ slug, ar, en, Icon }, index) => {
+          {QUICK_CATEGORIES.map(({ slug, ar, en, Icon }) => {
             const content = (
               <>
                 <span className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-[#dce8fb] bg-[linear-gradient(145deg,#ffffff,#edf4ff)] text-[#1769e0] shadow-[0_8px_22px_-20px_rgba(23,105,224,.9)]">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
-                  {index === 7 ? (
-                    <span className="absolute -end-0.5 -top-0.5 rounded-full bg-[#1769e0] px-1 py-0.5 text-[6px] font-black text-white">
-                      S
-                    </span>
-                  ) : null}
                 </span>
                 <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-neutral-750">
                   {arabic ? ar : en}
