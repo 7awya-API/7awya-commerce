@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Package } from "lucide-react";
+import { pageTitle } from "@/lib/brand";
 import { PageHeader } from "@/components/common/page-header";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/orders")({
-  head: () => ({ meta: [{ title: "Orders — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Orders") }] }),
   component: OrdersPage,
 });
 

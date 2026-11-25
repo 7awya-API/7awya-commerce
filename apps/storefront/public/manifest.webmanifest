@@ -1,20 +1,20 @@
 {
-  "name": "SUPER Store",
-  "short_name": "SUPER",
-  "description": "تقنية تُلهم. جودة تُوثق. SUPER Store للتسوق والتقنية والخدمات الرقمية.",
+  "name": "Hawiya Store",
+  "short_name": "Hawiya",
+  "description": "حاوية ستور من GARHY TECH: تسوّق التقنية والمنتجات المحلية والدولية مع شحن محلي ودولي ودفع آمن.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#050a24",
-  "theme_color": "#1b3cff",
+  "background_color": "#050b1a",
+  "theme_color": "#1769e0",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "/assets/super-mark.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/favicon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
       "purpose": "any"
     },
     {

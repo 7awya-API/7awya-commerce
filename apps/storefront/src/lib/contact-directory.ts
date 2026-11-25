@@ -1,5 +1,5 @@
 /**
- * Public contact routes for SUPER Store.
+ * Public contact routes for Hawiya Store.
  *
  * Policy: only these three channels are public. The UI renders each one as a
  * button labelled with the department name only — addresses are never printed
