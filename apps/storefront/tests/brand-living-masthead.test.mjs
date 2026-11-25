@@ -21,20 +21,20 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /requestIdleCallback/);
-  assert.match(living, /\/assets\/garhy-cart-3d\.webp/);
-  assert.match(living, /eyebrow = "SUPER Store"/);
-  assert.match(cartBanner, /\/assets\/gt-hero-flow\.webp/);
+  // The masthead is image-free: a CSS scene plus an inline vector mark.
+  assert.doesNotMatch(living, /<img/, "the masthead must load no raster artwork");
+  assert.match(living, /gt-live__scene/);
+  assert.match(living, /gt-live__mark/);
+  assert.match(living, /const BRAND_NAME = "Hawiya Store"/);
+  assert.match(living, /eyebrow = BRAND_NAME/);
+  assert.doesNotMatch(cartBanner, /<img|\.webp/, "the cart banner must load no raster artwork");
+  assert.match(cartBanner, /eyebrow="Hawiya Store"/);
   assert.match(cart, /<CartHeroArtwork/);
 
-  for (const asset of [
-    "garhy-cart-3d.webp",
-    "gt-mobile-header-hd.webp",
-    "gt-hero-night.webp",
-    "gt-hero-flow.webp",
-  ]) {
-    assert.ok(restore.includes(`"${asset}"`), `${asset} must be restored before the build`);
-  }
+  // The storefront ships no image files, so nothing is restored before a build.
+  // The script stays wired into "ci" and must stay a no-op that cannot fail.
+  assert.doesNotMatch(restore, /\.webp/, "no raster artwork may be restored");
+  assert.doesNotMatch(restore, /process\.exit\(1\)/, "the restore step must not fail a build");
   assert.match(pkg, /"ci": "node scripts\/restore-brand-assets\.mjs && /);
 });
 

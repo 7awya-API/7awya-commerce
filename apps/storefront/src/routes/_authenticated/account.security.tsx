@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ShieldCheck, KeyRound, Smartphone, Monitor } from "lucide-react";
+import { pageTitle } from "@/lib/brand";
 import { PageHeader } from "@/components/common/page-header";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/security")({
-  head: () => ({ meta: [{ title: "Security — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Security") }] }),
   component: SecurityPage,
 });
 
