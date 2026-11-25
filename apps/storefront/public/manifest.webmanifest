@@ -1,7 +1,7 @@
 {
-  "name": "Hawiya Store",
-  "short_name": "Hawiya",
-  "description": "حاوية ستور من GARHY TECH: تسوّق التقنية والمنتجات المحلية والدولية مع شحن محلي ودولي ودفع آمن.",
+  "name": "HΛWYΛ Store",
+  "short_name": "HΛWYΛ",
+  "description": "HΛWYΛ من GΛ₹H¥ TΞCH: تسوّق التقنية والمنتجات المحلية والدولية مع شحن محلي ودولي ودفع آمن.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,23 +11,8 @@
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    {
-      "src": "/brand/hawiya-symbol.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/favicon-96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    {"src": "/brand/hawiya-symbol.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/favicon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any"},
+    {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
   ]
 }
