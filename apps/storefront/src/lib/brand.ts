@@ -5,7 +5,7 @@
 export const STORE_NAME = "HΛWYΛ";
 export const STORE_DISPLAY_NAME = "HΛWYΛ Store";
 export const STORE_PUBLISHER = "GΛ₹H¥ TΞCH";
-export const STORE_BYLINE = `by ${STORE_PUBLISHER}`;
+export const STORE_BYLINE = `₿¥ ${STORE_PUBLISHER}`;
 export const ASSISTANT_NAME = "HANA Market";
 
 /** Retired storefront names that must never reappear in shopper-facing copy. */
