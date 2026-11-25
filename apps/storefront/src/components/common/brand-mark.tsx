@@ -37,11 +37,11 @@ export function BrandMark({
   );
 }
 
-/** "Hawiya Store" wordmark. Colour follows currentColor, so it works on light and dark surfaces. */
+/** "HΛWYΛ Store" wordmark. Colour follows currentColor. */
 export function BrandWordmark({ className = "" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 220 44"
+      viewBox="0 0 260 44"
       className={`super-wordmark ${className}`}
       aria-hidden="true"
       focusable="false"
@@ -55,7 +55,7 @@ export function BrandWordmark({ className = "" }: { className?: string }) {
         fontWeight="800"
         letterSpacing="-0.5"
       >
-        Hawiya Store
+        HΛWYΛ Store
       </text>
     </svg>
   );
