@@ -37,7 +37,7 @@ export function BrandMark({
   );
 }
 
-/** "HΛWYΛ Store" wordmark. Colour follows currentColor. */
+/** "HΛWYΛ $TO₹€" wordmark. Colour follows currentColor. */
 export function BrandWordmark({ className = "" }: { className?: string }) {
   return (
     <svg
