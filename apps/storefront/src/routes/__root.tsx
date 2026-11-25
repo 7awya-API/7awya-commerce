@@ -22,13 +22,13 @@ const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
 const socialImage = `${canonicalOrigin}/og.png?v=2`;
 
-const SITE_TITLE = "Hawiya Store | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
+const SITE_TITLE = "HΛWYΛ Store | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
 const SITE_DESCRIPTION =
-  "Hawiya Store من GARHY TECH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
+  "HΛWYΛ Store من GΛ₹H¥ TΞCH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
 const SITE_KEYWORDS = [
-  "Hawiya Store",
-  "حاوية ستور",
-  "GARHY TECH",
+  "HΛWYΛ Store",
+  "HΛWYΛ",
+  "GΛ₹H¥ TΞCH",
   "متجر إلكتروني",
   "تسوق أونلاين",
   "شراء اونلاين",
@@ -53,19 +53,19 @@ const STRUCTURED_DATA = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${canonicalOrigin}/#organization`,
-    name: "Hawiya Store",
-    alternateName: ["Hawiya Store by GARHY TECH", "حاوية ستور"],
+    name: "HΛWYΛ Store",
+    alternateName: ["HΛWYΛ Store by GΛ₹H¥ TΞCH", "HΛWYΛ"],
     url: canonicalOrigin,
     logo: `${canonicalOrigin}/favicon-96.png`,
     image: socialImage,
-    parentOrganization: { "@type": "Organization", name: "GARHY TECH", url: "https://garhy.tech" },
+    parentOrganization: { "@type": "Organization", name: "GΛ₹H¥ TΞCH", url: "https://garhy.tech" },
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${canonicalOrigin}/#website`,
-    name: "Hawiya Store",
-    alternateName: "حاوية ستور",
+    name: "HΛWYΛ Store",
+    alternateName: "HΛWYΛ",
     url: canonicalOrigin,
     inLanguage: ["ar", "en"],
     publisher: { "@id": `${canonicalOrigin}/#organization` },
@@ -156,13 +156,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "application-name", content: "Hawiya Store" },
-        { name: "apple-mobile-web-app-title", content: "Hawiya" },
+        { name: "application-name", content: "HΛWYΛ Store" },
+        { name: "apple-mobile-web-app-title", content: "HΛWYΛ" },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
-        { property: "og:title", content: "Hawiya Store — تقنية تُلهم. جودة تُوثق." },
+        { property: "og:title", content: "HΛWYΛ Store — تقنية تُلهم. جودة تُوثق." },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "Hawiya Store" },
+        { property: "og:site_name", content: "HΛWYΛ Store" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:locale:alternate", content: "en_US" },
         { property: "og:url", content: canonicalHref },
@@ -171,12 +171,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "Hawiya Store by GARHY TECH" },
+        { property: "og:image:alt", content: "HΛWYΛ Store by GΛ₹H¥ TΞCH" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "Hawiya Store — تقنية تُلهم. جودة تُوثق." },
+        { name: "twitter:title", content: "HΛWYΛ Store — تقنية تُلهم. جودة تُوثق." },
         { name: "twitter:description", content: SITE_DESCRIPTION },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "Hawiya Store by GARHY TECH" },
+        { name: "twitter:image:alt", content: "HΛWYΛ Store by GΛ₹H¥ TΞCH" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -222,7 +222,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the Hawiya Store brand mark.
+          /* Keep account/auth identity coherent using the HΛWYΛ Store brand mark.
              The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;

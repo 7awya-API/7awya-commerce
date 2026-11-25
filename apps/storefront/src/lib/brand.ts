@@ -1,10 +1,10 @@
 /**
  * Single source of truth for customer-facing brand names.
- * Internal identifiers (commerce_* tables, GARHY_COMMERCE:* error codes,
- * package names) intentionally keep their historical names.
+ * Internal identifiers intentionally retain their historical names.
  */
-export const STORE_NAME = "Hawiya Store";
-export const STORE_PUBLISHER = "GARHY TECH";
+export const STORE_NAME = "HΛWYΛ";
+export const STORE_DISPLAY_NAME = "HΛWYΛ Store";
+export const STORE_PUBLISHER = "GΛ₹H¥ TΞCH";
 export const STORE_BYLINE = `by ${STORE_PUBLISHER}`;
 export const ASSISTANT_NAME = "HANA Market";
 
@@ -17,5 +17,5 @@ export const RETIRED_STORE_NAMES = [
 ] as const;
 
 export function pageTitle(section?: string): string {
-  return section ? `${section} — ${STORE_NAME}` : STORE_NAME;
+  return section ? `${section} — ${STORE_DISPLAY_NAME}` : STORE_DISPLAY_NAME;
 }

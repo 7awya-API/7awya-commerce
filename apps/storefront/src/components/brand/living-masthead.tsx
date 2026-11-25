@@ -36,7 +36,7 @@ const LIVING_CSS = `
 `;
 
 const DOTS = [8, 22, 37, 52, 68, 84];
-const BRAND_NAME = "Hawiya Store";
+const BRAND_NAME = "HΛWYΛ";
 
 function emphasize(text: string) {
   // Highlight the final clause (after the ellipsis or full stop) for rhythm.
