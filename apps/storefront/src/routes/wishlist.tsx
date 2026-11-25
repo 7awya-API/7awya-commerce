@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, ShoppingBag, Trash2 } from "lucide-react";
+import { pageTitle } from "@/lib/brand";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageHeader } from "@/components/common/page-header";
@@ -9,7 +10,7 @@ import { useCart, useCountry, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/wishlist")({
-  head: () => ({ meta: [{ title: "Wishlist — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Wishlist") }] }),
   component: WishlistPage,
 });
 
@@ -35,7 +36,7 @@ function WishlistPage() {
               title={lang === "ar" ? "لا توجد منتجات محفوظة" : "No saved items"}
               description={
                 lang === "ar"
-                  ? "اضغط على القلب لحفظ منتجاتك المفضلة"
+                  ? "اضغط على القلب لحفز منتجاتك المفضلة"
                   : "Tap the heart on any product to save it here"
               }
               action={
