@@ -10,7 +10,7 @@ const LEGACY_BRAND_ASSETS = [
   "gt-hero-emblem.webp",
   "og-garhy-tech.jpg",
 ];
-const SUPER_MARK = "public/assets/super-mark.svg";
+const BRAND_SYMBOL = "public/brand/hawiya-symbol.svg";
 
 function collectTextFiles(root) {
   const results = [];
@@ -25,12 +25,12 @@ function collectTextFiles(root) {
   return results;
 }
 
-test("the SUPER Store vector emblem replaces every legacy storefront brand asset", () => {
-  assert.equal(existsSync(SUPER_MARK), true, `${SUPER_MARK} must exist`);
-  const mark = readFileSync(SUPER_MARK, "utf8");
+test("the Hawiya vector symbol replaces every legacy storefront brand asset", () => {
+  // The symbol is no longer a file: it is the inline BrandMark component.
+  assert.equal(existsSync(BRAND_SYMBOL), false, `${BRAND_SYMBOL} must not ship as a file`);
+  const mark = readFileSync("src/components/common/brand-mark.tsx", "utf8");
   assert.match(mark, /<svg[\s>]/);
-  assert.ok(statSync(SUPER_MARK).size > 0, "SUPER mark must not be empty");
-  assert.ok(statSync(SUPER_MARK).size < 4_000, "SUPER mark must stay a lightweight vector");
+  assert.ok(mark.length < 4_000, "the inline mark must stay a lightweight vector");
   assert.doesNotMatch(mark, /<script|data:image\/(?:png|jpe?g|webp)/i);
 
   for (const asset of LEGACY_BRAND_ASSETS) {
@@ -50,13 +50,14 @@ test("the SUPER Store vector emblem replaces every legacy storefront brand asset
   const logoSource = readFileSync("src/components/common/logo.tsx", "utf8");
   const heroSource = readFileSync("src/components/home/hero.tsx", "utf8");
   const brandMarkSource = readFileSync("src/components/common/brand-mark.tsx", "utf8");
-  assert.match(rootSource, /\/assets\/super-mark\.svg/);
+  assert.match(rootSource, /data:image\/svg\+xml/);
+  assert.doesNotMatch(rootSource, /\/assets\/super-mark\.svg/);
   assert.match(rootSource, /image\/svg\+xml/);
   assert.match(rootSource, /\/og\.png/);
   assert.match(rootSource, /night-surface-contract\.css/);
   assert.match(logoSource, /BrandMark/);
   assert.match(logoSource, /BrandWordmark/);
-  assert.match(logoSource, /aria-label="SUPER Store"/);
+  assert.match(logoSource, /aria-label="Hawiya Store"/);
   assert.match(heroSource, /BrandMark/);
   assert.match(brandMarkSource, /export function BrandMark/);
   assert.match(brandMarkSource, /export function BrandWordmark/);

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DollarSign, ShoppingCart, Users, AlertTriangle } from "lucide-react";
+import { pageTitle } from "@/lib/brand";
 import { PageHeader } from "@/components/common/page-header";
 import { StatCard } from "@/components/admin/stat-card";
 import { EmptyState } from "@/components/common/empty-state";
@@ -7,7 +8,7 @@ import { FadeIn, Stagger, StaggerItem } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
-  head: () => ({ meta: [{ title: "Admin — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Admin") }] }),
   component: AdminDashboard,
 });
 

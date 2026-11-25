@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { History } from "lucide-react";
 import { motion } from "framer-motion";
+import { pageTitle } from "@/lib/brand";
 import { PageHeader } from "@/components/common/page-header";
 import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/recently-viewed")({
-  head: () => ({ meta: [{ title: "Recently viewed — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Recently viewed") }] }),
   component: RecentlyViewedPage,
 });
 
@@ -16,7 +17,7 @@ function RecentlyViewedPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow={lang === "ar" ? "السجل" : "History"}
-        title={lang === "ar" ? "شوهد مؤخراً" : "Recently viewed"}
+        title={lang === "ar" ? "شوهد مأخراً" : "Recently viewed"}
       />
       <FadeIn>
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-hairline bg-surface/40 px-6 py-16 text-center">

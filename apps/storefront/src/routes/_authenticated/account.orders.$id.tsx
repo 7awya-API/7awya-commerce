@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
+import { pageTitle } from "@/lib/brand";
 import { PageHeader } from "@/components/common/page-header";
 import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/orders/$id")({
-  head: ({ params }) => ({ meta: [{ title: `Order ${params.id} — SUPER Store` }] }),
+  head: ({ params }) => ({ meta: [{ title: pageTitle(`Order ${params.id}`) }] }),
   component: OrderTracking,
 });
 
