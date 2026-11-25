@@ -1,40 +1,11 @@
 node_modules/
-vendor/
-wp-content/plugins/gt-marketplace-core/vendor/
-wp-content/uploads/
-wp-content/upgrade/
-.wp-env/
+.output/
+.nitro/
+.tanstack/
 dist/
-*.zip
-.env
-.env.*
-!.env.example
-!deploy/production/.env.production.example
-*.sql
-*.sqlite
-coverage/
-test-results/
-playwright-report/
-.phpunit.result.cache
-.cache/phpunit/
-.cache/phpstan/
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
 
-deploy/production/.env.production
-deploy/production/.current-release
-deploy/production/secrets/*
-!deploy/production/secrets/README.md
-deploy/production/vendor/*
-!deploy/production/vendor/README.md
-deploy/production/backups/
-
-# Terraform local/runtime files. Keep state and operator variables out of Git.
-**/.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
-!deploy/production/infra/terraform.tfvars.example
-.vercel
+# Font subsets are copied from pinned npm packages by
+# apps/storefront/scripts/sync-fonts.mjs on postinstall and prebuild.
+# Their names carry a digest of their bytes, so the build is reproducible
+# and no binary needs to live in git.
+apps/storefront/public/fonts/*.woff2
