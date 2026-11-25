@@ -5,7 +5,14 @@ import test from "node:test";
 
 // lib/brand.ts is the single registry that is allowed to spell the retired names.
 const REGISTRY = join("src", "lib", "brand.ts");
-const RETIRED = ["GARHY Market", "GT Marketplace", "GARHY Store", "GARHYMarket"];
+const RETIRED = [
+  "GARHY Market",
+  "GT Marketplace",
+  "GARHY Store",
+  "GARHYMarket",
+  "SUPER Store",
+  "SUPER STORE",
+];
 
 function collect(root) {
   const out = [];
@@ -17,9 +24,9 @@ function collect(root) {
   return out;
 }
 
-test("brand registry exposes the SUPER Store identity", () => {
+test("brand registry exposes the Hawiya Store identity", () => {
   const registry = readFileSync(REGISTRY, "utf8");
-  assert.match(registry, /STORE_NAME = "SUPER Store"/);
+  assert.match(registry, /STORE_NAME = "Hawiya Store"/);
   assert.match(registry, /ASSISTANT_NAME = "HANA Market"/);
   assert.match(registry, /STORE_PUBLISHER = "GARHY TECH"/);
   for (const name of RETIRED) assert.ok(registry.includes(`"${name}"`), `${name} must be registered`);
@@ -49,4 +56,26 @@ test("HANA Market never names the underlying model vendor to shoppers", () => {
   ]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /OpenAI|ChatGPT|GPT-\d/i, file);
   }
+});
+
+// The retired store name also survived inside a product label -- "SUPER Balance"
+// and "رصيد SUPER" shipped as a route title and as visible account headings long
+// after the store was renamed, because the list above only matches whole store
+// names. The wallet chip customers actually see says "GARHY Balance", so these
+// were stragglers, not a second brand. SUPER as a standalone word is retired in
+// anything a customer can read; the super-mark / super-wordmark CSS classes are
+// internal identifiers and stay.
+test("the retired brand word never reaches a customer-visible string", () => {
+  const files = [...collect("src"), join("public", "manifest.webmanifest")].filter(
+    (file) => !file.endsWith(join("lib", "brand.ts")),
+  );
+  const offenders = [];
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    source.split("\n").forEach((line, i) => {
+      const stripped = line.replace(/super-(?:mark|wordmark)/g, "");
+      if (/\bSUPER\b/.test(stripped)) offenders.push(`${file}:${i + 1} ${line.trim().slice(0, 90)}`);
+    });
+  }
+  assert.deepEqual(offenders, [], `retired brand word still shipped:\n${offenders.join("\n")}`);
 });
