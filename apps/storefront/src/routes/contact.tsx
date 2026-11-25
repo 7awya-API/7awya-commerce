@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/brand";
 import { BrandMark } from "@/components/common/brand-mark";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -8,10 +9,10 @@ import { useLanguage } from "@/hooks/use-language";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — SUPER Store" },
+      { title: pageTitle("Contact") },
       {
         name: "description",
-        content: "Reach the right SUPER Store team through the channel that fits your inquiry.",
+        content: "Reach the right Hawiya Store team through the channel that fits your inquiry.",
       },
     ],
   }),

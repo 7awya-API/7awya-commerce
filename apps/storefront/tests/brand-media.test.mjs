@@ -1,41 +1,38 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-const assetsRoot = path.resolve("public/assets");
-const legacyBrandAssets = [
-  "app-cover.webp",
-  "garhy-tech-logo.webp",
-  "gt-developer-mark.webp",
-  "gt-hero-emblem.webp",
-  "og-garhy-tech.jpg",
-];
+const publicRoot = path.resolve("public");
+const IMAGE_EXT = /\.(webp|png|jpe?g|gif|svg|ico|avif|bmp|tiff?)$/i;
 
-test("GARHY TECH corporate WebP stays compressed and legacy brand media is absent", async () => {
-  const brand = await readFile(path.join(assetsRoot, "garhy-primary-brand.webp"));
-  assert.ok(brand.byteLength > 0);
-  assert.ok(brand.byteLength <= 20_000, `primary brand image is ${brand.byteLength} bytes`);
-  assert.equal(brand.subarray(0, 4).toString("ascii"), "RIFF");
-  assert.equal(brand.subarray(8, 12).toString("ascii"), "WEBP");
-
-  for (const asset of legacyBrandAssets) {
-    await assert.rejects(access(path.join(assetsRoot, asset)));
+async function walk(dir) {
+  const out = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walk(full)));
+    else out.push(path.relative(publicRoot, full));
   }
-  await assert.rejects(access(path.join(assetsRoot, "logo.png")));
-  await assert.rejects(access(path.join(assetsRoot, "intro")));
+  return out;
+}
+
+test("the storefront ships no image files", async () => {
+  const images = (await walk(publicRoot)).filter((f) => IMAGE_EXT.test(f));
+  assert.deepEqual(
+    images,
+    [],
+    `public/ must contain no image files, found: ${images.join(", ")}`,
+  );
 });
 
-test("SUPER Store home renders the inline emblem and never preloads the retired raster masthead", async () => {
-  const [mark, header, homeRoute, themeContract] = await Promise.all([
-    readFile(path.join(assetsRoot, "super-mark.svg"), "utf8"),
+test("no source file loads a raster asset from disk", async () => {
+  const [header, homeRoute, themeContract, root, auth] = await Promise.all([
     readFile(path.resolve("src/components/layout/site-header.tsx"), "utf8"),
     readFile(path.resolve("src/routes/index.tsx"), "utf8"),
     readFile(path.resolve("src/night-surface-contract.css"), "utf8"),
+    readFile(path.resolve("src/routes/__root.tsx"), "utf8"),
+    readFile(path.resolve("src/routes/auth.tsx"), "utf8"),
   ]);
-
-  assert.match(mark, /viewBox="0 0 64 64"/);
-  assert.ok(Buffer.byteLength(mark) < 4_000, "SUPER mark must stay lightweight");
 
   for (const source of [header, homeRoute]) {
     assert.doesNotMatch(source, /gt-mobile-header(?:-hd)?\.webp/);
@@ -43,5 +40,11 @@ test("SUPER Store home renders the inline emblem and never preloads the retired 
   }
   assert.doesNotMatch(homeRoute, /imageSrcSet/);
   assert.doesNotMatch(themeContract, /url\("\/assets\/gt-mobile-header/);
-  assert.doesNotMatch(homeRoute, /gt-mobile-commerce-stage\.jpg/);
+
+  // Every reference must be to a generated route or an inline data URI,
+  // never to a file under /assets or /brand.
+  for (const source of [root, auth, header, homeRoute]) {
+    assert.doesNotMatch(source, /["(]\/assets\/[^")]+\.(webp|png|jpe?g|svg|gif|ico)/);
+    assert.doesNotMatch(source, /["(]\/brand\/[^")]+\.(webp|png|jpe?g|svg|gif|ico)/);
+  }
 });

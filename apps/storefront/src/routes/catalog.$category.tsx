@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/brand";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { MobileReferenceResults } from "@/components/commerce/mobile-reference-results";
 import { PageHeader } from "@/components/common/page-header";
@@ -8,8 +9,8 @@ import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.funct
 export const Route = createFileRoute("/catalog/$category")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.category} — SUPER Store` },
-      { name: "description", content: `Browse ${params.category} products in SUPER Store.` },
+      { title: pageTitle(params.category) },
+      { name: "description", content: `Browse ${params.category} products in Hawiya Store.` },
     ],
   }),
   loader: ({ params }) =>

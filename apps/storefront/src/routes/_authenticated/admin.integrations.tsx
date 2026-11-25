@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Send, Sparkles } from "lucide-react";
+import { pageTitle } from "@/lib/brand";
 import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,7 @@ import { Stagger, StaggerItem } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/admin/integrations")({
-  head: () => ({ meta: [{ title: "Integrations — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Integrations") }] }),
   component: IntegrationsPage,
 });
 

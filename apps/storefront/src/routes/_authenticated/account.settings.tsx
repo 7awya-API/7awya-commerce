@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
+import { pageTitle } from "@/lib/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/common/page-header";
 import { FadeIn } from "@/components/motion";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/settings")({
-  head: () => ({ meta: [{ title: "Settings — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Settings") }] }),
   component: SettingsPage,
 });
 

@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Tags } from "lucide-react";
 
+import { pageTitle } from "@/lib/brand";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/admin/brands")({
-  head: () => ({ meta: [{ title: "Admin — Brands — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: pageTitle("Admin — Brands") }] }),
   component: BrandsAuthorityPage,
 });
 
@@ -27,7 +28,7 @@ function BrandsAuthorityPage() {
           }
           description={
             lang === "ar"
-              ? "بيانات العلامات التجارية المعروضة في المتجر مصدرها جدول commerce_brands في GARHY Native Commerce فقط، ولا تُحرَّر من هذه الصفحة."
+              ? "بيانات العلامات التجارية المعروضة في المتجر مصدرها جدول commerce_brands في GARHY Native Commerce فقط، ولا تُحرَّر من هذه الصفحة."
               : "Storefront brand data is sourced only from the commerce_brands table in GARHY Native Commerce; it is not edited from this page."
           }
         />

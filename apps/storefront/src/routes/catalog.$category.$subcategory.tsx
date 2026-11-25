@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/brand";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { PageHeader } from "@/components/common/page-header";
 import { useLanguage } from "@/hooks/use-language";
@@ -6,7 +7,7 @@ import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.funct
 
 export const Route = createFileRoute("/catalog/$category/$subcategory")({
   head: ({ params }) => ({
-    meta: [{ title: `${params.subcategory} — SUPER Store` }],
+    meta: [{ title: pageTitle(`${params.subcategory}`) }],
   }),
   loader: ({ params }) =>
     getCatalogProducts({ data: { category: params.subcategory, limit: 24, offset: 0 } }),
