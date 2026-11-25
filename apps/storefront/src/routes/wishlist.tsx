@@ -36,7 +36,7 @@ function WishlistPage() {
               title={lang === "ar" ? "لا توجد منتجات محفوظة" : "No saved items"}
               description={
                 lang === "ar"
-                  ? "اضغط على القلب لحفز منتجاتك المفضلة"
+                  ? "اضغط على القلب لحفظ منتجاتك المفضلة"
                   : "Tap the heart on any product to save it here"
               }
               action={
