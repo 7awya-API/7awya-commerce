@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
+import { pageTitle } from "@/lib/brand";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { useLanguage } from "@/hooks/use-language";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/policies/$page")({
     const en = loaderData ? getPolicy(loaderData.slug, "en") : null;
     return {
       meta: [
-        { title: page ? `${page.title} — SUPER Store` : "SUPER Store" },
+        { title: page ? pageTitle(page.title) : pageTitle() },
         { name: "description", content: page && en ? `${page.summary} ${en.summary}` : "" },
       ],
     };

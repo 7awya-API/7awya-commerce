@@ -80,6 +80,16 @@ export default defineConfig(({ command, mode }) => {
         ? [
             nitro({
               compatibilityDate: "2026-10-10",
+              // Font files are named after a digest of their own bytes, so a
+              // given URL can never serve different content. That is what makes
+              // immutable honest here: a new font is a new name, never a stale
+              // cache. Without this rule they ship with no cache-control at all
+              // and every repeat visit pays a revalidation round trip for each.
+              routeRules: {
+                "/fonts/**": {
+                  headers: { "cache-control": "public, max-age=31536000, immutable" },
+                },
+              },
               cloudflare: {
                 wrangler: {
                   name: "garhy-market-store",
