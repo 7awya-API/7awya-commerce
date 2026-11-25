@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
+import { pageTitle } from "@/lib/brand";
 import { AuthRecoveryShell } from "@/components/auth/auth-recovery-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,10 +13,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — SUPER Store" },
+      { title: pageTitle("Reset password") },
       {
         name: "description",
-        content: "Secure SUPER Store password recovery.",
+        content: "Secure Hawiya Store password recovery.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],

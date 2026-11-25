@@ -3,7 +3,7 @@ import process from "node:process";
 import type { CommerceLocale, NativeCheckoutResult } from "./native-commerce.server";
 
 /**
- * SUPER Store order confirmation (zero-cost: Resend free tier, REST only).
+ * Hawiya Store order confirmation (zero-cost: Resend free tier, REST only).
  *
  * Enabled only when RESEND_API_KEY and GT_ORDER_EMAIL_FROM are configured on the
  * server. Optional GT_ORDER_NOTIFY_EMAIL receives an internal copy so the store
@@ -55,30 +55,30 @@ export function renderOrderConfirmation(input: {
   const ar = input.locale === "ar";
   const name = escapeHtml(input.customerName || (ar ? "عميلنا العزيز" : "Valued customer"));
   const subject = ar
-    ? `تم استلام طلبك رقم #${input.orderNumber} — SUPER Store`
-    : `Order #${input.orderNumber} received — SUPER Store`;
+    ? `تم استلام طلبك رقم #${input.orderNumber} — حاوية ستور`
+    : `Order #${input.orderNumber} received — Hawiya Store`;
   const lines = ar
     ? [
         `مرحبًا ${name}،`,
-        `شكرًا لتسوقك من SUPER Store. استلمنا طلبك رقم #${input.orderNumber} وهو الآن قيد المراجعة.`,
+        `شكرًا لتسوقك من حاوية ستور. استلمنا طلبك رقم #${input.orderNumber} وهو الآن قيد المراجعة.`,
         input.totalLabel ? `إجمالي الطلب: ${escapeHtml(input.totalLabel)}` : "",
         input.cashOnDelivery ? "طريقة الدفع: الدفع عند الاستلام." : "",
         "سنرسل إليك تحديثًا عند تأكيد الطلب وشحنه.",
       ]
     : [
         `Hello ${name},`,
-        `Thank you for shopping at SUPER Store. We received order #${input.orderNumber} and it is now under review.`,
+        `Thank you for shopping at Hawiya Store. We received order #${input.orderNumber} and it is now under review.`,
         input.totalLabel ? `Order total: ${escapeHtml(input.totalLabel)}` : "",
         input.cashOnDelivery ? "Payment method: cash on delivery." : "",
         "We will update you when the order is confirmed and shipped.",
       ];
   const body = lines.filter(Boolean);
   const cta = ar ? "متابعة طلباتي" : "View my orders";
-  const html = `<!doctype html><html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}"><body style="margin:0;background:#f4f7fb;font-family:Tahoma,Arial,sans-serif;color:#0f1b2d"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px"><table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:28px;text-align:${ar ? "right" : "left"}"><tr><td><h1 style="margin:0 0 16px;font-size:20px;color:#1b3cff">SUPER Store</h1>${body
+  const html = `<!doctype html><html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}"><body style="margin:0;background:#f4f7fb;font-family:Tahoma,Arial,sans-serif;color:#0f1b2d"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px"><table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:28px;text-align:${ar ? "right" : "left"}"><tr><td><h1 style="margin:0 0 16px;font-size:20px;color:#1b3cff">Hawiya Store</h1>${body
     .map((line) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.7">${line}</p>`)
     .join(
       "",
-    )}<p style="margin:20px 0 0"><a href="${escapeHtml(input.ordersUrl)}" style="display:inline-block;background:#1b3cff;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">${cta}</a></p><p style="margin:24px 0 0;font-size:12px;color:#5b6b82">SUPER Store by GARHY TECH — store.garhy.tech</p></td></tr></table></td></tr></table></body></html>`;
+    )}<p style="margin:20px 0 0"><a href="${escapeHtml(input.ordersUrl)}" style="display:inline-block;background:#1b3cff;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">${cta}</a></p><p style="margin:24px 0 0;font-size:12px;color:#5b6b82">Hawiya Store by GARHY TECH — store.garhy.tech</p></td></tr></table></td></tr></table></body></html>`;
   const text = [
     ...body.map((line) => line.replace(/&[a-z#0-9]+;/gi, "")),
     `${cta}: ${input.ordersUrl}`,
@@ -131,7 +131,7 @@ export async function sendOrderConfirmation(input: {
         {
           from,
           to: [notify],
-          subject: `[SUPER Store] New order #${input.order.orderId}`,
+          subject: `[Hawiya Store] New order #${input.order.orderId}`,
           text: `${message.text}\n\nCustomer: ${input.email}`,
         },
         apiKey,
