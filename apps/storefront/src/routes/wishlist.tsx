@@ -9,7 +9,7 @@ import { useCart, useCountry, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/wishlist")({
-  head: () => ({ meta: [{ title: "Wishlist — HΛWYΛ $TO₹€" }] }),
+  head: () => ({ meta: [{ title: "Wishlist — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: WishlistPage,
 });
 

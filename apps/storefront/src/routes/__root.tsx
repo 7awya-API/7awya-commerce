@@ -200,7 +200,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the HΛWYΛ brand mark.
+          /* Keep account/auth identity coherent using the HΛW¥Λ brand mark.
              The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
