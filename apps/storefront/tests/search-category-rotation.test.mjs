@@ -7,12 +7,13 @@ const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
 test("search bar keeps the prefix fixed and types every real marketplace category", async () => {
-  const [hint, mobileHeader, siteHeader, experience, growth] = await Promise.all([
+  const [hint, mobileHeader, siteHeader, experience, growth, discovery] = await Promise.all([
     source("components/common/rotating-search-hint.tsx"),
     source("components/commerce/mobile-delivery-header.tsx"),
     source("components/layout/site-header.tsx"),
     source("lib/commerce/market-experience.ts"),
     source("lib/commerce/growth-categories.ts"),
+    source("components/home/gt-premium-discovery.tsx"),
   ]);
 
   assert.match(hint, /const TYPE_INTERVAL_MS = 72/);
@@ -33,6 +34,11 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   assert.match(hint, /data-search-typewriter-caret/);
   assert.match(hint, /\{copy\.searchPrefix\}/);
   assert.match(hint, /items-center/);
+  assert.match(hint, /min-h-\[1\.6em\]/);
+  assert.match(hint, /leading-\[1\.35\]/);
+  assert.match(hint, /py-\[0\.08em\]/);
+  assert.doesNotMatch(hint, /overflow-hidden|leading-none/);
+  assert.doesNotMatch(discovery, /حركة هادئة|سحب مرن|Slow motion|flexible swipe/);
   assert.match(hint, /text-\[#1769e0\]/);
   assert.doesNotMatch(hint, /ROTATION_INTERVAL_MS/);
   assert.doesNotMatch(hint, /element\.animate/);
@@ -89,4 +95,15 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
     keys.length,
     "the typewriter source must not duplicate canonical categories",
   );
+});
+
+
+test("storefront preserves normal motion and only limits it for reduced-motion users", async () => {
+  const stylesheet = await source("styles.css");
+  assert.doesNotMatch(stylesheet, /GLOBAL MOTION LOCK/);
+  assert.doesNotMatch(stylesheet, /animation:\s*none\s*!important;\s*transition:\s*none\s*!important/);
+  assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(stylesheet, /animation-duration:\s*0\.01ms\s*!important/);
+  assert.match(stylesheet, /transition-duration:\s*0\.01ms\s*!important/);
+  assert.match(stylesheet, /scroll-behavior:\s*auto\s*!important/);
 });
