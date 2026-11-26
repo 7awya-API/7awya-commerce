@@ -34,7 +34,7 @@ test("storefront ships only the optimized customer-avatar sprite and cannot rest
   assert.doesNotMatch(restore, /execFileSync|writeFileSync|DESIGN_COMMIT|\.webp|\.svg/);
   assert.match(avatar, /data-customer-avatar-image/);
   assert.match(avatarRegistry, /hawiya-avatars-sprite\\.webp/);
-  assert.equal((avatarRegistry.match(/spriteIndex: \\d/g) ?? []).length, 6);
+  assert.equal((avatarRegistry.match(/spriteIndex: \d/g) ?? []).length, 6);
 
   const publicFiles = await walk("public");
   const publicMedia = publicFiles.filter((file) => /\.(?:png|jpe?g|webp|gif|avif|ico|svg)$/i.test(file));
