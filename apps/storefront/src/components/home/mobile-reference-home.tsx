@@ -175,7 +175,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         Icon: BadgePercent,
         surface: "bg-[#fff0f6] text-[#d13f85]",
       });
-
+    }
 
     return tiles;
   }, [data.categories.length, data.flashDeals.length, data.newArrivals.length]);
