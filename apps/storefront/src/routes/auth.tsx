@@ -630,7 +630,7 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
         return;
       }
       const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (assurance.currentLevel !== "aal2") {
+      if (assurance?.currentLevel !== "aal2") {
         setErrorMessage(arabic ? "لم يكتمل التحقق الإضافي. حاول مرة أخرى." : "The second verification step did not complete. Try again.");
         return;
       }
