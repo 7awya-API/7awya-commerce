@@ -141,7 +141,6 @@ export function AnimatedCounter({
    ProgressiveImage — blur-up image with smooth opacity fade.
 ============================================================ */
 export function ProgressiveImage({
-  src,
   alt,
   className,
   aspect = "aspect-square",
@@ -151,28 +150,13 @@ export function ProgressiveImage({
   className?: string;
   aspect?: string;
 }) {
-  const [loaded, setLoaded] = useState(false);
+  // The storefront is intentionally image-free; preserve the component API
+  // while rendering only a neutral media placeholder and never fetching src.
   return (
-    <div className={`relative overflow-hidden bg-surface ${aspect} ${className ?? ""}`}>
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(110deg, color-mix(in oklab, var(--brand) 8%, transparent), color-mix(in oklab, var(--brand) 2%, transparent))",
-          opacity: loaded ? 0 : 1,
-          transition: "opacity .4s ease",
-        }}
-      />
-      <motion.img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-        initial={{ opacity: 0, scale: 1.04, filter: "blur(8px)" }}
-        animate={loaded ? { opacity: 1, scale: 1, filter: "blur(0px)" } : { opacity: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-    </div>
+    <div
+      role="img"
+      aria-label={alt}
+      className={`relative overflow-hidden bg-surface ${aspect} ${className ?? ""}`}
+    />
   );
 }

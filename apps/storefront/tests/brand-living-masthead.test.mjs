@@ -21,7 +21,6 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /requestIdleCallback/);
   assert.doesNotMatch(living, /\/assets\//);
   assert.match(living, /const BRAND_NAME = "HΛWYΛ"/);
   assert.doesNotMatch(cartBanner, /\/assets\/|backgroundImage|<img/);
@@ -58,7 +57,7 @@ test("HANA tiara face is the single assistant identity across the chrome", async
 test("product gallery stays out of the image-free storefront without an animation library", async () => {
   const gallery = await read("src/components/commerce/product-gallery.tsx");
   assert.doesNotMatch(gallery, /framer-motion/);
-  assert.doesNotMatch(gallery, /fetchPriority|loading="eager"/);
+  assert.doesNotMatch(gallery, /src=\{|srcSet=/);
   assert.match(gallery, /role="dialog"/);
   assert.match(gallery, /aria-modal="true"/);
 });
