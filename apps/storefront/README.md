@@ -1,37 +1,39 @@
-# GARHY«GT»TECH Storefront
+# HΛW¥Λ × GΛRH¥ TΞCH Storefront
 
-TanStack Start storefront for GT Marketplace. The application is bilingual (Arabic/English), supports RTL/LTR, and runs as an SSR application.
+Canonical bilingual TanStack Start storefront for GARHY TECH. The customer-facing lockup is **HΛW¥Λ × GΛRH¥ TΞCH**. Arabic RTL is the default experience; English LTR is also supported.
 
-## Commerce authority
+## Runtime architecture
 
-**WordPress + WooCommerce is the only commerce source of truth.**
+| Concern | Owner |
+| --- | --- |
+| Routing and customer-facing UI | TanStack Start / TanStack Router |
+| Rendering | React 19 SSR |
+| Styling | Tailwind CSS v4 / Lightning CSS |
+| Server runtime and deployment build | Nitro / Cloudflare preset |
+| Commerce authority | GARHY Native Commerce server functions |
+| Durable commerce data | PostgreSQL / Supabase `commerce_*` schema |
+| Customer identity | Supabase Auth |
 
-The storefront uses WooCommerce for:
+The browser calls bounded, validated server functions. Privileged credentials and commerce writes remain server-side. The browser must never receive `SUPABASE_SERVICE_ROLE_KEY` and must not perform direct writes to authoritative commerce tables.
 
-- products, categories, brands, prices, and inventory;
-- cart state and WooCommerce Cart Tokens;
-- billing and shipping addresses;
-- shipping packages, rates, and selected methods;
-- checkout and real WooCommerce order creation;
-- payment-method discovery and headless gateway eligibility.
+## Commerce contract
 
-Supabase is not a parallel commerce database. It may be used for authentication, authorization, account-support features, and backend integration/audit functions that do not become authoritative for commerce data.
+The server functions under `src/lib/api/` call `src/lib/commerce/native-commerce.server.ts` for the authoritative commerce operations:
 
-## Tech stack
+- `catalog.functions.ts` — public product, category and brand reads;
+- `cart.functions.ts` — cart retrieval, item mutations, customer details and shipping selection;
+- `checkout.functions.ts` — validated, rate-limited and idempotent native checkout;
+- `payment-methods.functions.ts` — eligible payment-method discovery.
 
-| Concern               | Choice                                    |
-| --------------------- | ----------------------------------------- |
-| Framework             | TanStack Start + TanStack Router          |
-| UI runtime            | React 19 SSR                              |
-| Server bundle         | Nitro / Node server                       |
-| Commerce              | WordPress + WooCommerce Store API         |
-| Auth/support services | Supabase where explicitly required        |
-| Styling               | Tailwind CSS v4 + Lightning CSS           |
-| i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Node.js 24.x on Vercel                    |
-| Package manager       | pnpm                                      |
+The PostgreSQL commerce schema owns catalog, pricing, stock, cart, shipping, order snapshots and audit events. Stock must be revalidated and changed transactionally at order creation. Mixed-currency carts must be rejected. Checkout must be idempotent per source cart.
+
+Payment providers remain disabled unless a reviewed GARHY adapter implements authorization, callback/webhook signature verification, idempotency and reconciliation. Never represent a payment as successful without authoritative provider confirmation.
+
+WordPress/WooCommerce remains a legacy rollback boundary only. Do not add new storefront runtime, CI or Preview dependencies on it, and do not remove the retained rollback stack as part of the native implementation.
 
 ## Local development
+
+Use Node.js 24 and the locked pnpm version declared by `package.json`.
 
 ```bash
 corepack enable
@@ -39,41 +41,19 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Before exercising commerce routes, configure the server-side WordPress/WooCommerce endpoint variables described below. Do not commit real secrets or `.env` files.
+## Environment and secrets
 
-## Environment variables
+Server-side configuration may include:
 
-### WordPress / WooCommerce — server-side
+- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for privileged server operations;
+- `GT_RUNTIME_ENV` with an explicit `production`, `preview`, `development` or `test` value;
+- `GT_COMMERCE_CURRENCY` for the configured settlement currency;
+- `RESEND_API_KEY`, `GT_ORDER_EMAIL_FROM` and `GT_ORDER_NOTIFY_EMAIL` when transactional email is configured;
+- `GT_PUBLIC_SITE_URL` for canonical links in transactional messages.
 
-Use one of these endpoint configurations:
+Store all secrets in deployment secret management. Never commit `.env` files or expose service-role, payment, webhook or Worker secrets through browser-readable variables, HTML, logs or build artifacts.
 
-- `GT_WOOCOMMERCE_STORE_API_BASE` — explicit WooCommerce Store API base, for example the site-specific `/wp-json/wc/store/v1` base.
-- `GT_WORDPRESS_ORIGIN` — WordPress origin; the storefront derives `/wp-json/wc/store/v1` from it when an explicit Store API base is not supplied.
-- `GT_WORDPRESS_API_BASE` — optional explicit WordPress REST base used by custom GT Marketplace REST endpoints such as payment-method discovery.
-
-Production WordPress/WooCommerce endpoints must use HTTPS. These values identify the backend endpoint; WooCommerce consumer secrets are not required by the public Store API flows implemented here.
-
-### Supabase — only where required by non-commerce features
-
-Server-side:
-
-- `SUPABASE_URL`
-- `SUPABASE_PUBLISHABLE_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` — privileged and server-only; never expose it to browser code.
-
-Browser-safe authentication configuration:
-
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-
-The canonical GT Marketplace project also has a checked-in browser-public
-fallback in `src/integrations/supabase/public-config.ts`. This contains only a
-Supabase project URL and modern `sb_publishable_` key—never a service-role or
-secret key—so `/auth` remains functional when a build system does not expose
-`VITE_` values. Environment variables still take precedence for isolated
-Previews.
-
-The `SUPABASE_SERVICE_ROLE_KEY` must be stored only in deployment secrets/environment configuration. It must never use a `VITE_` prefix.
+QA fixture mode is permitted only in isolated Preview, development or test environments. It must fail closed in Production and must never seed fake customers, orders, payments, ratings, reviews, stock, vendors or discounts into production data.
 
 ## Validation
 
@@ -85,21 +65,8 @@ pnpm run test
 pnpm run build
 ```
 
-The canonical repository also runs WordPress/PHP validation from the repository root.
+Repository-level validation, security, PHP rollback checks and release gates are defined by the root workflows and `AGENTS.md`. Do not mark a check as passing unless it ran successfully on the exact candidate SHA.
 
-## Runtime commerce contract
+## Identity and route stability
 
-The commerce server functions are under `src/lib/api/`:
-
-- `catalog.functions.ts` — WooCommerce products, categories, brands, and store currency;
-- `cart.functions.ts` — Cart Token, cart mutations, customer addresses, real shipping rates;
-- `checkout.functions.ts` — WooCommerce checkout and real order creation;
-- `payment-methods.functions.ts` — GT Marketplace WordPress endpoint for gateway discovery and explicit headless eligibility.
-
-Third-party payment gateways are not treated as headless-compatible unless the WordPress integration explicitly opts them in through the project’s gateway-support filter/adapter contract.
-
-## Repository model
-
-This storefront is physically tracked inside the canonical repository at `apps/storefront/`. It is not a Git submodule and has no build-time dependency on the recovery repository.
-
-`src/routeTree.gen.ts` is generated by TanStack Router and should not be edited manually.
+Use the exact co-brand lockup **HΛW¥Λ × GΛRH¥ TΞCH** in customer-facing surfaces and metadata. Keep technical paths, generated routes, API names and infrastructure identifiers stable unless a reviewed migration updates every dependent reference and rollback path.
