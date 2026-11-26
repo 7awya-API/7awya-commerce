@@ -48,26 +48,30 @@ jobs:
             sleep $((attempt * 5))
           done
 
-      - name: Verify GARHY brand and social assets
+      - name: Verify HΛWYΛ image-free storefront contract
         working-directory: apps/storefront
         shell: bash
         run: |
           set -euo pipefail
-          for asset in \
-            public/assets/garhy-primary-brand.webp \
-            public/assets/hana-ai.webp \
-            public/manifest.webmanifest; do
-            test -s "$asset"
-          done
+          test -s public/manifest.webmanifest
+          test ! -e public/assets/garhy-primary-brand.webp
+          test ! -e public/assets/hana-ai.webp
+          test ! -e public/assets/hana-ai-nav.svg
+          test ! -e public/assets/super-mark.svg
+          test ! -e public/brand/hawiya-symbol.svg
 
-          for legacy in \
-            public/assets/og-garhy-tech.jpg \
-            public/assets/app-cover.webp \
-            public/assets/garhy-tech-logo.webp \
-            public/assets/gt-developer-mark.webp \
-            public/assets/gt-hero-emblem.webp; do
-            test ! -e "$legacy"
-          done
+          if find public -type f | grep -Ei '\\.(png|jpe?g|webp|gif|avif|ico|svg)$'; then
+            echo 'ERROR: image-free storefront cannot ship raster/vector image assets.' >&2
+            exit 1
+          fi
+
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
+          if (!Array.isArray(manifest.icons) || manifest.icons.length !== 0) {
+            throw new Error('Image-free storefront manifest must have an empty icons array.');
+          }
+          NODE
 
       - name: Verify and build exact review source
         working-directory: apps/storefront
@@ -166,8 +170,8 @@ jobs:
             echo "Source SHA: $GITHUB_SHA"
             echo
             echo '✅ Direct Cloudflare Quick Tunnel — no Vercel login or share cookie required.'
-            echo '✅ Home, /auth, PWA manifest and canonical GARHY/Hana assets returned HTTP 200 through the public edge.'
-            echo '✅ Canonical WebP social metadata is present in rendered HTML.'
+            echo '✅ Home, /auth and image-free PWA manifest returned HTTP 200 through the public edge.'
+            echo '✅ HΛWYΛ metadata is present and no old logo/social image is requested.'
             echo '✅ VERCEL_ENV=preview keeps noindex/noarchive/no-store response policy active.'
             echo 'ℹ️ This review tunnel is manual, temporary and automatically closes with the workflow runner.'
           } >> "$GITHUB_STEP_SUMMARY"
