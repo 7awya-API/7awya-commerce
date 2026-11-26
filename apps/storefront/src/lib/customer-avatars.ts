@@ -12,13 +12,15 @@ export type CustomerAvatar = {
   spriteIndex: number;
 };
 
+const CUSTOMER_AVATAR_SPRITE = "/assets/avatars/hawiya-avatars-sprite.webp";
+
 export const CUSTOMER_AVATARS: readonly CustomerAvatar[] = [
-  { id: "portrait-01", src: "/assets/avatars/hawiya-01.webp" },
-  { id: "portrait-02", src: "/assets/avatars/hawiya-02.webp" },
-  { id: "portrait-03", src: "/assets/avatars/hawiya-03.webp" },
-  { id: "portrait-04", src: "/assets/avatars/hawiya-04.webp" },
-  { id: "portrait-05", src: "/assets/avatars/hawiya-05.webp" },
-  { id: "portrait-06", src: "/assets/avatars/hawiya-06.webp" },
+  { id: "portrait-01", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 0 },
+  { id: "portrait-02", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 1 },
+  { id: "portrait-03", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 2 },
+  { id: "portrait-04", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 3 },
+  { id: "portrait-05", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 4 },
+  { id: "portrait-06", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 5 },
 ] as const;
 
 const AVATAR_IDS = new Set<string>(CUSTOMER_AVATARS.map((avatar) => avatar.id));

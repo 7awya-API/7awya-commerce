@@ -18,7 +18,10 @@ test("storefront ships only the optimized customer-avatar sprite and cannot rest
   const restore = await readFile("scripts/restore-brand-assets.mjs", "utf8");
   const home = await readFile("src/routes/index.tsx", "utf8");
   const hero = await readFile("src/components/home/hero.tsx", "utf8");
-  const avatar = await readFile("src/components/common/customer-avatar.tsx", "utf8");
+  const [avatar, avatarRegistry] = await Promise.all([
+    readFile("src/components/common/customer-avatar.tsx", "utf8"),
+    readFile("src/lib/customer-avatars.ts", "utf8"),
+  ]);
 
   assert.match(root, /Store-wide image-free mode/);
   assert.match(root, /img, picture, video, canvas/);
@@ -30,7 +33,8 @@ test("storefront ships only the optimized customer-avatar sprite and cannot rest
   assert.match(restore, /restoration disabled/);
   assert.doesNotMatch(restore, /execFileSync|writeFileSync|DESIGN_COMMIT|\.webp|\.svg/);
   assert.match(avatar, /data-customer-avatar-image/);
-  assert.match(avatar, /hawiya-avatars-sprite\.webp/);
+  assert.match(avatarRegistry, /hawiya-avatars-sprite\\.webp/);
+  assert.equal((avatarRegistry.match(/spriteIndex: \\d/g) ?? []).length, 6);
 
   const publicFiles = await walk("public");
   const publicMedia = publicFiles.filter((file) => /\.(?:png|jpe?g|webp|gif|avif|ico|svg)$/i.test(file));
