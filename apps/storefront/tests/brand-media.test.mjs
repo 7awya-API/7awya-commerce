@@ -33,7 +33,7 @@ test("storefront ships only the optimized customer-avatar sprite and cannot rest
   assert.match(restore, /restoration disabled/);
   assert.doesNotMatch(restore, /execFileSync|writeFileSync|DESIGN_COMMIT|\.webp|\.svg/);
   assert.match(avatar, /data-customer-avatar-image/);
-  assert.match(avatarRegistry, /hawiya-avatars-sprite\\.webp/);
+  assert.ok(avatarRegistry.includes("hawiya-avatars-sprite.webp"));
   assert.equal((avatarRegistry.match(/spriteIndex: \d/g) ?? []).length, 6);
 
   const publicFiles = await walk("public");
