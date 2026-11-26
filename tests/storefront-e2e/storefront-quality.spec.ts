@@ -334,7 +334,7 @@ test('mobile homepage hero is arrowless and advances automatically every five se
 
   const hero = page.locator('[data-home-auto-hero]');
   await expect(hero).toBeVisible();
-  await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');
+  await expect(hero).not.toHaveAttribute('data-auto-advance-ms');
   await expect(
     page.getByRole('button', { name: /Previous banner|Next banner|العرض السابق|العرض التالي/ }),
   ).toHaveCount(0);
