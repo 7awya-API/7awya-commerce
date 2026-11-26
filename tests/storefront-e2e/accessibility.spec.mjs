@@ -55,7 +55,7 @@ test('axe has no serious or critical violations on the explicit LTR home surface
   expect(violations, formatViolations(violations)).toEqual([]);
 });
 
-for (const mode of ['sunset', 'night']) {
+for (const mode of ['night']) {
   test(`axe WCAG AA has no violations across ${mode} commerce surfaces`, async ({ page }) => {
     await page.addInitScript((appearance) => {
       window.localStorage.setItem('theme', appearance);

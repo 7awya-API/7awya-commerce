@@ -212,9 +212,9 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
   assert.match(themeToggle, /data-appearance-toggle/);
   assert.match(themeToggle, /data-appearance-mode/);
-  assert.match(themeToggle, /Sunset/);
+  assert.doesNotMatch(themeToggle, /Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(providers, /themes=\{\["day", "night"\]\}/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
 
