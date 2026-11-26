@@ -41,7 +41,7 @@ test("storefront is image-free and cannot restore retired artwork", async () => 
   const offenders = [];
   for (const file of textFiles) {
     const source = await readFile(file, "utf8");
-    if (/<(?:img|motion\.img)\b[^>]*\bsrc\s*=/is.test(source)) offenders.push(file);
+    if (/<(?:img|motion\.img)\b[^>]*\b(?:src|srcSet)\s*=/is.test(source)) offenders.push(file);
     if (/<source\b[^>]*\bsrcSet\s*=/is.test(source)) offenders.push(file);
   }
   assert.deepEqual(
