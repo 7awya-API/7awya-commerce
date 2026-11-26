@@ -145,9 +145,11 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
   assert.doesNotMatch(mobileHome, /framer-motion/);
-  assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /5000/);
-  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
+  assert.doesNotMatch(
+    mobileHome,
+    /setInterval|setTimeout|data-auto-advance-ms|5000/,
+    "the homepage hero must remain manual and must not auto-advance",
+  );
   assert.match(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
@@ -157,7 +159,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
-  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(mobileHome, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
