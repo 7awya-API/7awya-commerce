@@ -292,8 +292,8 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     {
       key: "electric",
       Icon: Globe2,
-      titleAr: "اكتشف SUPER Store",
-      titleEn: "Discover SUPER Store",
+      titleAr: "اكتشف HΛWYΛ $TO₹€",
+      titleEn: "Discover HΛWYΛ $TO₹€",
       bodyAr: "تصفح الأقسام والمنتجات المتاحة من واجهة واحدة سريعة وواضحة.",
       bodyEn: "Browse available categories and products through one fast, clear storefront.",
     },
@@ -328,7 +328,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       data-auto-scroll-speed="20"
       data-rail-direction={rail.direction}
       data-rail-motion-state="initializing"
-      aria-label={arabic ? "مناطق SUPER Store" : "SUPER Store marketplace zones"}
+      aria-label={arabic ? "مناطق HΛWYΛ $TO₹€" : "HΛWYΛ $TO₹€ marketplace zones"}
     >
       <div className="gt-continuous-track">
         {[0, 1].map((copy) => (
