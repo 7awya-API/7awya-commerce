@@ -196,15 +196,6 @@ export const askHanaStore = createServerFn({ method: "POST" })
     const fallback = () => ({ reply: localStoreReply(lastUser, data.locale, products, categories), model: "garhy-store-retrieval" });
 
     const backend = process.env.HANA_AI_BACKEND_URL?.trim();
-    if (!backend) return fallback();
-
-    let backendUrl: URL;
-    try {
-      backendUrl = new URL(backend);
-      if (backendUrl.protocol !== "https:") return fallback();
-    } catch {
-      return fallback();
-    }
 
     const systemPrompt = [
       "You are HANA Market, the smart shopping assistant inside HΛWYΛ $TO₹€ by GARHY TECH.",
