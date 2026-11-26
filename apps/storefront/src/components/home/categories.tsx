@@ -33,6 +33,17 @@ function categoryIcon(slug: string): LucideIcon {
   return Boxes;
 }
 
+function categoryArtwork(slug: string): string {
+  const value = slug.toLowerCase();
+  if (/(agri|seed|irrigation|pesticide|farm)/.test(value)) return "/assets/categories/agriculture.svg";
+  if (/(car|auto|vehicle|motor)/.test(value)) return "/assets/categories/automotive.svg";
+  if (/(beauty|care|fragrance|perfume|skin|cosmetic)/.test(value)) return "/assets/categories/beauty-care.svg";
+  if (/(fashion|women|men|kid|clothes|apparel|shoes)/.test(value)) return "/assets/categories/fashion.svg";
+  if (/(home|kitchen|baby|appliance|furniture)/.test(value)) return "/assets/categories/home-kitchen.svg";
+  if (/(sport|toy|watch|game|outdoor)/.test(value)) return "/assets/categories/sports-games.svg";
+  return "/assets/categories/electronics.svg";
+}
+
 export function Categories({ categories }: { categories: CatalogCategory[] }) {
   const { lang, locale } = useLanguage();
   const copy = getMarketExperience(locale);
@@ -61,13 +72,19 @@ export function Categories({ categories }: { categories: CatalogCategory[] }) {
         {categories.map((category) => {
           const label = lang === "ar" ? category.name_ar : category.name_en;
           const Icon = categoryIcon(category.slug);
+          const artwork = categoryArtwork(category.slug);
           return (
             <Link
               key={category.id}
               to="/catalog/$category"
               params={{ category: category.slug }}
               data-arrowless-card
-              className="group relative min-w-[112px] snap-start overflow-hidden rounded-[20px] border border-brand/10 bg-card p-3.5 text-center shadow-[0_10px_28px_-24px_rgba(22,91,255,.42)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-brand/35 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 motion-reduce:transform-none sm:min-w-0"
+              style={{
+                backgroundImage: `linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,255,255,.82)), url("${artwork}")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
+              className="group relative min-w-[112px] snap-start overflow-hidden rounded-[20px] border border-brand/10 bg-card bg-cover bg-center p-3.5 text-center shadow-[0_10px_28px_-24px_rgba(22,91,255,.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 sm:min-w-0"
             >
               <div className="gt-metallic-ring mx-auto grid h-14 w-14 place-items-center text-brand">
                 <Icon className="h-6 w-6" aria-hidden />
