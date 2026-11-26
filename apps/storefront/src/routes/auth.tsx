@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { Logo } from "@/components/common/logo";
+import { BrandMark } from "@/components/common/brand-mark";
 import { LanguageToggle } from "@/components/common/language-toggle";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
@@ -327,16 +328,7 @@ function AuthPage() {
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
             >
-              <img
-                src="/assets/super-mark.svg"
-                alt="HΛWYΛ $TO₹€"
-                width={64}
-                height={64}
-                loading="eager"
-                decoding="async"
-                data-primary-brand-image
-                className="h-[84px] w-[84px] object-contain"
-              />
+              <BrandMark className="h-[84px] w-[84px]" />
             </motion.div>
 
             <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
@@ -475,15 +467,7 @@ function AuthPage() {
             </div>
             <div className="mx-auto mt-8 w-full max-w-md">
               <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
-                <img
-                  src="/assets/super-mark.svg"
-                  alt=""
-                  width={64}
-                  height={64}
-                  decoding="async"
-                  data-primary-brand-image
-                  className="h-[60px] w-[60px] object-contain"
-                />
+                <BrandMark className="h-[60px] w-[60px]" />
               </div>
               <h2
                 id="gt-auth-mobile-title"
