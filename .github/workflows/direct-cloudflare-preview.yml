@@ -60,10 +60,137 @@ jobs:
           test ! -e public/assets/super-mark.svg
           test ! -e public/brand/hawiya-symbol.svg
 
-          if find public -type f | grep -Ei '\\.(png|jpe?g|webp|gif|avif|ico|svg)$'; then
-            echo 'ERROR: image-free storefront cannot ship raster/vector image assets.' >&2
+          if find public -type f \
+            ! -path 'public/assets/avatars/hawiya-avatars-sprite.webp' \
+            | grep -Ei '\\.(png|jpe?g|webp|gif|avif|ico|svg)
+
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
+          if (!Array.isArray(manifest.icons) || manifest.icons.length !== 0) {
+            throw new Error('Image-free storefront manifest must have an empty icons array.');
+          }
+          NODE
+
+      - name: Verify and build exact review source
+        working-directory: apps/storefront
+        run: |
+          pnpm run typecheck
+          pnpm run lint
+          pnpm run test
+          pnpm run build
+
+      - name: Start production-like storefront
+        working-directory: apps/storefront
+        shell: bash
+        run: |
+          set -euo pipefail
+          PORT="$PORT" HOST="$HOST" VERCEL_ENV=preview NODE_ENV=production \
+            node .output/server/index.mjs > /tmp/garhy-direct-storefront.log 2>&1 &
+          echo $! > /tmp/garhy-direct-storefront.pid
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error "http://${HOST}:${PORT}/" >/tmp/garhy-direct-home.html; then
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              cat /tmp/garhy-direct-storefront.log >&2 || true
+              exit 1
+            fi
+            sleep 1
+          done
+
+          grep -Fq 'HΛWYΛ $TO₹€' /tmp/garhy-direct-home.html
+          grep -Fq 'manifest.webmanifest' /tmp/garhy-direct-home.html
+
+      - name: Install pinned Cloudflare Tunnel client
+        shell: bash
+        run: |
+          set -euo pipefail
+          version='2026.7.3'
+          url="https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-linux-amd64"
+          curl --fail --location --silent --show-error "$url" -o /tmp/cloudflared
+          chmod 0755 /tmp/cloudflared
+          /tmp/cloudflared --version
+
+      - name: Open direct review tunnel
+        id: tunnel
+        shell: bash
+        run: |
+          set -euo pipefail
+          /tmp/cloudflared tunnel --no-autoupdate --url "http://${HOST}:${PORT}" \
+            > /tmp/garhy-cloudflared.log 2>&1 &
+          echo $! > /tmp/garhy-cloudflared.pid
+
+          preview_url=''
+          for attempt in $(seq 1 60); do
+            preview_url="$(grep -Eo 'https://[-a-z0-9]+\.trycloudflare\.com' /tmp/garhy-cloudflared.log | head -n1 || true)"
+            if [ -n "$preview_url" ]; then
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              cat /tmp/garhy-cloudflared.log >&2 || true
+              exit 1
+            fi
+            sleep 1
+          done
+
+          echo "url=$preview_url" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$preview_url" > /tmp/garhy-direct-preview-url.txt
+
+          for route in \
+            / \
+            /auth \
+            /manifest.webmanifest; do
+            success='false'
+            for attempt in $(seq 1 30); do
+              status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${preview_url}${route}" || true)"
+              if [ "$status" = '200' ]; then
+                success='true'
+                break
+              fi
+              sleep 1
+            done
+            if [ "$success" != 'true' ]; then
+              echo "Preview route failed: $route" >&2
+              exit 1
+            fi
+          done
+
+          {
+            echo '## GARHY TECH direct review Preview'
+            echo
+            echo "Direct URL: $preview_url"
+            echo
+            echo "Source SHA: $GITHUB_SHA"
+            echo
+            echo '✅ Direct Cloudflare Quick Tunnel — no Vercel login or share cookie required.'
+            echo '✅ Home, /auth and image-free PWA manifest returned HTTP 200 through the public edge.'
+            echo '✅ HΛWYΛ metadata is present and no old logo/social image is requested.'
+            echo '✅ VERCEL_ENV=preview keeps noindex/noarchive/no-store response policy active.'
+            echo 'ℹ️ This review tunnel is manual, temporary and automatically closes with the workflow runner.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish direct Preview URL
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: garhy-direct-preview-url-${{ github.sha }}
+          path: /tmp/garhy-direct-preview-url.txt
+          retention-days: 1
+
+      - name: Keep direct Preview available for manual review
+        env:
+          PREVIEW_URL: ${{ steps.tunnel.outputs.url }}
+        shell: bash
+        run: |
+          echo "GARHY_DIRECT_PREVIEW_URL=$PREVIEW_URL"
+          echo 'Keeping on-demand review tunnel alive for up to 90 minutes.'
+          sleep 5400
+; then
+            echo 'ERROR: storefront may ship only the approved optimized customer avatar sprite; no legacy or product imagery is allowed.' >&2
             exit 1
           fi
+          test -s public/assets/avatars/hawiya-avatars-sprite.webp
 
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
