@@ -57,8 +57,8 @@ test("recovery branding uses the HΛWYΛ mark without exposing secrets", async (
 
   assert.match(shell, /<BrandMark/);
   assert.match(shell, /pointer-events-none/);
-  assert.match(shell, /HΛWYΛ \\$TO₹€/);
-  assert.match(shell, /HΛWYΛ \\$TO₹€ by GARHY TECH/);
+  assert.ok(shell.includes("HΛWYΛ $TO₹€"));
+  assert.ok(shell.includes("HΛWYΛ $TO₹€ by GARHY TECH"));
   assert.doesNotMatch(shell, /\.webp/);
   // Decorative marks render without a title and are hidden from assistive tech.
   assert.match(brandMark, /aria-hidden=\{title \? undefined : true\}/);
