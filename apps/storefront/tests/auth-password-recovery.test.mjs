@@ -22,9 +22,18 @@ test("password sign-in is explicit, accessible, and links to recovery", async ()
 });
 
 test("forgot-password flow is enumeration-safe and points back to store recovery", async () => {
-  const forgotRoute = await read("src/routes/forgot-password.tsx");
+  const [forgotRoute, authServer] = await Promise.all([
+    read("src/routes/forgot-password.tsx"),
+    read("src/lib/api/auth.functions.ts"),
+  ]);
 
-  assert.match(forgotRoute, /supabase\.auth\.resetPasswordForEmail/);
+  assert.match(forgotRoute, /requestPasswordRecovery/);
+  assert.doesNotMatch(forgotRoute, /supabase\.auth\.resetPasswordForEmail/);
+  assert.match(authServer, /export const requestPasswordRecovery/);
+  assert.match(authServer, /hasRegisteredEmail\(admin, email\)/);
+  assert.match(authServer, /type:\s*["']recovery["']/);
+  assert.match(authServer, /if \(!\(await hasRegisteredEmail\(admin, email\)\)\)/);
+  assert.match(authServer, /return \{ accepted: true, resendAfterSeconds: 60 \}/);
   assert.match(forgotRoute, /window\.location\.origin}\/reset-password/);
   assert.match(forgotRoute, /إذا كان البريد الإلكتروني مرتبطًا بحساب/);
   assert.match(forgotRoute, /never reveal whether an email is registered/);
@@ -57,8 +66,8 @@ test("recovery branding uses the HΛWYΛ mark without exposing secrets", async (
 
   assert.match(shell, /<BrandMark/);
   assert.match(shell, /pointer-events-none/);
-  assert.ok(shell.includes("HΛWYΛ $TO₹€"));
-  assert.ok(shell.includes("HΛWYΛ $TO₹€ by GARHY TECH"));
+  assert.ok(shell.includes("HΛW¥Λ × GΛRH¥ TΞCH"));
+  assert.ok(shell.includes("HΛW¥Λ × GΛRH¥ TΞCH by GARHY TECH"));
   assert.doesNotMatch(shell, /\.webp/);
   // Decorative marks render without a title and are hidden from assistive tech.
   assert.match(brandMark, /aria-hidden=\{title \? undefined : true\}/);

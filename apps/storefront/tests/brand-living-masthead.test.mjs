@@ -22,7 +22,7 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
   assert.doesNotMatch(living, /\/assets\//);
-  assert.match(living, /const BRAND_NAME = "HΛWYΛ"/);
+  assert.match(living, /const BRAND_NAME = "HΛW¥Λ"/);
   assert.doesNotMatch(cartBanner, /\/assets\/|backgroundImage|<img/);
   assert.match(cart, /<CartHeroArtwork/);
 

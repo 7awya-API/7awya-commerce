@@ -210,7 +210,8 @@ test("brand marks are not announced twice to assistive technology", async () => 
     ["components/common/logo.tsx", logo],
     ["components/layout/site-footer.tsx", footer],
   ]) {
-    assert.match(source, /aria-label="[^"]+"/, name);
+    assert.match(source, /aria-label=\{STORE_DISPLAY_NAME\}/, name);
+    assert.match(source, /import \{ STORE_DISPLAY_NAME \} from "@\/lib\/brand";/, name);
     assert.doesNotMatch(source, /<BrandMark[^>]*\stitle=/, name);
     assert.doesNotMatch(source, /<BrandWordmark[^>]*\stitle=/, name);
     assert.doesNotMatch(source, /<img\b/, name);

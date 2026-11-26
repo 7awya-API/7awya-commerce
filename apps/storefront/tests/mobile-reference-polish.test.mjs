@@ -25,6 +25,7 @@ test("mobile account, categories and empty catalog use intentional HΛWYΛ surfa
   assert.match(categories, /Every category in one place/);
   assert.doesNotMatch(categories, /ImageIcon/);
   assert.match(categories, /useReducedMotion/);
+  assert.match(categories, /GROUPS\.map\(\(group, groupIndex\)/);
 
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);

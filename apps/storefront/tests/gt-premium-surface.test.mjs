@@ -35,9 +35,10 @@ test("continuous motion stays scoped while every rail preserves native vertical 
   ]);
 
   assert.match(discovery, /data-continuous-interest-rail/);
-  assert.match(discovery, /data-continuous-campaign-rail/);
-  assert.match(discovery, /useContinuousRail\(24, arabic\)/);
-  assert.match(discovery, /useContinuousRail\(20, arabic\)/);
+  assert.match(discovery, /data-campaign-rail/);
+  assert.match(discovery, /overflow-x-auto/);
+  assert.match(discovery, /useContinuousRail\(14, arabic\)/);
+  assert.doesNotMatch(discovery.slice(discovery.indexOf("function CampaignRail")), /requestAnimationFrame|setInterval|data-continuous-copy/);
   assert.match(discovery, /\[0, 1\]\.map\(\(copy\)/);
   assert.match(discovery, /data-continuous-copy/);
   assert.match(discovery, /window\.requestAnimationFrame/);
@@ -154,7 +155,7 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
 test("appearance tokens expose only light and dark modes and avoid a default-day hydration token repaint", async () => {
   const providers = await read("components/providers.tsx");
   assert.doesNotMatch(providers, new RegExp("sun" + "set", "i"));
-  assert.match(providers, /oklch\(0\.95 0\.012 280\)/);
+  assert.match(providers, /oklch\(0\.974 0\.005 250\)/);
   assert.doesNotMatch(providers, /oklch\(0\.955 0\.02 65\)/);
   assert.match(providers, /root\.style\.removeProperty\(property\)/);
   assert.match(providers, /if \(mode === "day"\) return/);
