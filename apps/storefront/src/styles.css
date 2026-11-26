@@ -370,12 +370,13 @@ body::before {
   }
 }
 
-/* GLOBAL MOTION LOCK
-   Keep layout and state changes immediate. The approved category ticker uses
-   its own bounded scroll controller; search and smart-assistant behavior stay
-   functional without decorative CSS transitions or reveal effects. */
-*, *::before, *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
+/* Respect reduced motion without suppressing the storefront's normal motion
+   and interaction feedback for users who have not requested this preference. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
