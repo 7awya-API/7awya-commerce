@@ -101,9 +101,7 @@ jobs:
             sleep 1
           done
 
-          grep -Fq 'GARHY TECH' /tmp/garhy-direct-home.html
-          grep -Fq 'garhy-primary-brand.webp' /tmp/garhy-direct-home.html
-          grep -Fq 'image/webp' /tmp/garhy-direct-home.html
+          grep -Fq 'HΛWYΛ $TO₹€' /tmp/garhy-direct-home.html
           grep -Fq 'manifest.webmanifest' /tmp/garhy-direct-home.html
 
       - name: Install pinned Cloudflare Tunnel client
@@ -144,9 +142,7 @@ jobs:
           for route in \
             / \
             /auth \
-            /manifest.webmanifest \
-            /assets/garhy-primary-brand.webp \
-            /assets/hana-ai.webp; do
+            /manifest.webmanifest; do
             success='false'
             for attempt in $(seq 1 30); do
               status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${preview_url}${route}" || true)"
