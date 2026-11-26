@@ -15,7 +15,7 @@ import {
 } from "@/lib/api/commerce-studio.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
-  head: () => ({ meta: [{ title: "GT COMMERCE OS — Products — HΛWYΛ $TO₹€" }] }),
+  head: () => ({ meta: [{ title: "GT COMMERCE OS — Products — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: ProductManagerPage,
 });
 
@@ -129,8 +129,8 @@ function ProductManagerPage() {
   const copy = {
     title: arabic ? "إدارة المنتجات" : "Product Manager",
     subtitle: arabic
-      ? "كتالوج HΛWYΛ $TO₹€ الأصلي — الصور والأسعار والمخزون والمحتوى من مكان واحد"
-      : "HΛWYΛ $TO₹€ native catalog — imagery, pricing, stock and content in one place",
+      ? "كتالوج HΛW¥Λ × GΛRH¥ TΞCH الأصلي — الصور والأسعار والمخزون والمحتوى من مكان واحد"
+      : "HΛW¥Λ × GΛRH¥ TΞCH native catalog — imagery, pricing, stock and content in one place",
   };
 
   const refresh = async () => {

@@ -13,7 +13,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Cart — HΛWYΛ $TO₹€" }] }),
+  head: () => ({ meta: [{ title: "Cart — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   loader: () => getHomePageData(),
   component: CartPage,
 });
@@ -38,7 +38,7 @@ function CartPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1 bg-surface/40">
-        <CartHeroArtwork label={lang === "ar" ? "سلة HΛWYΛ $TO₹€" : "HΛWYΛ $TO₹€ cart"} />
+        <CartHeroArtwork label={lang === "ar" ? "سلة HΛW¥Λ × GΛRH¥ TΞCH" : "HΛW¥Λ × GΛRH¥ TΞCH cart"} />
         {lines.length === 0 ? (
           <>
             <MobileReferenceEmptyCart products={referenceProducts} />
@@ -51,8 +51,8 @@ function CartPage() {
                   <GTEmptyCartIllustration
                     label={
                       lang === "ar"
-                        ? "عربة تسوق HΛWYΛ $TO₹€ فارغة"
-                        : "Empty HΛWYΛ $TO₹€ shopping cart"
+                        ? "عربة تسوق HΛW¥Λ × GΛRH¥ TΞCH فارغة"
+                        : "Empty HΛW¥Λ × GΛRH¥ TΞCH shopping cart"
                     }
                   />
                 </div>
@@ -63,8 +63,8 @@ function CartPage() {
                 </h1>
                 <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                   {lang === "ar"
-                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل HΛWYΛ $TO₹€."
-                    : "Start with the categories or products actually available in HΛWYΛ $TO₹€."}
+                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل HΛW¥Λ × GΛRH¥ TΞCH."
+                    : "Start with the categories or products actually available in HΛW¥Λ × GΛRH¥ TΞCH."}
                 </p>
                 <Link
                   to="/catalog"

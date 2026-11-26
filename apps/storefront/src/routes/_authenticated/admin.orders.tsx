@@ -6,7 +6,7 @@ import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/admin/orders")({
-  head: () => ({ meta: [{ title: "Admin — HΛWYΛ $TO₹€" }] }),
+  head: () => ({ meta: [{ title: "Admin — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: RouteComponent,
 });
 
