@@ -27,6 +27,7 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
 import { HANA_MARKET } from "@/lib/hana-brand";
+import { STORE_DISPLAY_NAME } from "@/lib/brand";
 
 export function SiteHeader() {
   const { t, locale } = useLanguage();
@@ -46,7 +47,7 @@ export function SiteHeader() {
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
-        aria-label="HΛWYΛ Store navigation"
+        aria-label={`${STORE_DISPLAY_NAME} navigation`}
         data-global-commerce-header
       >
         <div className="hidden md:block">
