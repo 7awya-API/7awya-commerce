@@ -13,8 +13,8 @@ import { requestEmailSignInOtp } from "@/lib/api/auth.functions";
 export const Route = createFileRoute("/otp")({
   head: () => ({
     meta: [
-      { title: "Email OTP — SUPER Store" },
-      { name: "description", content: "Secure passwordless email entry for SUPER Store." },
+      { title: "Email OTP — HΛWYΛ $TO₹€" },
+      { name: "description", content: "Secure passwordless email entry for HΛWYΛ $TO₹€." },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

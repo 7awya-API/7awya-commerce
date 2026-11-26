@@ -12,10 +12,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — SUPER Store" },
+      { title: "Reset password — HΛWYΛ $TO₹€" },
       {
         name: "description",
-        content: "Secure SUPER Store password recovery.",
+        content: "Secure HΛWYΛ $TO₹€ password recovery.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],
