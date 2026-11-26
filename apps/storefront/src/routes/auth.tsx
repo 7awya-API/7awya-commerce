@@ -34,7 +34,7 @@ import {
 } from "@/lib/commerce/phone-country-codes";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Sign in — HΛWYΛ $TO₹€" }] }),
   component: AuthPage,
 });
 
@@ -329,7 +329,7 @@ function AuthPage() {
             >
               <img
                 src="/assets/super-mark.svg"
-                alt="SUPER Store"
+                alt="HΛWYΛ $TO₹€"
                 width={64}
                 height={64}
                 loading="eager"
@@ -341,13 +341,13 @@ function AuthPage() {
 
             <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
               <Sparkles className="h-3 w-3" aria-hidden />
-              SUPER Store
+              HΛWYΛ $TO₹€
             </span>
 
             <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">
               {lang === "ar"
-                ? "حسابك هو مركز تجربتك في SUPER Store"
-                : "Your SUPER Store experience starts here"}
+                ? "حسابك هو مركز تجربتك في HΛWYΛ $TO₹€"
+                : "Your HΛWYΛ $TO₹€ experience starts here"}
             </h1>
             <p className="mx-auto mt-2 max-w-[315px] text-[10px] font-medium leading-5 text-neutral-600">
               {lang === "ar"
@@ -425,7 +425,7 @@ function AuthPage() {
           <div className="rounded-2xl border border-neutral-200 bg-white p-4 text-center shadow-[0_12px_28px_-28px_rgba(23,105,224,.55)]">
             <div className="flex items-center justify-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#1769e0]" aria-hidden />
-              <p className="text-[10px] font-black text-neutral-700">SUPER Store</p>
+              <p className="text-[10px] font-black text-neutral-700">HΛWYΛ $TO₹€</p>
             </div>
             <p className="mx-auto mt-1.5 max-w-[280px] text-[9px] font-medium leading-4 text-neutral-500">
               {lang === "ar"
@@ -438,7 +438,7 @@ function AuthPage() {
               <Facebook className="h-4 w-4" />
             </div>
             <p className="mt-4 text-[8px] font-medium text-neutral-500" suppressHydrationWarning>
-              © {new Date().getFullYear()} SUPER Store by GARHY TECH. All rights reserved.
+              © {new Date().getFullYear()} HΛWYΛ $TO₹€ by GARHY TECH. All rights reserved.
             </p>
           </div>
         </div>
@@ -461,7 +461,7 @@ function AuthPage() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.08em] text-[#1769e0]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                SUPER Store
+                HΛWYΛ $TO₹€
               </span>
               <button
                 ref={mobileAuthCloseRef}
@@ -509,14 +509,14 @@ function AuthPage() {
         <div className="relative flex flex-col justify-between border-e border-hairline bg-surface p-10">
           <Logo />
           <div className="max-w-md">
-            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">SUPER Store</p>
+            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">HΛWYΛ $TO₹€</p>
             <p className="mt-4 font-display text-4xl font-semibold leading-tight">
               {t("brand.tagline")}
             </p>
             <div className="mt-4 h-px w-12 bg-gold" />
           </div>
           <p className="text-xs text-muted-foreground" suppressHydrationWarning>
-            © {new Date().getFullYear()} SUPER Store by GARHY TECH
+            © {new Date().getFullYear()} HΛWYΛ $TO₹€ by GARHY TECH
           </p>
         </div>
 

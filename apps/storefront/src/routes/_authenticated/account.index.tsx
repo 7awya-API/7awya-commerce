@@ -19,7 +19,7 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/")({
-  head: () => ({ meta: [{ title: "Account — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Account — HΛWYΛ $TO₹€" }] }),
   component: AccountOverview,
 });
 
