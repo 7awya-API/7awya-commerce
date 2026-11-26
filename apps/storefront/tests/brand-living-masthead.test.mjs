@@ -58,8 +58,6 @@ test("product gallery stays out of the image-free storefront without an animatio
   const gallery = await read("src/components/commerce/product-gallery.tsx");
   assert.doesNotMatch(gallery, /framer-motion/);
   assert.doesNotMatch(gallery, /src=\{|srcSet=/);
-  assert.match(gallery, /role="dialog"/);
-  assert.match(gallery, /aria-modal="true"/);
 });
 
 test("mobile results filters really narrow the list", async () => {

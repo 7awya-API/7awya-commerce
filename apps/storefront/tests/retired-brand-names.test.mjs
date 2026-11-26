@@ -5,7 +5,7 @@ import test from "node:test";
 
 // lib/brand.ts is the single registry that is allowed to spell the retired names.
 const REGISTRY = join("src", "lib", "brand.ts");
-const RETIRED = ["GARHY Market", "GT Marketplace", "GARHY Store", "GARHYMarket"];
+const RETIRED = ["SUPER Store", "SUPERSTORE", "GARHY Market", "GT Marketplace", "GARHY Store", "GARHYMarket"];
 
 function collect(root) {
   const out = [];
