@@ -7,12 +7,13 @@ const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
 test("search bar keeps the prefix fixed and types every real marketplace category", async () => {
-  const [hint, mobileHeader, siteHeader, experience, growth] = await Promise.all([
+  const [hint, mobileHeader, siteHeader, experience, growth, discovery] = await Promise.all([
     source("components/common/rotating-search-hint.tsx"),
     source("components/commerce/mobile-delivery-header.tsx"),
     source("components/layout/site-header.tsx"),
     source("lib/commerce/market-experience.ts"),
     source("lib/commerce/growth-categories.ts"),
+    source("components/home/gt-premium-discovery.tsx"),
   ]);
 
   assert.match(hint, /const TYPE_INTERVAL_MS = 72/);
@@ -33,6 +34,11 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   assert.match(hint, /data-search-typewriter-caret/);
   assert.match(hint, /\{copy\.searchPrefix\}/);
   assert.match(hint, /items-center/);
+  assert.match(hint, /min-h-\\[1\\.6em\\]/);
+  assert.match(hint, /leading-\\[1\\.35\\]/);
+  assert.match(hint, /py-\\[0\\.08em\\]/);
+  assert.doesNotMatch(hint, /overflow-hidden|leading-none/);
+  assert.doesNotMatch(discovery, /حركة هادئة|سحب مرن|Slow motion|flexible swipe/);
   assert.match(hint, /text-\[#1769e0\]/);
   assert.doesNotMatch(hint, /ROTATION_INTERVAL_MS/);
   assert.doesNotMatch(hint, /element\.animate/);
