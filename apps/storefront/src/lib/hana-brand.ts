@@ -1,3 +1,5 @@
+import { AI_TEAM_NAME } from "@/lib/brand";
+
 /**
  * HANA Market is the storefront assistant. HΛNΛ Λi is the AI team identity.
  * Keep the store assistant name distinct from the team brand.
@@ -9,8 +11,6 @@ export const HANA_MARKET = {
     en: "Your smart assistant in Hawiya Store",
   },
 } as const;
-
-import { AI_TEAM_NAME } from "@/lib/brand";
 
 export const HANA_PRO = {
   name: AI_TEAM_NAME,

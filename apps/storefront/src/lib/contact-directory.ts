@@ -1,3 +1,5 @@
+import { AI_PLATFORM_NAME } from "@/lib/brand";
+
 /**
  * Public contact routes for HΛWYΛ $TO₹€.
  *

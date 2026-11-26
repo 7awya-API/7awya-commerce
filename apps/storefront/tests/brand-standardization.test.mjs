@@ -28,6 +28,7 @@ test("the canonical AI brand registry uses the exact Lambda-based names", () => 
   assert.equal(platform.codePointAt(6), LAMBDA.codePointAt(0));
   assert.equal(team.codePointAt(1), LAMBDA.codePointAt(0));
   assert.equal(team.codePointAt(3), LAMBDA.codePointAt(0));
+  assert.equal(team.codePointAt(5), LAMBDA.codePointAt(0));
 });
 
 test("legacy AI brand spellings do not occur across shipped code, docs, config or tests", () => {
