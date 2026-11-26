@@ -38,7 +38,6 @@ const MOTION_ONLY_PROPS = new Set([
   "transformTemplate",
   "onViewportEnter",
   "onViewportLeave",
-  "style",
 ]);
 
 type StaticMotionProps = Record<string, unknown> & {
