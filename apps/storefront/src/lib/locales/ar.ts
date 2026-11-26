@@ -1,6 +1,6 @@
 export const ar = {
   brand: {
-    name: "HΛWYΛ $TO₹€",
+    name: "HΛW¥Λ × GΛRH¥ TΞCH",
     tagline: "وجهتك الفاخرة للتسوق العالمي الذكي",
   },
   nav: {

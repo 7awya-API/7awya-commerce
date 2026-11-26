@@ -19,7 +19,7 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/")({
-  head: () => ({ meta: [{ title: "Account — HΛWYΛ $TO₹€" }] }),
+  head: () => ({ meta: [{ title: "Account — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: AccountOverview,
 });
 
@@ -44,8 +44,8 @@ function AccountOverview() {
               </h1>
               <p className="mt-2 max-w-md text-sm opacity-90">
                 {lang === "ar"
-                  ? "تابع طلباتك، مكافآتك، ومحفظة HΛWYΛ في مكان واحد."
-                  : "Track orders, rewards and HΛWYΛ Wallet — all in one elegant place."}
+                  ? "تابع طلباتك، مكافآتك، ومحفظة HΛW¥Λ في مكان واحد."
+                  : "Track orders, rewards and HΛW¥Λ Wallet — all in one elegant place."}
               </p>
             </div>
             <div className="rounded-2xl bg-background/15 p-4 backdrop-blur sm:min-w-[220px]">
@@ -87,7 +87,7 @@ function AccountOverview() {
           accent="cyan"
         />
         <StatTile
-          label={lang === "ar" ? "محفظة HΛWYΛ" : "HΛWYΛ Wallet"}
+          label={lang === "ar" ? "محفظة HΛW¥Λ" : "HΛW¥Λ Wallet"}
           valueText="—"
           icon={Wallet}
           accent="gold"
@@ -319,7 +319,7 @@ function QUICK_LINKS(lang: "en" | "ar") {
     },
     {
       to: "/account/wallet",
-      label: L("HΛWYΛ Wallet", "محفظة HΛWYΛ"),
+      label: L("HΛW¥Λ Wallet", "محفظة HΛW¥Λ"),
       hint: L("Secure balance & top-ups", "الرصيد والشحن الآمن"),
       Icon: Wallet,
       tone: "bg-amber-400/15 text-amber-600 dark:text-amber-400",

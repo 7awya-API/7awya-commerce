@@ -1,7 +1,7 @@
 import { AI_PLATFORM_NAME } from "@/lib/brand";
 
 /**
- * Public contact routes for HΛWYΛ $TO₹€.
+ * Public contact routes for HΛW¥Λ × GΛRH¥ TΞCH.
  *
  * Policy: only these three channels are public. The UI renders each one as a
  * button labelled with the department name only — addresses are never printed

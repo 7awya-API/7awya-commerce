@@ -1,5 +1,5 @@
 /**
- * HΛWYΛ $TO₹€ public store policies (Arabic: Simplified MSA / English).
+ * HΛW¥Λ × GΛRH¥ TΞCH public store policies (Arabic: Simplified MSA / English).
  * Business terms (return window, contact routes) are centralized here so the
  * store team can revise them in one place. Every statement reflects how the
  * platform actually operates today: USD settlement, cash on delivery only,
@@ -131,12 +131,12 @@ const AR: Record<PolicySlug, PolicyPage> = {
   terms: {
     slug: "terms",
     title: "الشروط والأحكام",
-    summary: "الشروط التي تنظّم استخدامك لمتجر HΛWYΛ $TO₹€ والشراء منه.",
+    summary: "الشروط التي تنظّم استخدامك لمتجر HΛW¥Λ × GΛRH¥ TΞCH والشراء منه.",
     sections: [
       {
         heading: "التعريف",
         body: [
-          "متجر HΛWYΛ $TO₹€ منصة تجارة إلكترونية تديرها GARHY TECH. باستخدامك المتجر أو إتمام طلب فإنك توافق على هذه الشروط.",
+          "متجر HΛW¥Λ × GΛRH¥ TΞCH منصة تجارة إلكترونية تديرها GARHY TECH. باستخدامك المتجر أو إتمام طلب فإنك توافق على هذه الشروط.",
         ],
       },
       {
@@ -312,12 +312,12 @@ const EN: Record<PolicySlug, PolicyPage> = {
   terms: {
     slug: "terms",
     title: "Terms & Conditions",
-    summary: "The terms that govern your use of and purchases from HΛWYΛ $TO₹€.",
+    summary: "The terms that govern your use of and purchases from HΛW¥Λ × GΛRH¥ TΞCH.",
     sections: [
       {
         heading: "About",
         body: [
-          "HΛWYΛ $TO₹€ is an e-commerce platform operated by GARHY TECH. By using the store or placing an order, you agree to these terms.",
+          "HΛW¥Λ × GΛRH¥ TΞCH is an e-commerce platform operated by GARHY TECH. By using the store or placing an order, you agree to these terms.",
         ],
       },
       {
