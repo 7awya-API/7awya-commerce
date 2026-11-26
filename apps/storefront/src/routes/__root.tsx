@@ -20,13 +20,11 @@ import { AppProviders } from "@/components/providers";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
-const socialImage = `${canonicalOrigin}/og.png?v=2`;
 
-const SITE_TITLE = "HΛWYΛ Store | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
-const SITE_DESCRIPTION =
-  "HΛWYΛ Store من GΛ₹H¥ TΞCH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
+const SITE_TITLE = "HΛWYΛ $TO₹€";
+const SITE_DESCRIPTION = "تسوق إلكتروني للتقنية والمنتجات المحلية والدولية.";
 const SITE_KEYWORDS = [
-  "HΛWYΛ Store",
+  "HΛWYΛ $TO₹€",
   "HΛWYΛ",
   "GΛ₹H¥ TΞCH",
   "متجر إلكتروني",
@@ -48,29 +46,7 @@ const SITE_KEYWORDS = [
   "electronics",
 ].join(", ");
 
-const STRUCTURED_DATA = JSON.stringify([
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${canonicalOrigin}/#organization`,
-    name: "HΛWYΛ Store",
-    alternateName: ["HΛWYΛ Store by GΛ₹H¥ TΞCH", "HΛWYΛ"],
-    url: canonicalOrigin,
-    logo: `${canonicalOrigin}/favicon-96.png`,
-    image: socialImage,
-    parentOrganization: { "@type": "Organization", name: "GΛ₹H¥ TΞCH", url: "https://garhy.tech" },
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${canonicalOrigin}/#website`,
-    name: "HΛWYΛ Store",
-    alternateName: "HΛWYΛ",
-    url: canonicalOrigin,
-    inLanguage: ["ar", "en"],
-    publisher: { "@id": `${canonicalOrigin}/#organization` },
-  },
-]);
+const STRUCTURED_DATA = JSON.stringify([{ "@context": "https://schema.org", "@type": "Organization", name: "HΛWYΛ $TO₹€", url: canonicalOrigin }, { "@context": "https://schema.org", "@type": "WebSite", name: "HΛWYΛ $TO₹€", url: canonicalOrigin }]);
 
 function canonicalForPath(pathname?: string) {
   const rawPath = pathname?.startsWith("/") ? pathname : "/";
@@ -156,37 +132,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "application-name", content: "HΛWYΛ Store" },
-        { name: "apple-mobile-web-app-title", content: "HΛWYΛ" },
+        { name: "application-name", content: "HΛWYΛ $TO₹€" },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
-        { property: "og:title", content: "HΛWYΛ Store — تقنية تُلهم. جودة تُوثق." },
+        { property: "og:title", content: SITE_TITLE },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "HΛWYΛ Store" },
-        { property: "og:locale", content: "ar_SA" },
-        { property: "og:locale:alternate", content: "en_US" },
+        { property: "og:site_name", content: "HΛWYΛ $TO₹€" },
         { property: "og:url", content: canonicalHref },
-        { property: "og:image", content: socialImage },
-        { property: "og:image:secure_url", content: socialImage },
-        { property: "og:image:type", content: "image/png" },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "HΛWYΛ Store by GΛ₹H¥ TΞCH" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "HΛWYΛ Store — تقنية تُلهم. جودة تُوثق." },
+        { name: "twitter:card", content: "summary" },
+        { name: "twitter:title", content: SITE_TITLE },
         { name: "twitter:description", content: SITE_DESCRIPTION },
-        { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "HΛWYΛ Store by GΛ₹H¥ TΞCH" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
-        { rel: "icon", type: "image/svg+xml", href: "/brand/hawiya-symbol.svg" },
-        { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96.png" },
-        { rel: "shortcut icon", href: "/favicon.ico" },
-        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
         { rel: "canonical", href: canonicalHref },
         { rel: "alternate", href: canonicalHref, hrefLang: "x-default" },
         { rel: "alternate", href: canonicalHref, hrefLang: "en" },
@@ -208,6 +169,8 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`
+          /* Store-wide image-free mode */
+          img, picture, video, canvas, [style*="background-image: url"], [style*="backgroundImage: url"], [style*="url("] { display: none !important; }
           /* Search and other primary modal surfaces avoid full-screen backdrop
              filtering. This preserves the same geometry while removing an
              expensive compositor operation from the critical interaction path. */
@@ -222,7 +185,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the HΛWYΛ Store brand mark.
+          /* Keep account/auth identity coherent using the HΛWYΛ brand mark.
              The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
@@ -236,7 +199,7 @@ function RootShell({ children }: { children: ReactNode }) {
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: url("/brand/hawiya-symbol.svg");
+            background-image: none;
             background-repeat: no-repeat;
             background-position: 50% 18%;
             background-size: min(46vw, 320px);
