@@ -14,10 +14,6 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-function cssUrl(value?: string): string {
-  return value ? `url(${JSON.stringify(value)})` : "none";
-}
-
 function HomePage() {
   const data = Route.useLoaderData();
   const { bestSellers, newArrivals, recommended, trending, presentation } = data;
@@ -27,23 +23,16 @@ function HomePage() {
   const categoryCardVisual = presentation.visualSlots["category.card.background"] ?? {};
   const footerVisual = presentation.visualSlots["footer.background"] ?? {};
 
+  // Keep configurable solid colors, but deliberately do not propagate
+  // presentation image URLs into storefront runtime styles.
   const runtimeStyle = {
     backgroundColor: homeVisual.backgroundColor || undefined,
-    backgroundImage: homeVisual.imageUrl ? cssUrl(homeVisual.imageUrl) : undefined,
-    backgroundSize: homeVisual.fit || "cover",
-    backgroundPosition: homeVisual.position || "center",
-    backgroundRepeat: "no-repeat",
-    "--gt-product-card-background-image": cssUrl(productCardVisual.imageUrl),
     "--gt-product-card-background-color": productCardVisual.backgroundColor || "var(--card)",
-    "--gt-category-card-background-image": cssUrl(categoryCardVisual.imageUrl),
     "--gt-category-card-background-color": categoryCardVisual.backgroundColor || "var(--card)",
   } as CSSProperties;
 
   const footerStyle = {
     backgroundColor: footerVisual.backgroundColor || undefined,
-    backgroundImage: footerVisual.imageUrl ? cssUrl(footerVisual.imageUrl) : undefined,
-    backgroundSize: footerVisual.fit || "cover",
-    backgroundPosition: footerVisual.position || "center",
   } as CSSProperties;
 
   return (
@@ -58,17 +47,9 @@ function HomePage() {
         <style>{`
           [data-commerce-product-card] {
             background-color: var(--gt-product-card-background-color, var(--card));
-            background-image: var(--gt-product-card-background-image, none);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
           }
           [data-marketplace-category] {
             background-color: var(--gt-category-card-background-color, var(--card));
-            background-image: var(--gt-category-card-background-image, none);
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
           }
         `}</style>
 
