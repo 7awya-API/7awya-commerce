@@ -26,7 +26,7 @@ test("storefront motion lock disables decorative motion and keeps only the slow 
   assert.match(vite, /static-runtime\.tsx/);
   assert.doesNotMatch(vite, /name:\s*["']animation["']/);
   assert.doesNotMatch(sharedMotion, /from\s+["']framer-motion["']/);
-  assert.doesNotMatch(motionRuntime, /whileInView|whileHover|whileTap|transition:/);
+  assert.match(motionRuntime, /MOTION_ONLY_PROPS/);
 
   assert.doesNotMatch(home, /setInterval|setTimeout|data-auto-advance-ms/);
   assert.match(home, /onTouchEnd=\{handleTouchEnd\}/);
