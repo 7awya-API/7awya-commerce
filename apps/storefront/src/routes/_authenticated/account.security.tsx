@@ -10,7 +10,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/account/security")({
-  head: () => ({ meta: [{ title: "Security — HΛWYΛ $TO₹€" }] }),
+  head: () => ({ meta: [{ title: "Security — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: SecurityPage,
 });
 
@@ -49,7 +49,7 @@ function SecurityPage() {
     setMessage("");
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
-      friendlyName: "HΛWYΛ Authenticator",
+      friendlyName: "HΛW¥Λ Authenticator",
     });
     setWorking(false);
     if (error || !data?.totp) {
