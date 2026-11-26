@@ -34,9 +34,9 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   assert.match(hint, /data-search-typewriter-caret/);
   assert.match(hint, /\{copy\.searchPrefix\}/);
   assert.match(hint, /items-center/);
-  assert.match(hint, /min-h-\\[1\\.6em\\]/);
-  assert.match(hint, /leading-\\[1\\.35\\]/);
-  assert.match(hint, /py-\\[0\\.08em\\]/);
+  assert.match(hint, /min-h-\[1\.6em\]/);
+  assert.match(hint, /leading-\[1\.35\]/);
+  assert.match(hint, /py-\[0\.08em\]/);
   assert.doesNotMatch(hint, /overflow-hidden|leading-none/);
   assert.doesNotMatch(discovery, /حركة هادئة|سحب مرن|Slow motion|flexible swipe/);
   assert.match(hint, /text-\[#1769e0\]/);
