@@ -16,6 +16,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
 import { useLanguage } from "@/hooks/use-language";
 
 type CategoryTile = readonly [slug: string, ar: string, en: string, Icon: LucideIcon];
@@ -23,8 +24,7 @@ type CategoryRow = readonly [ar: string, en: string, slug?: string];
 type CategoryGroup = {
   titleAr: string;
   titleEn: string;
-  image: string;
-  tiles: readonly CategoryTile[];
+    tiles: readonly CategoryTile[];
   rows: readonly CategoryRow[];
 };
 
@@ -111,6 +111,7 @@ const ROW_ICONS: LucideIcon[] = [Camera, Headphones, Watch, Wrench];
 export function MobileReferenceCategories() {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
+  const reducedMotion = useReducedMotion();
 
   return (
     <div className="bg-[#f3f6fa] pb-24 md:hidden" data-reference-mobile-categories>
@@ -131,15 +132,10 @@ export function MobileReferenceCategories() {
         </div>
       </div>
 
-      {GROUPS.map((group) => (
+      {GROUPS.map((group, groupIndex) => (
         <section
           key={group.titleEn}
-          className="border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5"
-          style={{
-            backgroundImage: `linear-gradient(145deg, rgba(255,255,255,.92), rgba(255,255,255,.86)), url("${group.image}")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
+          className="border-b-[7px] border-[#f3f6fa] bg-gradient-to-br from-white via-[#f8fbff] to-[#eaf2ff] px-3 py-3.5 dark:from-card dark:via-card dark:to-muted"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
@@ -156,21 +152,16 @@ export function MobileReferenceCategories() {
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            {group.tiles.map(([slug, ar, en, Icon], tileIndex) => (
+            {group.tiles.map(([slug, ar, en, Icon]) => (
               <div key={slug}>
                 <Link
                   to="/catalog/$category"
                   params={{ category: slug }}
                   data-arrowless-card
-                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                  className={`group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 ${reducedMotion ? "transition-none active:scale-100" : "transition-transform active:scale-[.985]"}`}
                 >
                   <span
-                    className="relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-blue-100/80 bg-cover bg-center text-[#1769e0] shadow-[0_12px_30px_-26px_rgba(23,105,224,.85)]"
-                  style={{
-                    backgroundImage: `linear-gradient(145deg, rgba(255,255,255,.28), rgba(10,25,48,.16)), url("${group.image}")`,
-                    backgroundPosition: `${(tileIndex * 37) % 100}% center`,
-                    backgroundSize: "cover",
-                  }}
+                    className="relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-blue-100/80 bg-gradient-to-br from-white via-blue-50 to-[#dceaff] text-[#1769e0] shadow-[0_12px_30px_-26px_rgba(23,105,224,.85)] dark:from-muted dark:via-card dark:to-slate-800"
                   >
                     <span
                       className="absolute inset-[7px] rounded-xl border border-white/90 bg-white/65"

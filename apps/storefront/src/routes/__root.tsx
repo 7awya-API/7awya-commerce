@@ -186,6 +186,19 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`
+          /* Store-wide image-free mode: keep the storefront independent of product and decorative image assets. */
+          img, picture, video, canvas {
+            display: none !important;
+          }
+
+          img[data-customer-avatar-image], img[data-mfa-qr] {
+            display: block !important;
+          }
+
+          [data-storefront-image-background] {
+            background-image: none !important;
+          }
+
           /* Search and other primary modal surfaces avoid full-screen backdrop
              filtering. This preserves the same geometry while removing an
              expensive compositor operation from the critical interaction path. */

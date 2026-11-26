@@ -34,7 +34,8 @@ test("forgot-password flow is enumeration-safe and points back to store recovery
   assert.match(authServer, /type:\s*["']recovery["']/);
   assert.match(authServer, /if \(!\(await hasRegisteredEmail\(admin, email\)\)\)/);
   assert.match(authServer, /return \{ accepted: true, resendAfterSeconds: 60 \}/);
-  assert.match(forgotRoute, /window\.location\.origin}\/reset-password/);
+  assert.match(authServer, /authRedirect\("\\/reset-password"\)/);
+  assert.match(authServer, /hostname !== "store\.garhy\.tech"/);
   assert.match(forgotRoute, /إذا كان البريد الإلكتروني مرتبطًا بحساب/);
   assert.match(forgotRoute, /never reveal whether an email is registered/);
   assert.match(forgotRoute, /name: "robots", content: "noindex,nofollow"/);
