@@ -145,7 +145,7 @@ function EmailOtpPage() {
       const { data, error } = await supabase.auth.verifyOtp({
         email: normalizedEmail,
         token: cleanOtp(otp),
-        type: "email",
+        type: "magiclink",
       });
       if (error || !data.session) {
         setErrorMessage(
