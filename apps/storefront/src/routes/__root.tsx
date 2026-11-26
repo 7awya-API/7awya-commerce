@@ -191,9 +191,7 @@ function RootShell({ children }: { children: ReactNode }) {
             display: none !important;
           }
 
-          img[data-customer-avatar-image], img[data-mfa-qr] {
-            display: block !important;
-          }
+          img[data-customer-avatar-image], img[data-mfa-qr] { display: block !important; }
 
           [data-storefront-image-background] {
             background-image: none !important;
