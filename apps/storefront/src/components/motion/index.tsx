@@ -1,22 +1,11 @@
 "use client";
-import {
-  motion,
-  useReducedMotion,
-  useInView,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  type Variants,
-  type HTMLMotionProps,
-} from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+import { createElement, type HTMLAttributes, type ReactNode } from "react";
+
+type StaticSection = "div" | "section" | "h1" | "h2" | "p";
 
 export function FadeIn({
   children,
-  delay = 0,
-  y = 16,
   className,
   as = "div",
 }: {
@@ -24,122 +13,56 @@ export function FadeIn({
   delay?: number;
   y?: number;
   className?: string;
-  as?: "div" | "section" | "h1" | "h2" | "p";
+  as?: StaticSection;
 }) {
-  const reduce = useReducedMotion();
-  const Comp = motion[as] as typeof motion.div;
-  return (
-    <Comp
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.55, ease: EASE, delay }}
-      className={className}
-    >
-      {children}
-    </Comp>
-  );
+  return createElement(as, { className }, children);
 }
 
-const staggerParent: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06, delayChildren: 0.04 } },
-};
-const staggerItem: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
-};
-
 export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      variants={staggerParent}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-40px" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function StaggerItem({
   children,
   className,
   ...rest
-}: { children: ReactNode; className?: string } & HTMLMotionProps<"div">) {
+}: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) {
   return (
-    <motion.div variants={staggerItem} className={className} {...rest}>
+    <div className={className} {...rest}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function HoverLift({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: "spring", stiffness: 320, damping: 22 }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
-/* ============================================================
-   AnimatedCounter — spring-eased numeric counter that animates
-   from 0 to `value` once it enters the viewport.
-============================================================ */
+/** Values render immediately; no spring, viewport observer or counter animation. */
 export function AnimatedCounter({
   value,
-  duration = 1.2,
-  format = (n) => Math.round(n).toLocaleString(),
+  format = (number) => Math.round(number).toLocaleString(),
   className,
   prefix,
   suffix,
 }: {
   value: number;
   duration?: number;
-  format?: (n: number) => string;
+  format?: (number: number) => string;
   className?: string;
   prefix?: string;
   suffix?: string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-20%" });
-  const reduce = useReducedMotion();
-  const mv = useMotionValue(0);
-  const spring = useSpring(mv, { stiffness: 90, damping: 20, mass: 0.6 });
-  const rounded = useTransform(spring, (v) => format(v));
-  const [text, setText] = useState(format(reduce ? value : 0));
-
-  useEffect(() => {
-    if (reduce) {
-      setText(format(value));
-      return;
-    }
-    if (inView) {
-      mv.set(value);
-    }
-    const unsub = rounded.on("change", (v) => setText(v));
-    return () => unsub();
-  }, [inView, value, mv, rounded, reduce, format, duration]);
-
   return (
-    <span ref={ref} className={className}>
+    <span className={className}>
       {prefix}
-      {text}
+      {format(value)}
       {suffix}
     </span>
   );
 }
 
-/* ============================================================
-   ProgressiveImage — blur-up image with smooth opacity fade.
-============================================================ */
+/** Retains the legacy API while the media slot remains image-free by default. */
 export function ProgressiveImage({
   alt,
   className,
@@ -150,8 +73,6 @@ export function ProgressiveImage({
   className?: string;
   aspect?: string;
 }) {
-  // The storefront is intentionally image-free; preserve the component API
-  // while rendering only a neutral media placeholder and never fetching src.
   return (
     <div
       role="img"
