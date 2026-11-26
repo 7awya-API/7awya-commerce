@@ -767,7 +767,7 @@ function CheckoutPage() {
                             <div className="h-14 w-14 overflow-hidden rounded-lg bg-surface">
                               {line.product.image && (
                                 <img
-                                  src={line.product.image}
+                                  
                                   alt={line.product.imageAlt || line.product.title}
                                   loading="lazy"
                                   decoding="async"

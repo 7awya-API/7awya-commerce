@@ -524,7 +524,7 @@ function StoreStudioPage() {
                       }`}
                     >
                       <img
-                        src={asset.public_url}
+                        
                         alt=""
                         className="h-full w-full object-cover"
                         loading="lazy"
@@ -612,7 +612,7 @@ function StoreStudioPage() {
                 >
                   <div className="aspect-[4/3] bg-surface">
                     <img
-                      src={asset.public_url}
+                      
                       alt={asset.alt_en || asset.alt_ar || ""}
                       className="h-full w-full object-contain p-2"
                       loading="lazy"

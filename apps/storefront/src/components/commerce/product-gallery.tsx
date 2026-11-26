@@ -84,7 +84,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
         >
           <img
             key={idx}
-            src={images[idx]}
+            
             alt={title}
             width={800}
             height={800}
@@ -171,7 +171,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
                 )}
               >
                 <img
-                  src={src}
+                  
                   alt=""
                   width={64}
                   height={64}
@@ -209,7 +209,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
           </button>
           <img
             key={`full-${idx}`}
-            src={images[idx]}
+            
             alt={title}
             decoding="async"
             onError={(event) => {

@@ -318,7 +318,7 @@ function ProductManagerPage() {
                     <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-hairline bg-surface">
                       {product.primary_image_url ? (
                         <img
-                          src={product.primary_image_url}
+                          
                           alt=""
                           className="h-full w-full object-contain p-1.5"
                           loading="lazy"
@@ -541,7 +541,7 @@ function ProductManagerPage() {
                     title={asset.original_filename}
                   >
                     <img
-                      src={asset.public_url}
+                      
                       alt=""
                       className="h-full w-full object-contain p-1"
                       loading="lazy"

@@ -100,7 +100,7 @@ function CartPage() {
                     >
                       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-surface md:h-28 md:w-28 md:rounded-xl">
                         <img
-                          src={l.product.image}
+                          
                           alt={l.product.title}
                           loading="lazy"
                           decoding="async"

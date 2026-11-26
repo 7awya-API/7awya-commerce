@@ -71,7 +71,7 @@ export function CustomerAvatar({
     >
       {avatar ? (
         <img
-          src={avatar.src}
+          
           alt=""
           width={96}
           height={96}

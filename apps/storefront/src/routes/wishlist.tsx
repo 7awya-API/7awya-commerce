@@ -66,7 +66,7 @@ function WishlistPage() {
                     >
                       <div className="aspect-square overflow-hidden bg-surface">
                         <img
-                          src={p.image}
+                          
                           alt={p.title}
                           loading="lazy"
                           decoding="async"
