@@ -77,15 +77,6 @@ const CATEGORY_ICONS: Record<MarketCategoryKey, LucideIcon> = {
   internationalProducts: Globe2,
 };
 
-function marketplaceArtwork(key: MarketCategoryKey): string {
-  if (key.startsWith("agricultural") || key === "irrigationEquipment") return "/assets/categories/agriculture.svg";
-  if (key === "automotive" || key === "automotiveParts") return "/assets/categories/automotive.svg";
-  if (["beauty", "perfumes"].includes(key)) return "/assets/categories/beauty-care.svg";
-  if (["fashion", "shoes", "apparelManufacturing"].includes(key)) return "/assets/categories/fashion.svg";
-  if (["home", "appliances", "kitchen", "baby"].includes(key)) return "/assets/categories/home-kitchen.svg";
-  if (["sports", "toys", "watches"].includes(key)) return "/assets/categories/sports-games.svg";
-  return "/assets/categories/electronics.svg";
-}
 
 export function MarketplaceUniverse() {
   const { locale } = useLanguage();
@@ -127,13 +118,8 @@ export function MarketplaceUniverse() {
               key={key}
               to="/catalog"
               data-arrowless-card
-              style={{
-                backgroundImage: `linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,255,255,.83)), url("${marketplaceArtwork(key)}")`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
               className={cn(
-                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-card bg-cover bg-center p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 lg:flex-col lg:items-start",
+                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-gradient-to-br from-card via-card to-brand-soft/45 p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 lg:flex-col lg:items-start",
                 manufacturing && "border-brand/25 bg-brand-soft/55",
                 global && "border-cyan-accent/20 bg-surface",
               )}

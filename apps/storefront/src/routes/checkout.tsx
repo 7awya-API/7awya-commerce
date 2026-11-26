@@ -42,14 +42,15 @@ import {
 import { commerceErrorCode, commerceErrorMessage } from "@/lib/commerce/commerce-errors";
 import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
+import { STORE_DISPLAY_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — HΛWYΛ $TO₹€" },
+      { title: `Checkout — ${STORE_DISPLAY_NAME}` },
       {
         name: "description",
-        content: "Secure HΛWYΛ $TO₹€ checkout with server-verified prices, stock and shipping.",
+        content: `Secure ${STORE_DISPLAY_NAME} checkout with server-verified prices, stock and shipping.`,
       },
     ],
   }),

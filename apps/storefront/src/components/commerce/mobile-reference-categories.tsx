@@ -32,7 +32,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الإلكترونيات",
     titleEn: "Electronics",
-    image: "/assets/categories/electronics.svg",
     tiles: [
       ["mobiles-accessories", "الجوالات والإكسسوارات", "Mobiles & accessories", Smartphone],
       ["electronics", "الإلكترونيات", "Electronics", MonitorSmartphone],
@@ -48,7 +47,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الجمال والعناية",
     titleEn: "Beauty & care",
-    image: "/assets/categories/beauty-care.svg",
     tiles: [
       ["beauty", "الجمال", "Beauty", Sparkles],
       ["personal-care", "العناية الشخصية", "Personal care", HeartPulse],
@@ -64,7 +62,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الأزياء",
     titleEn: "Fashion",
-    image: "/assets/categories/fashion.svg",
     tiles: [
       ["men-fashion", "الأزياء الرجالية", "Men fashion", Shirt],
       ["women-fashion", "الأزياء النسائية", "Women fashion", ShoppingBag],
@@ -80,7 +77,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "البيت والمطبخ",
     titleEn: "Home & kitchen",
-    image: "/assets/categories/home-kitchen.svg",
     tiles: [
       ["home-kitchen", "البيت والمطبخ", "Home & kitchen", Home],
       ["baby", "معدات البيبي", "Baby gear", Baby],
@@ -96,7 +92,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الرياضة والألعاب",
     titleEn: "Sports & games",
-    image: "/assets/categories/sports-games.svg",
     tiles: [
       ["sports", "الرياضة والأنشطة الخارجية", "Sports & outdoors", Dumbbell],
       ["toys", "الألعاب", "Toys", Gamepad2],
