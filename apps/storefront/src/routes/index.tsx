@@ -18,7 +18,6 @@ function HomePage() {
   const data = Route.useLoaderData();
   const { bestSellers, newArrivals, recommended, trending, presentation } = data;
   const homeVisual = presentation.visualSlots["home.background"] ?? {};
-  const heroVisual = presentation.visualSlots["home.hero"] ?? {};
   const productCardVisual = presentation.visualSlots["product.card.background"] ?? {};
   const categoryCardVisual = presentation.visualSlots["category.card.background"] ?? {};
   const footerVisual = presentation.visualSlots["footer.background"] ?? {};
@@ -56,7 +55,7 @@ function HomePage() {
         <MobileReferenceHome data={data} />
 
         <div className="hidden md:block">
-          <Hero visual={heroVisual} />
+          <Hero />
         </div>
 
         <DeferredHomeSections

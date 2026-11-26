@@ -19,11 +19,13 @@ test("storefront is image-free and cannot restore retired artwork", async () => 
   const manifest = JSON.parse(await readFile("public/manifest.webmanifest", "utf8"));
   const restore = await readFile("scripts/restore-brand-assets.mjs", "utf8");
   const home = await readFile("src/routes/index.tsx", "utf8");
+  const hero = await readFile("src/components/home/hero.tsx", "utf8");
   assert.match(root, /Store-wide image-free mode/);
   assert.match(root, /img, picture, video, canvas/);
   assert.match(root, /background-image: none !important/);
-  assert.doesNotMatch(root, /\\[style\\*="url\\("\]\\s*\\{\\s*display:/);
+  assert.ok(!root.includes('[style*="url("] { display: none'));
   assert.doesNotMatch(home, /cssUrl|imageUrl|backgroundImage|background-image/);
+  assert.doesNotMatch(hero, /imageUrl|backgroundImage|url\(/);
   assert.equal(manifest.icons.length, 0);
   assert.match(restore, /restoration disabled/);
   assert.doesNotMatch(restore, /execFileSync|writeFileSync|DESIGN_COMMIT|\.webp|\.svg/);
