@@ -306,7 +306,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(header, /href="\/hana"/);
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 
-  assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
+  assert.match(brandCss, /HΛNΛ Λi — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
   assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 

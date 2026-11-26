@@ -1,6 +1,6 @@
 /**
- * HANA brand family. One visual identity (the royal-tiara HANA), with a
- * dedicated name and scope per product. Change names here only.
+ * HANA Market is the storefront assistant. HΛNΛ Λi is the AI team identity.
+ * Keep the store assistant name distinct from the team brand.
  */
 export const HANA_MARKET = {
   name: "HANA Market",
@@ -10,7 +10,9 @@ export const HANA_MARKET = {
   },
 } as const;
 
+import { AI_TEAM_NAME } from "@/lib/brand";
+
 export const HANA_PRO = {
-  name: "HANA Pro",
+  name: AI_TEAM_NAME,
   url: "https://garhy.ai",
 } as const;

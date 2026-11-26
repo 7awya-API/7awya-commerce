@@ -29,7 +29,7 @@
     },
     "garhy.ai": {
       "role": "garhy-ai",
-      "owner": "GARHY AI",
+      "owner": "GΛRHY Λi",
       "canonical": true,
       "forbiddenFinalRoles": ["gt-marketplace", "garhy-tech-corporate-clone"]
     },
@@ -81,7 +81,7 @@
       "id": "garhy-ai-marketplace-domain-conflict-20260906",
       "status": "OPEN",
       "currentState": "garhy.ai and www.garhy.ai are associated with the GT Marketplace Vercel project",
-      "targetState": "garhy.ai and www.garhy.ai are owned exclusively by verified GARHY AI production",
+      "targetState": "garhy.ai and www.garhy.ai are owned exclusively by verified GΛRHY Λi production",
       "cutoverRule": "replacement-first-no-avoidable-downtime"
     }
   ],

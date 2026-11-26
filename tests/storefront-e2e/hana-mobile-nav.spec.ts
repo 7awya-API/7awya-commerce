@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Hana AI is the centered seventh-navigation focal action and routes to the canonical assistant', async ({
+test('HANA Market is the centered seventh-navigation focal action and routes to the canonical assistant', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -21,15 +21,13 @@ test('Hana AI is the centered seventh-navigation focal action and routes to the 
   await expect(hana).toBeVisible();
 
   const portraitShell = hana.locator('[data-hana-nav-portrait]');
-  const portraitImage = portraitShell.locator('img');
+  const portraitFace = portraitShell.locator('svg[data-hana-face]');
   await expect(portraitShell).toBeVisible();
-  await expect(portraitImage).toBeVisible();
-  await expect(portraitImage).toHaveAttribute('src', '/assets/hana-ai-nav-96.svg');
-  await expect(portraitImage).toHaveAttribute('fetchpriority', 'low');
+  await expect(portraitFace).toBeVisible();
 
   const hanaLabel = hana.locator('[data-hana-nav-label]');
   await expect(hanaLabel).toBeVisible();
-  await expect(hanaLabel).toHaveText('Hana AI');
+  await expect(hanaLabel).toHaveText('HANA Market');
 
   const whatsapp = page.locator('[data-whatsapp-nav-trigger]');
   await expect(whatsapp).toBeVisible();

@@ -22,7 +22,7 @@ export const CONTACT_DEPARTMENTS: readonly ContactDepartment[] = [
   {
     key: "garhy-ai",
     email: "founder@garhy.ai",
-    title: { ar: "GARHY AI", en: "GARHY AI" },
+    title: { ar: AI_PLATFORM_NAME, en: AI_PLATFORM_NAME },
   },
   {
     key: "security",
