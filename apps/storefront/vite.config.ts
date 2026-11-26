@@ -83,7 +83,12 @@ export default defineConfig(({ command, mode }) => {
                   keep_vars: true,
                   ai: { binding: "AI" },
                   observability: { enabled: true },
-                  previews: {},
+                  // Workers AI is a stateless API binding; expose the same
+                  // model binding to branch Previews without sharing commerce
+                  // databases, storage, credentials or other production data.
+                  previews: {
+                    ai: { binding: "AI" },
+                  },
                 } as Record<string, unknown>,
               },
             }),

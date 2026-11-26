@@ -15,6 +15,7 @@ test("HANA Market is wired to the Cloudflare Workers AI runtime binding", async 
   assert.match(source, /catalogSummary\(products\)/);
   assert.match(source, /data\.messages\.slice\(-8\)/);
   assert.match(vite, /ai: \{ binding: "AI" \}/);
+  assert.match(vite, /previews: \{[\s\S]*?ai: \{ binding: "AI" \}/);
   assert.match(vite, /cloudflare:workers/);
   assert.match(nodeShim, /AI: undefined/);
 });
