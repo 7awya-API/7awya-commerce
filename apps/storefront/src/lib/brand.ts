@@ -17,6 +17,7 @@ export const RETIRED_STORE_NAMES = [
   "GT Marketplace",
   "GARHY Store",
   "HΛWYΛ $TO₹€",
+  "HΛWYΛ",
 ] as const;
 
 export function pageTitle(section?: string): string {

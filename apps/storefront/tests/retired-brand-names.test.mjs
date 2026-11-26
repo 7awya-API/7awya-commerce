@@ -5,7 +5,7 @@ import test from "node:test";
 
 // lib/brand.ts is the single registry that is allowed to spell the retired names.
 const REGISTRY = join("src", "lib", "brand.ts");
-const RETIRED = ["SUPER Store", "SUPERSTORE", "GARHY Market", "GT Marketplace", "GARHY Store", "GARHYMarket", "HΛWYΛ $TO₹€"];
+const RETIRED = ["SUPER Store", "SUPERSTORE", "GARHY Market", "GT Marketplace", "GARHY Store", "GARHYMarket", "HΛWYΛ $TO₹€", "HΛWYΛ"];
 
 function collect(root) {
   const out = [];
@@ -17,7 +17,7 @@ function collect(root) {
   return out;
 }
 
-test("brand registry exposes the approved HΛWYΛ identity", () => {
+test("brand registry exposes the approved HΛW¥Λ × GΛRH¥ TΞCH identity", () => {
   const registry = readFileSync(REGISTRY, "utf8");
   assert.ok(registry.includes('STORE_NAME = "HΛW¥Λ"'));
   assert.ok(registry.includes('STORE_DISPLAY_NAME = `${STORE_NAME} × ${STORE_PUBLISHER}`'));
