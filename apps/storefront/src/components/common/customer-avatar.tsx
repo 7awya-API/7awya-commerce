@@ -13,46 +13,35 @@ export function CustomerAvatar({
   className?: string;
 }) {
   const [resolvedId, setResolvedId] = useState<CustomerAvatarId | null>(avatarId ?? null);
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
+    setImageFailed(false);
     if (avatarId !== undefined) {
       setResolvedId(avatarId);
       return;
     }
-
     if (!isSupabaseConfigured()) {
       setResolvedId(null);
       return;
     }
 
     let active = true;
-    let unsubscribe: (() => void) | undefined;
-
-    void supabase.auth
-      .getUser()
-      .then(({ data }) => {
-        if (!active) return;
-        const candidate = resolveCustomerAvatar(data.user?.user_metadata?.gt_avatar_id);
-        setResolvedId(candidate?.id ?? null);
-      })
-      .catch(() => {
-        if (active) setResolvedId(null);
-      });
-
-    try {
-      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (!active) return;
-        const candidate = resolveCustomerAvatar(session?.user.user_metadata?.gt_avatar_id);
-        setResolvedId(candidate?.id ?? null);
-      });
-      unsubscribe = () => data.subscription.unsubscribe();
-    } catch {
-      setResolvedId(null);
-    }
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setResolvedId(resolveCustomerAvatar(session?.user.user_metadata?.gt_avatar_id)?.id ?? null);
+      setImageFailed(false);
+    });
+    void supabase.auth.getUser().then(({ data: userData }) => {
+      if (!active) return;
+      setResolvedId(resolveCustomerAvatar(userData.user?.user_metadata?.gt_avatar_id)?.id ?? null);
+    }).catch(() => {
+      if (active) setResolvedId(null);
+    });
 
     return () => {
       active = false;
-      unsubscribe?.();
+      data.subscription.unsubscribe();
     };
   }, [avatarId]);
 
@@ -67,9 +56,24 @@ export function CustomerAvatar({
   return (
     <span
       data-customer-avatar={avatar?.id ?? "default"}
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-blue-200/70 bg-gradient-to-br from-white via-blue-50 to-violet-50 shadow-[0_8px_24px_-14px_rgba(23,105,224,.72)] ${sizing} ${className}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-blue-200/70 bg-slate-100 shadow-[0_8px_24px_-14px_rgba(23,105,224,.55)] ${sizing} ${className}`}
     >
-      <UserRound className="h-[48%] w-[48%] text-[#1769e0]" aria-hidden />
+      {avatar && !imageFailed ? (
+        <img
+          data-customer-avatar-image
+          src={avatar.src}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          width={160}
+          height={160}
+          onError={() => setImageFailed(true)}
+          className="h-full w-full object-cover object-center"
+        />
+      ) : (
+        <UserRound className="h-[48%] w-[48%] text-[#1769e0]" aria-hidden />
+      )}
     </span>
   );
 }

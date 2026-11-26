@@ -106,7 +106,7 @@ function ProfilePage() {
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6" data-customer-avatar-picker>
-              {CUSTOMER_AVATARS.map((avatar) => {
+              {CUSTOMER_AVATARS.map((avatar, index) => {
                 const selected = avatar.id === avatarId;
                 return (
                   <button
@@ -115,7 +115,7 @@ function ProfilePage() {
                     onClick={() => void chooseAvatar(avatar.id)}
                     disabled={saving}
                     aria-pressed={selected}
-                    aria-label={arabic ? avatar.labelAr : avatar.labelEn}
+                    aria-label={arabic ? `الصورة الشخصية ${index + 1}` : `Profile portrait ${index + 1}`}
                     data-avatar-option={avatar.id}
                     className={`relative grid min-h-20 place-items-center rounded-2xl border p-2 transition-[transform,border-color,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                       selected
@@ -124,9 +124,6 @@ function ProfilePage() {
                     }`}
                   >
                     <CustomerAvatar avatarId={avatar.id} size="lg" />
-                    <span className="mt-1 max-w-full truncate text-[9px] font-bold text-white/90">
-                      {arabic ? avatar.labelAr : avatar.labelEn}
-                    </span>
                     {selected ? (
                       <span className="absolute end-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#1769e0] text-white shadow">
                         <Check className="h-3 w-3" aria-hidden />
