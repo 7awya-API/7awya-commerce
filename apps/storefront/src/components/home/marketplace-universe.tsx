@@ -77,6 +77,16 @@ const CATEGORY_ICONS: Record<MarketCategoryKey, LucideIcon> = {
   internationalProducts: Globe2,
 };
 
+function marketplaceArtwork(key: MarketCategoryKey): string {
+  if (key.startsWith("agricultural") || key === "irrigationEquipment") return "/assets/categories/agriculture.svg";
+  if (key === "automotive" || key === "automotiveParts") return "/assets/categories/automotive.svg";
+  if (["beauty", "perfumes"].includes(key)) return "/assets/categories/beauty-care.svg";
+  if (["fashion", "shoes", "apparelManufacturing"].includes(key)) return "/assets/categories/fashion.svg";
+  if (["home", "appliances", "kitchen", "baby"].includes(key)) return "/assets/categories/home-kitchen.svg";
+  if (["sports", "toys", "watches"].includes(key)) return "/assets/categories/sports-games.svg";
+  return "/assets/categories/electronics.svg";
+}
+
 export function MarketplaceUniverse() {
   const { locale } = useLanguage();
   const copy = getMarketExperience(locale);
@@ -100,7 +110,7 @@ export function MarketplaceUniverse() {
         </div>
         <Link
           to="/catalog"
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-border bg-card px-3 text-[10px] font-black text-brand shadow-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-border bg-card px-3 text-[10px] font-black text-brand shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           {copy.universe.viewAll}
         </Link>
@@ -117,8 +127,13 @@ export function MarketplaceUniverse() {
               key={key}
               to="/catalog"
               data-arrowless-card
+              style={{
+                backgroundImage: `linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,255,255,.83)), url("${marketplaceArtwork(key)}")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
               className={cn(
-                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-card p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_14px_30px_-24px_rgba(23,105,224,.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 motion-reduce:transform-none lg:flex-col lg:items-start",
+                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-card bg-cover bg-center p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 lg:flex-col lg:items-start",
                 manufacturing && "border-brand/25 bg-brand-soft/55",
                 global && "border-cyan-accent/20 bg-surface",
               )}
@@ -127,7 +142,7 @@ export function MarketplaceUniverse() {
             >
               <span
                 className={cn(
-                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-brand-soft text-brand transition-transform duration-300 group-hover:scale-105",
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-brand-soft text-brand",
                   manufacturing && "bg-card text-brand",
                   global && "bg-card text-cyan-accent",
                 )}
