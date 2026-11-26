@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import process from "node:process";
 import { defineConfig, loadEnv } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -45,6 +46,9 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
+        ...(process.env.NITRO_PRESET === "cloudflare_module"
+          ? {}
+          : { "cloudflare:workers": fileURLToPath(new URL("./src/lib/ai/cloudflare-workers.node.ts", import.meta.url)) }),
       },
       dedupe: [
         "react",
@@ -84,6 +88,7 @@ export default defineConfig(({ command, mode }) => {
                 wrangler: {
                   name: "garhy-market-store",
                   keep_vars: true,
+                  ai: { binding: "AI" },
                   observability: { enabled: true },
                   previews: {},
                 } as Record<string, unknown>,
