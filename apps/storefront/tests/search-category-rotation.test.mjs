@@ -96,3 +96,14 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
     "the typewriter source must not duplicate canonical categories",
   );
 });
+
+
+test("storefront preserves normal motion and only limits it for reduced-motion users", async () => {
+  const stylesheet = await source("styles.css");
+  assert.doesNotMatch(stylesheet, /GLOBAL MOTION LOCK/);
+  assert.doesNotMatch(stylesheet, /animation:\s*none\s*!important;\s*transition:\s*none\s*!important/);
+  assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(stylesheet, /animation-duration:\s*0\.01ms\s*!important/);
+  assert.match(stylesheet, /transition-duration:\s*0\.01ms\s*!important/);
+  assert.match(stylesheet, /scroll-behavior:\s*auto\s*!important/);
+});
