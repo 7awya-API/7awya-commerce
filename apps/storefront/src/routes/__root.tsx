@@ -18,16 +18,18 @@ import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
+import { STORE_DISPLAY_NAME, STORE_NAME, STORE_PUBLISHER } from "@/lib/brand";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
 
-const SITE_TITLE = "HΛWYΛ $TO₹€";
+const SITE_TITLE = STORE_DISPLAY_NAME;
 const SITE_DESCRIPTION = "تسوق إلكتروني للتقنية والمنتجات المحلية والدولية.";
 const SITE_KEYWORDS = [
-  "HΛWYΛ $TO₹€",
-  "HΛWYΛ",
-  "GΛ₹H¥ TΞCH",
+  STORE_DISPLAY_NAME,
+  STORE_NAME,
+  STORE_PUBLISHER,
+  "GARHY TECH",
   "متجر إلكتروني",
   "تسوق أونلاين",
   "شراء اونلاين",
@@ -47,7 +49,21 @@ const SITE_KEYWORDS = [
   "electronics",
 ].join(", ");
 
-const STRUCTURED_DATA = JSON.stringify([{ "@context": "https://schema.org", "@type": "Organization", name: "HΛWYΛ $TO₹€", url: canonicalOrigin }, { "@context": "https://schema.org", "@type": "WebSite", name: "HΛWYΛ $TO₹€", url: canonicalOrigin }]);
+const STRUCTURED_DATA = JSON.stringify([
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "GARHY TECH",
+    alternateName: STORE_DISPLAY_NAME,
+    url: canonicalOrigin,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: STORE_DISPLAY_NAME,
+    url: canonicalOrigin,
+  },
+]);
 
 function canonicalForPath(pathname?: string) {
   const rawPath = pathname?.startsWith("/") ? pathname : "/";
@@ -133,12 +149,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "application-name", content: "HΛWYΛ $TO₹€" },
+        { name: "application-name", content: STORE_DISPLAY_NAME },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
         { property: "og:title", content: SITE_TITLE },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "HΛWYΛ $TO₹€" },
+        { property: "og:site_name", content: STORE_DISPLAY_NAME },
         { property: "og:url", content: canonicalHref },
         { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: SITE_TITLE },

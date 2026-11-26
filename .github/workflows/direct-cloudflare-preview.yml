@@ -103,7 +103,7 @@ jobs:
             sleep 1
           done
 
-          grep -Fq 'HΛWYΛ $TO₹€' /tmp/garhy-direct-home.html
+          grep -Fq 'HΛW¥Λ × GΛRH¥ TΞCH' /tmp/garhy-direct-home.html
           grep -Fq 'manifest.webmanifest' /tmp/garhy-direct-home.html
 
       - name: Install pinned Cloudflare Tunnel client

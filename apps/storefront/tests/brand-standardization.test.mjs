@@ -31,6 +31,13 @@ test("the canonical AI brand registry uses the exact Lambda-based names", () => 
   assert.equal(team.codePointAt(5), LAMBDA.codePointAt(0));
 });
 
+test("storefront exposes the exact HΛW¥Λ × GΛRH¥ TΞCH co-brand lockup", () => {
+  const registry = readFileSync("src/lib/brand.ts", "utf8");
+  assert.ok(registry.includes('STORE_NAME = "HΛW¥Λ"'));
+  assert.ok(registry.includes('STORE_PUBLISHER = "GΛRH¥ TΞCH"'));
+  assert.ok(registry.includes('STORE_DISPLAY_NAME = `${STORE_NAME} × ${STORE_PUBLISHER}`'));
+});
+
 test("legacy AI brand spellings do not occur across shipped code, docs, config or tests", () => {
   const roots = [
     "src",
