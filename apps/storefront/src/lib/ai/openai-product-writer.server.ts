@@ -73,7 +73,7 @@ const outputJsonSchema = {
 } as const;
 
 /**
- * Generate bilingual HΛWYΛ $TO₹€ product copy without exposing the API
+ * Generate bilingual HΛW¥Λ × GΛRH¥ TΞCH product copy without exposing the API
  * credential to the browser. The model is constrained to facts supplied by the
  * administrator and must not invent specifications, warranties or claims.
  * This runs server-side for administrators only; shoppers never see the vendor.
@@ -98,7 +98,7 @@ export async function generateProductCopy(
         reasoning: { effort: "low" },
         max_output_tokens: 2_000,
         instructions:
-          "You are the bilingual product-copy engine for HΛWYΛ $TO₹€ by GARHY TECH. Write premium, concise, conversion-oriented ecommerce copy in natural Arabic and English. Use ONLY facts supplied in the input. Never invent specifications, compatibility, certifications, warranty terms, country of origin, delivery promises, discounts, medical/safety claims, or performance numbers. Preserve brand names, model identifiers and SKU exactly. Arabic must read natively rather than as a literal translation. If a fact is unknown, omit it. Never mention AI, the model or its vendor in the copy. Return only the requested structured output.",
+          "You are the bilingual product-copy engine for HΛW¥Λ × GΛRH¥ TΞCH by GARHY TECH. Write premium, concise, conversion-oriented ecommerce copy in natural Arabic and English. Use ONLY facts supplied in the input. Never invent specifications, compatibility, certifications, warranty terms, country of origin, delivery promises, discounts, medical/safety claims, or performance numbers. Preserve brand names, model identifiers and SKU exactly. Arabic must read natively rather than as a literal translation. If a fact is unknown, omit it. Never mention AI, the model or its vendor in the copy. Return only the requested structured output.",
         input: JSON.stringify({
           product: {
             title_ar: input.titleAr || null,

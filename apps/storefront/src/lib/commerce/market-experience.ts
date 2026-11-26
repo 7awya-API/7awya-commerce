@@ -418,17 +418,17 @@ const AR_BASE: MarketExperience = {
   ],
   marqueeBadge: "قريبًا",
   marqueeMessages: [
-    "قريبًا: الافتتاح والنشر الرسمي لـ HΛWYΛ $TO₹€",
+    "قريبًا: الافتتاح والنشر الرسمي لـ HΛW¥Λ × GΛRH¥ TΞCH",
     "جارٍ استكمال إعدادات المنصة وتجهيز التراخيص الرسمية قبل الإطلاق",
     "سيُتاح شحن محلي ودولي مع خيارات توصيل تُحدد حسب الدولة والطلب",
     "الدفع عند الاستلام سيكون متاحًا للطلبات والأسواق المؤهلة",
     "عروض حصرية سنعلن عنها قبل الافتتاح مباشرة",
     "نعمل على تجهيز أقسام واسعة لمنتجات محلية ودولية في مكان واحد",
     "قسم خاص لتصنيع الملابس للتجار ومكاتب الجملة والأفراد حول العالم بأسعار تنافسية",
-    "HΛWYΛ $TO₹€ جاهز للتحدي… هل من منافس؟ 😉",
+    "HΛW¥Λ × GΛRH¥ TΞCH جاهز للتحدي… هل من منافس؟ 😉",
   ],
   hero: {
-    eyebrow: "HΛWYΛ $TO₹€",
+    eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH",
     title: "منصة واحدة للتجارة",
     accent: "من المحلي إلى العالمي.",
     subtitle:
@@ -439,7 +439,7 @@ const AR_BASE: MarketExperience = {
     payment: "الدفع عند الاستلام للأسواق المؤهلة",
   },
   universe: {
-    eyebrow: "عالم HΛWYΛ $TO₹€",
+    eyebrow: "عالم HΛW¥Λ × GΛRH¥ TΞCH",
     title: "أقسام كثيرة. تجربة واحدة.",
     subtitle:
       "خريطة الأقسام المستهدفة للإطلاق؛ تظهر المنتجات الفعلية وأسعارها فقط عندما تتوفر بياناتها الموثوقة في الكتالوج.",
@@ -489,17 +489,17 @@ const EN_BASE: MarketExperience = {
   ],
   marqueeBadge: "COMING SOON",
   marqueeMessages: [
-    "Coming soon: the official launch of HΛWYΛ $TO₹€",
+    "Coming soon: the official launch of HΛW¥Λ × GΛRH¥ TΞCH",
     "Platform configuration and official licensing preparations are in progress",
     "Local and international shipping options are being prepared by market and order",
     "Cash on delivery will be available for eligible markets and orders",
     "Exclusive launch offers will be announced immediately before opening",
     "A broad catalog of local and international product categories is being prepared",
     "A dedicated apparel manufacturing service is planned for traders, wholesalers and individuals worldwide at competitive pricing",
-    "HΛWYΛ $TO₹€ is getting ready for the challenge… any competitors? 😉",
+    "HΛW¥Λ × GΛRH¥ TΞCH is getting ready for the challenge… any competitors? 😉",
   ],
   hero: {
-    eyebrow: "HΛWYΛ $TO₹€",
+    eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH",
     title: "One commerce platform.",
     accent: "Local to global.",
     subtitle:
@@ -510,7 +510,7 @@ const EN_BASE: MarketExperience = {
     payment: "Cash on delivery for eligible markets",
   },
   universe: {
-    eyebrow: "THE HΛWYΛ $TO₹€ UNIVERSE",
+    eyebrow: "THE HΛW¥Λ × GΛRH¥ TΞCH UNIVERSE",
     title: "More categories. One experience.",
     subtitle:
       "This is the planned launch category map. Real products and prices appear only when trusted catalog data is available.",
@@ -558,7 +558,7 @@ function arabicExperience(
 // Unified Modern Standard Arabic (فصحى مبسّطة) launch copy for every Arabic
 // market. Only the country name differs, so tone stays consistent and formal.
 const ARABIC_LAUNCH_MESSAGES = [
-  "قريبًا: الافتتاح الرسمي لمتجر HΛWYΛ $TO₹€",
+  "قريبًا: الافتتاح الرسمي لمتجر HΛW¥Λ × GΛRH¥ TΞCH",
   "نعمل على استكمال تجهيز المنصة والتراخيص الرسمية قبل الإطلاق",
   "سيتوفر الشحن المحلي والدولي حسب الدولة ونوع الطلب",
   "سيتاح الدفع عند الاستلام للطلبات والأسواق المؤهلة",
@@ -604,17 +604,17 @@ const experiences: Partial<Record<MarketLocale | "en" | "ar", MarketExperience>>
     ],
     marqueeBadge: "BALD",
     marqueeMessages: [
-      "Bald: der offizielle Start von HΛWYΛ $TO₹€",
+      "Bald: der offizielle Start von HΛW¥Λ × GΛRH¥ TΞCH",
       "Plattformkonfiguration und offizielle Lizenzvorbereitungen laufen",
       "Lokaler und internationaler Versand wird je Markt und Bestellung vorbereitet",
       "Nachnahme wird für berechtigte Märkte und Bestellungen verfügbar sein",
       "Exklusive Eröffnungsangebote werden direkt vor dem Start angekündigt",
       "Ein breites Sortiment lokaler und internationaler Kategorien wird vorbereitet",
       "Geplant ist eine Bekleidungsfertigung für Händler, Großhandel und Privatkunden weltweit zu wettbewerbsfähigen Preisen",
-      "HΛWYΛ $TO₹€ macht sich bereit… Konkurrenz in Sicht? 😉",
+      "HΛW¥Λ × GΛRH¥ TΞCH macht sich bereit… Konkurrenz in Sicht? 😉",
     ],
     hero: {
-      eyebrow: "HΛWYΛ $TO₹€",
+      eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH",
       title: "Eine Handelsplattform.",
       accent: "Lokal bis global.",
       subtitle:
@@ -625,7 +625,7 @@ const experiences: Partial<Record<MarketLocale | "en" | "ar", MarketExperience>>
       payment: "Nachnahme für berechtigte Märkte",
     },
     universe: {
-      eyebrow: "DIE HΛWYΛ $TO₹€ WELT",
+      eyebrow: "DIE HΛW¥Λ × GΛRH¥ TΞCH WELT",
       title: "Mehr Kategorien. Ein Erlebnis.",
       subtitle:
         "Geplante Kategorien zum Start. Reale Produkte und Preise erscheinen nur mit verifizierten Katalogdaten.",
@@ -650,17 +650,17 @@ const experiences: Partial<Record<MarketLocale | "en" | "ar", MarketExperience>>
     searchTerms: ["iPhone et smartphones", "ordinateurs portables", "TV et écrans", "gaming et PlayStation", "audio et accessoires", "électroménager", "mode et chaussures", "parfums et beauté", "produits locaux et internationaux", "fabrication de vêtements sur commande"],
     marqueeBadge: "BIENTÔT",
     marqueeMessages: [
-      "Bientôt : lancement officiel de HΛWYΛ $TO₹€",
+      "Bientôt : lancement officiel de HΛW¥Λ × GΛRH¥ TΞCH",
       "La configuration de la plateforme et les préparatifs des licences officielles sont en cours",
       "La livraison locale et internationale est en préparation selon le marché et la commande",
       "Le paiement à la livraison sera proposé aux marchés et commandes éligibles",
       "Des offres de lancement exclusives seront annoncées juste avant l'ouverture",
       "Un large catalogue de catégories locales et internationales est en préparation",
       "Un service de fabrication textile pour commerçants, grossistes et particuliers dans le monde est prévu à des tarifs compétitifs",
-      "HΛWYΛ $TO₹€ se prépare au défi… des concurrents ? 😉",
+      "HΛW¥Λ × GΛRH¥ TΞCH se prépare au défi… des concurrents ? 😉",
     ],
-    hero: { eyebrow: "HΛWYΛ $TO₹€", title: "Une plateforme commerce.", accent: "Du local au mondial.", subtitle: "Nous préparons une expérience d'achat mondiale réunissant produits locaux et internationaux, livraison adaptée au marché et paiements flexibles.", primary: "Explorer la plateforme", secondary: "Voir les catégories", shipping: "Livraison locale & internationale au lancement", payment: "Paiement à la livraison si éligible" },
-    universe: { eyebrow: "L'UNIVERS HΛWYΛ $TO₹€", title: "Plus de catégories. Une seule expérience.", subtitle: "Carte des catégories prévues au lancement. Les vrais produits et prix n'apparaissent qu'avec des données catalogue vérifiées.", viewAll: "Voir le catalogue", labels: FR_LABELS, manufacturingBadge: "B2B + B2C" },
+    hero: { eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH", title: "Une plateforme commerce.", accent: "Du local au mondial.", subtitle: "Nous préparons une expérience d'achat mondiale réunissant produits locaux et internationaux, livraison adaptée au marché et paiements flexibles.", primary: "Explorer la plateforme", secondary: "Voir les catégories", shipping: "Livraison locale & internationale au lancement", payment: "Paiement à la livraison si éligible" },
+    universe: { eyebrow: "L'UNIVERS HΛW¥Λ × GΛRH¥ TΞCH", title: "Plus de catégories. Une seule expérience.", subtitle: "Carte des catégories prévues au lancement. Les vrais produits et prix n'apparaissent qu'avec des données catalogue vérifiées.", viewAll: "Voir le catalogue", labels: FR_LABELS, manufacturingBadge: "B2B + B2C" },
     capabilities: { eyebrow: "PRÉPARATIFS DE LANCEMENT", title: "Conçue pour le commerce sans frontières", subtitle: "Chaque capacité sera activée par marché uniquement lorsque licences, livraison et paiement seront prêts.", shipping: { title: "Livraison locale & internationale", body: "Les options seront calculées selon le pays, l'adresse et la commande." }, cod: { title: "Paiement à la livraison", body: "Il s'affichera uniquement pour les destinations, commandes et modes de livraison éligibles." }, offers: { title: "Offres de lancement exclusives", body: "Elles seront annoncées juste avant l'ouverture officielle." }, manufacturing: { title: "Fabrication textile mondiale", body: "Pour commerçants, grossistes et particuliers dans le monde, avec production flexible et tarification compétitive par commande." } },
   },
   "it-IT": {
@@ -669,9 +669,9 @@ const experiences: Partial<Record<MarketLocale | "en" | "ar", MarketExperience>>
     searchPrefix: "Cerca",
     searchTerms: ["iPhone e smartphone", "laptop e computer", "TV e display", "gaming e PlayStation", "audio e accessori", "elettrodomestici", "moda e calzature", "profumi e beauty", "prodotti locali e internazionali", "produzione abbigliamento su ordinazione"],
     marqueeBadge: "PROSSIMAMENTE",
-    marqueeMessages: ["Prossimamente: lancio ufficiale di HΛWYΛ $TO₹€", "Configurazione della piattaforma e preparazione delle licenze ufficiali in corso", "Spedizioni locali e internazionali in preparazione per mercato e ordine", "Il pagamento alla consegna sarà disponibile per mercati e ordini idonei", "Le offerte esclusive di apertura saranno annunciate subito prima del lancio", "Stiamo preparando un ampio catalogo di categorie locali e internazionali", "È previsto un servizio di produzione abbigliamento per commercianti, grossisti e privati in tutto il mondo a prezzi competitivi", "HΛWYΛ $TO₹€ si prepara alla sfida… concorrenti? 😉"],
-    hero: { eyebrow: "HΛWYΛ $TO₹€", title: "Una piattaforma commerce.", accent: "Dal locale al globale.", subtitle: "Stiamo preparando un'esperienza di acquisto globale con prodotti locali e internazionali, spedizioni per mercato e pagamenti flessibili.", primary: "Esplora la piattaforma", secondary: "Scopri le categorie", shipping: "Spedizioni locali e internazionali al lancio", payment: "Pagamento alla consegna dove idoneo" },
-    universe: { eyebrow: "L'UNIVERSO HΛWYΛ $TO₹€", title: "Più categorie. Una sola esperienza.", subtitle: "Mappa delle categorie previste al lancio. Prodotti e prezzi reali appaiono solo con dati di catalogo verificati.", viewAll: "Apri il catalogo", labels: IT_LABELS, manufacturingBadge: "B2B + B2C" },
+    marqueeMessages: ["Prossimamente: lancio ufficiale di HΛW¥Λ × GΛRH¥ TΞCH", "Configurazione della piattaforma e preparazione delle licenze ufficiali in corso", "Spedizioni locali e internazionali in preparazione per mercato e ordine", "Il pagamento alla consegna sarà disponibile per mercati e ordini idonei", "Le offerte esclusive di apertura saranno annunciate subito prima del lancio", "Stiamo preparando un ampio catalogo di categorie locali e internazionali", "È previsto un servizio di produzione abbigliamento per commercianti, grossisti e privati in tutto il mondo a prezzi competitivi", "HΛW¥Λ × GΛRH¥ TΞCH si prepara alla sfida… concorrenti? 😉"],
+    hero: { eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH", title: "Una piattaforma commerce.", accent: "Dal locale al globale.", subtitle: "Stiamo preparando un'esperienza di acquisto globale con prodotti locali e internazionali, spedizioni per mercato e pagamenti flessibili.", primary: "Esplora la piattaforma", secondary: "Scopri le categorie", shipping: "Spedizioni locali e internazionali al lancio", payment: "Pagamento alla consegna dove idoneo" },
+    universe: { eyebrow: "L'UNIVERSO HΛW¥Λ × GΛRH¥ TΞCH", title: "Più categorie. Una sola esperienza.", subtitle: "Mappa delle categorie previste al lancio. Prodotti e prezzi reali appaiono solo con dati di catalogo verificati.", viewAll: "Apri il catalogo", labels: IT_LABELS, manufacturingBadge: "B2B + B2C" },
     capabilities: { eyebrow: "PREPARAZIONE AL LANCIO", title: "Pensata per il commercio oltre confine", subtitle: "Ogni funzione sarà attivata per mercato solo quando licenze, spedizione e pagamento saranno realmente pronti.", shipping: { title: "Spedizione locale & internazionale", body: "Le opzioni saranno calcolate in base a paese, indirizzo e ordine." }, cod: { title: "Pagamento alla consegna", body: "Comparirà solo per destinazioni, ordini e metodi di spedizione idonei." }, offers: { title: "Offerte di lancio esclusive", body: "Saranno annunciate immediatamente prima dell'apertura ufficiale." }, manufacturing: { title: "Produzione abbigliamento globale", body: "Per commercianti, grossisti e privati in tutto il mondo con produzione flessibile e prezzi competitivi per ordine." } },
   },
   "zh-CN": {
@@ -680,9 +680,9 @@ const experiences: Partial<Record<MarketLocale | "en" | "ar", MarketExperience>>
     searchPrefix: "搜索",
     searchTerms: ["iPhone 和智能手机", "笔记本与电脑", "电视与显示器", "游戏与 PlayStation", "音频与配件", "家居与厨房电器", "服装与鞋履", "香水与美妆", "本地与国际商品", "服装定制生产"],
     marqueeBadge: "即将上线",
-    marqueeMessages: ["HΛWYΛ $TO₹€ 即将正式上线", "平台配置与官方许可准备正在进行中", "本地及国际配送将按市场和订单逐步开放", "符合条件的市场和订单将支持货到付款", "开业专属优惠将在正式上线前公布", "我们正在准备丰富的本地与国际商品分类", "面向全球商家、批发机构和个人的服装定制生产服务正在筹备，按订单提供有竞争力的价格", "HΛWYΛ $TO₹€ 正在迎接挑战……有对手吗？😉"],
-    hero: { eyebrow: "HΛWYΛ $TO₹€", title: "一个商业平台。", accent: "连接本地与全球。", subtitle: "我们正在打造汇集本地和国际商品的全球购物体验，并按市场提供配送和灵活支付选项。", primary: "探索平台", secondary: "浏览分类", shipping: "上线后支持本地与国际配送", payment: "符合条件的市场支持货到付款" },
-    universe: { eyebrow: "HΛWYΛ $TO₹€ 商品世界", title: "更多分类，一站体验。", subtitle: "这是计划上线的分类版图；只有经过验证的目录数据可用时才展示真实商品和价格。", viewAll: "查看目录", labels: ZH_LABELS, manufacturingBadge: "B2B + B2C" },
+    marqueeMessages: ["HΛW¥Λ × GΛRH¥ TΞCH 即将正式上线", "平台配置与官方许可准备正在进行中", "本地及国际配送将按市场和订单逐步开放", "符合条件的市场和订单将支持货到付款", "开业专属优惠将在正式上线前公布", "我们正在准备丰富的本地与国际商品分类", "面向全球商家、批发机构和个人的服装定制生产服务正在筹备，按订单提供有竞争力的价格", "HΛW¥Λ × GΛRH¥ TΞCH 正在迎接挑战……有对手吗？😉"],
+    hero: { eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH", title: "一个商业平台。", accent: "连接本地与全球。", subtitle: "我们正在打造汇集本地和国际商品的全球购物体验，并按市场提供配送和灵活支付选项。", primary: "探索平台", secondary: "浏览分类", shipping: "上线后支持本地与国际配送", payment: "符合条件的市场支持货到付款" },
+    universe: { eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH 商品世界", title: "更多分类，一站体验。", subtitle: "这是计划上线的分类版图；只有经过验证的目录数据可用时才展示真实商品和价格。", viewAll: "查看目录", labels: ZH_LABELS, manufacturingBadge: "B2B + B2C" },
     capabilities: { eyebrow: "上线准备", title: "为跨境商业而设计", subtitle: "每项能力仅在对应市场的许可、配送和支付真正准备好后启用。", shipping: { title: "本地与国际配送", body: "配送选项将根据国家、地址和订单计算。" }, cod: { title: "货到付款", body: "仅在目的地、订单和配送方式符合条件时显示。" }, offers: { title: "开业专属优惠", body: "将在正式开业前公布，不提前展示未经确认的折扣。" }, manufacturing: { title: "全球服装定制生产", body: "服务全球商家、批发机构与个人，提供灵活生产和按订单计算的竞争性价格。" } },
   },
   "ja-JP": {
@@ -691,9 +691,9 @@ const experiences: Partial<Record<MarketLocale | "en" | "ar", MarketExperience>>
     searchPrefix: "検索",
     searchTerms: ["iPhone・スマートフォン", "ノートPC・パソコン", "テレビ・ディスプレイ", "ゲーム・PlayStation", "オーディオ・アクセサリー", "家電・キッチン用品", "ファッション・シューズ", "香水・ビューティー", "国内・海外商品", "受注アパレル製造"],
     marqueeBadge: "COMING SOON",
-    marqueeMessages: ["HΛWYΛ $TO₹€ まもなく正式オープン", "プラットフォーム設定と正式ライセンスの準備を進めています", "国内・海外配送を市場と注文条件に合わせて準備中です", "対象市場・注文では代金引換を利用できる予定です", "オープン限定オファーは正式開始直前に発表します", "国内外の商品カテゴリーを幅広く準備しています", "世界の事業者・卸売・個人向け受注アパレル製造を競争力のある注文別価格で準備しています", "HΛWYΛ $TO₹€、挑戦の準備はできています…ライバルは？😉"],
-    hero: { eyebrow: "HΛWYΛ $TO₹€", title: "ひとつのコマース基盤。", accent: "ローカルから世界へ。", subtitle: "国内外の商品、地域に合わせた配送、柔軟な支払い方法を備えたグローバルなショッピング体験を準備しています。", primary: "プラットフォームを見る", secondary: "カテゴリーを見る", shipping: "開始時に国内・海外配送を予定", payment: "対象市場で代金引換を予定" },
-    universe: { eyebrow: "HΛWYΛ $TO₹€ UNIVERSE", title: "もっと多くのカテゴリーを、ひとつの体験で。", subtitle: "正式開始に向けたカテゴリー構成です。実際の商品と価格は検証済みのカタログデータがある場合のみ表示します。", viewAll: "カタログを見る", labels: JA_LABELS, manufacturingBadge: "B2B + B2C" },
+    marqueeMessages: ["HΛW¥Λ × GΛRH¥ TΞCH まもなく正式オープン", "プラットフォーム設定と正式ライセンスの準備を進めています", "国内・海外配送を市場と注文条件に合わせて準備中です", "対象市場・注文では代金引換を利用できる予定です", "オープン限定オファーは正式開始直前に発表します", "国内外の商品カテゴリーを幅広く準備しています", "世界の事業者・卸売・個人向け受注アパレル製造を競争力のある注文別価格で準備しています", "HΛW¥Λ × GΛRH¥ TΞCH、挑戦の準備はできています…ライバルは？😉"],
+    hero: { eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH", title: "ひとつのコマース基盤。", accent: "ローカルから世界へ。", subtitle: "国内外の商品、地域に合わせた配送、柔軟な支払い方法を備えたグローバルなショッピング体験を準備しています。", primary: "プラットフォームを見る", secondary: "カテゴリーを見る", shipping: "開始時に国内・海外配送を予定", payment: "対象市場で代金引換を予定" },
+    universe: { eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH UNIVERSE", title: "もっと多くのカテゴリーを、ひとつの体験で。", subtitle: "正式開始に向けたカテゴリー構成です。実際の商品と価格は検証済みのカタログデータがある場合のみ表示します。", viewAll: "カタログを見る", labels: JA_LABELS, manufacturingBadge: "B2B + B2C" },
     capabilities: { eyebrow: "ローンチ準備", title: "越境コマースのための設計", subtitle: "各機能は、対象市場でライセンス・配送・決済の準備が整った場合のみ有効化します。", shipping: { title: "国内・海外配送", body: "国・住所・注文内容に応じて配送方法を計算します。" }, cod: { title: "代金引換", body: "対象となる配送先・注文・配送方法の場合のみ表示します。" }, offers: { title: "オープン限定オファー", body: "正式オープン直前に発表します。未確定の割引は事前表示しません。" }, manufacturing: { title: "グローバル受注アパレル製造", body: "世界の事業者・卸売・個人向けに、柔軟な生産と注文別の競争力ある価格を提供する計画です。" } },
   },
   "ms-MY": {
@@ -702,9 +702,9 @@ const experiences: Partial<Record<MarketLocale | "en" | "ar", MarketExperience>>
     searchPrefix: "Cari",
     searchTerms: ["iPhone dan telefon pintar", "komputer riba dan komputer", "TV dan paparan", "permainan dan PlayStation", "audio dan aksesori", "perkakas rumah dan dapur", "fesyen dan kasut", "minyak wangi dan kecantikan", "produk tempatan dan antarabangsa", "pembuatan pakaian mengikut tempahan"],
     marqueeBadge: "AKAN DATANG",
-    marqueeMessages: ["Akan datang: pelancaran rasmi HΛWYΛ $TO₹€", "Konfigurasi platform dan persediaan lesen rasmi sedang berjalan", "Penghantaran tempatan dan antarabangsa sedang disediakan mengikut pasaran dan pesanan", "Bayaran semasa penghantaran akan tersedia untuk pasaran dan pesanan yang layak", "Tawaran pembukaan eksklusif akan diumumkan sejurus sebelum pelancaran", "Pelbagai kategori produk tempatan dan antarabangsa sedang disediakan", "Perkhidmatan pembuatan pakaian untuk peniaga, pejabat borong dan individu di seluruh dunia sedang dirancang pada harga pesanan yang kompetitif", "HΛWYΛ $TO₹€ bersedia untuk cabaran… ada pesaing? 😉"],
-    hero: { eyebrow: "HΛWYΛ $TO₹€", title: "Satu platform dagangan.", accent: "Tempatan hingga global.", subtitle: "Kami sedang menyediakan pengalaman beli-belah global dengan produk tempatan dan antarabangsa, penghantaran mengikut pasaran dan pilihan pembayaran fleksibel.", primary: "Terokai platform", secondary: "Lihat kategori", shipping: "Penghantaran tempatan & antarabangsa ketika pelancaran", payment: "Bayaran semasa penghantaran untuk pasaran layak" },
-    universe: { eyebrow: "DUNIA HΛWYΛ $TO₹€", title: "Lebih banyak kategori. Satu pengalaman.", subtitle: "Peta kategori yang dirancang untuk pelancaran. Produk dan harga sebenar hanya muncul apabila data katalog yang disahkan tersedia.", viewAll: "Terokai katalog", labels: MS_LABELS, manufacturingBadge: "B2B + B2C" },
+    marqueeMessages: ["Akan datang: pelancaran rasmi HΛW¥Λ × GΛRH¥ TΞCH", "Konfigurasi platform dan persediaan lesen rasmi sedang berjalan", "Penghantaran tempatan dan antarabangsa sedang disediakan mengikut pasaran dan pesanan", "Bayaran semasa penghantaran akan tersedia untuk pasaran dan pesanan yang layak", "Tawaran pembukaan eksklusif akan diumumkan sejurus sebelum pelancaran", "Pelbagai kategori produk tempatan dan antarabangsa sedang disediakan", "Perkhidmatan pembuatan pakaian untuk peniaga, pejabat borong dan individu di seluruh dunia sedang dirancang pada harga pesanan yang kompetitif", "HΛW¥Λ × GΛRH¥ TΞCH bersedia untuk cabaran… ada pesaing? 😉"],
+    hero: { eyebrow: "HΛW¥Λ × GΛRH¥ TΞCH", title: "Satu platform dagangan.", accent: "Tempatan hingga global.", subtitle: "Kami sedang menyediakan pengalaman beli-belah global dengan produk tempatan dan antarabangsa, penghantaran mengikut pasaran dan pilihan pembayaran fleksibel.", primary: "Terokai platform", secondary: "Lihat kategori", shipping: "Penghantaran tempatan & antarabangsa ketika pelancaran", payment: "Bayaran semasa penghantaran untuk pasaran layak" },
+    universe: { eyebrow: "DUNIA HΛW¥Λ × GΛRH¥ TΞCH", title: "Lebih banyak kategori. Satu pengalaman.", subtitle: "Peta kategori yang dirancang untuk pelancaran. Produk dan harga sebenar hanya muncul apabila data katalog yang disahkan tersedia.", viewAll: "Terokai katalog", labels: MS_LABELS, manufacturingBadge: "B2B + B2C" },
     capabilities: { eyebrow: "PERSEDIAAN PELANCARAN", title: "Dibina untuk dagangan merentas sempadan", subtitle: "Setiap keupayaan hanya diaktifkan apabila lesen, penghantaran dan pembayaran bagi pasaran tersebut benar-benar tersedia.", shipping: { title: "Penghantaran tempatan & antarabangsa", body: "Pilihan penghantaran akan dikira mengikut negara, alamat dan pesanan." }, cod: { title: "Bayaran semasa penghantaran", body: "Ia hanya muncul untuk destinasi, pesanan dan kaedah penghantaran yang layak." }, offers: { title: "Tawaran pembukaan eksklusif", body: "Akan diumumkan sejurus sebelum pelancaran rasmi tanpa memaparkan diskaun yang belum disahkan." }, manufacturing: { title: "Pembuatan pakaian global", body: "Untuk peniaga, pejabat borong dan individu di seluruh dunia dengan pengeluaran fleksibel dan harga kompetitif mengikut pesanan." } },
   },
 };

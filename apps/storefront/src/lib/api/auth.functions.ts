@@ -124,7 +124,7 @@ export const requestEmailSignInOtp = createServerFn({ method: "POST" })
       const html =
         '<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;padding:32px;background:#f4f7fc;font-family:Arial,sans-serif;color:#10213d">' +
         '<main style="max-width:480px;margin:auto;padding:28px;border-radius:20px;background:#fff">' +
-        '<p style="font-weight:700;color:#1769e0">HΛWYΛ $TO₹€</p>' +
+        '<p style="font-weight:700;color:#1769e0">HΛW¥Λ × GΛRH¥ TΞCH</p>' +
         '<h1 style="font-size:22px">رمز تسجيل الدخول</h1>' +
         '<p style="line-height:1.8">استخدم الرمز التالي لإكمال تسجيل الدخول. لا تشاركه مع أي شخص.</p>' +
         '<div style="margin:24px 0;padding:18px;text-align:center;border-radius:14px;background:#eef4ff;letter-spacing:8px;font-size:30px;font-weight:800" dir="ltr">' +
@@ -134,9 +134,9 @@ export const requestEmailSignInOtp = createServerFn({ method: "POST" })
         "</main></body></html>";
       await sendAuthEmail(
         email,
-        "رمز تسجيل الدخول | HΛWYΛ $TO₹€",
+        "رمز تسجيل الدخول | HΛW¥Λ × GΛRH¥ TΞCH",
         html,
-        "HΛWYΛ $TO₹€ sign-in code: " + otp + ". Do not share this code.",
+        "HΛW¥Λ × GΛRH¥ TΞCH sign-in code: " + otp + ". Do not share this code.",
       );
       return { accepted: true, resendAfterSeconds: 60 };
     } catch {
@@ -172,7 +172,7 @@ export const requestPasswordRecovery = createServerFn({ method: "POST" })
       const html =
         '<!doctype html><html lang="ar" dir="rtl"><body style="margin:0;padding:32px;background:#f4f7fc;font-family:Arial,sans-serif;color:#10213d">' +
         '<main style="max-width:480px;margin:auto;padding:28px;border-radius:20px;background:#fff">' +
-        '<p style="font-weight:700;color:#1769e0">HΛWYΛ $TO₹€</p>' +
+        '<p style="font-weight:700;color:#1769e0">HΛW¥Λ × GΛRH¥ TΞCH</p>' +
         '<h1 style="font-size:22px">استعادة كلمة المرور</h1>' +
         '<p style="line-height:1.8">استخدم الرابط الآمن التالي لإنشاء كلمة مرور جديدة. إذا لم تطلب الاستعادة فتجاهل الرسالة.</p>' +
         '<p style="margin:26px 0"><a href="' + safeLink + '" style="display:inline-block;padding:13px 20px;border-radius:11px;background:#1769e0;color:#fff;text-decoration:none;font-weight:700">إعادة تعيين كلمة المرور</a></p>' +
@@ -180,9 +180,9 @@ export const requestPasswordRecovery = createServerFn({ method: "POST" })
         "</main></body></html>";
       await sendAuthEmail(
         email,
-        "استعادة كلمة المرور | HΛWYΛ $TO₹€",
+        "استعادة كلمة المرور | HΛW¥Λ × GΛRH¥ TΞCH",
         html,
-        "Reset your HΛWYΛ $TO₹€ password using this single-use link: " + generated.properties.action_link,
+        "Reset your HΛW¥Λ × GΛRH¥ TΞCH password using this single-use link: " + generated.properties.action_link,
       );
       return { accepted: true, resendAfterSeconds: 60 };
     } catch {
