@@ -12,10 +12,10 @@ import { requestPasswordRecovery } from "@/lib/api/auth.functions";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — HΛWYΛ $TO₹€" },
+      { title: "Reset password — HΛW¥Λ × GΛRH¥ TΞCH" },
       {
         name: "description",
-        content: "Secure HΛWYΛ $TO₹€ password recovery.",
+        content: "Secure HΛW¥Λ × GΛRH¥ TΞCH password recovery.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],
