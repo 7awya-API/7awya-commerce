@@ -12,7 +12,6 @@ import {
   ShoppingBag,
   Smartphone,
   Sparkles,
-  Store,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -46,7 +45,7 @@ type HeroSlide = {
   bodyEn: string;
   ctaAr: string;
   ctaEn: string;
-  href: "/catalog" | "/auth";
+  href: "/catalog";
   Icon: LucideIcon;
   surface: string;
   glow: string;
@@ -94,21 +93,7 @@ const HERO_SLIDES: HeroSlide[] = [
     surface: "gt-hero-engineered",
     glow: "bg-blue-300/25",
   },
-  {
-    key: "account",
-    eyebrowAr: "حساب حاوية ستور",
-    eyebrowEn: "Hawiya Store ACCOUNT",
-    titleAr: "ادخل إلى حسابك وأكمل تجربتك",
-    titleEn: "Sign in and continue your shopping experience",
-    bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
-    bodyEn: "Access your account, orders and settings from one place.",
-    ctaAr: "فتح الحساب",
-    ctaEn: "Open account",
-    href: "/auth",
-    Icon: Store,
-    surface: "gt-hero-account",
-    glow: "bg-pink-300/25",
-  },
+
 ];
 
 export function MobileReferenceHome({ data }: { data: HomePageData }) {
@@ -190,18 +175,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         Icon: BadgePercent,
         surface: "bg-[#fff0f6] text-[#d13f85]",
       });
-    } else {
-      tiles.push({
-        key: "account",
-        titleAr: "حسابي",
-        titleEn: "My account",
-        hintAr: "الدخول والطلبات والإعدادات",
-        hintEn: "Sign in, orders and settings",
-        href: "/auth",
-        Icon: Store,
-        surface: "bg-[#effaf8] text-[#16806f]",
-      });
-    }
+
 
     return tiles;
   }, [data.categories.length, data.flashDeals.length, data.newArrivals.length]);

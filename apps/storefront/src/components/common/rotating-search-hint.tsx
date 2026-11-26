@@ -77,14 +77,14 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
       data-search-phase={phase}
     >
       <span
-        className="inline-flex h-full shrink-0 items-center font-semibold leading-none text-muted-foreground"
+        className="inline-flex h-full shrink-0 items-center text-[10px] font-semibold leading-none tracking-normal text-muted-foreground sm:text-[11px]"
         data-search-prefix
       >
         {copy.searchPrefix}
       </span>
       <span className="ms-1.5 inline-flex h-full min-w-0 flex-1 items-center overflow-hidden">
         <span
-          className="min-w-0 truncate font-extrabold leading-none text-[#1769e0] dark:text-sky-300"
+          className="min-w-0 truncate text-[12px] font-bold leading-none tracking-tight text-[#1769e0] dark:text-sky-300 sm:text-[13px] md:text-sm"
           data-search-typed-category
           data-typed-length={visibleLength}
         >
