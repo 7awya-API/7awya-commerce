@@ -81,7 +81,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
           >
             Home / الرئيسية
           </Link>
@@ -170,23 +170,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`
-          @keyframes store-route-enter {
-            from { opacity: .84; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-          .store-route-transition { animation: store-route-enter 160ms cubic-bezier(.2,.8,.2,1) both; }
-          @media (prefers-reduced-motion: reduce) {
-            .store-route-transition { animation: none !important; }
-          }
-          /* Store-wide image-free mode */
-          img, picture, video, canvas { display: none !important; }
-          img[data-customer-avatar-image], img[data-mfa-qr] { display: block !important; }
-          [style*="background-image"], [style*="backgroundImage"], [style*="url("] {
-            background-image: none !important;
-            mask-image: none !important;
-            border-image: none !important;
-            list-style-image: none !important;
-          }
           /* Search and other primary modal surfaces avoid full-screen backdrop
              filtering. This preserves the same geometry while removing an
              expensive compositor operation from the critical interaction path. */
@@ -328,7 +311,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
-        <div key={pathname} className="store-route-transition" data-route-path={pathname}>
+        <div key={pathname} data-route-path={pathname}>
           <Outlet />
         </div>
         <DeferredGlobalUI />
