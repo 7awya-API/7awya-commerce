@@ -7,9 +7,10 @@ import {
   Scripts,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
@@ -169,6 +170,14 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`
+          @keyframes store-route-enter {
+            from { opacity: .84; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+          .store-route-transition { animation: store-route-enter 160ms cubic-bezier(.2,.8,.2,1) both; }
+          @media (prefers-reduced-motion: reduce) {
+            .store-route-transition { animation: none !important; }
+          }
           /* Store-wide image-free mode */
           img, picture, video, canvas { display: none !important; }
           img[data-customer-avatar-image], img[data-mfa-qr] { display: block !important; }
@@ -293,13 +302,6 @@ function RootShell({ children }: { children: ReactNode }) {
               display: none !important;
             }
 
-            html.sunset [data-reference-mobile-header] [data-language-active="true"],
-            html[data-gt-appearance="sunset"]
-              [data-reference-mobile-header]
-              [data-language-active="true"] {
-              color: #0f56bd !important;
-            }
-
             html.night [data-reference-mobile-header] [data-language-active="true"],
             html[data-gt-appearance="night"]
               [data-reference-mobile-header]
@@ -319,10 +321,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
-        <Outlet />
+        <div key={pathname} className="store-route-transition" data-route-path={pathname}>
+          <Outlet />
+        </div>
         <DeferredGlobalUI />
         <MobileBottomNav />
       </AppProviders>
