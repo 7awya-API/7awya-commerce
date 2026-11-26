@@ -69,7 +69,8 @@ export function CustomerAvatar({
           width={160}
           height={160}
           onError={() => setImageFailed(true)}
-          className="h-full w-full object-cover object-center"
+          className="absolute h-[200%] w-[300%] max-w-none object-fill"
+          style={{ transform: `translate(-${(avatar.spriteIndex % 3) * 33.333333}%, -${Math.floor(avatar.spriteIndex / 3) * 50}%)` }}
         />
       ) : (
         <UserRound className="h-[48%] w-[48%] text-[#1769e0]" aria-hidden />

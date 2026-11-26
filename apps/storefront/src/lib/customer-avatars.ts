@@ -9,6 +9,7 @@ export type CustomerAvatarId =
 export type CustomerAvatar = {
   id: CustomerAvatarId;
   src: string;
+  spriteIndex: number;
 };
 
 export const CUSTOMER_AVATARS: readonly CustomerAvatar[] = [

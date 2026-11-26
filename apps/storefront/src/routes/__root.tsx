@@ -171,6 +171,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <style>{`
           /* Store-wide image-free mode */
           img, picture, video, canvas { display: none !important; }
+          img[data-customer-avatar-image], img[data-mfa-qr] { display: block !important; }
           [style*="background-image"], [style*="backgroundImage"], [style*="url("] {
             background-image: none !important;
             mask-image: none !important;
