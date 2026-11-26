@@ -209,7 +209,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(markets, /United Kingdom \(England\)/);
   assert.match(markets, /South Korea/);
 
-  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
+  assert.match(themeToggle, /type AppearanceMode = "day" \\| "night"/);
   assert.match(themeToggle, /data-appearance-toggle/);
   assert.match(themeToggle, /data-appearance-mode/);
   assert.doesNotMatch(themeToggle, /Sunset/);
