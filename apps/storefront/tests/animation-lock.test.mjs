@@ -6,7 +6,7 @@ import test from "node:test";
 const read = (relativePath) =>
   readFile(path.resolve("src", relativePath), "utf8");
 
-test("storefront motion lock disables decorative motion and keeps only the slow category ticker", async () => {
+test("storefront keeps motion limited to approved interactions and the slow category ticker", async () => {
   const [styles, vite, home, discovery, root, motionRuntime, sharedMotion] = await Promise.all([
     read("styles.css"),
     read("../vite.config.ts"),
@@ -17,8 +17,12 @@ test("storefront motion lock disables decorative motion and keeps only the slow 
     read("components/motion/index.tsx"),
   ]);
 
-  assert.match(styles, /animation:\s*none\s*!important/);
-  assert.match(styles, /transition:\s*none\s*!important/);
+  assert.doesNotMatch(styles, /@keyframes\s+shimmer/);
+  assert.match(styles, /\.shimmer\s*\{[\s\S]*?animation:\s*none;/);
+  assert.doesNotMatch(styles, /animation:\s*shimmer/);
+  assert.match(styles, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(styles, /animation-duration:\s*0\.01ms\s*!important/);
+  assert.match(styles, /transition-duration:\s*0\.01ms\s*!important/);
   assert.match(styles, /scroll-behavior:\s*auto\s*!important/);
   assert.doesNotMatch(styles, /@import\s+["']tw-animate-css["']/);
 

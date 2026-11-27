@@ -346,14 +346,6 @@ body::before {
   }
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
 .shimmer {
   background: linear-gradient(
     90deg,
@@ -362,12 +354,7 @@ body::before {
     color-mix(in oklab, var(--muted) 60%, transparent) 100%
   );
   background-size: 200% 100%;
-  animation: shimmer 1.8s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .shimmer {
-    animation: none;
-  }
+  animation: none;
 }
 
 /* Respect reduced motion without suppressing the storefront's normal motion
@@ -379,12 +366,4 @@ body::before {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Motion policy: disable decorative CSS motion and transitions.
-   The category ticker is driven by requestAnimationFrame + scrollLeft and remains intentional. */
-*, *::before, *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
 }
