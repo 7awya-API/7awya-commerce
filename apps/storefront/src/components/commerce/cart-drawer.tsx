@@ -258,7 +258,7 @@ export function CartDrawer() {
                                 type="button"
                                 onClick={() => setQty(line.id, line.qty + 1)}
                                 aria-label={ui.cart.increase}
-                                className="inline-flex h-10 w-10 items-center justify-center text-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
+                                className="inline-flex h-11 w-11 items-center justify-center text-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                               >
                                 <Plus className="h-3 w-3" />
                               </button>

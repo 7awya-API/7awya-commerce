@@ -32,6 +32,7 @@ test("BOXY cart drawer is a keyboard-accessible modal dialog", async () => {
   assert.match(drawer, /event\.key === "Escape"/);
   assert.match(drawer, /event\.key !== "Tab"/);
   assert.match(drawer, /!panel\?\.contains\(document\.activeElement\)/);
+  assert.equal((drawer.match(/h-11 w-11/g) || []).length, 4);
   assert.match(drawer, /previousBodyOverflow/);
   assert.ok(drawer.includes("previouslyFocused.focus()"));
 });
