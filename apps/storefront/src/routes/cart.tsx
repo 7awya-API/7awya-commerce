@@ -101,6 +101,7 @@ function CartPage() {
                         </div>
                         {l.product.image ? (
                           <img
+                            data-cart-product-image
                             src={l.product.image}
                             alt={l.product.imageAlt || l.product.title}
                             loading="lazy"

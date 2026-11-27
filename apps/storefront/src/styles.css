@@ -380,3 +380,11 @@ body::before {
     scroll-behavior: auto !important;
   }
 }
+
+/* Motion policy: disable decorative CSS motion and transitions.
+   The category ticker is driven by requestAnimationFrame + scrollLeft and remains intentional. */
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

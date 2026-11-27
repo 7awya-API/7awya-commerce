@@ -18,6 +18,8 @@ test("storefront ships only the optimized customer-avatar sprite and cannot rest
   const restore = await readFile("scripts/restore-brand-assets.mjs", "utf8");
   const home = await readFile("src/routes/index.tsx", "utf8");
   const hero = await readFile("src/components/home/hero.tsx", "utf8");
+  const cartDrawer = await readFile("src/components/commerce/cart-drawer.tsx", "utf8");
+  const cartPage = await readFile("src/routes/cart.tsx", "utf8");
   const [avatar, avatarRegistry] = await Promise.all([
     readFile("src/components/common/customer-avatar.tsx", "utf8"),
     readFile("src/lib/customer-avatars.ts", "utf8"),
@@ -26,6 +28,9 @@ test("storefront ships only the optimized customer-avatar sprite and cannot rest
   assert.match(root, /Store-wide image-free mode/);
   assert.match(root, /img, picture, video, canvas/);
   assert.match(root, /img\[data-customer-avatar-image\], img\[data-mfa-qr\] \{ display: block !important; \}/);
+  assert.match(root, /img\[data-cart-product-image\] \{ display: block !important; \}/);
+  assert.match(cartDrawer, /<img\s+data-cart-product-image\s+src=\{line\.product\.image\}/);
+  assert.match(cartPage, /<img\s+data-cart-product-image\s+src=\{l\.product\.image\}/);
   assert.match(root, /background-image: none !important/);
   assert.doesNotMatch(home, /cssUrl|imageUrl|backgroundImage|background-image/);
   assert.doesNotMatch(hero, /imageUrl|backgroundImage|url\(/);
@@ -54,10 +59,19 @@ test("storefront ships only the optimized customer-avatar sprite and cannot rest
     const tags = [...source.matchAll(/<(?:img|motion\.img)\b[^>]*>/gis)].map((match) => match[0]);
     for (const tag of tags) {
       const hasRequest = /\b(?:src|srcSet)\s*=/.test(tag);
-      const approved = /data-customer-avatar-image|data-mfa-qr/.test(tag);
+      const normalizedFile = file.split(path.sep).join("/");
+      const cartDrawerImage =
+        normalizedFile === "src/components/commerce/cart-drawer.tsx" &&
+        /data-cart-product-image/.test(tag) &&
+        /src=\{line\.product\.image\}/.test(tag);
+      const cartPageImage =
+        normalizedFile === "src/routes/cart.tsx" &&
+        /data-cart-product-image/.test(tag) &&
+        /src=\{l\.product\.image\}/.test(tag);
+      const approved = /data-customer-avatar-image|data-mfa-qr/.test(tag) || cartDrawerImage || cartPageImage;
       if (hasRequest && !approved) offenders.push(file + " -> unapproved image source");
     }
     if (/<source\b[^>]*\bsrcSet\s*=/is.test(source)) offenders.push(file + " -> source srcSet");
   }
-  assert.deepEqual([...new Set(offenders)], [], "only customer avatars and MFA QR may request raster images");
+  assert.deepEqual([...new Set(offenders)], [], "only customer avatars, MFA QR and the two server-backed BOXY cart thumbnails may request raster images");
 });

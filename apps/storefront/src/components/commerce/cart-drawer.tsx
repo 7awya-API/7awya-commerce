@@ -208,6 +208,7 @@ export function CartDrawer() {
                           </div>
                           {line.product.image ? (
                             <img
+                              data-cart-product-image
                               src={line.product.image}
                               alt={line.product.imageAlt || line.product.title}
                               loading="lazy"

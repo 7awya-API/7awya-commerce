@@ -192,6 +192,7 @@ function RootShell({ children }: { children: ReactNode }) {
           }
 
           img[data-customer-avatar-image], img[data-mfa-qr] { display: block !important; }
+          img[data-cart-product-image] { display: block !important; }
 
           [data-storefront-image-background] {
             background-image: none !important;
