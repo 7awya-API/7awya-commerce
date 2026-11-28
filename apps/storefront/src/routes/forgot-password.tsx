@@ -111,7 +111,7 @@ function ForgotPasswordPage() {
 
           <Link
             to="/auth"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
             {arabic ? "العودة لتسجيل الدخول" : "Back to sign in"}
@@ -168,7 +168,7 @@ function ForgotPasswordPage() {
 
           <Link
             to="/auth"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
             {arabic ? "العودة لتسجيل الدخول" : "Back to sign in"}
