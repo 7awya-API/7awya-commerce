@@ -4,7 +4,6 @@ import {
   ChevronDown,
   Facebook,
   Instagram,
-  Linkedin,
   Loader2,
   Eye,
   EyeOff,
@@ -424,10 +423,13 @@ function AuthPage() {
                 ? "إدارة الحساب والدخول والتفضيلات من واجهة واحدة متناسقة."
                 : "Manage sign-in, account and preferences from one consistent interface."}
             </p>
-            <div className="mt-4 flex justify-center gap-5 text-muted-foreground" aria-hidden>
-              <Instagram className="h-4 w-4" />
-              <Linkedin className="h-4 w-4" />
-              <Facebook className="h-4 w-4" />
+            <div className="mt-4 flex justify-center gap-5 text-muted-foreground" aria-label={lang === "ar" ? "حساباتنا على التواصل الاجتماعي" : "Our social media accounts"}>
+              <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="transition-colors hover:text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621] rounded-md">
+                <Instagram className="h-4 w-4" />
+              </a>
+              <a href="https://facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="transition-colors hover:text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621] rounded-md">
+                <Facebook className="h-4 w-4" />
+              </a>
             </div>
             <p className="mt-4 text-[8px] font-medium text-muted-foreground" suppressHydrationWarning>
               © {new Date().getFullYear()} HΛW¥Λ × GΛRH¥ TΞCH by GARHY TECH. All rights reserved.
