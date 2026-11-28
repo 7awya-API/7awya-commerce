@@ -103,7 +103,7 @@ export function MobileBottomNav() {
                   {item.badge > 0 ? (
                     <span
                       className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white"
-                      aria-label={arabic ? `${item.badge} في السلة` : `${item.badge} in cart`}
+                      aria-label={arabic ? `${item.badge} في BOXY` : `${item.badge} in BOXY`}
                     >
                       {item.badge > 99 ? "99+" : item.badge}
                     </span>
