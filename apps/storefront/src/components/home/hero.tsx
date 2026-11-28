@@ -119,7 +119,7 @@ export function Hero() {
             to="/auth"
             data-arrowless-card
             data-brand-side-card
-            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(199,53,123,.5)]"
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(255,118,33,.22)]"
           >
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#ff9a56] text-white shadow-sm">
               <Store className="h-5 w-5" aria-hidden />
