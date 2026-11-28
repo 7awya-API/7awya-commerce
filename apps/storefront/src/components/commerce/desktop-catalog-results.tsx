@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { ProductGrid } from "@/components/commerce/product-grid";
 import { useLanguage } from "@/hooks/use-language";
-import type { CatalogProduct } from "@/lib/api/catalog.functions";
+import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
 
 type SortMode = "featured" | "price-asc" | "price-desc" | "rating" | "reviews";
 
@@ -31,29 +31,59 @@ export function DesktopCatalogResults({
   title,
   eyebrow,
   description,
+  category,
 }: {
   products: CatalogProduct[];
   total: number;
   title: string;
   eyebrow?: string;
   description?: string;
+  category?: string;
 }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
   const Back = arabic ? ChevronRight : ChevronLeft;
   const [sort, setSort] = useState<SortMode>("featured");
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
+  const [loadedProducts, setLoadedProducts] = useState(products);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState("");
+
+  useEffect(() => {
+    setLoadedProducts(products);
+    setLoadError("");
+  }, [products, category]);
+
+  const canLoadMore = loadedProducts.length < total;
+  const loadMore = async () => {
+    if (loadingMore || !canLoadMore) return;
+    setLoadingMore(true);
+    setLoadError("");
+    try {
+      const next = await getCatalogProducts({
+        data: { category, limit: 24, offset: loadedProducts.length },
+      });
+      setLoadedProducts((current) => {
+        const ids = new Set(current.map((product) => product.id));
+        return [...current, ...next.products.filter((product) => !ids.has(product.id))];
+      });
+    } catch {
+      setLoadError(arabic ? "تعذر تحميل المزيد. حاول مرة أخرى." : "Could not load more products. Try again.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const brands = useMemo(
     () =>
-      [...new Set(products.map((product) => product.brand_name).filter((value): value is string => Boolean(value)))].sort(
+      [...new Set(loadedProducts.map((product) => product.brand_name).filter((value): value is string => Boolean(value)))].sort(
         (a, b) => a.localeCompare(b, arabic ? "ar" : "en"),
       ),
-    [products, arabic],
+    [loadedProducts, arabic],
   );
 
   const visible = useMemo(() => {
-    const rows = products.filter((product) => {
+    const rows = loadedProducts.filter((product) => {
       if (filters.offers && !(product.compare_at_price && product.compare_at_price > product.price)) return false;
       if (filters.freeShipping && !product.free_shipping) return false;
       if (filters.fastDelivery && !product.fast_delivery) return false;
@@ -67,7 +97,7 @@ export function DesktopCatalogResults({
     if (sort === "rating") rows.sort((a, b) => b.rating - a.rating);
     if (sort === "reviews") rows.sort((a, b) => b.review_count - a.review_count);
     return rows;
-  }, [products, filters, sort]);
+  }, [loadedProducts, filters, sort]);
 
   const activeFilters =
     Number(filters.offers) +
@@ -96,7 +126,7 @@ export function DesktopCatalogResults({
   ];
 
   return (
-    <section className="hidden md:block" data-desktop-catalog-results>
+    <section className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8" data-desktop-catalog-results>
       <div className="mb-6 flex items-start justify-between gap-6">
         <div className="min-w-0">
           <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
@@ -195,7 +225,7 @@ export function DesktopCatalogResults({
             <div>
               <h2 className="text-sm font-extrabold">{arabic ? "المنتجات" : "Products"}</h2>
               <p className="mt-1 text-xs text-muted-foreground" aria-live="polite">
-                {arabic ? `عرض ${visible.length} من ${total} منتجًا في هذه الصفحة` : `Showing ${visible.length} of ${total} products on this page`}
+                {arabic ? `عرض ${visible.length} من ${loadedProducts.length} محمّلًا · إجمالي ${total}` : `Showing ${visible.length} of ${loadedProducts.length} loaded · ${total} total`}
               </p>
             </div>
             {activeFilters > 0 ? (
@@ -222,6 +252,23 @@ export function DesktopCatalogResults({
               }
             />
           )}
+          {loadError ? (
+            <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{loadError}</p>
+          ) : null}
+          {canLoadMore ? (
+            <div className="mt-7 flex justify-center">
+              <button
+                type="button"
+                onClick={() => void loadMore()}
+                disabled={loadingMore}
+                className="inline-flex h-11 min-w-52 items-center justify-center rounded-full border border-brand/35 bg-brand-soft px-6 text-sm font-extrabold text-brand transition hover:border-brand disabled:cursor-wait disabled:opacity-60"
+              >
+                {loadingMore
+                  ? (arabic ? "جارٍ تحميل المنتجات…" : "Loading products…")
+                  : (arabic ? "تحميل المزيد من المنتجات" : "Load more products")}
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
