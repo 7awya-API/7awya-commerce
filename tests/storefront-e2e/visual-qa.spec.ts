@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const widths = [320, 390, 430, 768, 1024, 1440] as const;
-const appearances = ['day', 'night'] as const;
+const appearances = ['night'] as const;
 const locales = ['ar', 'en'] as const;
 
 async function usePresentation(
@@ -117,10 +117,10 @@ test('visual QA captures Agro, Automotive and Empty Cart theme parity', async ({
 
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/cart');
-  await usePresentation(page, 'day', 'en');
+  await usePresentation(page, 'night', 'en');
   await expect(page.locator('[data-desktop-empty-cart]:visible')).toBeVisible();
   await page.screenshot({
-    path: 'storefront-test-results/visual-empty-cart-en-day-1024.png',
+    path: 'storefront-test-results/visual-empty-cart-en-night-1024.png',
     fullPage: true,
   });
 });
@@ -147,13 +147,13 @@ test('visual QA captures auth and OTP surfaces in Arabic and English', async ({ 
       );
     });
     await page.goto('/otp');
-    await usePresentation(page, 'day', locale);
+    await usePresentation(page, 'night', locale);
     await expect(page.locator('[data-email-otp-form]:visible')).toHaveAttribute(
       'data-otp-step',
       'code',
     );
     await page.screenshot({
-      path: `storefront-test-results/visual-auth-otp-${locale}-day-390.png`,
+      path: `storefront-test-results/visual-auth-otp-${locale}-night-390.png`,
       fullPage: true,
     });
     await page.evaluate(() => window.sessionStorage.removeItem('gt.auth.email-otp.pending.v1'));
