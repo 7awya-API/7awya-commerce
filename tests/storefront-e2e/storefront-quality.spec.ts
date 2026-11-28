@@ -429,28 +429,19 @@ test('delivery location uses real browser geolocation and persists only a confir
   expect(runtimeIssues).toEqual([]);
 });
 
-test('day and night appearance modes cycle coherently and persist the active design state', async ({
-  page,
-}) => {
+test('storefront is permanently dark and does not offer a light appearance control', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
   const root = page.locator('html');
-  const toggle = page.locator('[data-appearance-toggle]:visible');
-  await expect(toggle).toHaveCount(1);
-  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
-  await page.screenshot({ path: 'storefront-test-results/theme-day-390.png', fullPage: true });
-
-  await toggle.click();
   await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('night');
   await expect(root).toHaveClass(/dark/);
-  await page.screenshot({ path: 'storefront-test-results/theme-night-390.png', fullPage: true });
-
-  await toggle.click();
-  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
-  await expect(root).not.toHaveClass(/dark/);
+  await expect(page.locator('[data-appearance-toggle]')).toHaveCount(0);
+  await expect(page.locator('[data-reference-mobile-home]')).toBeVisible();
+  await expect(page.locator('[data-continuous-interest-rail]')).toBeVisible();
+  await page.screenshot({ path: 'storefront-test-results/theme-dark-orange-390.png', fullPage: true });
   expect(runtimeIssues).toEqual([]);
 });
 
