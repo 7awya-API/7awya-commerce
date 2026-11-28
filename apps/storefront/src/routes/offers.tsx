@@ -99,21 +99,29 @@ function OffersPage() {
               {loaded.length} {arabic ? "عرضًا" : "offers"}
             </span>
           </div>
-          {products.length ? (
-            <ProductGrid products={loaded} emptySlots={0} priorityCount={4} />
-            {error ? <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{error}</p> : null}
-            {nextOffset < total ? (
-              <div className="mt-7 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => void loadMore()}
-                  disabled={loading}
-                  className="inline-flex h-11 min-w-52 items-center justify-center rounded-full border border-brand/35 bg-brand-soft px-6 text-sm font-extrabold text-brand transition hover:border-brand disabled:cursor-wait disabled:opacity-60"
-                >
-                  {loading ? (arabic ? "جارٍ تحميل العروض…" : "Loading offers…") : (arabic ? "تحميل المزيد من العروض" : "Load more offers")}
-                </button>
-              </div>
-            ) : null}
+          {loaded.length > 0 || nextOffset < total ? (
+            <>
+              {loaded.length > 0 ? (
+                <ProductGrid products={loaded} emptySlots={0} priorityCount={4} />
+              ) : (
+                <p className="rounded-2xl border border-hairline bg-card px-4 py-5 text-center text-sm text-muted-foreground">
+                  {arabic ? "جارٍ فحص المنتجات المسجلة بعروض…" : "Checking catalog products for recorded offers…"}
+                </p>
+              )}
+              {error ? <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{error}</p> : null}
+              {nextOffset < total ? (
+                <div className="mt-7 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => void loadMore()}
+                    disabled={loading}
+                    className="inline-flex h-11 min-w-52 items-center justify-center rounded-full border border-brand/35 bg-brand-soft px-6 text-sm font-extrabold text-brand transition hover:border-brand disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {loading ? (arabic ? "جارٍ تحميل العروض…" : "Loading offers…") : (arabic ? "تحميل المزيد من العروض" : "Load more offers")}
+                  </button>
+                </div>
+              ) : null}
+            </>
           ) : (
             <EmptyState
               icon={<BadgePercent className="h-6 w-6" />}
