@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { ProductGrid } from "@/components/commerce/product-grid";
-import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import type { CatalogProduct } from "@/lib/api/catalog.functions";
 
@@ -40,7 +39,6 @@ export function DesktopCatalogResults({
   description?: string;
 }) {
   const { lang } = useLanguage();
-  const { format } = useCountry();
   const arabic = lang === "ar";
   const Back = arabic ? ChevronRight : ChevronLeft;
   const [sort, setSort] = useState<SortMode>("featured");
