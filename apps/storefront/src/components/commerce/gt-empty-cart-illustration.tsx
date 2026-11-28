@@ -2,6 +2,7 @@ import { useId } from "react";
 
 export function GTEmptyCartIllustration({ label }: { label: string }) {
   const titleId = useId();
+  const prefix = titleId.replaceAll(":", "");
 
   return (
     <svg
@@ -15,20 +16,20 @@ export function GTEmptyCartIllustration({ label }: { label: string }) {
     >
       <title id={titleId}>{label}</title>
       <defs>
-        <linearGradient id="boxy-front" x1="0" y1="0" x2="0.9" y2="1">
+        <linearGradient id={`${prefix}-front`} x1="0" y1="0" x2="0.9" y2="1">
           <stop offset="0" stopColor="#1b2d42" />
           <stop offset="1" stopColor="#0a1420" />
         </linearGradient>
-        <linearGradient id="boxy-side" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${prefix}-side`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#263b53" />
           <stop offset="1" stopColor="#111d2b" />
         </linearGradient>
-        <linearGradient id="boxy-orange" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={`${prefix}-orange`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#ffb276" />
           <stop offset=".55" stopColor="#ff7621" />
           <stop offset="1" stopColor="#d94d0c" />
         </linearGradient>
-        <linearGradient id="boxy-metal" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${prefix}-metal`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#eef3f8" />
           <stop offset=".5" stopColor="#98a9bb" />
           <stop offset="1" stopColor="#53677e" />
@@ -36,19 +37,19 @@ export function GTEmptyCartIllustration({ label }: { label: string }) {
       </defs>
       <ellipse cx="151" cy="194" rx="110" ry="13" fill="#000" opacity=".32" />
       <path d="M53 70 190 44 258 77 120 105Z" fill="#31465e" stroke="#70869c" strokeWidth="3" />
-      <path d="M120 105 258 77 258 159 120 188Z" fill="url(#boxy-side)" stroke="#536a82" strokeWidth="3" />
-      <path d="M53 70 120 105 120 188 53 151Z" fill="url(#boxy-front)" stroke="#73879b" strokeWidth="3" />
+      <path d="M120 105 258 77 258 159 120 188Z" fill="url(#${prefix}-side)" stroke="#536a82" strokeWidth="3" />
+      <path d="M53 70 120 105 120 188 53 151Z" fill="url(#${prefix}-front)" stroke="#73879b" strokeWidth="3" />
       <path d="M65 83 108 107 108 169 65 145Z" fill="none" stroke="#ff8b3d" strokeOpacity=".65" strokeWidth="3" />
       <path d="M134 111 245 88M134 131 245 108M134 151 245 128M134 171 245 148" stroke="#91a5ba" strokeOpacity=".22" strokeWidth="3" />
       <path d="M65 94 108 117M65 116 108 139M65 138 108 161" stroke="#91a5ba" strokeOpacity=".2" strokeWidth="3" />
-      <g fill="url(#boxy-orange)" stroke="#ffc18e" strokeWidth="2">
+      <g fill="url(#${prefix}-orange)" stroke="#ffc18e" strokeWidth="2">
         <rect x="44" y="61" width="24" height="24" rx="5" />
         <rect x="180" y="35" width="24" height="24" rx="5" />
         <rect x="111" y="94" width="24" height="24" rx="5" />
         <rect x="111" y="176" width="24" height="19" rx="4" />
         <rect x="246" y="67" width="20" height="23" rx="5" />
       </g>
-      <g stroke="url(#boxy-metal)" strokeWidth="6" fill="none" strokeLinecap="round">
+      <g stroke="url(#${prefix}-metal)" strokeWidth="6" fill="none" strokeLinecap="round">
         <path d="M81 85V155M96 94V164M80 106H98M80 142H98" />
         <path d="M139 104V179M153 101V176M139 117H153M139 158H153" />
       </g>
