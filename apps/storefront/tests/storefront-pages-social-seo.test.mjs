@@ -44,6 +44,9 @@ test("page paths share the canonical store origin and public sitemaps expose cur
   const sitemap = read("public/sitemap.xml");
   const robots = read("public/robots.txt");
   const productSitemap = read("src/routes/sitemap-products[.]xml.ts");
+  const catalogApi = read("src/lib/api/catalog.functions.ts");
+  const commerce = read("src/lib/commerce/native-commerce.server.ts");
+  const productGrid = read("src/components/commerce/product-grid.tsx");
 
   assert.ok(root.includes('const canonicalOrigin = "https://store.garhy.tech"'));
   assert.ok(root.includes("canonicalForPath(pathname)"));
@@ -53,4 +56,8 @@ test("page paths share the canonical store origin and public sitemaps expose cur
   assert.ok(productSitemap.includes('createFileRoute("/sitemap-products.xml")'));
   assert.ok(productSitemap.includes("/product/"));
   assert.ok(productSitemap.includes("application/xml"));
+  assert.ok(catalogApi.includes("offersOnly: true"));
+  assert.ok(catalogApi.includes("nextOffset"));
+  assert.ok(commerce.includes('params.compare_at_price = "not.is.null"'));
+  assert.ok(productGrid.includes("xl:grid-cols-5"));
 });
