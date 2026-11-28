@@ -25,11 +25,12 @@ function CategoryPage() {
 
   return (
     <>
-      <MobileReferenceResults category={category} products={products} />
+      <MobileReferenceResults category={category} products={products} total={data?.total ?? products.length} />
 
       <DesktopCatalogResults
         products={products}
         total={data?.total ?? products.length}
+        category={category}
         eyebrow={t("catalog.category")}
         title={category.replace(/-/g, " ")}
         description={ar
