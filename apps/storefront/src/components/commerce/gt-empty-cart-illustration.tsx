@@ -53,10 +53,10 @@ export function GTEmptyCartIllustration({ label }: { label: string }) {
         <path d="M81 85V155M96 94V164M80 106H98M80 142H98" />
         <path d="M139 104V179M153 101V176M139 117H153M139 158H153" />
       </g>
-      <path d="M124 125 238 102" stroke="url(#boxy-orange)" strokeWidth="5" />
-      <path d="M125 165 239 142" stroke="url(#boxy-orange)" strokeWidth="5" opacity=".85" />
+      <path d="M124 125 238 102" stroke={`url(#${prefix}-orange)`} strokeWidth="5" />
+      <path d="M125 165 239 142" stroke={`url(#${prefix}-orange)`} strokeWidth="5" opacity=".85" />
       <text x="154" y="145" fill="#fff" fontFamily="Arial, sans-serif" fontSize="25" fontWeight="900" letterSpacing="2" transform="rotate(-11 154 145)">BOXY</text>
-      <path d="M208 188h36" stroke="url(#boxy-orange)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M208 188h36" stroke={`url(#${prefix}-orange)`} strokeWidth="4" strokeLinecap="round" />
       <circle cx="223" cy="189" r="4" fill="#ff9a56" />
     </svg>
   );
