@@ -243,7 +243,7 @@ function InterestRail({ locale }: { locale: string }) {
       style={{ touchAction: "auto" }}
       data-continuous-interest-rail
       data-page-scroll-safe
-      data-auto-scroll-speed="14"
+      data-auto-scroll-speed="10"
       data-rail-direction={rail.direction}
       data-rail-motion-state="initializing"
       aria-label={arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
