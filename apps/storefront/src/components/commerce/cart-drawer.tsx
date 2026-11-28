@@ -5,7 +5,7 @@ import {
   Package,
   Plus,
   ShieldCheck,
-  ShoppingBag,
+  Package,
   Trash2,
   Truck,
   X,
@@ -138,7 +138,7 @@ export function CartDrawer() {
           >
             <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="h-4 w-4" />
+                <Package className="h-4 w-4" />
                 <div className="flex flex-col">
                   <h2
                     id="boxy-cart-title"
@@ -178,7 +178,7 @@ export function CartDrawer() {
               {lines.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 px-6 py-12 text-center">
                   <div className="grid h-14 w-14 place-items-center rounded-full bg-surface text-muted-foreground">
-                    <ShoppingBag className="h-6 w-6" />
+                    <Package className="h-6 w-6" />
                   </div>
                   <h3 className="font-display text-base font-bold">
                     {ui.cart.empty}
