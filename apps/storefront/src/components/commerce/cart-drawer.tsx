@@ -5,7 +5,6 @@ import {
   Package,
   Plus,
   ShieldCheck,
-  Package,
   Trash2,
   Truck,
   X,
