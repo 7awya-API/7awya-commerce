@@ -12,19 +12,19 @@ import { MASTHEAD_TAGLINES, type Tagline } from "@/lib/brand-taglines";
 const LIVING_CSS = `
 .gt-live{position:relative;isolation:isolate;overflow:hidden;background:#050b1a;contain:layout paint;aspect-ratio:2/1;max-height:260px;width:100%}
 .gt-live[data-paused] *{animation-play-state:paused!important}
-.gt-live__scene{position:absolute;inset:-6%;width:112%;height:112%;pointer-events:none;user-select:none;will-change:transform;background:radial-gradient(60% 70% at 20% 10%,rgb(29 92 255/.35),transparent 60%),radial-gradient(50% 60% at 90% 90%,rgb(61 240 255/.2),transparent 60%),linear-gradient(160deg,#071634,#050b1a 70%);animation:gt-kb 22s ease-in-out infinite alternate}
-.gt-live__grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgb(159 210 255/.16) 1px,transparent 1px),linear-gradient(90deg,rgb(159 210 255/.16) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(#000,transparent 85%);opacity:.5}
+.gt-live__scene{position:absolute;inset:-6%;width:112%;height:112%;pointer-events:none;user-select:none;will-change:transform;background:linear-gradient(90deg,rgb(5 10 18/.9) 0%,rgb(5 10 18/.66) 46%,rgb(5 10 18/.1) 100%),url("/assets/banners/hawiya-port-orange.svg") center/cover no-repeat;animation:gt-kb 22s ease-in-out infinite alternate}
+.gt-live__grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgb(255 143 76/.15) 1px,transparent 1px),linear-gradient(90deg,rgb(255 143 76/.15) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(#000,transparent 85%);opacity:.5}
 .gt-live__scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--gt-live-dir,270deg),rgb(3 10 32/.78) 0%,rgb(3 10 32/.42) 42%,rgb(3 10 32/0) 70%),linear-gradient(0deg,rgb(3 10 32/.55),transparent 45%)}
-.gt-live__sweep{position:absolute;inset:-50% -30%;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgb(140 200 255/.16) 49%,rgb(255 255 255/.28) 50%,rgb(140 200 255/.16) 51%,transparent 58%);mix-blend-mode:screen;animation:gt-sweep 7.5s cubic-bezier(.45,.05,.25,1) infinite}
+.gt-live__sweep{position:absolute;inset:-50% -30%;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgb(255 144 70/.16) 49%,rgb(255 255 255/.28) 50%,rgb(255 144 70/.16) 51%,transparent 58%);mix-blend-mode:screen;animation:gt-sweep 7.5s cubic-bezier(.45,.05,.25,1) infinite}
 .gt-live__dots{position:absolute;inset:0;pointer-events:none}
-.gt-live__dots i{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:999px;background:#9fd2ff;box-shadow:0 0 8px #5aa2ff;opacity:0;animation:gt-rise 6s linear infinite}
+.gt-live__dots i{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:999px;background:#ff9a56;box-shadow:0 0 8px #ff7621;opacity:0;animation:gt-rise 6s linear infinite}
 .gt-live__mark{position:absolute;bottom:10%;inset-inline-end:6%;height:72%;width:auto;aspect-ratio:1;pointer-events:none;user-select:none;filter:drop-shadow(0 14px 22px rgb(0 8 30/.55));will-change:transform;animation:gt-float 4.8s ease-in-out infinite}
-.gt-live__halo{position:absolute;bottom:6%;inset-inline-end:10%;width:30%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgb(80 170 255/.55),transparent);filter:blur(6px);animation:gt-halo 4.8s ease-in-out infinite;pointer-events:none}
+.gt-live__halo{position:absolute;bottom:6%;inset-inline-end:10%;width:30%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgb(255 118 33/.6),transparent);filter:blur(6px);animation:gt-halo 4.8s ease-in-out infinite;pointer-events:none}
 .gt-live__copy{position:absolute;inset-block:0;inset-inline-start:0;width:58%;display:flex;flex-direction:column;justify-content:center;gap:6px;padding-inline:16px;color:#fff}
-.gt-live__eyebrow{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;font:900 9px/1 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#bfe4ff;padding:5px 9px;border-radius:999px;background:rgb(255 255 255/.09);border:1px solid rgb(159 210 255/.32)}
-.gt-live__eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:#3df0ff;box-shadow:0 0 8px #3df0ff;animation:gt-pulse 1.8s ease-in-out infinite}
+.gt-live__eyebrow{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;font:900 9px/1 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#ffd4b9;padding:5px 9px;border-radius:999px;background:rgb(255 118 33/.10);border:1px solid rgb(255 145 76/.36)}
+.gt-live__eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff7621;box-shadow:0 0 8px #ff7621;animation:gt-pulse 1.8s ease-in-out infinite}
 .gt-live__line{margin:0;font-weight:900;font-size:clamp(15px,4.6vw,21px);line-height:1.35;text-wrap:balance;text-shadow:0 2px 14px rgb(0 10 40/.85);animation:gt-line-in .7s cubic-bezier(.2,.8,.2,1) both}
-.gt-live__line b{background:linear-gradient(90deg,#ffe066,#ffd23f 40%,#7fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gt-live__line b{background:linear-gradient(90deg,#ffb276,#ff7621 54%,#ffd2b5);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes gt-kb{from{transform:scale(1.04)}to{transform:scale(1.12)}}
 @keyframes gt-sweep{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
 @keyframes gt-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-230px);opacity:0}}
@@ -123,12 +123,12 @@ export function LivingBackdrop({
       <svg className="gt-live__mark" viewBox="0 0 120 120" aria-hidden focusable="false">
         <defs>
           <linearGradient id="gt-live-hg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#1769e0" />
-            <stop offset="1" stopColor="#3df0ff" />
+            <stop offset="0" stopColor="#ff7621" />
+            <stop offset="1" stopColor="#ffb276" />
           </linearGradient>
         </defs>
         <path fill="url(#gt-live-hg)" d="M24 20H44V54H76V20H96V100H76V66H44V100H24Z" />
-        <rect x="100" y="8" width="12" height="12" rx="2" fill="#ffd23f" />
+        <rect x="100" y="8" width="12" height="12" rx="2" fill="#ff7621" />
       </svg>
       <div className="gt-live__copy" dir={arabic ? "rtl" : "ltr"}>
         <span className="gt-live__eyebrow">{eyebrow}</span>
