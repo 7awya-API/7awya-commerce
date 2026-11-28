@@ -27,16 +27,18 @@ function SubcategoryPage() {
         products={products}
         total={data?.total ?? products.length}
       />
-    <DesktopCatalogResults
-      products={products}
-      total={data?.total ?? products.length}
-      category={subcategory}
-      eyebrow={category.replace(/-/g, " ")}
-      title={subcategory.replace(/-/g, " ")}
-      description={ar
-        ? "تصفح الخيارات المتاحة في هذه الفئة الفرعية."
-        : "Browse the currently available products in this subcategory."}
-    />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <DesktopCatalogResults
+          products={products}
+          total={data?.total ?? products.length}
+          category={subcategory}
+          eyebrow={category.replace(/-/g, " ")}
+          title={subcategory.replace(/-/g, " ")}
+          description={ar
+            ? "تصفح الخيارات المتاحة في هذه الفئة الفرعية."
+            : "Browse the currently available products in this subcategory."}
+        />
+      </div>
     </>
   );
 }
