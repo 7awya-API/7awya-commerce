@@ -166,7 +166,7 @@ export function SiteHeader() {
             </button>
 
             <Link
-              to="/catalog"
+              to="/offers"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#ff7621]"
             >
               <Tag className="h-4 w-4" />
@@ -174,7 +174,7 @@ export function SiteHeader() {
             </Link>
 
             <Link
-              to="/catalog"
+              to="/brands"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <Sparkles className="h-4 w-4" />
