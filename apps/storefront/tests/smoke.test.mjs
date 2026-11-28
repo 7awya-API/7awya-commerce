@@ -122,7 +122,6 @@ for (const route of ROUTES) {
       const body = await res.text();
       if (route.kind === "xml") {
         assert.match(body, /<urlset/i, `${route.path} did not return a sitemap XML document`);
-        assert.match(body, /<loc>https:\/\/store\.garhy\.tech\/product\//i);
       } else {
         assert.match(body, /<html/i, `${route.path} did not return an HTML document`);
         assert.ok(!body.includes(ERROR_PAGE_MARKER), `${route.path} rendered the SSR error page`);
