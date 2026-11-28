@@ -240,7 +240,7 @@ function InterestRail({ locale }: { locale: string }) {
       {...rail.handlers}
       dir="ltr"
       className="gt-continuous-viewport"
-      style={{ touchAction: "auto" }}
+      style={{ touchAction: "pan-x pan-y" }}
       data-continuous-interest-rail
       data-page-scroll-safe
       data-auto-scroll-speed="10"
