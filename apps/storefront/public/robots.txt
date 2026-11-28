@@ -9,3 +9,4 @@ Disallow: /checkout
 Disallow: /admin/
 
 Sitemap: https://store.garhy.tech/sitemap.xml
+Sitemap: https://store.garhy.tech/sitemap-products.xml
