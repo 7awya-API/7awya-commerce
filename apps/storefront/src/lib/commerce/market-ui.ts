@@ -238,7 +238,7 @@ const AR: MarketUiCopy = {
     authentic: "أصلي",
   },
   cart: {
-    title: "BOXY — الصندوق",
+    title: "الصندوق",
     empty: "الصندوق فارغ",
     emptyHint: "اختر منتجاتك وسيحتفظ بها BOXY جاهزة لإتمام الطلب.",
     startShopping: "ابدأ التسوق",
