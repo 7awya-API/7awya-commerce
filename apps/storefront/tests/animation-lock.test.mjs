@@ -3,10 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-const read = (relativePath) =>
-  readFile(path.resolve("src", relativePath), "utf8");
+const read = (relativePath) => readFile(path.resolve("src", relativePath), "utf8");
 
-test("storefront keeps motion limited to approved interactions and the slow category ticker", async () => {
+test("storefront keeps motion limited to approved interactions and slow category/campaign tickers", async () => {
   const [styles, vite, home, discovery, root, motionRuntime, sharedMotion] = await Promise.all([
     read("styles.css"),
     read("../vite.config.ts"),
@@ -34,14 +33,25 @@ test("storefront keeps motion limited to approved interactions and the slow cate
 
   assert.doesNotMatch(home, /setInterval|setTimeout|data-auto-advance-ms/);
   assert.match(home, /onTouchEnd=\{handleTouchEnd\}/);
-  assert.match(discovery, /useContinuousRail\(10, arabic\)/);\n  assert.match(discovery, /useContinuousRail\(8, arabic\)/);
+  assert.match(discovery, /useContinuousRail\(10, arabic\)/);
+  assert.match(discovery, /useContinuousRail\(8, arabic\)/);
+  assert.match(discovery, /data-continuous-interest-rail/);
+  assert.match(discovery, /data-continuous-campaign-rail/);
+  assert.match(discovery, /data-auto-scroll-speed="10"/);
+  assert.match(discovery, /data-auto-scroll-speed="8"/);
+  assert.match(discovery, /prefers-reduced-motion: reduce/);
+  assert.match(discovery, /onPointerDown: beginInteraction/);
+  assert.match(discovery, /onWheel:/);
+  assert.match(discovery, /gt-continuous-viewport overflow-x-auto/);
 
   const campaignStart = discovery.indexOf("function CampaignRail(");
   const premiumStart = discovery.indexOf("export function GTPremiumDiscovery(");
   assert.ok(campaignStart >= 0 && premiumStart > campaignStart);
   const campaignRail = discovery.slice(campaignStart, premiumStart);
-  assert.doesNotMatch(campaignRail, /useContinuousRail|requestAnimationFrame|setInterval/);
-  assert.match(campaignRail, /overflow-x-auto/);
+  assert.match(campaignRail, /data-continuous-campaign-rail/);
+  assert.match(campaignRail, /data-continuous-copy/);
+  assert.match(campaignRail, /category:/);
+  assert.doesNotMatch(campaignRail, /requestAnimationFrame|setInterval/);
 
   assert.doesNotMatch(root, /store-route-transition|store-route-enter/);
 });
