@@ -39,7 +39,7 @@ test("search bar keeps the prefix fixed and types every real marketplace categor
   assert.match(hint, /py-\[0\.08em\]/);
   assert.doesNotMatch(hint, /overflow-hidden|leading-none/);
   assert.doesNotMatch(discovery, /حركة هادئة|سحب مرن|Slow motion|flexible swipe/);
-  assert.match(hint, /text-\[#1769e0\]/);
+  assert.match(hint, /text-\[#ff7621\]/);
   assert.doesNotMatch(hint, /ROTATION_INTERVAL_MS/);
   assert.doesNotMatch(hint, /element\.animate/);
   assert.doesNotMatch(hint, /translateY/);
