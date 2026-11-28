@@ -147,7 +147,8 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
   assert.match(illustration, /role="img"/);
   assert.match(illustration, /useId/);
   assert.match(illustration, /data-coded-cart-illustration/);
-  assert.match(illustration, /BOXY/);\n  assert.match(illustration, /#ff7621/);
+  assert.match(illustration, /BOXY/);
+  assert.match(illustration, /#ff7621/);
   assert.match(css, /--gt-cart-blue:/);
   assert.match(css, /data-gt-appearance="night"[\s\S]*--gt-cart-blue:/);
   assert.doesNotMatch(illustration, /<img|backgroundImage|https?:\/\//i);
