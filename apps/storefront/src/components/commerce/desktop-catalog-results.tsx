@@ -157,6 +157,25 @@ export function DesktopCatalogResults({
         </div>
       </div>
 
+      <div className="mb-5 flex flex-wrap gap-2" data-catalog-quick-filters aria-label={arabic ? "فلاتر سريعة" : "Quick filters"}>
+        {([
+          ["offers", arabic ? "عروض" : "Deals", filters.offers, () => update({ offers: !filters.offers })],
+          ["freeShipping", arabic ? "شحن مجاني" : "Free shipping", filters.freeShipping, () => update({ freeShipping: !filters.freeShipping })],
+          ["fastDelivery", arabic ? "توصيل سريع" : "Fast delivery", filters.fastDelivery, () => update({ fastDelivery: !filters.fastDelivery })],
+          ["topRated", arabic ? "الأعلى تقييمًا" : "Top rated", filters.topRated, () => update({ topRated: !filters.topRated })],
+        ] as const).map(([key, label, active, onClick]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active}
+            onClick={onClick}
+            className={`inline-flex min-h-9 items-center rounded-full border px-4 text-xs font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${active ? "border-brand bg-brand text-brand-foreground" : "border-hairline bg-card text-foreground hover:border-brand/40 hover:text-brand"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-[248px_minmax(0,1fr)] items-start gap-6">
         <aside className="sticky top-36 rounded-2xl border border-hairline bg-card p-5" aria-label={arabic ? "فلاتر المنتجات" : "Product filters"}>
           <div className="mb-5 flex items-center justify-between">
