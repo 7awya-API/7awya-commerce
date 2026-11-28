@@ -16,7 +16,6 @@ import { LanguageToggle } from "@/components/common/language-toggle";
 import { Logo } from "@/components/common/logo";
 import { RotatingSearchHint } from "@/components/common/rotating-search-hint";
 import { SearchOverlay } from "@/components/common/search-overlay";
-import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
 import { GtBalanceChip } from "@/components/commerce/gt-balance-chip";
 import { MobileDeliveryHeader } from "@/components/commerce/mobile-delivery-header";
@@ -135,7 +134,6 @@ export function SiteHeader() {
             </Link>
 
             <div className="hidden xl:block">
-              <ThemeToggle />
             </div>
           </div>
         </div>
