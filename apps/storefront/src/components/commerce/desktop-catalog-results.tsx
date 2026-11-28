@@ -126,7 +126,7 @@ export function DesktopCatalogResults({
   ];
 
   return (
-    <section className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8" data-desktop-catalog-results>
+    <section className="hidden md:block" data-desktop-catalog-results>
       <div className="mb-6 flex items-start justify-between gap-6">
         <div className="min-w-0">
           <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
