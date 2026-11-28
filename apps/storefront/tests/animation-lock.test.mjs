@@ -34,7 +34,7 @@ test("storefront keeps motion limited to approved interactions and the slow cate
 
   assert.doesNotMatch(home, /setInterval|setTimeout|data-auto-advance-ms/);
   assert.match(home, /onTouchEnd=\{handleTouchEnd\}/);
-  assert.match(discovery, /useContinuousRail\(14, arabic\)/);
+  assert.match(discovery, /useContinuousRail\(10, arabic\)/);\n  assert.match(discovery, /useContinuousRail\(8, arabic\)/);
 
   const campaignStart = discovery.indexOf("function CampaignRail(");
   const premiumStart = discovery.indexOf("export function GTPremiumDiscovery(");
