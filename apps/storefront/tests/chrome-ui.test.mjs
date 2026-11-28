@@ -216,7 +216,9 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(themeToggle, /data-appearance-mode/);
   assert.doesNotMatch(themeToggle, /Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
-  assert.match(providers, /forcedTheme="night"/);\n  assert.match(providers, /themes=\{\["night"\]\}/);\n  assert.match(providers, /defaultTheme="night"/);
+  assert.match(providers, /forcedTheme="night"/);
+  assert.match(providers, /themes=\{\["night"\]\}/);
+  assert.match(providers, /defaultTheme="night"/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
 
@@ -257,7 +259,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
     marketplaceUniverse,
     themeToggle,
     providers,
-  ].join("\n");
+  ].join("
+");
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
 
@@ -334,7 +337,8 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(logo, /BrandMark/);
   assert.match(logo, /BrandWordmark/);
   assert.doesNotMatch(rootRoute, /super-mark|og:image|twitter:image|favicon\.ico/i);
-  assert.match(rootRoute, /<StorefrontRouteBanner \/>/);\n  assert.match(rootRoute, /img, picture, video, canvas/);
+  assert.match(rootRoute, /<StorefrontRouteBanner \/>/);
+  assert.match(rootRoute, /img, picture, video, canvas/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {
