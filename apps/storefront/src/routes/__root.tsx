@@ -291,7 +291,7 @@ function RootShell({ children }: { children: ReactNode }) {
               overflow: visible !important;
               padding-top: 8px !important;
               background: var(--background) !important;
-              background-image: none !important;
+              
               box-shadow: 0 10px 26px -24px rgb(15 23 42 / 52%) !important;
               backdrop-filter: none !important;
               -webkit-backdrop-filter: none !important;
