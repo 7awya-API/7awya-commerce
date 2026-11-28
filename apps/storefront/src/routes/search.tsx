@@ -9,7 +9,7 @@ import { ProductGrid } from "@/components/commerce/product-grid";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
-import { getCatalogProducts } from "@/lib/api/catalog.functions";
+import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -25,13 +25,41 @@ export const Route = createFileRoute("/search")({
 
 function SearchPage() {
   const { q } = Route.useSearch();
-  const { products, total } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  const { products, total } = data;
   const { lang } = useLanguage();
   const navigate = useNavigate({ from: "/search" });
   const arabic = lang === "ar";
   const [query, setQuery] = useState(q);
+  const [loadedProducts, setLoadedProducts] = useState<CatalogProduct[]>(products);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => setQuery(q), [q]);
+  useEffect(() => {
+    setLoadedProducts(products);
+    setLoadError("");
+  }, [products, q]);
+
+  const canLoadMore = loadedProducts.length < total;
+  const loadMore = async () => {
+    if (loadingMore || !canLoadMore) return;
+    setLoadingMore(true);
+    setLoadError("");
+    try {
+      const nextPage = await getCatalogProducts({
+        data: { search: q, limit: 24, offset: loadedProducts.length },
+      });
+      setLoadedProducts((current) => {
+        const ids = new Set(current.map((product) => product.id));
+        return [...current, ...nextPage.products.filter((product) => !ids.has(product.id))];
+      });
+    } catch {
+      setLoadError(arabic ? "تعذر تحميل المزيد من النتائج." : "Could not load more search results.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -88,7 +116,25 @@ function SearchPage() {
                   </p>
                 </div>
                 {products.length > 0 ? (
-                  <ProductGrid products={products} emptySlots={0} />
+                  <ProductGrid products={loadedProducts} emptySlots={0} />
+                  {loadError ? (
+                    <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{loadError}</p>
+                  ) : null}
+                  {canLoadMore ? (
+                    <div className="mt-7 flex justify-center">
+                      <Button
+                        type="button"
+                        onClick={() => void loadMore()}
+                        disabled={loadingMore}
+                        variant="outline"
+                        className="h-11 min-w-52 rounded-full border-brand/35 bg-brand-soft font-extrabold text-brand hover:border-brand hover:bg-brand-soft disabled:opacity-60"
+                      >
+                        {loadingMore
+                          ? (arabic ? "جارٍ تحميل النتائج…" : "Loading results…")
+                          : (arabic ? "تحميل المزيد من النتائج" : "Load more results")}
+                      </Button>
+                    </div>
+                  ) : null}
                 ) : (
                   <EmptyState
                     icon={<SearchIcon className="h-6 w-6" />}
