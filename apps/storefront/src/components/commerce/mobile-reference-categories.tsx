@@ -121,10 +121,10 @@ export function MobileReferenceCategories() {
             <Sparkles className="h-3 w-3" aria-hidden />
             GARHY TECH
           </span>
-          <h1 className="mt-2 text-[20px] font-black leading-7 text-neutral-950">
+          <h1 className="mt-2 text-[20px] font-black leading-7 text-foreground">
             {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
           </h1>
-          <p className="mt-1 max-w-[300px] text-[10px] font-medium leading-5 text-neutral-600">
+          <p className="mt-1 max-w-[300px] text-[10px] font-medium leading-5 text-muted-foreground">
             {arabic
               ? "تصفح أقسام المتجر بسرعة، ثم انتقل مباشرة إلى المنتجات المتاحة داخل كل قسم."
               : "Browse the store quickly, then jump straight into the products available in each category."}
@@ -139,14 +139,14 @@ export function MobileReferenceCategories() {
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-black text-neutral-950">
+              <h2 className="text-[15px] font-black text-foreground">
                 {arabic ? group.titleAr : group.titleEn}
               </h2>
-              <span className="mt-0.5 block text-[9px] font-semibold text-neutral-600">
+              <span className="mt-0.5 block text-[9px] font-semibold text-muted-foreground">
                 {arabic ? "اختيارات سريعة" : "Quick access"}
               </span>
             </div>
-            <span className="rounded-full border border-orange-500/20 bg-blue-50 px-2.5 py-1 text-[8px] font-black text-[#ff7621]">
+            <span className="rounded-full border border-orange-500/20 bg-brand-soft px-2.5 py-1 text-[8px] font-black text-[#ff7621]">
               GT
             </span>
           </div>
@@ -161,7 +161,7 @@ export function MobileReferenceCategories() {
                   className={`group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/35 ${reducedMotion ? "transition-none active:scale-100" : "transition-transform active:scale-[.985]"}`}
                 >
                   <span
-                    className="relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-orange-500/20/80 bg-gradient-to-br from-white via-blue-50 to-[#dceaff] text-[#ff7621] shadow-[0_12px_30px_-26px_rgba(255,118,33,.28)] dark:from-muted dark:via-card dark:to-slate-800"
+                    className="relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#182333] via-[#121d2b] to-[#2a190f] text-[#ff9a56] shadow-[0_12px_30px_-26px_rgba(255,118,33,.28)] dark:from-muted dark:via-card dark:to-slate-800"
                   >
                     <span
                       className="absolute inset-[7px] rounded-xl border border-white/10 bg-black/10"
@@ -169,7 +169,7 @@ export function MobileReferenceCategories() {
                     />
                     <Icon className="relative z-10 h-7 w-7" strokeWidth={1.8} aria-hidden />
                   </span>
-                  <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-neutral-800">
+                  <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-foreground/90">
                     {arabic ? ar : en}
                   </span>
                 </Link>
@@ -192,7 +192,7 @@ export function MobileReferenceCategories() {
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-card text-[#ff7621] shadow-sm">
                     <RowIcon className="h-3.5 w-3.5" aria-hidden />
                   </span>
-                  <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-neutral-700">
+                  <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-foreground/80">
                     {arabic ? ar : en}
                   </span>
                 </Link>
