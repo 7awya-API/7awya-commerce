@@ -143,6 +143,22 @@ function ProductView({ product }: { product: CatalogProduct }) {
       {/* Mobile: room for the buy bar (~68px) stacked above the bottom nav (72px). */}
       <main className="flex-1 pb-48 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <nav
+            aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"}
+            className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground"
+          >
+            <Link to="/" className="transition-colors hover:text-brand">
+              {lang === "ar" ? "الرئيسية" : "Home"}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/catalog" className="transition-colors hover:text-brand">
+              {lang === "ar" ? "كل الأقسام" : "All categories"}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="max-w-[min(60vw,520px)] truncate text-foreground" aria-current="page">
+              {p.title}
+            </span>
+          </nav>
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
             <ProductGallery images={images} title={p.title} />
 
@@ -230,7 +246,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
                     type="button"
                     onClick={onAdd}
                     whileTap={{ scale: 0.97 }}
-                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-extrabold text-brand-foreground transition-[filter,transform] hover:brightness-110 active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     {ui.product.addToCart}
@@ -334,7 +350,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
             <button
               type="button"
               onClick={onAdd}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-bold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-extrabold text-brand-foreground transition-[filter,transform] hover:brightness-110 active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <Zap className="h-4 w-4" />
               {ui.product.addToCart}
