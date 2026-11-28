@@ -247,12 +247,9 @@ function RootShell({ children }: { children: ReactNode }) {
             /* Keep every hero card on a stable, crisp compositor surface. */
             [data-reference-mobile-home] [data-home-hero-card] {
               border: 1px solid rgb(255 255 255 / 24%) !important;
-              background: linear-gradient(
-                132deg,
-                rgb(2 15 42 / 56%) 0%,
-                rgb(5 35 82 / 46%) 58%,
-                rgb(8 57 122 / 38%) 100%
-              ) !important;
+              background:
+                linear-gradient(132deg, rgb(5 10 18 / 88%) 0%, rgb(5 10 18 / 54%) 58%, rgb(45 26 15 / 30%) 100%),
+                url("/assets/banners/hawiya-port-orange.svg") center / cover no-repeat !important;
               box-shadow:
                 inset 0 1px 0 rgb(255 255 255 / 16%),
                 0 16px 36px -26px rgb(1 10 30 / 82%) !important;
@@ -263,9 +260,8 @@ function RootShell({ children }: { children: ReactNode }) {
             /* Intentional premium background for the engineered shortcut card. */
             [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
               background:
-                radial-gradient(circle at 84% 18%, rgb(80 166 255 / 30%), transparent 34%),
-                radial-gradient(circle at 12% 88%, rgb(54 98 209 / 24%), transparent 38%),
-                linear-gradient(132deg, #06152f 0%, #0a2e67 54%, #0b58b8 100%) !important;
+                linear-gradient(132deg, rgb(5 10 18 / 88%) 0%, rgb(5 10 18 / 56%) 58%, rgb(55 29 16 / 38%) 100%),
+                url("/assets/banners/hawiya-port-orange.svg") center / cover no-repeat !important;
             }
 
             [data-reference-mobile-home] [data-home-hero-card] h1,
