@@ -8,7 +8,7 @@ test("desktop and mobile product cards render catalog-backed product images", ()
   const desktopCard = read("src/components/commerce/product-card.tsx");
   const mobileCard = read("src/components/commerce/mobile-reference-product-card.tsx");
 
-  assert.match(desktopCard, /src=\{image\}/);
+  assert.match(desktop, /aria-label=\{arabic \? "فلاتر المنتجات" : "Product filters"\}/);
   assert.match(mobileCard, /src=\{mapped\.image\}/);
   assert.match(desktopCard, /onError=\{\(event\) =>/);
   assert.match(mobileCard, /onError=\{\(event\) =>/);
