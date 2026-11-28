@@ -48,30 +48,24 @@ jobs:
             sleep $((attempt * 5))
           done
 
-      - name: Verify HΛWYΛ image-free storefront contract
+      - name: Verify HΛW¥A dark orange storefront artwork
         working-directory: apps/storefront
         shell: bash
         run: |
           set -euo pipefail
           test -s public/manifest.webmanifest
-          test ! -e public/assets/garhy-primary-brand.webp
-          test ! -e public/assets/hana-ai.webp
-          test ! -e public/assets/hana-ai-nav.svg
-          test ! -e public/assets/super-mark.svg
-          test ! -e public/brand/hawiya-symbol.svg
-
-          if find public -type f \
-            ! -path 'public/assets/avatars/hawiya-avatars-sprite.webp' \
-            | grep -Eiq '\.(png|jpe?g|webp|gif|avif|ico|svg)$'; then
-            echo 'ERROR: storefront may ship only the approved optimized customer avatar sprite; no legacy or product imagery is allowed.' >&2
-            exit 1
-          fi
+          test -s public/assets/banners/hawiya-port-orange.svg
           test -s public/assets/avatars/hawiya-avatars-sprite.webp
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
           const manifest = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
-          if (!Array.isArray(manifest.icons) || manifest.icons.length !== 0) {
-            throw new Error('Image-free storefront manifest must have an empty icons array.');
+          const banner = readFileSync('public/assets/banners/hawiya-port-orange.svg', 'utf8');
+          if (!Array.isArray(manifest.icons)) throw new Error('PWA icons must be an array.');
+          if (!banner.includes('viewBox="0 0 1600 500"') || !banner.includes('#ff7621')) {
+            throw new Error('The approved dark orange HAWYA banner is missing or incomplete.');
+          }
+          if (manifest.theme_color !== '#080d15' || manifest.background_color !== '#080d15') {
+            throw new Error('PWA surfaces must remain dark.');
           }
           NODE
 
