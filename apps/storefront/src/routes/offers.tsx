@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { BadgePercent } from "lucide-react";
 
@@ -7,10 +8,10 @@ import { ProductGrid } from "@/components/commerce/product-grid";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { useLanguage } from "@/hooks/use-language";
-import { getCatalogOffers } from "@/lib/api/catalog.functions";
+import { getCatalogOffers, type CatalogProduct } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/offers")({
-  loader: () => getCatalogOffers({ data: { limit: 100 } }),
+  loader: () => getCatalogOffers({ data: { limit: 24, offset: 0 } }),
   head: () => ({
     meta: [
       { title: "Offers & Deals — HΛW¥Λ × GΛRH¥ TΞCH" },
@@ -21,9 +22,38 @@ export const Route = createFileRoute("/offers")({
 });
 
 function OffersPage() {
-  const { products, total } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  const { products, total } = data;
+  const [loaded, setLoaded] = useState<CatalogProduct[]>(products);
+  const [nextOffset, setNextOffset] = useState(data.nextOffset);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const { lang } = useLanguage();
   const arabic = lang === "ar";
+
+  useEffect(() => {
+    setLoaded(products);
+    setNextOffset(data.nextOffset);
+    setError("");
+  }, [products, data.nextOffset]);
+
+  const loadMore = async () => {
+    if (loading || nextOffset >= total) return;
+    setLoading(true);
+    setError("");
+    try {
+      const next = await getCatalogOffers({ data: { limit: 24, offset: nextOffset } });
+      setLoaded((current) => {
+        const ids = new Set(current.map((product) => product.id));
+        return [...current, ...next.products.filter((product) => !ids.has(product.id))];
+      });
+      setNextOffset(next.nextOffset);
+    } catch {
+      setError(arabic ? "تعذر تحميل المزيد من العروض." : "Could not load more offers.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -66,11 +96,24 @@ function OffersPage() {
               }
             />
             <span className="shrink-0 rounded-full border border-brand/20 bg-brand-soft px-3 py-1.5 text-xs font-black text-brand">
-              {total} {arabic ? "منتج" : "products"}
+              {loaded.length} {arabic ? "عرضًا" : "offers"}
             </span>
           </div>
           {products.length ? (
-            <ProductGrid products={products} emptySlots={0} priorityCount={4} />
+            <ProductGrid products={loaded} emptySlots={0} priorityCount={4} />
+            {error ? <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{error}</p> : null}
+            {nextOffset < total ? (
+              <div className="mt-7 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => void loadMore()}
+                  disabled={loading}
+                  className="inline-flex h-11 min-w-52 items-center justify-center rounded-full border border-brand/35 bg-brand-soft px-6 text-sm font-extrabold text-brand transition hover:border-brand disabled:cursor-wait disabled:opacity-60"
+                >
+                  {loading ? (arabic ? "جارٍ تحميل العروض…" : "Loading offers…") : (arabic ? "تحميل المزيد من العروض" : "Load more offers")}
+                </button>
+              </div>
+            ) : null}
           ) : (
             <EmptyState
               icon={<BadgePercent className="h-6 w-6" />}
