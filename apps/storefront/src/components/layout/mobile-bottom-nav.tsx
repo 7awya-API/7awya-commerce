@@ -74,13 +74,13 @@ export function MobileBottomNav() {
                 >
                   <span
                     data-hana-nav-mark
-                    className="relative -mt-5 rounded-full ring-4 ring-background shadow-[0_10px_22px_-10px_rgba(23,105,224,.85)]"
+                    className="relative -mt-5 rounded-full ring-4 ring-background shadow-[0_10px_22px_-10px_rgba(255,118,33,.25)]"
                   >
                     <HanaBadge size={50} />
                   </span>
                   <span
                     data-hana-nav-label
-                    className="mt-1.5 block min-h-[12px] whitespace-nowrap text-[10px] font-black leading-[12px] tracking-[-0.01em] text-[#1d3f8f] dark:text-[#9fd0ff]"
+                    className="mt-1.5 block min-h-[12px] whitespace-nowrap text-[10px] font-black leading-[12px] tracking-[-0.01em] text-[#ff7621] dark:text-[#ffb07d]"
                   >
                     {HANA_MARKET.name}
                   </span>
