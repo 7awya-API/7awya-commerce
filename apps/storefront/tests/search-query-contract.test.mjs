@@ -13,7 +13,7 @@ test("catalog search is carried from the overlay through the results route to th
   assert.match(overlay, /navigate\(\{ to: "\/search", search: \{ q \} \}\)/);
   assert.match(route, /validateSearch:[\s\S]*?q: typeof search\.q === "string"/);
   assert.match(route, /location\.search\.q/);
-  assert.match(route, /<ProductGrid products=\{products\} emptySlots=\{0\} \/>/);
+  assert.match(route, /<ProductGrid products=\\{loadedProducts\\} emptySlots=\{0\} \/>/);
   assert.match(api, /search: z\.string\(\)\.trim\(\)\.max\(120\)\.optional\(\)/);
   assert.match(api, /searchTerm: data\.search/);
   assert.match(service, /params\.or =/);
