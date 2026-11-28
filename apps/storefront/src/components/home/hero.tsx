@@ -30,7 +30,7 @@ export function Hero() {
     >
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,.75fr)]">
         <div
-          className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,105,224,.9)] lg:p-9"
+          className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(255,118,33,.3)] lg:p-9"
         >
           <span
             className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-cyan-300/18 blur-3xl"
@@ -62,7 +62,7 @@ export function Hero() {
               <div className="mt-6 flex flex-wrap gap-2.5">
                 <Link
                   to="/catalog"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-[#0d2d68] shadow-[0_10px_24px_-16px_rgba(0,0,0,.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#ff7621] px-5 text-sm font-black text-[#170b04] shadow-[0_10px_24px_-16px_rgba(0,0,0,.7)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
                 >
                   <ShoppingBag className="h-4 w-4" aria-hidden />
                   {arabic ? "ابدأ التسوق" : "Start shopping"}
@@ -104,13 +104,13 @@ export function Hero() {
             data-brand-side-card
             className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(23,105,224,.8)]"
           >
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#1769e0] text-white shadow-sm">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#ff7621] text-white shadow-sm">
               <Grid3X3 className="h-5 w-5" aria-hidden />
             </span>
             <strong className="mt-5 block text-xl font-black text-card-foreground">
               {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
             </strong>
-            <span className="mt-2 flex items-center text-xs font-bold text-[#1769e0]">
+            <span className="mt-2 flex items-center text-xs font-bold text-[#ff7621]">
               {arabic ? "استكشف الأقسام" : "Explore categories"}
             </span>
           </Link>
@@ -121,7 +121,7 @@ export function Hero() {
             data-brand-side-card
             className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(199,53,123,.5)]"
           >
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#c7357b] text-white shadow-sm">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#ff9a56] text-white shadow-sm">
               <Store className="h-5 w-5" aria-hidden />
             </span>
             <strong className="mt-5 block text-xl font-black text-card-foreground">
