@@ -116,25 +116,27 @@ function SearchPage() {
                   </p>
                 </div>
                 {products.length > 0 ? (
-                  <ProductGrid products={loadedProducts} emptySlots={0} />
+                  <>
+                    <ProductGrid products={loadedProducts} emptySlots={0} />
                   {loadError ? (
                     <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{loadError}</p>
                   ) : null}
-                  {canLoadMore ? (
-                    <div className="mt-7 flex justify-center">
-                      <Button
-                        type="button"
-                        onClick={() => void loadMore()}
-                        disabled={loadingMore}
-                        variant="outline"
-                        className="h-11 min-w-52 rounded-full border-brand/35 bg-brand-soft font-extrabold text-brand hover:border-brand hover:bg-brand-soft disabled:opacity-60"
-                      >
-                        {loadingMore
-                          ? (arabic ? "جارٍ تحميل النتائج…" : "Loading results…")
-                          : (arabic ? "تحميل المزيد من النتائج" : "Load more results")}
-                      </Button>
-                    </div>
-                  ) : null}
+                    {canLoadMore ? (
+                      <div className="mt-7 flex justify-center">
+                        <Button
+                          type="button"
+                          onClick={() => void loadMore()}
+                          disabled={loadingMore}
+                          variant="outline"
+                          className="h-11 min-w-52 rounded-full border-brand/35 bg-brand-soft font-extrabold text-brand hover:border-brand hover:bg-brand-soft disabled:opacity-60"
+                        >
+                          {loadingMore
+                            ? (arabic ? "جارٍ تحميل النتائج…" : "Loading results…")
+                            : (arabic ? "تحميل المزيد من النتائج" : "Load more results")}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </>
                 ) : (
                   <EmptyState
                     icon={<SearchIcon className="h-6 w-6" />}
