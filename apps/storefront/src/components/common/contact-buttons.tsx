@@ -42,7 +42,7 @@ export function ContactButtons({
               data-contact-department={department.key}
               className={
                 dark
-                  ? "group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.06] px-4 text-sm font-black text-white transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-blue-300/40 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300/50 active:scale-[.985]"
+                  ? "group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.06] px-4 text-sm font-black text-white transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-brand/40 hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[.985]"
                   : "group flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-hairline bg-card px-4 text-sm font-black text-foreground shadow-soft transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[.985]"
               }
             >
@@ -51,7 +51,7 @@ export function ContactButtons({
                   aria-hidden
                   className={
                     dark
-                      ? "grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-400/15 text-blue-200"
+                      ? "grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand/15 text-orange-200"
                       : "grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"
                   }
                 >
@@ -61,7 +61,7 @@ export function ContactButtons({
               </span>
               <ArrowUpRight
                 aria-hidden
-                className={`h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${dark ? "text-blue-200" : "text-brand"}`}
+                className={`h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${dark ? "text-orange-200" : "text-brand"}`}
               />
             </a>
           </li>
