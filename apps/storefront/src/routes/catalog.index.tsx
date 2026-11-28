@@ -34,7 +34,7 @@ function CatalogIndex() {
       <MobileReferenceCategories />
 
       <div className="space-y-3 pb-24 md:hidden">
-        <div className="mx-3 overflow-hidden rounded-[18px] border border-[#dce8fb] bg-[linear-gradient(135deg,#07152f,#0d326b)] px-4 py-2 shadow-[0_16px_30px_-26px_rgba(15,43,91,.85)]">
+        <div className="mx-3 overflow-hidden rounded-[18px] border border-orange-500/20 bg-[linear-gradient(135deg,#080d15,#1c130d_58%,#3b1c0c)] px-4 py-2 shadow-[0_16px_30px_-26px_rgba(255,118,33,.22)]">
           <BrandWordmark className="mx-auto h-[64px] w-auto text-white" />
         </div>
         <GTGrowthCategoryZones />
