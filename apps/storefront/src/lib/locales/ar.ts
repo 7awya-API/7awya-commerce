@@ -10,7 +10,7 @@ export const ar = {
     offers: "العروض",
     brands: "العلامات",
     search: "بحث",
-    cart: "السلة",
+    cart: "BOXY",
     wishlist: "المفضلة",
     account: "حسابي",
     admin: "لوحة الإدارة",
