@@ -190,3 +190,28 @@ export const getNavCategories = createServerFn({ method: "GET" }).handler(
       return commerce.listNativeCategories();
     }),
 );
+
+export const getCatalogBrands = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogBrand[]> =>
+    safePublicCatalogRead("brands", [], async () => {
+      const commerce = await service();
+      return commerce.listNativeBrands();
+    }),
+);
+
+export const getCatalogOffers = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      limit: z.number().int().min(1).max(100).default(100),
+    }),
+  )
+  .handler(async ({ data }): Promise<{ products: CatalogProduct[]; total: number }> =>
+    safePublicCatalogRead("offers", { products: [], total: 0 }, async () => {
+      const commerce = await service();
+      const catalog = await commerce.listNativeProducts({ segment: "all", limit: data.limit, offset: 0 });
+      const products = catalog.products.filter(
+        (product) => product.compare_at_price !== null && product.compare_at_price > product.price,
+      );
+      return { products, total: products.length };
+    }),
+  );
