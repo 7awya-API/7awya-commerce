@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Home, LayoutGrid, ShoppingCart, UserRound } from "lucide-react";
+import { Home, LayoutGrid, Package, UserRound } from "lucide-react";
 import { HanaBadge } from "@/components/hana/hana-face";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
@@ -40,7 +40,7 @@ export function MobileBottomNav() {
       key: "cart",
       to: "/cart" as const,
       label: t("nav.cart"),
-      icon: ShoppingCart,
+      icon: Package,
       exact: false,
       badge: cart.count,
     },
