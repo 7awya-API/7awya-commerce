@@ -12,7 +12,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Cart — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
+  head: () => ({ meta: [{ title: "BOXY — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   loader: () => getHomePageData(),
   component: CartPage,
 });
@@ -38,7 +38,7 @@ function CartPage() {
             <MobileReferenceEmptyCart products={referenceProducts} />
             <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
               <section
-                className="gt-surface-empty gt-cart-stage flex min-h-[520px] flex-col items-center justify-center rounded-[32px] border border-border px-8 py-12 text-center shadow-[0_26px_70px_-52px_rgba(23,105,224,.7)]"
+                className="gt-surface-empty gt-cart-stage flex min-h-[520px] flex-col items-center justify-center rounded-[32px] border border-border px-8 py-12 text-center shadow-[0_26px_70px_-52px_rgba(255,118,33,.26)]"
                 data-desktop-empty-cart
               >
                 <div className="relative z-10">
@@ -46,7 +46,7 @@ function CartPage() {
                     label={
                       lang === "ar"
                         ? "عربة تسوق HΛW¥Λ × GΛRH¥ TΞCH فارغة"
-                        : "Empty HΛW¥Λ × GΛRH¥ TΞCH shopping cart"
+                        : "BOXY is empty"
                     }
                   />
                 </div>
@@ -62,7 +62,7 @@ function CartPage() {
                 </p>
                 <Link
                   to="/catalog"
-                  className="relative z-10 mt-6 inline-flex h-12 min-w-[190px] items-center justify-center rounded-full bg-brand px-6 text-sm font-black text-brand-foreground shadow-[0_14px_30px_-22px_rgba(23,105,224,.9)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2 motion-reduce:transform-none"
+                  className="relative z-10 mt-6 inline-flex h-12 min-w-[190px] items-center justify-center rounded-full bg-brand px-6 text-sm font-black text-brand-foreground shadow-[0_14px_30px_-22px_rgba(255,118,33,.7)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2 motion-reduce:transform-none"
                 >
                   {lang === "ar" ? "ابدأ التسوق" : "Start shopping"}
                 </Link>
