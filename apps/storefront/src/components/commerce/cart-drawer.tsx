@@ -118,8 +118,8 @@ export function CartDrawer() {
             tabIndex={-1}
             aria-label={
               locale.toLowerCase().startsWith("ar")
-                ? "إغلاق السلة"
-                : "Close cart"
+                ? "إغلاق BOXY"
+                : "Close BOXY"
             }
             className="fixed inset-0 z-[80] cursor-default bg-foreground/40"
             onClick={() => setOpen(false)}
@@ -144,7 +144,7 @@ export function CartDrawer() {
                     id="boxy-cart-title"
                     className="font-display text-base font-extrabold"
                   >
-                    HΛW¥Λ — BOXY™
+                    BOXY™
                   </h2>
                   <span className="text-[10px] font-medium text-muted-foreground">
                     {ui.cart.title}
