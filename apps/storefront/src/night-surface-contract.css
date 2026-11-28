@@ -419,3 +419,12 @@ html .gt-surface-electric {
     radial-gradient(circle at 88% 8%, rgb(255 118 33 / 19%), transparent 20rem),
     linear-gradient(135deg, #111b29 0%, #101827 56%, #2d1b12 100%) !important;
 }
+
+
+html .gt-surface-aurora {
+  background-image:
+    linear-gradient(105deg, rgb(5 10 18 / 92%) 0%, rgb(5 10 18 / 60%) 58%, rgb(33 20 13 / 40%) 100%),
+    url("/assets/banners/hawiya-port-orange.svg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
