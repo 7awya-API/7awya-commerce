@@ -10,7 +10,7 @@ export const en = {
     offers: "Offers",
     brands: "Brands",
     search: "Search",
-    cart: "Cart",
+    cart: "BOXY",
     wishlist: "Wishlist",
     account: "Account",
     admin: "Admin",
