@@ -156,7 +156,7 @@ function ResetPasswordPage() {
           role="status"
           aria-live="polite"
         >
-          <Loader2 className="h-6 w-6 animate-spin text-[#1769e0]" aria-hidden />
+          <Loader2 className="h-6 w-6 animate-spin text-[#ff7621]" aria-hidden />
           <p className="mt-3 text-sm font-semibold text-muted-foreground">
             {arabic ? "جارٍ التحقق من رابط الاستعادة..." : "Verifying your recovery link..."}
           </p>
@@ -189,13 +189,13 @@ function ResetPasswordPage() {
           </div>
           <Link
             to="/forgot-password"
-            className="flex min-h-11 items-center justify-center rounded-xl bg-[#1769e0] px-4 text-sm font-bold text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
+            className="flex min-h-11 items-center justify-center rounded-xl bg-[#ff7621] px-4 text-sm font-bold text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/35 focus-visible:ring-offset-2"
           >
             {arabic ? "طلب رابط جديد" : "Request a new link"}
           </Link>
           <Link
             to="/auth"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
             {arabic ? "العودة لتسجيل الدخول" : "Back to sign in"}
@@ -269,7 +269,7 @@ function ResetPasswordPage() {
                     ? "إظهار كلمة المرور"
                     : "Show password"
               }
-              className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+              className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden />
@@ -316,7 +316,7 @@ function ResetPasswordPage() {
                     ? "إظهار تأكيد كلمة المرور"
                     : "Show password confirmation"
               }
-              className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+              className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
             >
               {showConfirmPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden />
