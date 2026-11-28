@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('HANA Market is the centered seventh-navigation focal action and routes to the canonical assistant', async ({
+test('HANA Market is the centered five-item navigation focal action and routes to the canonical assistant', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -8,14 +8,14 @@ test('HANA Market is the centered seventh-navigation focal action and routes to 
 
   const nav = page.locator('[data-reference-bottom-nav]');
   await expect(nav).toBeVisible();
-  await expect(nav.locator('li')).toHaveCount(7);
+  await expect(nav.locator('li')).toHaveCount(5);
 
   const navOrder = await nav
     .locator('[data-mobile-nav-item]')
     .evaluateAll((elements) =>
       elements.map((element) => element.getAttribute('data-mobile-nav-item')),
     );
-  expect(navOrder).toEqual(['home', 'categories', 'offers', 'hana', 'whatsapp', 'account', 'cart']);
+  expect(navOrder).toEqual(['home', 'categories', 'hana', 'cart', 'account']);
 
   const hana = page.locator('[data-hana-nav-trigger]');
   await expect(hana).toBeVisible();
@@ -29,10 +29,7 @@ test('HANA Market is the centered seventh-navigation focal action and routes to 
   await expect(hanaLabel).toBeVisible();
   await expect(hanaLabel).toHaveText('HANA Market');
 
-  const whatsapp = page.locator('[data-whatsapp-nav-trigger]');
-  await expect(whatsapp).toBeVisible();
-  await expect(whatsapp).toHaveAttribute('href', 'https://wa.me/201222339088');
-  await expect(whatsapp.locator('[data-whatsapp-nav-icon]')).toBeVisible();
+
 
   const [portraitBox, labelBox, navBox] = await Promise.all([
     portraitShell.boundingBox(),
