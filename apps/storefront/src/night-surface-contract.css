@@ -270,3 +270,94 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
     }
   }
 }
+
+
+/* HΛW¥Λ dark-orange storefront contract: no light surfaces, no yellow accents. */
+:root, html, html body {
+  color-scheme: dark !important;
+  background: #080d15 !important;
+  color: #f4f6fa;
+}
+html :is(.bg-white, [class*="bg-white/"], [class*="bg-[#f3f4f6]"], [class*="bg-[#f8fafc]"], [class*="bg-[#eef"], [class*="bg-[#edf"], [class*="bg-slate-50"], [class*="bg-neutral-50"], [class*="bg-blue-50"]) {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+html :is([class*="text-neutral-950"], [class*="text-neutral-900"], [class*="text-neutral-800"], [class*="text-black"]) {
+  color: var(--foreground) !important;
+}
+html :is([class*="text-neutral-600"], [class*="text-neutral-500"], [class*="text-slate-500"]) {
+  color: var(--muted-foreground) !important;
+}
+html :is([class*="bg-yellow"], [class*="bg-amber"], [class*="text-yellow"], [class*="text-amber"], [class*="border-yellow"], [class*="border-amber"]) {
+  border-color: color-mix(in srgb, var(--brand) 34%, transparent) !important;
+  color: var(--brand) !important;
+}
+html :is([class*="bg-[#1769e0]"], [class*="bg-blue-600"], [class*="bg-blue-700"], [class*="bg-indigo-600"]) {
+  background-color: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+}
+html :is([class*="text-[#1769e0]"], [class*="text-blue-600"], [class*="text-blue-700"], [class*="text-indigo-600"]) {
+  color: var(--brand) !important;
+}
+html :is([class*="border-blue-"], [class*="border-indigo-"]) {
+  border-color: var(--border) !important;
+}
+html [data-reference-mobile-header] {
+  background: #080d15 !important;
+  border-color: var(--border) !important;
+}
+html [data-reference-mobile-header] :is([data-delivery-location-trigger], [data-global-smart-search-trigger]) {
+  background: #101a28 !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+html [data-reference-bottom-nav] {
+  background: #0b1420 !important;
+  border-color: var(--border) !important;
+}
+html [data-reference-bottom-nav] a[aria-current="page"],
+html [data-reference-bottom-nav] [data-hana-nav-label] {
+  color: var(--brand) !important;
+}
+html [data-gt-interest-zone],
+html [data-gt-campaign-zone] {
+  background: #0a111c !important;
+  color: var(--foreground) !important;
+}
+html .gt-interest-card > span:first-child {
+  background: #1a2636 !important;
+  color: var(--brand) !important;
+  border-color: #35465b !important;
+}
+html .gt-campaign-card[data-campaign="electric"],
+html .gt-campaign-card[data-campaign="agro"],
+html .gt-campaign-card[data-campaign="automotive"] {
+  background: linear-gradient(135deg, #101a28 0%, #17263a 55%, #2c1b12 100%) !important;
+  border-color: rgb(255 118 33 / 28%) !important;
+}
+html [data-garhy-launch-marquee] {
+  color: #fff !important;
+}
+html [data-garhy-launch-marquee] [data-garhy-marquee-group] {
+  color: #ffe1cb !important;
+}
+html [data-garhy-marquee-viewport] {
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+html [data-global-commerce-header] {
+  background: rgb(8 13 21 / 96%) !important;
+  border-color: var(--border) !important;
+}
+html [data-brand-hero],
+html .gt-mobile-masthead {
+  background-color: #080d15 !important;
+}
+html :is(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--brand) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html *, html *::before, html *::after {
+    scroll-behavior: auto !important;
+  }
+}
