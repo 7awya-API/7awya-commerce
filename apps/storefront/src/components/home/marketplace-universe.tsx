@@ -89,7 +89,7 @@ export function MarketplaceUniverse() {
     >
       <div className="mb-4 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#1769e0]">
+          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#ff7621]">
             {copy.universe.eyebrow}
           </p>
           <h2 className="mt-1.5 text-xl font-black tracking-tight text-foreground sm:text-2xl">
@@ -121,7 +121,7 @@ export function MarketplaceUniverse() {
               className={cn(
                 "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-gradient-to-br from-card via-card to-brand-soft/45 p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 lg:flex-col lg:items-start",
                 manufacturing && "border-brand/25 bg-brand-soft/55",
-                global && "border-cyan-accent/20 bg-surface",
+                global && "border-brand/20 bg-surface",
               )}
               aria-label={copy.universe.labels[key]}
               data-marketplace-category={key}
@@ -130,7 +130,7 @@ export function MarketplaceUniverse() {
                 className={cn(
                   "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-brand-soft text-brand",
                   manufacturing && "bg-card text-brand",
-                  global && "bg-card text-cyan-accent",
+                  global && "bg-card text-brand",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
@@ -146,7 +146,7 @@ export function MarketplaceUniverse() {
               </div>
 
               {manufacturing ? (
-                <span className="absolute end-2 top-2 rounded-full bg-[#1769e0] px-1.5 py-0.5 text-[6px] font-black text-white">
+                <span className="absolute end-2 top-2 rounded-full bg-[#ff7621] px-1.5 py-0.5 text-[6px] font-black text-white">
                   GT
                 </span>
               ) : null}
