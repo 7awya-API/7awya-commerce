@@ -105,7 +105,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(deliveryHeader, /<CountrySwitcher compact \/>/);
   assert.match(deliveryHeader, /<LanguageToggle compact \/>/);
   assert.match(deliveryHeader, /<GtBalanceChip compact \/>/);
-  assert.match(deliveryHeader, /<ThemeToggle compact \/>/);
+  assert.doesNotMatch(deliveryHeader, /ThemeToggle/, "dark-only storefront must not expose an appearance switch");
   assert.match(deliveryHeader, /navigator\.geolocation\.getCurrentPosition/);
   assert.match(deliveryHeader, /enableHighAccuracy: true/);
   assert.match(deliveryHeader, /createPortal\(picker, document\.body\)/);
@@ -211,12 +211,12 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(markets, /United Kingdom \(England\)/);
   assert.match(markets, /South Korea/);
 
-  assert.match(themeToggle, /type AppearanceMode = "day" \\| "night"/);
-  assert.match(themeToggle, /data-appearance-toggle/);
-  assert.match(themeToggle, /data-appearance-mode/);
+  assert.match(themeToggle, /return null/);
+  assert.doesNotMatch(themeToggle, /data-appearance-toggle/);
+  assert.doesNotMatch(themeToggle, /data-appearance-mode/);
   assert.doesNotMatch(themeToggle, /Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
-  assert.match(providers, /themes=\{\["day", "night"\]\}/);
+  assert.match(providers, /forcedTheme="night"/);\n  assert.match(providers, /themes=\{\["night"\]\}/);\n  assert.match(providers, /defaultTheme="night"/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
 
@@ -334,7 +334,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(logo, /BrandMark/);
   assert.match(logo, /BrandWordmark/);
   assert.doesNotMatch(rootRoute, /super-mark|og:image|twitter:image|favicon\.ico/i);
-  assert.match(rootRoute, /Store-wide image-free mode/);
+  assert.match(rootRoute, /<StorefrontRouteBanner \/>/);\n  assert.doesNotMatch(rootRoute, /img, picture, video, canvas \{\\s*display: none !important/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {
