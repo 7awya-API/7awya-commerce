@@ -78,6 +78,7 @@ function shouldNoIndex(pathname?: string) {
   return (
     path === "/auth" ||
     path === "/cart" ||
+    path === "/boxy" ||
     path === "/checkout" ||
     path === "/search" ||
     path === "/wishlist" ||
