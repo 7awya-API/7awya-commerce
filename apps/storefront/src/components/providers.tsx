@@ -86,7 +86,7 @@ function AppearanceSync() {
   const { theme } = useTheme();
 
   useEffect(() => {
-    const mode = theme === "night" ? "night" : "day";
+    const mode = "night" as const;
     const root = document.documentElement;
     root.dataset.gtAppearance = mode;
     root.classList.toggle("dark", mode === "night");
@@ -108,8 +108,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="day"
-      themes={["day", "night"]}
+      defaultTheme="night"
+      forcedTheme="night"
+      themes={["night"]}
       enableSystem={false}
       disableTransitionOnChange={false}
     >
