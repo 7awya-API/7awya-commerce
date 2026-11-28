@@ -112,11 +112,11 @@ export function MobileReferenceProductCard({
           aria-label={
             added
               ? lang === "ar"
-                ? "تمت الإضافة إلى السلة"
-                : "Added to cart"
+                ? "تمت الإضافة إلى BOXY"
+                : "Added to BOXY"
               : lang === "ar"
-                ? "أضف إلى السلة"
-                : "Add to cart"
+                ? "أضف إلى BOXY"
+                : "Add to BOXY"
           }
           onClick={addToCart}
           className={cn(
