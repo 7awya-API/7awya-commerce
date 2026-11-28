@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Search as SearchIcon } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -33,7 +33,7 @@ function SearchPage() {
 
   useEffect(() => setQuery(q), [q]);
 
-  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextQuery = query.trim().slice(0, 120);
     void navigate({ search: { q: nextQuery } });
