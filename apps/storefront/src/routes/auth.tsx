@@ -373,7 +373,7 @@ function AuthPage() {
             </span>
           </motion.button>
 
-          <div className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-[0_12px_28px_-26px_rgba(23,105,224,.65)]">
+          <div className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-[0_12px_28px_-26px_rgba(0,0,0,.55)]">
             <div className="flex min-h-14 items-center justify-between px-3.5">
               <div>
                 <span className="block text-[11px] font-black text-foreground">
@@ -387,14 +387,14 @@ function AuthPage() {
                 <button
                   type="button"
                   onClick={() => void setLang("ar")}
-                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "ar" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
+                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "ar" ? "bg-[#ff7621] text-[#170b04] shadow-sm" : "text-muted-foreground"}`}
                 >
                   العربية
                 </button>
                 <button
                   type="button"
                   onClick={() => void setLang("en")}
-                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "en" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
+                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "en" ? "bg-[#ff7621] text-[#170b04] shadow-sm" : "text-muted-foreground"}`}
                 >
                   English
                 </button>
