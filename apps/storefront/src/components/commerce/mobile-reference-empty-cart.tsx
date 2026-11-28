@@ -15,16 +15,16 @@ export function MobileReferenceEmptyCart({ products }: { products: CatalogProduc
       <section className="gt-cart-stage gt-surface-empty flex min-h-[360px] flex-col items-center justify-center px-5 py-7 text-center">
         <div className="relative z-10 mb-2">
           <GTEmptyCartIllustration
-            label={arabic ? "عربة تسوق GARHY TECH فارغة" : "Empty GARHY TECH shopping cart"}
+            label={arabic ? "BOXY — الصندوق فارغ" : "BOXY is empty"}
           />
         </div>
         <h1 className="text-[17px] font-black text-foreground">
-          {arabic ? "سلتك جاهزة لأول اختيار" : "Your cart is ready for your first pick"}
+          {arabic ? "BOXY جاهز لاختيارك الأول" : "BOXY is ready for your first pick"}
         </h1>
         <p className="mt-1 max-w-[260px] text-[11px] font-medium leading-5 text-muted-foreground">
           {arabic
-            ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل GARHY TECH."
-            : "Start with the categories or products actually available in GARHY TECH."}
+            ? "ابدأ من الأقسام أو المنتجات المتاحة، وسيحتفظ بها BOXY حتى إتمام طلبك."
+            : "Choose from available categories and products. BOXY will keep your picks ready for checkout."}
         </p>
         <Link
           to="/catalog"
