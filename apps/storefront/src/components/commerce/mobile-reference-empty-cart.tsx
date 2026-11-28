@@ -12,7 +12,8 @@ export function MobileReferenceEmptyCart({ products }: { products: CatalogProduc
 
   return (
     <div className="bg-background pb-24 md:hidden" data-reference-empty-cart>
-      <section className="gt-cart-stage gt-surface-empty flex min-h-[360px] flex-col items-center justify-center px-5 py-7 text-center">
+      <section className="gt-cart-stage gt-surface-empty relative isolate flex min-h-[360px] flex-col items-center justify-center overflow-hidden rounded-3xl border border-orange-500/15 px-5 py-7 text-center" style={{ backgroundImage: "linear-gradient(180deg,rgba(5,10,18,.68),rgba(5,10,18,.88)),url(/assets/banners/hawiya-boxy-terminal.svg)", backgroundSize: "cover", backgroundPosition: "center" }}>
+        <span className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(255,118,33,.18),transparent_65%)]" aria-hidden />
         <div className="relative z-10 mb-2">
           <GTEmptyCartIllustration
             label={arabic ? "BOXY — الصندوق فارغ" : "BOXY is empty"}
