@@ -52,13 +52,13 @@ function CartPage() {
                 </div>
                 <h1 className="relative z-10 mt-3 text-3xl font-black text-foreground">
                   {lang === "ar"
-                    ? "سلتك جاهزة لأول اختيار"
-                    : "Your cart is ready for your first pick"}
+                    ? "BOXY جاهز لاختيارك الأول"
+                    : "BOXY is ready for your first pick"}
                 </h1>
                 <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                   {lang === "ar"
-                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل HΛW¥Λ × GΛRH¥ TΞCH."
-                    : "Start with the categories or products actually available in HΛW¥Λ × GΛRH¥ TΞCH."}
+                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا، وسيحتفظ بها BOXY حتى إتمام طلبك."
+                    : "Choose from available categories and products. BOXY will keep your picks ready for checkout."}
                 </p>
                 <Link
                   to="/catalog"
