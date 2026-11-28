@@ -70,7 +70,7 @@ export function MobileBottomNav() {
                   to="/hana"
                   aria-label={item.triggerLabel}
                   data-hana-nav-trigger
-                  className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
+                  className="relative flex w-full min-w-0 flex-col items-center justify-end pb-1.5 pt-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/35 focus-visible:ring-offset-2"
                 >
                   <span
                     data-hana-nav-mark
@@ -96,7 +96,7 @@ export function MobileBottomNav() {
                 to={item.to}
                 activeOptions={{ exact: item.exact }}
                 className="relative flex min-w-0 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold text-foreground/70 transition-colors hover:text-foreground"
-                activeProps={{ className: "text-[#1769e0] dark:text-[#79b8ff]", "aria-current": "page" }}
+                activeProps={{ className: "text-[#ff7621] dark:text-[#ffb07d]", "aria-current": "page" }}
               >
                 <span className="relative grid h-7 w-8 place-items-center rounded-full">
                   <Icon className="h-[19px] w-[19px]" aria-hidden />
