@@ -468,8 +468,8 @@ export async function listNativeProducts(
   const offset = Math.max(0, Math.floor(options.offset ?? 0));
   const searchTerm = options.searchTerm
     ?.trim()
-    .replace(/[^\\p{L}\\p{N}\\s-]/gu, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 120);
 
@@ -522,7 +522,7 @@ export async function listNativeProducts(
   };
   if (categoryId) params.category_id = `eq.${categoryId}`;
   if (searchTerm) {
-    const pattern = searchTerm.replace(/\\s+/g, " ").trim();
+    const pattern = searchTerm.replace(/\s+/g, " ").trim();
     params.or = `(title_ar.ilike.*${pattern}*,title_en.ilike.*${pattern}*,brand_name.ilike.*${pattern}*)`;
   }
   if (segment === "best-seller") params.is_best_seller = "eq.true";
