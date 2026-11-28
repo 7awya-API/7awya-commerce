@@ -37,6 +37,7 @@ const ROUTES = [
 ];
 
 let serverProc;
+let serverOutput = "";
 
 async function probe(url) {
   try {
@@ -69,9 +70,12 @@ before(
       env: { ...process.env },
       detached: true,
     });
-    // Drain output so the child never blocks on a full pipe buffer.
-    serverProc.stdout?.on("data", () => {});
-    serverProc.stderr?.on("data", () => {});
+    // Keep a bounded diagnostic tail so CI-only SSR failures are actionable.
+    const capture = (chunk) => {
+      serverOutput = (serverOutput + chunk.toString()).slice(-12_000);
+    };
+    serverProc.stdout?.on("data", capture);
+    serverProc.stderr?.on("data", capture);
 
     await waitForServer(`${BASE_URL}/`, { timeoutMs: SERVER_BOOT_TIMEOUT_MS });
   },
@@ -101,7 +105,7 @@ for (const route of ROUTES) {
     const isRedirect = res.status >= 300 && res.status < 400;
     assert.ok(
       res.status === 200 || isRedirect,
-      `expected 200 or redirect for ${route.path}, got ${res.status}`,
+      `expected 200 or redirect for ${route.path}, got ${res.status}. Vite output:\n${serverOutput}`,
     );
 
     if (res.status === 200) {
