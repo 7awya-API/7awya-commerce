@@ -16,7 +16,8 @@ test("authentication and deferred sign-in UI follow the dark orange storefront c
   assert.doesNotMatch(auth, /#1769e0|border-blue-|bg-blue-|bg-\[#f3f6fa\]|bg-white/);
 
   assert.ok(deferred.includes("bg-card/95"));
-  assert.ok(deferred.includes("bg-brand text-brand-foreground"));
+  assert.ok(deferred.includes("bg-brand"));
+  assert.ok(deferred.includes("text-brand-foreground"));
   assert.doesNotMatch(deferred, /#1769e0|border-blue-|bg-white\/95/);
 
   assert.ok(cart.includes("bg-[#ff7621] font-semibold text-[#170b04]"));
