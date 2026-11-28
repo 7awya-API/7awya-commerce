@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DesktopCatalogResults } from "@/components/commerce/desktop-catalog-results";
 import { GTGrowthCategoryZones } from "@/components/commerce/gt-growth-category-zones";
 import { MobileReferenceCategories } from "@/components/commerce/mobile-reference-categories";
-import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";
+import { MobileReferenceResults } from "@/components/commerce/mobile-reference-results";
 
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts } from "@/lib/api/catalog.functions";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/catalog/")({
 });
 
 function CatalogIndex() {
-  const { products } = Route.useLoaderData();
+  const { products, total } = Route.useLoaderData();
   const { t, locale } = useLanguage();
   const copy = getMarketExperience(locale);
 
@@ -38,12 +38,7 @@ function CatalogIndex() {
           <BrandWordmark className="mx-auto h-[64px] w-auto text-white" />
         </div>
         <GTGrowthCategoryZones />
-        <MobileReferenceRail
-          titleAr="المنتجات المتاحة"
-          titleEn="Available products"
-          products={products}
-          slow={false}
-        />
+        <MobileReferenceResults products={products} total={total} />
       </div>
 
       <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
@@ -61,7 +56,7 @@ function CatalogIndex() {
         </div>
         <DesktopCatalogResults
           products={products}
-          total={Route.useLoaderData().total}
+          total={total}
           title={t("catalog.title")}
           eyebrow="HΛW¥Λ × GΛRH¥ TΞCH"
           description={copy.universe.subtitle}
