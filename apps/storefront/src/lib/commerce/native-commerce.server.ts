@@ -459,6 +459,7 @@ export async function listNativeProducts(
     segment?: ProductSegment;
     categorySlug?: string;
     searchTerm?: string;
+    offersOnly?: boolean;
     limit?: number;
     offset?: number;
   } = {},
@@ -483,6 +484,11 @@ export async function listNativeProducts(
           .join(" ")
           .toLocaleLowerCase()
           .includes(needle),
+      );
+    }
+    if (options.offersOnly) {
+      rows = rows.filter(
+        (row) => row.compare_at_price !== null && row.compare_at_price > row.price,
       );
     }
     if (segment === "best-seller")
@@ -521,6 +527,7 @@ export async function listNativeProducts(
     offset: String(offset),
   };
   if (categoryId) params.category_id = `eq.${categoryId}`;
+  if (options.offersOnly) params.compare_at_price = "not.is.null";
   if (searchTerm) {
     const pattern = searchTerm.replace(/\s+/g, " ").trim();
     params.or = `(title_ar.ilike.*${pattern}*,title_en.ilike.*${pattern}*,brand_name.ilike.*${pattern}*)`;
