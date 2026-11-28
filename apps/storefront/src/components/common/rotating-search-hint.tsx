@@ -84,14 +84,14 @@ export function RotatingSearchHint({ className = "" }: { className?: string }) {
       </span>
       <span className="ms-1.5 inline-flex min-w-0 flex-1 items-center">
         <span
-          className="inline-block min-w-0 max-w-full truncate py-[0.08em] text-[12px] font-bold leading-[1.35] tracking-tight text-[#1769e0] dark:text-sky-300 sm:text-[13px] md:text-sm"
+          className="inline-block min-w-0 max-w-full truncate py-[0.08em] text-[12px] font-bold leading-[1.35] tracking-tight text-[#ff7621] dark:text-sky-300 sm:text-[13px] md:text-sm"
           data-search-typed-category
           data-typed-length={visibleLength}
         >
           {visibleCategory}
         </span>
         <span
-          className="ms-0.5 h-[1em] w-px shrink-0 animate-pulse bg-[#1769e0] dark:bg-sky-300 motion-reduce:hidden"
+          className="ms-0.5 h-[1em] w-px shrink-0 animate-pulse bg-[#ff7621] dark:bg-sky-300 motion-reduce:hidden"
           aria-hidden
           data-search-typewriter-caret
         />
