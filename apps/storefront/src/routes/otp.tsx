@@ -250,7 +250,7 @@ function EmailOtpPage() {
           </Button>
           <Link
             to="/auth"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
             {arabic ? "الدخول بكلمة المرور" : "Sign in with password"}
@@ -264,9 +264,9 @@ function EmailOtpPage() {
           data-email-otp-form
           data-otp-step="code"
         >
-          <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4 dark:border-blue-900/60 dark:bg-blue-950/25">
+          <div className="rounded-2xl border border-brand/20 bg-brand-soft/60 p-4 dark:border-brand/20 dark:bg-brand-soft/20">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1769e0]" aria-hidden />
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ff7621]" aria-hidden />
               <div className="min-w-0">
                 <p className="text-sm font-bold">{arabic ? "تحقق من بريدك" : "Check your email"}</p>
                 <p className="mt-1 break-all text-xs text-muted-foreground" dir="ltr">
@@ -358,7 +358,7 @@ function EmailOtpPage() {
           <button
             type="button"
             onClick={resetEmail}
-            className="flex min-h-11 w-full items-center justify-center rounded-xl text-sm font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="flex min-h-11 w-full items-center justify-center rounded-xl text-sm font-bold text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             {arabic ? "استخدام بريد إلكتروني آخر" : "Use another email"}
           </button>
