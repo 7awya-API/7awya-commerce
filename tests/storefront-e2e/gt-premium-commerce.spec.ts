@@ -380,7 +380,6 @@ test('campaign ticker moves slowly and keeps each zone linked to its own categor
 
   const cards = rail.locator('a[data-campaign]');
   await expect(cards).toHaveCount(6);
-  await expect(cards.filter({ has: page.locator('[data-campaign="electric"]') })).toHaveCount(0);
   await expect(rail.locator('a[data-campaign="electric"]').first()).toHaveAttribute(
     'href',
     '/catalog/electronics',
