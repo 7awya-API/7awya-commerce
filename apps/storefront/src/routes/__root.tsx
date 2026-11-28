@@ -308,7 +308,7 @@ function RootShell({ children }: { children: ReactNode }) {
             html[data-gt-appearance="night"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #79b8ff !important;
+              color: #ffb07d !important;
             }
           }
         `}</style>
