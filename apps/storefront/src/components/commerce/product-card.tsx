@@ -99,10 +99,10 @@ export function ProductCard({
       <article
         data-arrowless-card
         data-commerce-product-card
-        className="gt-commerce-product-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(22,84,210,.42)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(22,84,210,.38)] focus-within:border-brand/30 focus-within:shadow-elevated"
+        className="gt-commerce-product-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(255,118,33,.18)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(255,118,33,.24)] focus-within:border-brand/30 focus-within:shadow-elevated"
       >
         <div
-          className="relative aspect-square overflow-hidden border-b border-hairline bg-[linear-gradient(145deg,rgba(248,251,255,.98),rgba(238,245,255,.9))] dark:bg-surface"
+          className="relative aspect-square overflow-hidden border-b border-hairline bg-surface"
           data-product-media-slot
         >
           <Link
@@ -120,7 +120,7 @@ export function ProductCard({
             </div>
             {hasImage ? (
               <img
-                
+                src={image}
                 alt={product.imageAlt || product.title}
                 loading={priority ? "eager" : "lazy"}
                 decoding="async"
@@ -193,7 +193,7 @@ export function ProductCard({
             type="button"
             onClick={onAdd}
             aria-label={ui.product.add}
-            className="absolute bottom-3 end-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-brand text-white shadow-[0_8px_24px_-10px_rgba(22,91,255,.72)] transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
+            className="absolute bottom-3 end-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-brand text-brand-foreground shadow-[0_8px_24px_-10px_rgba(255,118,33,.52)] transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden />
           </button>
