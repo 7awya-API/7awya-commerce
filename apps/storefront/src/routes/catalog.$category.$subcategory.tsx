@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProductGrid } from "@/components/commerce/product-grid";
-import { PageHeader } from "@/components/common/page-header";
+import { DesktopCatalogResults } from "@/components/commerce/desktop-catalog-results";
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
 
@@ -21,14 +20,14 @@ function SubcategoryPage() {
   const ar = lang === "ar";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <PageHeader eyebrow={category.replace(/-/g, " ")} title={subcategory.replace(/-/g, " ")} />
-      <p className="mb-8 max-w-2xl text-sm leading-6 text-muted-foreground">
-        {ar
-          ? "تظهر هنا منتجات هذه الفئة الفرعية فور توفرها."
-          : "Products in this subcategory appear here as soon as they are available."}
-      </p>
-      <ProductGrid products={products} emptySlots={8} />
-    </div>
+    <DesktopCatalogResults
+      products={products}
+      total={data?.total ?? products.length}
+      eyebrow={category.replace(/-/g, " ")}
+      title={subcategory.replace(/-/g, " ")}
+      description={ar
+        ? "تصفح الخيارات المتاحة في هذه الفئة الفرعية."
+        : "Browse the currently available products in this subcategory."}
+    />
   );
 }
