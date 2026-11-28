@@ -8,7 +8,7 @@ test("desktop and mobile product cards render catalog-backed product images", ()
   const desktopCard = read("src/components/commerce/product-card.tsx");
   const mobileCard = read("src/components/commerce/mobile-reference-product-card.tsx");
 
-  assert.match(desktop, /aria-label=\{arabic \? "فلاتر المنتجات" : "Product filters"\}/);
+  assert.match(desktopCard, /src=\{image\}/);
   assert.match(mobileCard, /src=\{mapped\.image\}/);
   assert.match(desktopCard, /onError=\{\(event\) =>/);
   assert.match(mobileCard, /onError=\{\(event\) =>/);
@@ -38,6 +38,6 @@ test("catalog results provide working filters and incremental pagination on desk
     assert.match(source, /loadingMore/);
     assert.match(source, /setLoadedProducts/);
   }
-  assert.match(desktop, /aria-label=\{arabic \? "Product filters"/);
+  assert.match(desktop, /aria-label=\{arabic \? "فلاتر المنتجات" : "Product filters"\}/);
   assert.match(mobile, /data-reference-mobile-results/);
 });
