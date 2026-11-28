@@ -310,14 +310,14 @@ function AuthPage() {
 
   return (
     <div className="min-h-screen">
-      <div className="min-h-screen bg-[#f3f6fa] pb-24 lg:hidden" data-reference-account-guest>
-        <section className="relative isolate overflow-hidden border-b border-blue-100 bg-[linear-gradient(145deg,#ffffff_0%,#eef5ff_55%,#f9fbff_100%)] px-4 pb-6 pt-5 text-center">
+      <div className="min-h-screen bg-background pb-24 lg:hidden" data-reference-account-guest>
+        <section className="relative isolate overflow-hidden border-b border-white/10 bg-[linear-gradient(145deg,#080d15_0%,#111a27_55%,#24170f_100%)] px-4 pb-6 pt-5 text-center">
           <div
-            className="pointer-events-none absolute -end-14 -top-20 h-48 w-48 rounded-full bg-[#1769e0]/12 blur-3xl"
+            className="pointer-events-none absolute -end-14 -top-20 h-48 w-48 rounded-full bg-[#ff7621]/14 blur-3xl"
             aria-hidden
           />
           <div
-            className="pointer-events-none absolute -bottom-20 -start-12 h-40 w-40 rounded-full bg-pink-300/12 blur-3xl"
+            className="pointer-events-none absolute -bottom-20 -start-12 h-40 w-40 rounded-full bg-[#ff9a56]/10 blur-3xl"
             aria-hidden
           />
 
@@ -326,34 +326,34 @@ function AuthPage() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
+              className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-card"
             >
               <BrandMark className="h-[84px] w-[84px]" />
             </motion.div>
 
-            <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
+            <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-white/10 bg-background/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#ff7621] shadow-sm">
               <Sparkles className="h-3 w-3" aria-hidden />
               HΛW¥Λ × GΛRH¥ TΞCH
             </span>
 
-            <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">
+            <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-foreground">
               {lang === "ar"
                 ? "حسابك هو مركز تجربتك في HΛW¥Λ × GΛRH¥ TΞCH"
                 : "Your HΛW¥Λ × GΛRH¥ TΞCH experience starts here"}
             </h1>
-            <p className="mx-auto mt-2 max-w-[315px] text-[10px] font-medium leading-5 text-neutral-600">
+            <p className="mx-auto mt-2 max-w-[315px] text-[10px] font-medium leading-5 text-muted-foreground">
               {lang === "ar"
                 ? "سجّل الدخول للوصول إلى طلباتك، المفضلة، العناوين وإعدادات حسابك من مكان واحد."
                 : "Sign in to access orders, wishlist, addresses and account settings in one place."}
             </p>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-[9px] font-bold text-neutral-700">
-              <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">
-                <ShieldCheck className="h-3 w-3 text-[#1769e0]" aria-hidden />
+            <div className="mt-4 flex items-center justify-center gap-2 text-[9px] font-bold text-foreground/90">
+              <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-card px-2.5 py-1.5 shadow-sm">
+                <ShieldCheck className="h-3 w-3 text-[#ff7621]" aria-hidden />
                 {lang === "ar" ? "حساب موحد" : "One account"}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">
-                <Sparkles className="h-3 w-3 text-[#1769e0]" aria-hidden />
+              <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-card px-2.5 py-1.5 shadow-sm">
+                <Sparkles className="h-3 w-3 text-[#ff7621]" aria-hidden />
                 HANA Market
               </span>
             </div>
@@ -366,47 +366,47 @@ function AuthPage() {
             type="button"
             onClick={openMobileAuth}
             whileTap={{ scale: 0.985 }}
-            className="relative h-12 w-full overflow-hidden rounded-xl bg-[#1769e0] text-sm font-black text-white shadow-[0_14px_28px_-18px_rgba(23,105,224,.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
+            className="relative h-12 w-full overflow-hidden rounded-xl bg-[#ff7621] text-sm font-black text-[#170b04] shadow-[0_14px_28px_-18px_rgba(255,118,33,.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/35 focus-visible:ring-offset-2"
           >
             <span className="relative z-10">
               {lang === "ar" ? "تسجيل الدخول / إنشاء حساب" : "Login / Sign up"}
             </span>
           </motion.button>
 
-          <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_12px_28px_-26px_rgba(23,105,224,.65)]">
+          <div className="overflow-hidden rounded-2xl border border-hairline bg-card shadow-[0_12px_28px_-26px_rgba(23,105,224,.65)]">
             <div className="flex min-h-14 items-center justify-between px-3.5">
               <div>
-                <span className="block text-[11px] font-black text-neutral-800">
+                <span className="block text-[11px] font-black text-foreground">
                   {lang === "ar" ? "اللغة" : "Language"}
                 </span>
-                <span className="mt-0.5 block text-[8px] font-medium text-neutral-500">
+                <span className="mt-0.5 block text-[8px] font-medium text-muted-foreground">
                   {lang === "ar" ? "لغة واجهة المتجر" : "Storefront language"}
                 </span>
               </div>
-              <div className="flex rounded-full bg-neutral-100 p-0.5">
+              <div className="flex rounded-full bg-surface p-0.5">
                 <button
                   type="button"
                   onClick={() => void setLang("ar")}
-                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "ar" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
+                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "ar" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
                 >
                   العربية
                 </button>
                 <button
                   type="button"
                   onClick={() => void setLang("en")}
-                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "en" ? "bg-white text-neutral-950 shadow-sm" : "text-neutral-600"}`}
+                  className={`rounded-full px-3 py-1.5 text-[9px] font-bold transition-colors ${lang === "en" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground"}`}
                 >
                   English
                 </button>
               </div>
             </div>
 
-            <div className="flex min-h-14 items-center justify-between border-t border-neutral-100 px-3.5">
+            <div className="flex min-h-14 items-center justify-between border-t border-hairline px-3.5">
               <div>
-                <span className="block text-[11px] font-black text-neutral-800">
+                <span className="block text-[11px] font-black text-foreground">
                   {lang === "ar" ? "البلد" : "Country"}
                 </span>
-                <span className="mt-0.5 block text-[8px] font-medium text-neutral-500">
+                <span className="mt-0.5 block text-[8px] font-medium text-muted-foreground">
                   {lang === "ar" ? "السوق والعملة" : "Market and currency"}
                 </span>
               </div>
@@ -414,22 +414,22 @@ function AuthPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 text-center shadow-[0_12px_28px_-28px_rgba(23,105,224,.55)]">
+          <div className="rounded-2xl border border-hairline bg-card p-4 text-center shadow-[0_12px_28px_-28px_rgba(255,118,33,.25)]">
             <div className="flex items-center justify-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#1769e0]" aria-hidden />
-              <p className="text-[10px] font-black text-neutral-700">HΛW¥Λ × GΛRH¥ TΞCH</p>
+              <ShieldCheck className="h-4 w-4 text-[#ff7621]" aria-hidden />
+              <p className="text-[10px] font-black text-foreground/90">HΛW¥Λ × GΛRH¥ TΞCH</p>
             </div>
-            <p className="mx-auto mt-1.5 max-w-[280px] text-[9px] font-medium leading-4 text-neutral-500">
+            <p className="mx-auto mt-1.5 max-w-[280px] text-[9px] font-medium leading-4 text-muted-foreground">
               {lang === "ar"
                 ? "إدارة الحساب والدخول والتفضيلات من واجهة واحدة متناسقة."
                 : "Manage sign-in, account and preferences from one consistent interface."}
             </p>
-            <div className="mt-4 flex justify-center gap-5 text-neutral-500" aria-hidden>
+            <div className="mt-4 flex justify-center gap-5 text-muted-foreground" aria-hidden>
               <Instagram className="h-4 w-4" />
               <Linkedin className="h-4 w-4" />
               <Facebook className="h-4 w-4" />
             </div>
-            <p className="mt-4 text-[8px] font-medium text-neutral-500" suppressHydrationWarning>
+            <p className="mt-4 text-[8px] font-medium text-muted-foreground" suppressHydrationWarning>
               © {new Date().getFullYear()} HΛW¥Λ × GΛRH¥ TΞCH by GARHY TECH. All rights reserved.
             </p>
           </div>
@@ -444,14 +444,14 @@ function AuthPage() {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[130] overflow-y-auto bg-[linear-gradient(180deg,#f7faff_0%,#ffffff_24%)] px-4 pb-24 pt-4 lg:hidden"
+            className="fixed inset-0 z-[130] overflow-y-auto bg-[linear-gradient(180deg,#080d15_0%,#101a28_24%)] px-4 pb-24 pt-4 lg:hidden"
             role="dialog"
             aria-modal="true"
             aria-labelledby="gt-auth-mobile-title"
             aria-describedby="gt-auth-mobile-description"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.08em] text-[#1769e0]">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.08em] text-[#ff7621]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
                 HΛW¥Λ × GΛRH¥ TΞCH
               </span>
@@ -460,28 +460,28 @@ function AuthPage() {
                 type="button"
                 onClick={closeMobileAuth}
                 aria-label={lang === "ar" ? "إغلاق" : "Close"}
-                className="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white shadow-sm"
+                className="grid h-10 w-10 place-items-center rounded-full border border-hairline bg-card shadow-sm"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="mx-auto mt-8 w-full max-w-md">
-              <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
+              <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-hairline bg-card shadow-[0_14px_28px_-22px_rgba(255,118,33,.25)]">
                 <BrandMark className="h-[60px] w-[60px]" />
               </div>
               <h2
                 id="gt-auth-mobile-title"
-                className="mt-4 text-center text-2xl font-black text-neutral-950"
+                className="mt-4 text-center text-2xl font-black text-foreground"
               >
                 {lang === "ar" ? "أهلًا بك" : "Welcome"}
               </h2>
               <p
                 id="gt-auth-mobile-description"
-                className="mt-2 text-center text-sm text-neutral-600"
+                className="mt-2 text-center text-sm text-muted-foreground"
               >
                 {t("auth.subtitle")}
               </p>
-              <div className="mt-8 rounded-2xl border border-neutral-200 bg-white p-3 shadow-[0_18px_40px_-34px_rgba(23,105,224,.75)]">
+              <div className="mt-8 rounded-2xl border border-hairline bg-card p-3 shadow-[0_18px_40px_-34px_rgba(255,118,33,.25)]">
                 <AuthTabs />
               </div>
             </div>
@@ -646,9 +646,9 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   if (totp) {
     return (
       <form onSubmit={verifyTotp} className="space-y-4" noValidate data-login-totp-step>
-        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4 dark:border-blue-900/60 dark:bg-blue-950/25">
+        <div className="rounded-xl border border-brand/20 bg-brand-soft/60 p-4">
           <div className="flex items-center gap-2 text-sm font-bold">
-            <ShieldCheck className="h-5 w-5 text-[#1769e0]" aria-hidden />
+            <ShieldCheck className="h-5 w-5 text-[#ff7621]" aria-hidden />
             {arabic ? "تحقق بخطوتين" : "Two-step verification"}
           </div>
           <p className="mt-2 text-xs leading-5 text-muted-foreground">
@@ -708,7 +708,7 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor={idPrefix + "password"}>{t("auth.password")}</Label>
-          <Link to="/forgot-password" className="text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30">
+          <Link to="/forgot-password" className="text-xs font-bold text-[#ff7621] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30">
             {arabic ? "هل نسيت كلمة السر؟" : "Forgot password?"}
           </Link>
         </div>
@@ -732,7 +732,7 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
             onClick={() => setShowPassword((value) => !value)}
             disabled={loading}
             aria-label={showPassword ? (arabic ? "إخفاء كلمة المرور" : "Hide password") : (arabic ? "إظهار كلمة المرور" : "Show password")}
-            className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
           </button>
@@ -1074,9 +1074,9 @@ function SignupCodeStep({
       noValidate
       data-signup-otp-step
     >
-      <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3.5 dark:border-white/10 dark:bg-white/5">
+      <div className="rounded-xl border border-brand/20 bg-brand-soft/50 p-3.5">
         <div className="flex items-start gap-2.5">
-          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#ff7621]" aria-hidden />
           <div className="min-w-0">
             <p className="text-sm font-black text-foreground">
               {arabic ? "أكّد بريدك الإلكتروني" : "Confirm your email"}
@@ -1143,7 +1143,7 @@ function SignupCodeStep({
           type="button"
           onClick={() => void resend()}
           disabled={resending || secondsLeft > 0}
-          className="font-bold text-[#1769e0] disabled:cursor-not-allowed disabled:text-neutral-400"
+          className="font-bold text-[#ff7621] disabled:cursor-not-allowed disabled:text-neutral-400"
         >
           {resending
             ? arabic
