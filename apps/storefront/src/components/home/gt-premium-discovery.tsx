@@ -269,9 +269,9 @@ function InterestRail({ locale }: { locale: string }) {
                 data-arrowless-card
                 data-interest-key={key}
                 data-zone={zone}
-                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-blue-100/70 px-2 text-center text-neutral-900 shadow-[0_14px_32px_-28px_rgba(23,105,224,.8)] "
+                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-white/10 px-2 text-center text-foreground shadow-[0_14px_32px_-28px_rgba(255,118,33,.3)] "
               >
-                <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#1769e0] shadow-sm">
+                <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/10 bg-card text-[#ff7621] shadow-sm">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                 </span>
                 <strong className="mt-2 line-clamp-2 min-h-9 text-[10px] font-black leading-[1.125rem]">
@@ -383,7 +383,7 @@ export function GTPremiumDiscovery() {
       <section className="gt-surface-section gt-surface-ice py-4 sm:py-5" data-gt-interest-zone>
         <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="min-w-0">
-            <span className="text-[9px] font-black tracking-[.14em] text-[#1769e0]">
+            <span className="text-[9px] font-black tracking-[.14em] text-[#ff7621]">
               HΛW¥Λ DISCOVERY
             </span>
             <h2 className="mt-1 text-[16px] font-black leading-tight text-foreground sm:text-lg md:text-xl">
