@@ -119,7 +119,7 @@ export function MobileReferenceCategories() {
         <div className="overflow-hidden rounded-[22px] border border-orange-500/20 bg-[linear-gradient(135deg,#080d15_0%,#111a27_58%,#24170f_100%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(255,118,33,.28)]">
           <span className="inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#ff7621] shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden />
-            GARHY TECH
+            HΛW¥Λ × GΛRH¥ TΞCH
           </span>
           <h1 className="mt-2 text-[20px] font-black leading-7 text-foreground">
             {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
