@@ -32,7 +32,6 @@ const CANONICAL_MARKET_CODES = [
   'TW',
 ] as const;
 const MARKETPLACE_CATEGORY_COUNT = 33;
-const GARHY_SUPPORT_WHATSAPP = 'https://wa.me/201222339088';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -74,11 +73,7 @@ async function expectMobileChrome(page: Page) {
   await expect(page.locator('[data-reference-mobile-header]')).toBeVisible();
   await expect(page.locator('[data-reference-mobile-home]')).toBeVisible();
   await expect(page.locator('[data-reference-bottom-nav]')).toBeVisible();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeVisible();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveAttribute(
-    'href',
-    GARHY_SUPPORT_WHATSAPP,
-  );
+  await expect(page.locator('[data-mobile-nav-item="cart"]')).toContainText('BOXY');
   await expect(page.locator('[data-garhy-marquee-viewport]')).toBeHidden();
 }
 
@@ -87,7 +82,6 @@ async function expectDesktopMarquee(page: Page) {
   await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
   await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
   await expect(page.locator('[data-reference-mobile-header]')).toBeHidden();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeHidden();
 }
 
 async function expectMarketplaceDesktop(page: Page) {
@@ -324,9 +318,7 @@ test('registration exposes all canonical phone-code markets', async ({ page }) =
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile homepage hero is arrowless and advances automatically every five seconds', async ({
-  page,
-}) => {
+test('mobile homepage hero is arrowless, stable and manually navigable', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -343,8 +335,9 @@ test('mobile homepage hero is arrowless and advances automatically every five se
   await expect(currentDot).toHaveCount(1);
   const before = await currentDot.getAttribute('aria-label');
   await page.waitForTimeout(5_250);
-  const after = await hero.locator('button[aria-current="true"]').getAttribute('aria-label');
-  expect(after).not.toBe(before);
+  await expect(hero.locator('button[aria-current="true"]')).toHaveAttribute('aria-label', before!);
+  await hero.locator('button:not([aria-current="true"])').first().click();
+  await expect(hero.locator('button[aria-current="true"]')).not.toHaveAttribute('aria-label', before!);
   expect(runtimeIssues).toEqual([]);
 });
 
@@ -377,7 +370,7 @@ test('mobile search keeps the fixed Arabic prefix and types real categories in t
   await expect.poll(async () => (await term.textContent()) ?? '').not.toBe(beforeText);
 
   const typedColor = await term.evaluate((element) => getComputedStyle(element).color);
-  expect(typedColor).toBe('rgb(23, 105, 224)');
+  expect(typedColor).toBe('rgb(255, 118, 33)');
 
   const centers = await Promise.all([trigger.boundingBox(), hint.boundingBox()]);
   expect(centers[0]).not.toBeNull();
