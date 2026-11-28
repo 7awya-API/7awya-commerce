@@ -21,12 +21,14 @@ test("living masthead and BOXY use the approved dark orange banner", async () =>
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /hawiya-port-orange\\.svg/);
+  assert.match(living, /hawiya-port-orange\.svg/);
   assert.match(living, /const BRAND_NAME = "HΛW¥Λ"/);
-  assert.match(cartBanner, /LivingBackdrop/);\n  assert.doesNotMatch(cartBanner, /backgroundImage|<img/);
+  assert.match(cartBanner, /LivingBackdrop/);
+  assert.doesNotMatch(cartBanner, /backgroundImage|<img/);
   assert.match(cart, /<CartHeroArtwork/);
 
-  assert.match(restore, /approved dark orange artwork retained/);\n  assert.match(restore, /restoration disabled/);
+  assert.match(restore, /approved dark orange artwork retained/);
+  assert.match(restore, /restoration disabled/);
   assert.doesNotMatch(
     restore,
     /execFileSync|fetch|writeFileSync|DESIGN_COMMIT|gt-mobile-header|gt-hero-|garhy-cart-3d/,
@@ -54,7 +56,7 @@ test("HANA tiara face is the single assistant identity across the chrome", async
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 });
 
-test("product gallery stays out of the image-free storefront without an animation library", async () => {
+test("product gallery keeps its coded presentation without an animation library", async () => {
   const gallery = await read("src/components/commerce/product-gallery.tsx");
   assert.doesNotMatch(gallery, /framer-motion/);
   assert.doesNotMatch(gallery, /src=\{|srcSet=/);
