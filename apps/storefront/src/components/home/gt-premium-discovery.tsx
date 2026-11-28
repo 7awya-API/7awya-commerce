@@ -352,7 +352,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
                 tabIndex={copy === 1 ? -1 : undefined}
                 data-arrowless-card
                 data-campaign={key}
-                className="gt-campaign-card relative flex min-h-[190px] min-w-[min(78vw,280px)] flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)] sm:min-w-0"
+                className="gt-campaign-card relative flex min-h-0 min-w-[min(78vw,280px)] flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)] sm:min-w-0"
               >
                 <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10">
                   <Icon className="h-5 w-5" aria-hidden />
