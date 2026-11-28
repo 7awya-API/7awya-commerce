@@ -1,4 +1,5 @@
 import { BrandMark, BrandWordmark } from "@/components/common/brand-mark";
+import { Facebook, Instagram } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
@@ -21,12 +22,20 @@ export function SiteFooter() {
           </Link>
 
           <p className="mt-5 max-w-md text-sm leading-7 text-white/60">{copy.hero.subtitle}</p>
+          <div className="mt-5 flex items-center gap-4" aria-label={lang === "ar" ? "حسابات HΛW¥Λ الاجتماعية" : "HΛW¥Λ social accounts"}>
+            <a href="https://www.instagram.com/7awya.store?knvt=MTlham43M250YjlsZw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/5 text-white/75 transition-colors hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <Instagram className="h-4.5 w-4.5" />
+            </a>
+            <a href="https://facebook.com/HAWYA.STORE" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/5 text-white/75 transition-colors hover:border-brand/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <Facebook className="h-4.5 w-4.5" />
+            </a>
+          </div>
         </div>
 
         <FooterColumn title={t("footer.shop")}>
           <FooterLink to="/catalog">{t("nav.categories")}</FooterLink>
-          <FooterLink to="/catalog">{t("nav.offers")}</FooterLink>
-          <FooterLink to="/catalog">{t("nav.brands")}</FooterLink>
+          <FooterLink to="/offers">{t("nav.offers")}</FooterLink>
+          <FooterLink to="/brands">{t("nav.brands")}</FooterLink>
           <FooterLink to="/search">{t("nav.search")}</FooterLink>
         </FooterColumn>
 
@@ -66,7 +75,7 @@ export function SiteFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-300">
+      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-orange-300">
         {title}
       </h4>
       <div className="flex flex-col gap-3">{children}</div>
