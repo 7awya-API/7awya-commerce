@@ -232,7 +232,7 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
 function InterestRail({ locale }: { locale: string }) {
   const arabic = locale.startsWith("ar");
   const experience = getMarketExperience(locale);
-  const rail = useContinuousRail(14, arabic);
+  const rail = useContinuousRail(10, arabic);
 
   return (
     <div
@@ -287,9 +287,11 @@ function InterestRail({ locale }: { locale: string }) {
 }
 
 function CampaignRail({ arabic }: { arabic: boolean }) {
+  const rail = useContinuousRail(8, arabic);
   const campaigns = [
     {
       key: "electric",
+      category: "electronics",
       Icon: Globe2,
       titleAr: "اكتشف HΛW¥Λ × GΛRH¥ TΞCH",
       titleEn: "Discover HΛW¥Λ × GΛRH¥ TΞCH",
@@ -298,6 +300,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     },
     {
       key: "agro",
+      category: "agricultural-seeds",
       Icon: Leaf,
       titleAr: "منطقة الزراعة والري",
       titleEn: "Agriculture & irrigation",
@@ -306,6 +309,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     },
     {
       key: "automotive",
+      category: "automotive",
       Icon: Car,
       titleAr: "السيارات وقطع الغيار",
       titleEn: "Cars & automotive parts",
@@ -313,36 +317,59 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       bodyEn: "Manufacturer or source information appears only when verified in product data.",
     },
   ] as const;
+
   return (
     <div
+      ref={rail.ref}
+      {...rail.handlers}
       dir="ltr"
-      className="flex gap-3 overflow-x-auto px-4 pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible"
+      className="gt-continuous-viewport"
+      style={{ touchAction: "auto" }}
       data-campaign-rail
+      data-continuous-campaign-rail
       data-page-scroll-safe
+      data-auto-scroll-speed="8"
+      data-rail-direction={rail.direction}
+      data-rail-motion-state="initializing"
       aria-label={arabic ? "مناطق HΛW¥Λ × GΛRH¥ TΞCH" : "HΛW¥Λ × GΛRH¥ TΞCH marketplace zones"}
     >
-      {campaigns.map(({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }) => (
-        <Link
-          key={key}
-          to="/catalog"
-          dir={arabic ? "rtl" : "ltr"}
-          data-arrowless-card
-          data-campaign={key}
-          className="gt-campaign-card relative flex min-h-[190px] min-w-[min(78vw,280px)] flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)] sm:min-w-0"
-        >
-          <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10">
-            <Icon className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="relative z-10 min-w-0">
-            <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
-              {arabic ? titleAr : titleEn}
-            </strong>
-            <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
-              {arabic ? bodyAr : bodyEn}
-            </span>
-          </span>
-        </Link>
-      ))}
+      <div className="gt-continuous-track">
+        {[0, 1].map((copy) => (
+          <div
+            key={copy}
+            className="gt-continuous-copy gt-continuous-copy--campaign"
+            data-continuous-copy={copy}
+            aria-hidden={copy === 1 ? true : undefined}
+            inert={copy === 1 ? true : undefined}
+          >
+            {campaigns.map(({ key, category, Icon, titleAr, titleEn, bodyAr, bodyEn }) => (
+              <Link
+                key={`${copy}-${key}`}
+                to="/catalog/$category"
+                params={{ category }}
+                dir={arabic ? "rtl" : "ltr"}
+                aria-hidden={copy === 1 ? true : undefined}
+                tabIndex={copy === 1 ? -1 : undefined}
+                data-arrowless-card
+                data-campaign={key}
+                className="gt-campaign-card relative flex min-h-[190px] min-w-[min(78vw,280px)] flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)] sm:min-w-0"
+              >
+                <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="relative z-10 min-w-0">
+                  <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
+                    {arabic ? titleAr : titleEn}
+                  </strong>
+                  <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
+                    {arabic ? bodyAr : bodyEn}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
