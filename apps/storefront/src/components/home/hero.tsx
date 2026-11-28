@@ -91,7 +91,7 @@ export function Hero() {
               className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
             >
               <span className="absolute inset-5 rounded-[32px] border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
-              <span className="absolute inset-12 rounded-full bg-cyan-200/10 blur-2xl" />
+              <span className="absolute inset-12 rounded-full bg-[#ff7621]/12 blur-2xl" />
               <BrandMark className="relative z-10 h-[200px] w-[200px] drop-shadow-[0_24px_34px_rgba(0,0,0,.38)]" />
             </div>
           </div>
@@ -102,7 +102,7 @@ export function Hero() {
             to="/catalog"
             data-arrowless-card
             data-brand-side-card
-            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(23,105,224,.8)]"
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(255,118,33,.28)]"
           >
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#ff7621] text-white shadow-sm">
               <Grid3X3 className="h-5 w-5" aria-hidden />
