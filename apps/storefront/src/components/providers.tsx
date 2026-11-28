@@ -17,68 +17,42 @@ function LangSync({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-const APPEARANCE_TOKENS: Record<"day" | "night", Record<string, string>> = {
-  day: {
-    "--background": "oklch(0.974 0.005 250)",
-    "--foreground": "oklch(0.23 0.03 264)",
-    "--card": "oklch(1 0 0)",
-    "--card-foreground": "oklch(0.23 0.03 264)",
-    "--popover": "oklch(1 0 0)",
-    "--popover-foreground": "oklch(0.23 0.03 264)",
-    "--primary": "oklch(0.52 0.17 257)",
-    "--primary-foreground": "oklch(0.99 0 0)",
-    "--secondary": "oklch(0.965 0.012 264)",
-    "--secondary-foreground": "oklch(0.25 0.03 264)",
-    "--muted": "oklch(0.97 0.01 264)",
-    "--muted-foreground": "oklch(0.5 0.025 264)",
-    "--accent": "oklch(0.95 0.03 264)",
-    "--accent-foreground": "oklch(0.27 0.05 264)",
-    "--border": "oklch(0.92 0.012 264)",
-    "--input": "oklch(0.92 0.012 264)",
-    "--ring": "oklch(0.52 0.17 257)",
-    "--brand": "oklch(0.52 0.17 257)",
-    "--brand-foreground": "oklch(0.99 0 0)",
-    "--brand-soft": "oklch(0.965 0.03 264)",
-    "--luxury-purple": "oklch(0.5 0.21 298)",
-    "--luxury-purple-soft": "oklch(0.965 0.035 298)",
-    "--cyan-accent": "oklch(0.53 0.12 233)",
-    "--hairline": "oklch(0.92 0.012 264)",
-    "--surface": "oklch(0.985 0.01 264)",
-    "--surface-elevated": "oklch(1 0 0)",
-    "--sidebar": "oklch(0.985 0.01 264)",
-    "--sidebar-foreground": "oklch(0.23 0.03 264)",
-    "--sidebar-border": "oklch(0.92 0.012 264)",
-  },
+const APPEARANCE_TOKENS: Record<"night", Record<string, string>> = {
   night: {
-    "--background": "oklch(0.18 0.025 265)",
-    "--foreground": "oklch(0.96 0.008 265)",
-    "--card": "oklch(0.215 0.028 265)",
-    "--card-foreground": "oklch(0.96 0.008 265)",
-    "--popover": "oklch(0.215 0.028 265)",
-    "--popover-foreground": "oklch(0.96 0.008 265)",
-    "--primary": "#7ab2ff",
-    "--primary-foreground": "oklch(0.17 0.03 265)",
-    "--secondary": "oklch(0.26 0.03 265)",
-    "--secondary-foreground": "oklch(0.96 0.008 265)",
-    "--muted": "oklch(0.26 0.03 265)",
-    "--muted-foreground": "oklch(0.72 0.02 265)",
-    "--accent": "oklch(0.3 0.06 280)",
-    "--accent-foreground": "oklch(0.96 0.008 265)",
-    "--border": "oklch(1 0 0 / 10%)",
-    "--input": "oklch(1 0 0 / 12%)",
-    "--ring": "#7ab2ff",
-    "--brand": "#7ab2ff",
-    "--brand-foreground": "oklch(0.16 0.03 265)",
-    "--brand-soft": "#1e2849",
-    "--luxury-purple": "oklch(0.68 0.17 298)",
-    "--luxury-purple-soft": "oklch(0.32 0.08 298)",
-    "--cyan-accent": "oklch(0.74 0.14 232)",
-    "--hairline": "oklch(1 0 0 / 8%)",
-    "--surface": "oklch(0.2 0.028 265)",
-    "--surface-elevated": "oklch(0.235 0.03 265)",
-    "--sidebar": "oklch(0.2 0.028 265)",
-    "--sidebar-foreground": "oklch(0.96 0.008 265)",
-    "--sidebar-border": "oklch(1 0 0 / 8%)",
+    "--background": "#080d15",
+    "--foreground": "#f4f6fa",
+    "--card": "#101a28",
+    "--card-foreground": "#f4f6fa",
+    "--popover": "#111d2d",
+    "--popover-foreground": "#f4f6fa",
+    "--primary": "#ff7621",
+    "--primary-foreground": "#170b04",
+    "--secondary": "#192638",
+    "--secondary-foreground": "#f4f6fa",
+    "--muted": "#172231",
+    "--muted-foreground": "#a6b0bf",
+    "--accent": "#321d12",
+    "--accent-foreground": "#ffd8c1",
+    "--border": "#263448",
+    "--input": "#2b3a50",
+    "--ring": "#ff7621",
+    "--brand": "#ff7621",
+    "--brand-foreground": "#170b04",
+    "--brand-soft": "#3a2115",
+    "--luxury-purple": "#e86c2a",
+    "--luxury-purple-soft": "#321c12",
+    "--cyan-accent": "#ff9a56",
+    "--hairline": "rgb(255 255 255 / 9%)",
+    "--surface": "#0c1420",
+    "--surface-elevated": "#152235",
+    "--sidebar": "#0b1420",
+    "--sidebar-foreground": "#f4f6fa",
+    "--sidebar-primary": "#ff7621",
+    "--sidebar-primary-foreground": "#170b04",
+    "--sidebar-accent": "#321d12",
+    "--sidebar-accent-foreground": "#ffd8c1",
+    "--sidebar-border": "#263448",
+    "--sidebar-ring": "#ff7621",
   },
 };
 
@@ -91,11 +65,9 @@ function AppearanceSync() {
     root.dataset.gtAppearance = mode;
     root.classList.toggle("dark", mode === "night");
 
-    for (const property of Object.keys(APPEARANCE_TOKENS.day)) {
+    for (const property of Object.keys(APPEARANCE_TOKENS.night)) {
       root.style.removeProperty(property);
     }
-    if (mode === "day") return;
-
     for (const [property, value] of Object.entries(APPEARANCE_TOKENS[mode])) {
       root.style.setProperty(property, value);
     }
