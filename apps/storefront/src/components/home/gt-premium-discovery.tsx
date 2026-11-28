@@ -324,7 +324,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       {...rail.handlers}
       dir="ltr"
       className="gt-continuous-viewport"
-      style={{ touchAction: "auto" }}
+      style={{ touchAction: "pan-x pan-y" }}
       data-campaign-rail
       data-continuous-campaign-rail
       data-page-scroll-safe
