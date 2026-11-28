@@ -15,9 +15,10 @@ export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>) => ({
     q: typeof search.q === "string" ? search.q.trim().slice(0, 120) : "",
   }),
-  loader: ({ location }) =>
+  loaderDeps: ({ search }) => ({ q: search.q }),
+  loader: ({ deps }) =>
     getCatalogProducts({
-      data: { search: location.search.q || undefined, limit: 24, offset: 0 },
+      data: { search: deps.q || undefined, limit: 24, offset: 0 },
     }),
   head: () => ({ meta: [{ title: "Search — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: SearchPage,
