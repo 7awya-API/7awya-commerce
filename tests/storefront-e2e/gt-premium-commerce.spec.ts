@@ -361,3 +361,53 @@ test('empty cart uses one accessible theme-aware coded illustration on mobile an
   await expect(desktopCart).toBeVisible();
   await expect(desktopCart.locator('[data-coded-cart-illustration]')).toBeVisible();
 });
+
+
+test('campaign ticker moves slowly and keeps each zone linked to its own category', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const rail = page.locator('[data-continuous-campaign-rail]:visible');
+  await expect(rail).toBeVisible();
+  await rail.scrollIntoViewIfNeeded();
+  await expect(rail).toHaveAttribute('data-auto-scroll-speed', '8');
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'running');
+
+  const before = await rail.evaluate((element) => element.scrollLeft);
+  await page.waitForTimeout(1_000);
+  const after = await rail.evaluate((element) => element.scrollLeft);
+  expect(Math.abs(after - before)).toBeGreaterThan(4);
+
+  const cards = rail.locator('a[data-campaign]');
+  await expect(cards).toHaveCount(6);
+  await expect(cards.filter({ has: page.locator('[data-campaign="electric"]') })).toHaveCount(0);
+  await expect(rail.locator('a[data-campaign="electric"]').first()).toHaveAttribute(
+    'href',
+    '/catalog/electronics',
+  );
+  await expect(rail.locator('a[data-campaign="agro"]').first()).toHaveAttribute(
+    'href',
+    '/catalog/agricultural-seeds',
+  );
+  await expect(rail.locator('a[data-campaign="automotive"]').first()).toHaveAttribute(
+    'href',
+    '/catalog/automotive',
+  );
+  const touchAction = await rail.evaluate((element) => getComputedStyle(element).touchAction);
+  expect(allowsTwoAxisTouchScrolling(touchAction)).toBe(true);
+});
+
+test('campaign ticker respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const rail = page.locator('[data-continuous-campaign-rail]:visible');
+  await expect(rail).toBeVisible();
+  await rail.scrollIntoViewIfNeeded();
+  await expect(rail).toHaveAttribute('data-rail-motion-state', 'reduced');
+  const before = await rail.evaluate((element) => element.scrollLeft);
+  await page.waitForTimeout(800);
+  const after = await rail.evaluate((element) => element.scrollLeft);
+  expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+});
