@@ -145,7 +145,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#1769e0" },
+        { name: "theme-color", content: "#080d15" },
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
@@ -186,17 +186,10 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`
-          /* Store-wide image-free mode: keep the storefront independent of product and decorative image assets. */
-          img, picture, video, canvas {
-            display: none !important;
-          }
-
-          img[data-customer-avatar-image], img[data-mfa-qr] { display: block !important; }
-          img[data-cart-product-image] { display: block !important; }
-
-          [data-storefront-image-background] {
-            background-image: none !important;
-          }
+          /* Render approved storefront artwork and product media normally. */
+          img, picture, video, canvas { max-width: 100%; }
+          img { height: auto; }
+          [data-storefront-image-background] { background-repeat: no-repeat; background-size: cover; background-position: center; }
 
           /* Search and other primary modal surfaces avoid full-screen backdrop
              filtering. This preserves the same geometry while removing an
