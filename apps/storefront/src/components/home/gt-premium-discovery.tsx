@@ -239,7 +239,7 @@ function InterestRail({ locale }: { locale: string }) {
       ref={rail.ref}
       {...rail.handlers}
       dir="ltr"
-      className="gt-continuous-viewport"
+      className="gt-continuous-viewport overflow-x-auto"
       style={{ touchAction: "pan-x pan-y" }}
       data-continuous-interest-rail
       data-page-scroll-safe
@@ -323,7 +323,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       ref={rail.ref}
       {...rail.handlers}
       dir="ltr"
-      className="gt-continuous-viewport"
+      className="gt-continuous-viewport overflow-x-auto"
       style={{ touchAction: "pan-x pan-y" }}
       data-campaign-rail
       data-continuous-campaign-rail
