@@ -5,7 +5,7 @@ import {
   Heart,
   LayoutGrid,
   Search,
-  ShoppingBag,
+  Package,
   Sparkles,
   Tag,
 } from "lucide-react";
@@ -116,7 +116,7 @@ export function SiteHeader() {
               aria-label={t("nav.cart")}
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <Package className="h-4 w-4" />
               {cart.count > 0 ? (
                 <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#1769e0] px-1 text-[9px] font-extrabold text-white">
                   {cart.count}
