@@ -162,7 +162,7 @@ export function GTBotPanel() {
         </div>
 
         <div className="grid grid-cols-4 gap-1.5">
-          <Link to="/search" onClick={() => setOpen(false)} className={tileClass}>
+          <Link to="/search" search={{ q: "" }} onClick={() => setOpen(false)} className={tileClass}>
             <Search className="h-4 w-4 text-[#1769e0]" aria-hidden />
             {arabic ? "البحث" : "Search"}
           </Link>
