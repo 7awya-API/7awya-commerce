@@ -259,8 +259,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
     marketplaceUniverse,
     themeToggle,
     providers,
-  ].join("
-");
+  ].join("\n");
   assert.doesNotMatch(combined, /\bnoon\b/i);
 });
 
