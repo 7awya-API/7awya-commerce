@@ -36,7 +36,7 @@
     <rect x="150" y="220" width="330" height="150"/><rect x="480" y="260" width="260" height="110"/>
     <path d="M190 220V170H430V220M510 260V220H700V260"/>
   </g>
-  <g fill="#ff7c25" opacity=".8" filter="url(#glow)"><circle cx="300" cy="370" r="28"/><circle cx="880" cy="290" r="20"/><circle cx="1260" cy="410" r="38"/></g>
+  <g fill="#ff7621" opacity=".8" filter="url(#glow)"><circle cx="300" cy="370" r="28"/><circle cx="880" cy="290" r="20"/><circle cx="1260" cy="410" r="38"/></g>
   <path d="M0 396L1600 396V500H0Z" fill="url(#ground)"/>
   <path d="M0 424H1600M0 465H1600" stroke="#ff7a1f" stroke-opacity=".45" stroke-width="3"/>
   <path d="M150 500L650 396M880 500L1080 396M1240 500L1470 396" stroke="#ff7a1f" stroke-opacity=".23" stroke-width="5"/>
