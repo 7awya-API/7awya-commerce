@@ -311,9 +311,9 @@ function AuthPage() {
   return (
     <div className="min-h-screen">
       <div className="min-h-screen bg-background pb-24 lg:hidden" data-reference-account-guest>
-        <section className="relative isolate overflow-hidden border-b border-white/10 bg-[linear-gradient(145deg,#080d15_0%,#111a27_55%,#24170f_100%)] px-4 pb-6 pt-5 text-center">
+        <section className="relative isolate overflow-hidden border-b border-orange-500/20 bg-[#080d15] px-4 pb-6 pt-5 text-center" style={{ backgroundImage: "linear-gradient(145deg,rgba(5,10,18,.80),rgba(8,13,21,.72),rgba(36,23,15,.82)),url(/assets/banners/hawiya-boxy-terminal.svg)", backgroundSize: "cover", backgroundPosition: "center 42%" }}>
           <div
-            className="pointer-events-none absolute -end-14 -top-20 h-48 w-48 rounded-full bg-[#ff7621]/14 blur-3xl"
+            className="pointer-events-none absolute -end-14 -top-20 h-48 w-48 rounded-full bg-[#ff7621]/24 blur-3xl"
             aria-hidden
           />
           <div
