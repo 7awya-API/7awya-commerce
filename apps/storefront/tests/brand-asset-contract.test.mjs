@@ -10,12 +10,17 @@ function collect(directory) {
   });
 }
 
-test("storefront media contract permits only the optimized portrait sprite and MFA setup QR", () => {
+test("storefront media contract serves approved brand artwork and responsive product media", () => {
   const root = readFileSync("src/routes/__root.tsx", "utf8");
   const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
-  assert.match(root, /img\[data-customer-avatar-image\], img\[data-mfa-qr\]/);
-  assert.equal(manifest.icons.length, 0);
+  const banner = "public/assets/banners/hawiya-port-orange.svg";
+  const avatar = "public/assets/avatars/hawiya-avatars-sprite.webp";
   const images = collect("public").filter((file) => /\.(?:png|jpe?g|webp|gif|avif|ico|svg)$/i.test(file));
-  assert.deepEqual(images.map((file) => file.split(path.sep).join("/")), ["public/assets/avatars/hawiya-avatars-sprite.webp"]);
-  assert.equal(existsSync("public/assets/avatars/hawiya-avatars-sprite.webp"), true);
+
+  assert.match(root, /img, picture, video, canvas \{ max-width: 100%; \}/);
+  assert.doesNotMatch(root, /img, picture, video, canvas \{\s*display: none !important/);
+  assert.ok(existsSync(banner), "the approved HAWYA route banner must be shipped");
+  assert.ok(existsSync(avatar), "the optimized avatar sprite must remain available");
+  assert.ok(images.some((file) => file.split(path.sep).join("/") === banner));
+  assert.equal(manifest.icons.length, 0);
 });
