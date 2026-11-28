@@ -216,7 +216,7 @@ function CartPage() {
 
                   <Link
                     to="/checkout"
-                    className="inline-flex h-12 w-full items-center justify-center rounded-md bg-[#1769e0] font-semibold text-white transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 md:rounded-full md:bg-foreground md:text-background"
+                    className="inline-flex h-12 w-full items-center justify-center rounded-md bg-[#ff7621] font-semibold text-[#170b04] transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 md:rounded-full md:bg-foreground md:text-background"
                   >
                     {lang === "ar" ? "إتمام الطلب" : "Proceed to checkout"}
                   </Link>
