@@ -37,14 +37,16 @@ test("continuous motion stays scoped while every rail preserves native vertical 
   assert.match(discovery, /data-continuous-interest-rail/);
   assert.match(discovery, /data-campaign-rail/);
   assert.match(discovery, /overflow-x-auto/);
-  assert.match(discovery, /useContinuousRail\(14, arabic\)/);
-  assert.doesNotMatch(discovery.slice(discovery.indexOf("function CampaignRail")), /requestAnimationFrame|setInterval|data-continuous-copy/);
+  assert.match(discovery, /useContinuousRail\(10, arabic\)/);
+  assert.match(discovery.slice(discovery.indexOf("function CampaignRail")), /useContinuousRail\\(8, arabic\\)/);
+  assert.match(discovery, /data-continuous-campaign-rail/);
+  assert.doesNotMatch(discovery.slice(discovery.indexOf("function CampaignRail")), /setInterval/);
   assert.match(discovery, /\[0, 1\]\.map\(\(copy\)/);
   assert.match(discovery, /data-continuous-copy/);
   assert.match(discovery, /window\.requestAnimationFrame/);
   assert.match(discovery, /onPointerDown: beginInteraction/);
   assert.doesNotMatch(discovery, /onTouchStart: beginInteraction/);
-  assert.match(discovery, /touchAction: "auto"/);
+  assert.match(discovery, /touchAction: "pan-x pan-y"/);
   assert.match(discovery, /data-page-scroll-safe/);
   assert.match(discovery, /interacting\.current/);
   assert.match(discovery, /railMotionState = "reduced"/);
@@ -152,11 +154,16 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
   assert.doesNotMatch(illustration, /\.(?:png|jpe?g|webp|gif|avif)/i);
 });
 
-test("appearance tokens expose only light and dark modes and avoid a default-day hydration token repaint", async () => {
+test("appearance tokens expose only the required dark orange mode", async () => {
   const providers = await read("components/providers.tsx");
-  assert.doesNotMatch(providers, new RegExp("sun" + "set", "i"));
-  assert.match(providers, /oklch\(0\.974 0\.005 250\)/);
-  assert.doesNotMatch(providers, /oklch\(0\.955 0\.02 65\)/);
-  assert.match(providers, /root\.style\.removeProperty\(property\)/);
-  assert.match(providers, /if \(mode === "day"\) return/);
+  const tokens = await read("styles.css");
+  assert.match(providers, /Record<"night"/);
+  assert.match(providers, /--background": "#080d15"/);
+  assert.match(providers, /--primary": "#ff7621"/);
+  assert.match(providers, /forcedTheme="night"/);
+  assert.match(providers, /themes=\{\["night"\]\}/);
+  assert.match(providers, /defaultTheme="night"/);
+  assert.doesNotMatch(providers, /mode === "day"|defaultTheme="day"|themes=\{\["day"/);
+  assert.match(tokens, /--background: #080d15/);
+  assert.match(tokens, /--brand: #ff7621/);
 });
