@@ -17,6 +17,7 @@ import nightSurfaceCss from "../night-surface-contract.css?url";
 import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
+import { StorefrontRouteBanner } from "@/components/layout/storefront-route-banner";
 import { AppProviders } from "@/components/providers";
 import { STORE_DISPLAY_NAME, STORE_NAME, STORE_PUBLISHER } from "@/lib/brand";
 
@@ -333,6 +334,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppProviders>
         <div key={pathname} data-route-path={pathname}>
+          <StorefrontRouteBanner />
           <Outlet />
         </div>
         <DeferredGlobalUI />
