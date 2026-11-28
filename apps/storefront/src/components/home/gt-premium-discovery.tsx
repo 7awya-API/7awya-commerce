@@ -269,7 +269,7 @@ function InterestRail({ locale }: { locale: string }) {
                 data-arrowless-card
                 data-interest-key={key}
                 data-zone={zone}
-                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-white/10 px-2 text-center text-foreground shadow-[0_14px_32px_-28px_rgba(255,118,33,.3)] "
+                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-white/10 bg-card px-2 text-center text-foreground shadow-[0_14px_32px_-28px_rgba(255,118,33,.3)] "
               >
                 <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/10 bg-card text-[#ff7621] shadow-sm">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
