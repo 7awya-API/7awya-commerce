@@ -38,7 +38,7 @@ test("continuous motion stays scoped while every rail preserves native vertical 
   assert.match(discovery, /data-campaign-rail/);
   assert.match(discovery, /overflow-x-auto/);
   assert.match(discovery, /useContinuousRail\(10, arabic\)/);
-  assert.match(discovery.slice(discovery.indexOf("function CampaignRail")), /useContinuousRail\\(8, arabic\\)/);
+  assert.match(discovery.slice(discovery.indexOf("function CampaignRail")), /useContinuousRail\(8, arabic\)/);
   assert.match(discovery, /data-continuous-campaign-rail/);
   assert.doesNotMatch(discovery.slice(discovery.indexOf("function CampaignRail")), /setInterval/);
   assert.match(discovery, /\[0, 1\]\.map\(\(copy\)/);
@@ -147,7 +147,7 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
   assert.match(illustration, /role="img"/);
   assert.match(illustration, /useId/);
   assert.match(illustration, /data-coded-cart-illustration/);
-  assert.match(illustration, /var\(--gt-cart-blue\)/);
+  assert.match(illustration, /BOXY/);\n  assert.match(illustration, /#ff7621/);
   assert.match(css, /--gt-cart-blue:/);
   assert.match(css, /data-gt-appearance="night"[\s\S]*--gt-cart-blue:/);
   assert.doesNotMatch(illustration, /<img|backgroundImage|https?:\/\//i);
