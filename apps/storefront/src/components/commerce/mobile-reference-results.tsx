@@ -104,7 +104,7 @@ export function MobileReferenceResults({
   products,
   total,
 }: {
-  category: string;
+  category?: string;
   products: CatalogProduct[];
   total: number;
 }) {
@@ -132,7 +132,7 @@ export function MobileReferenceResults({
     setLoadError("");
     try {
       const next = await getCatalogProducts({
-        data: { category, limit: 24, offset: loadedProducts.length },
+        data: { category: category || undefined, limit: 24, offset: loadedProducts.length },
       });
       setLoadedProducts((current) => {
         const ids = new Set(current.map((product) => product.id));
@@ -254,7 +254,7 @@ export function MobileReferenceResults({
       </div>
 
       <section className="px-3 py-3">
-        <h1 className="text-[16px] font-black capitalize text-foreground">{category.replace(/-/g, " ")}</h1>
+        <h1 className="text-[16px] font-black capitalize text-foreground">{category ? category.replace(/-/g, " ") : arabic ? "كل المنتجات" : "All products"}</h1>
         <p className="mt-1 text-[11px] text-muted-foreground" aria-live="polite">
           {arabic
             ? `${visibleProducts.length} من ${loadedProducts.length} منتج محمّل · إجمالي ${total}`
