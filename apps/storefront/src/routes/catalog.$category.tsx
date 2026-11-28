@@ -27,16 +27,18 @@ function CategoryPage() {
     <>
       <MobileReferenceResults category={category} products={products} total={data?.total ?? products.length} />
 
-      <DesktopCatalogResults
-        products={products}
-        total={data?.total ?? products.length}
-        category={category}
-        eyebrow={t("catalog.category")}
-        title={category.replace(/-/g, " ")}
-        description={ar
-          ? "تصفح المنتجات المتاحة، وقارن الخيارات ورتب النتائج حسب السعر والتقييم."
-          : "Browse available products, compare options and sort by price or rating."}
-      />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <DesktopCatalogResults
+          products={products}
+          total={data?.total ?? products.length}
+          category={category}
+          eyebrow={t("catalog.category")}
+          title={category.replace(/-/g, " ")}
+          description={ar
+            ? "تصفح المنتجات المتاحة، وقارن الخيارات ورتب النتائج حسب السعر والتقييم."
+            : "Browse available products, compare options and sort by price or rating."}
+        />
+      </div>
     </>
   );
 }
