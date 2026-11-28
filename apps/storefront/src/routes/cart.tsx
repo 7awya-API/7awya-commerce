@@ -45,7 +45,7 @@ function CartPage() {
                   <GTEmptyCartIllustration
                     label={
                       lang === "ar"
-                        ? "عربة تسوق HΛW¥Λ × GΛRH¥ TΞCH فارغة"
+                        ? "BOXY — الصندوق فارغ"
                         : "BOXY is empty"
                     }
                   />
