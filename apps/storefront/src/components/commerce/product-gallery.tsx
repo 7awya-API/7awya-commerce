@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -32,11 +32,14 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
     selectImage((currentIndex + direction + sources.length) % sources.length);
   };
 
-  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     if (touchStart.current === null) return;
-    const delta = event.changedTouches[0]?.clientX - touchStart.current;
+    const currentX = event.changedTouches[0]?.clientX;
+    const startX = touchStart.current;
     touchStart.current = null;
-    if (!delta || Math.abs(delta) < 36) return;
+    if (currentX === undefined) return;
+    const delta = currentX - startX;
+    if (Math.abs(delta) < 36) return;
     moveImage(delta < 0 ? 1 : -1);
   };
 
