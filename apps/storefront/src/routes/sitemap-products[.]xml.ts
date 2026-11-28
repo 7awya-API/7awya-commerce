@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getCatalogProducts } from "@/lib/api/catalog.functions";
 
 const ORIGIN = "https://store.garhy.tech";
 const PAGE_SIZE = 100;
@@ -18,20 +19,15 @@ export const Route = createFileRoute("/sitemap-products.xml")({
     handlers: {
       GET: async () => {
         try {
-          const commerce = await import("@/lib/commerce/native-commerce.server");
-          const first = await commerce.listNativeProducts({
-            segment: "all",
-            limit: PAGE_SIZE,
-            offset: 0,
+          const first = await getCatalogProducts({
+            data: { limit: PAGE_SIZE, offset: 0 },
           });
           const products = [...first.products];
           const total = Math.min(first.total, MAX_PRODUCTS);
 
           for (let offset = PAGE_SIZE; offset < total; offset += PAGE_SIZE) {
-            const page = await commerce.listNativeProducts({
-              segment: "all",
-              limit: Math.min(PAGE_SIZE, total - offset),
-              offset,
+            const page = await getCatalogProducts({
+              data: { limit: Math.min(PAGE_SIZE, total - offset), offset },
             });
             if (!page.products.length) break;
             products.push(...page.products);
