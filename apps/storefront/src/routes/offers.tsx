@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BadgePercent, ArrowUpLeft, ArrowUpRight } from "lucide-react";
+import { BadgePercent } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
@@ -24,7 +24,6 @@ function OffersPage() {
   const { products, total } = Route.useLoaderData();
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const Back = arabic ? ArrowUpRight : ArrowUpLeft;
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
