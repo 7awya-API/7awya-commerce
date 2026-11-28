@@ -56,12 +56,14 @@ test("HANA tiara face is the single assistant identity across the chrome", async
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 });
 
-test("product gallery keeps its coded presentation without an animation library", async () => {
+test("product gallery renders catalog media without an animation library", async () => {
   const gallery = await read("src/components/commerce/product-gallery.tsx");
   assert.doesNotMatch(gallery, /framer-motion/);
-  assert.doesNotMatch(gallery, /src=\{|srcSet=/);
+  assert.match(gallery, /src=\{currentImage\}/);
+  assert.match(gallery, /src=\{source\}/);
+  assert.match(gallery, /onTouchEnd=\{handleTouchEnd\}/);
+  assert.match(gallery, /Product image is not currently available/);
 });
-
 test("mobile results filters really narrow the list", async () => {
   const results = await read("src/components/commerce/mobile-reference-results.tsx");
   assert.doesNotMatch(results, /framer-motion/);
