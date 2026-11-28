@@ -48,7 +48,7 @@ export function StorefrontRouteBanner() {
   const { locale } = useLanguage();
   const arabic = locale.toLowerCase().startsWith("ar");
 
-  if (pathname === "/" || pathname.startsWith("/admin")) return null;
+  if (pathname === "/" || pathname === "/cart" || pathname.startsWith("/admin")) return null;
 
   const copy = bannerCopy(pathname, arabic);
 
