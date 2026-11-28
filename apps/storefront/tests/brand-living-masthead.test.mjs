@@ -5,7 +5,7 @@ import test from "node:test";
 
 const read = (relativePath) => readFile(path.resolve(relativePath), "utf8");
 
-test("living masthead renders on the home page only and stays cheap", async () => {
+test("living masthead and BOXY use the approved dark orange banner", async () => {
   const [living, cartBanner, header, home, cart, restore, pkg] = await Promise.all([
     read("src/components/brand/living-masthead.tsx"),
     read("src/components/commerce/cart-hero-artwork.tsx"),
@@ -21,16 +21,16 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.doesNotMatch(living, /\/assets\//);
+  assert.match(living, /hawiya-port-orange\\.svg/);
   assert.match(living, /const BRAND_NAME = "HΛW¥Λ"/);
-  assert.doesNotMatch(cartBanner, /\/assets\/|backgroundImage|<img/);
+  assert.match(cartBanner, /LivingBackdrop/);\n  assert.doesNotMatch(cartBanner, /backgroundImage|<img/);
   assert.match(cart, /<CartHeroArtwork/);
 
-  assert.match(restore, /restoration disabled/);
+  assert.match(restore, /approved dark orange artwork retained/);\n  assert.match(restore, /restoration disabled/);
   assert.doesNotMatch(
     restore,
     /execFileSync|fetch|writeFileSync|DESIGN_COMMIT|gt-mobile-header|gt-hero-|garhy-cart-3d/,
-    "the image-free build must never restore deleted artwork",
+    "the build must never download or write remote artwork",
   );
   assert.match(pkg, /"ci": "node scripts\/restore-brand-assets\.mjs && /);
 });
