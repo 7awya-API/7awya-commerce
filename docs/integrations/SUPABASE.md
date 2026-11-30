@@ -8,7 +8,7 @@
 - Canonical API URL: `https://zuvcvsrmrhgybgwkuvfo.supabase.co`
 - Edge Function: `gt-marketplace-ingest`
 - Legacy rollback source: `GToneMARKET` / `mtbnoqqfhpplpgzzgnth` (`eu-west-3`)
-- Runtime cutover state: **source configuration now targets GARHY Platform; keep the legacy source available until production environment variables, webhook authentication, and storefront reads are verified against the canonical project**
+- Runtime cutover state: **BLOCKED — the Storefront source fallback and the observed production Worker reference do not match the documented canonical project; keep the legacy source available until the canonical project is reachable and production environment variables, webhook authentication, and Storefront reads are verified**
 
 No secret, service-role key, database password, or access token is committed to this repository.
 
