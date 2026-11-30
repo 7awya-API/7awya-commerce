@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
+import { spawnSync } from "node:child_process";
 
 const read = (relativePath) => readFile(path.resolve(relativePath), "utf8");
 
@@ -64,11 +65,19 @@ test("recovery branding uses the SUPER Store emblem without exposing secrets", a
 
   assert.match(client, /persistSession: true/);
   assert.match(client, /autoRefreshToken: true/);
-  // Browser and Worker must target the same live project (GARHY Platform).
-  assert.match(publicConfig, /https:\/\/uogjtebmwlholssfejnm\.supabase\.co/);
-  assert.match(publicConfig, /sb_publishable_[A-Za-z0-9_]+/);
-  assert.doesNotMatch(publicConfig, /mtbnoqqfhpplpgzzgnth|zuvcvsrmrhgybgwkuvfo/);
+  // Public configuration may contain only a publishable key; canonical
+  // project alignment is checked by the repository-level drift guard.
+  assert.match(publicConfig, /GT_SUPABASE_URL\s*=/);
+  assert.match(publicConfig, /sb_publishable_[A-Za-z0-9_-]+/);
   assert.doesNotMatch(publicConfig, /service_role|sb_secret_/i);
+
+  const guard = spawnSync(
+    process.execPath,
+    ["scripts/check-supabase-canonical.mjs", "--self-test"],
+    { cwd: path.resolve(process.cwd(), "../.."), encoding: "utf8" },
+  );
+  assert.equal(guard.status, 0, guard.stderr || guard.stdout);
+  assert.match(guard.stdout, /self-test: PASS/);
 });
 
 test("auth modal still traps keyboard focus and follows browser history", async () => {

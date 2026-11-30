@@ -8,7 +8,7 @@
 - Canonical API URL: `https://zuvcvsrmrhgybgwkuvfo.supabase.co`
 - Edge Function: `gt-marketplace-ingest`
 - Legacy rollback source: `GToneMARKET` / `mtbnoqqfhpplpgzzgnth` (`eu-west-3`)
-- Runtime cutover state: **source configuration now targets GARHY Platform; keep the legacy source available until production environment variables, webhook authentication, and storefront reads are verified against the canonical project**
+- Runtime cutover state: **BLOCKED — the Storefront source fallback and the observed production Worker reference do not match the documented canonical project; keep the legacy source available until the canonical project is reachable and production environment variables, webhook authentication, and Storefront reads are verified**
 
 No secret, service-role key, database password, or access token is committed to this repository.
 
@@ -153,3 +153,19 @@ do_action(
 ```
 
 Event allowlists and data-minimization rules must remain defined before attaching additional WooCommerce hooks. Payment credentials, raw payment payloads, authentication secrets, and unnecessary personal data must never be exported.
+
+## Canonical configuration reconciliation — 2026-11-30
+
+The canonical project declared by this document is `zuvcvsrmrhgybgwkuvfo`. The current Storefront browser fallback in `apps/storefront/src/integrations/supabase/public-config.ts` declares a different project reference, `uogjtebmwlholssfejnm`. The production `garhy-market-store` Worker was also observed with the latter project URL during the 2026-11-30 infrastructure review. This establishes a source/runtime configuration discrepancy; it does not establish which project currently contains the complete, authoritative production dataset.
+
+GARHY Platform Identity/API configuration and JWT issuer contracts still name `zuvcvsrmrhgybgwkuvfo`. A DNS probe for that project returned NXDOMAIN during the same review. Treat that as an unresolved availability/ownership finding and re-probe it before any cutover; do not treat the repository's historical `ACTIVE_HEALTHY` field as proof of current reachability.
+
+### Release controls
+
+- `node scripts/check-supabase-canonical.mjs --json` reports the canonical/documented reference versus the Storefront source reference without printing any credential values.
+- `node scripts/check-supabase-canonical.mjs --strict` exits non-zero on invalid or mismatched source configuration.
+- The storefront integration workflow reports alignment and applies the strict check on pull requests and pushes to `main`; mismatched project references block the integration job.
+- This source check does not replace a read-only verification of Vercel/Cloudflare runtime variables, Supabase Auth discovery/JWKS, schema/RLS/function parity, or representative Storefront reads.
+- Do not change project references, publishable/service-role credentials, auth issuer validation, or production Worker bindings until the canonical project is reachable and its identity, data, functions, and rollback path are independently verified.
+
+Current disposition: **BLOCKED — canonical project cutover is not verified.**
