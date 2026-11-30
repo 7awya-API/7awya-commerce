@@ -164,7 +164,7 @@ GARHY Platform Identity/API configuration and JWT issuer contracts still name `z
 
 - `node scripts/check-supabase-canonical.mjs --json` reports the canonical/documented reference versus the Storefront source reference without printing any credential values.
 - `node scripts/check-supabase-canonical.mjs --strict` exits non-zero on invalid or mismatched source configuration.
-- The storefront integration workflow reports alignment on pull requests and applies the strict check on pushes to `main`.
+- The storefront integration workflow reports alignment and applies the strict check on pull requests and pushes to `main`; mismatched project references block the integration job.
 - This source check does not replace a read-only verification of Vercel/Cloudflare runtime variables, Supabase Auth discovery/JWKS, schema/RLS/function parity, or representative Storefront reads.
 - Do not change project references, publishable/service-role credentials, auth issuer validation, or production Worker bindings until the canonical project is reachable and its identity, data, functions, and rollback path are independently verified.
 
