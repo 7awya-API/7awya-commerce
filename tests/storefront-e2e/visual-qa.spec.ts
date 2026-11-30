@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const widths = [320, 390, 430, 768, 1024, 1440] as const;
-const appearances = ['day', 'sunset', 'night'] as const;
+const appearances = ['night'] as const;
 const locales = ['ar', 'en'] as const;
 
 async function usePresentation(
@@ -117,10 +117,10 @@ test('visual QA captures Agro, Automotive and Empty Cart theme parity', async ({
 
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto('/cart');
-  await usePresentation(page, 'day', 'en');
+  await usePresentation(page, 'night', 'en');
   await expect(page.locator('[data-desktop-empty-cart]:visible')).toBeVisible();
   await page.screenshot({
-    path: 'storefront-test-results/visual-empty-cart-en-day-1024.png',
+    path: 'storefront-test-results/visual-empty-cart-en-night-1024.png',
     fullPage: true,
   });
 });
@@ -147,13 +147,13 @@ test('visual QA captures auth and OTP surfaces in Arabic and English', async ({ 
       );
     });
     await page.goto('/otp');
-    await usePresentation(page, 'day', locale);
+    await usePresentation(page, 'night', locale);
     await expect(page.locator('[data-email-otp-form]:visible')).toHaveAttribute(
       'data-otp-step',
       'code',
     );
     await page.screenshot({
-      path: `storefront-test-results/visual-auth-otp-${locale}-day-390.png`,
+      path: `storefront-test-results/visual-auth-otp-${locale}-night-390.png`,
       fullPage: true,
     });
     await page.evaluate(() => window.sessionStorage.removeItem('gt.auth.email-otp.pending.v1'));
@@ -161,36 +161,19 @@ test('visual QA captures auth and OTP surfaces in Arabic and English', async ({ 
   }
 });
 
-test('high-DPR mobile masthead selects the sharp production source', async ({ browser }) => {
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 3,
+test('mobile masthead serves the approved dark orange vector banner', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const masthead = page.locator('[data-mobile-masthead-artwork]');
+  await expect(masthead).toBeVisible();
+  const media = await masthead.locator('.gt-live__scene').evaluate(async (element) => {
+    const background = getComputedStyle(element).backgroundImage;
+    const response = await fetch('/assets/banners/hawiya-port-orange.svg');
+    const source = await response.text();
+    return { background, ok: response.ok, source };
   });
-  try {
-    await page.goto('/');
-    const image = page.locator('[data-mobile-masthead-image]');
-    await expect(image).toBeVisible();
-    const media = await image.evaluate(async (element: HTMLImageElement) => {
-      const response = await fetch(element.currentSrc, { cache: 'force-cache' });
-      if (!response.ok) throw new Error(`Failed to fetch masthead source: ${response.status}`);
-      const bitmap = await createImageBitmap(await response.blob());
-      const result = {
-        currentSrc: element.currentSrc,
-        sourceWidth: bitmap.width,
-        sourceHeight: bitmap.height,
-        renderedWidth: element.getBoundingClientRect().width,
-      };
-      bitmap.close();
-      return result;
-    });
-    expect(media.currentSrc).toContain('/assets/gt-mobile-header-hd.webp');
-    expect(media.sourceWidth).toBeGreaterThanOrEqual(1_700);
-    expect(media.sourceHeight).toBeGreaterThanOrEqual(800);
-    expect(media.sourceWidth / media.renderedWidth).toBeGreaterThanOrEqual(4);
-    await page.screenshot({
-      path: 'storefront-test-results/visual-mobile-masthead-high-dpr-390.png',
-    });
-  } finally {
-    await page.close();
-  }
+  expect(media.ok).toBe(true);
+  expect(media.background).toContain('hawiya-port-orange.svg');
+  expect(media.source).toContain('viewBox="0 0 1600 500"');
+  expect(media.source).toContain('#ff7621');
 });

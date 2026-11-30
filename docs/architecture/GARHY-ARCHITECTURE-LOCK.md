@@ -13,27 +13,27 @@ This document fixes the canonical boundaries of the GARHY ecosystem. It exists t
 
 | Surface | Canonical responsibility | Must not become |
 | --- | --- | --- |
-| `garhy.tech` | GARHY TECH corporate website, company identity, products, developers, customers, platform entrypoint | GARHY AI product clone or marketplace clone |
+| `garhy.tech` | GARHY TECH corporate website, company identity, products, developers, customers, platform entrypoint | GΛRHY Λi product clone or marketplace clone |
 | `www.garhy.tech` | Redirect/alias to canonical `garhy.tech` | Independent application |
 | `app.garhy.tech` | GARHY Control Center | Public marketing site |
 | `id.garhy.tech` | Central GARHY Identity, SSO, OAuth 2.0 / OIDC issuer | Per-product duplicated auth UI/business logic |
 | `api.garhy.tech` | Shared GARHY platform APIs and service gateway | Uncontrolled product-specific monolith |
-| `garhy.ai` | GARHY AI: Hana, agents, AI Studio, automation, AI APIs | GT Marketplace or GARHY TECH corporate clone |
+| `garhy.ai` | GΛRHY Λi: HΛNΛ Λi, agents, AI Studio, automation, AI APIs | GT Marketplace or GARHY TECH corporate clone |
 | `www.garhy.ai` | Redirect/alias to canonical `garhy.ai` | Independent application |
 
 ## 3. Brand and product separation
 
 ### GARHY TECH
 
-`garhy.tech` owns the corporate and platform identity of GARHY TECH. It may present links and product discovery for GARHY AI, Marketplace, invites, banking utilities, automation, and other services, but it must not duplicate those products as separate copies.
+`garhy.tech` owns the corporate and platform identity of GARHY TECH. It may present links and product discovery for GΛRHY Λi, Marketplace, invites, banking utilities, automation, and other services, but it must not duplicate those products as separate copies.
 
-### GARHY AI
+### GΛRHY Λi
 
-`garhy.ai` owns AI-facing products and services including Hana, agents, model tooling, AI Studio, automation interfaces, and AI APIs. It must not host GT Marketplace as its canonical application.
+`garhy.ai` owns AI-facing products and services including HΛNΛ Λi, agents, model tooling, AI Studio, automation interfaces, and AI APIs. It must not host GT Marketplace as its canonical application.
 
 ### Marketplace
 
-GT Marketplace remains a separate product/application. It may consume shared GARHY packages, identity, design system, APIs, observability, and infrastructure standards, but it must not own `garhy.ai` or `www.garhy.ai` after the verified GARHY AI cutover.
+GT Marketplace remains a separate product/application. It may consume shared GARHY packages, identity, design system, APIs, observability, and infrastructure standards, but it must not own `garhy.ai` or `www.garhy.ai` after the verified GΛRHY Λi cutover.
 
 ## 4. Repository strategy
 
@@ -89,7 +89,7 @@ Existing product authentication may remain during migration, but no new product-
 1. A canonical apex domain may have one production owner at a time.
 2. Domain reassignment must be staged: build replacement -> deploy -> verify -> attach/cut over -> verify TLS/HTTP/redirects -> detach obsolete owner.
 3. Never detach a live canonical domain before the replacement has passed production verification.
-4. `garhy.ai` and `www.garhy.ai` are reserved exclusively for GARHY AI.
+4. `garhy.ai` and `www.garhy.ai` are reserved exclusively for GΛRHY Λi.
 5. `garhy.tech` and `www.garhy.tech` are reserved exclusively for GARHY TECH corporate/platform entry.
 6. Product-specific domains/subdomains must be documented before production use.
 
@@ -134,14 +134,14 @@ Shared packages must not erase product boundaries or force unrelated data stores
 
 `app.garhy.tech` is the canonical operational control surface for the GARHY ecosystem. Its target modules include projects, repositories, applications, GitHub, Vercel, Cloudflare, Supabase, domains, DNS, SSL, deployments, environments, databases, storage, AI services, automation, users, customers, analytics, logs, security, incidents, and production health.
 
-Control Center is an operational plane, not the public corporate website and not GARHY AI.
+Control Center is an operational plane, not the public corporate website and not GΛRHY Λi.
 
 ## 11. Architecture invariants
 
 The following are prohibited without an approved architecture migration:
 
 - Making `garhy.tech` and `garhy.ai` copies of the same site.
-- Assigning GARHY AI apex domains to Marketplace as the intended final state.
+- Assigning GΛRHY Λi apex domains to Marketplace as the intended final state.
 - Creating another central identity issuer outside `id.garhy.tech` as the intended final state.
 - Creating a second canonical control center.
 - Deleting an apparently duplicate project solely because its name looks obsolete.
@@ -152,7 +152,7 @@ The following are prohibited without an approved architecture migration:
 
 At the time this lock is established, `garhy.ai` / `www.garhy.ai` are known to be associated with the GT Marketplace Vercel project. This is a **temporary migration conflict**, not the target architecture.
 
-It must be resolved only after a verified GARHY AI production replacement is ready, so the cutover can be performed without avoidable downtime.
+It must be resolved only after a verified GΛRHY Λi production replacement is ready, so the cutover can be performed without avoidable downtime.
 
 ## 13. Completion criterion for Architecture Lock
 
@@ -165,4 +165,4 @@ Phase 1 is considered complete when:
 
 ---
 
-**Canonical rule:** GARHY TECH is the company/platform. GARHY AI is the AI product platform. They share standards and identity, not duplicated websites.
+**Canonical rule:** GARHY TECH is the company/platform. GΛRHY Λi is the AI product platform. They share standards and identity, not duplicated websites.

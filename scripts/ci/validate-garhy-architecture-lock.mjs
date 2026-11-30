@@ -49,8 +49,8 @@ if (lock.canonicalSurfaces?.['app.garhy.tech']?.role !== 'garhy-control-center')
 if (lock.canonicalSurfaces?.['garhy.ai']?.role !== 'garhy-ai') {
   fail('garhy.ai role drifted.');
 }
-if (lock.canonicalSurfaces?.['garhy.ai']?.owner !== 'GARHY AI') {
-  fail('garhy.ai owner must be GARHY AI.');
+if (lock.canonicalSurfaces?.['garhy.ai']?.owner !== 'GΛRHY Λi') {
+  fail('garhy.ai owner must be GΛRHY Λi.');
 }
 
 const requiredInvariants = [

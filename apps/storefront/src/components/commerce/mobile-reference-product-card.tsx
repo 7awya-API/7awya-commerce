@@ -50,19 +50,19 @@ export function MobileReferenceProductCard({
       data-product-card-geometry="mobile-286"
       data-added={added ? "true" : "false"}
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white text-neutral-950 shadow-[0_10px_28px_-24px_rgba(23,105,224,.55)] transition-[transform,box-shadow,border-color] duration-200 active:scale-[.985]",
+        "relative min-w-0 overflow-hidden rounded-2xl border border-hairline bg-card text-foreground shadow-[0_10px_28px_-24px_rgba(255,118,33,.24)] transition-[transform,box-shadow,border-color] duration-200 active:scale-[.985]",
         compact ? "w-[142px]" : "w-[154px]",
       )}
     >
-      <div className="relative overflow-hidden bg-[linear-gradient(145deg,#fbfdff,#f2f7ff)]">
+      <div className="relative overflow-hidden bg-surface">
         <Link
           to="/product/$slug"
           params={{ slug: mapped.slug }}
           aria-label={mapped.title}
-          className="block aspect-[.9] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1769e0]/40"
+          className="block aspect-[.9] w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ff7621]/40"
         >
           <div
-            className="absolute inset-0 grid place-items-center text-neutral-300"
+            className="absolute inset-0 grid place-items-center text-muted-foreground/50"
             aria-hidden
             data-coded-product-placeholder
           >
@@ -89,7 +89,7 @@ export function MobileReferenceProductCard({
         />
 
         {mapped.badge && (
-          <span className="absolute start-1.5 top-1.5 rounded-full bg-[#1769e0] px-2 py-0.5 text-[8px] font-extrabold text-white shadow-sm">
+          <span className="absolute start-1.5 top-1.5 rounded-full bg-[#ff7621] px-2 py-0.5 text-[8px] font-extrabold text-white shadow-sm">
             {lang === "ar" ? "اختيار مميز" : "Featured"}
           </span>
         )}
@@ -100,8 +100,8 @@ export function MobileReferenceProductCard({
           aria-pressed={wished}
           onClick={() => wishlist.toggle(mapped)}
           className={cn(
-            "absolute end-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full border border-white/70 bg-white/95 shadow-sm backdrop-blur transition-[transform,color] active:scale-90",
-            wished ? "text-[#e94284]" : "text-neutral-700",
+            "absolute end-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full border border-hairline bg-background shadow-sm backdrop-blur transition-[transform,color] active:scale-90",
+            wished ? "text-[#ff9a56]" : "text-foreground",
           )}
         >
           <Heart className="h-3.5 w-3.5" fill={wished ? "currentColor" : "none"} aria-hidden />
@@ -112,18 +112,18 @@ export function MobileReferenceProductCard({
           aria-label={
             added
               ? lang === "ar"
-                ? "تمت الإضافة إلى السلة"
-                : "Added to cart"
+                ? "تمت الإضافة إلى BOXY"
+                : "Added to BOXY"
               : lang === "ar"
-                ? "أضف إلى السلة"
-                : "Add to cart"
+                ? "أضف إلى BOXY"
+                : "Add to BOXY"
           }
           onClick={addToCart}
           className={cn(
             "absolute bottom-1.5 start-1.5 grid h-8 w-8 place-items-center rounded-lg border shadow-sm transition-[transform,background-color,color,border-color] active:scale-90",
             added
-              ? "border-[#1769e0] bg-[#1769e0] text-white"
-              : "border-neutral-200 bg-white text-neutral-950",
+              ? "border-[#ff7621] bg-[#ff7621] text-white"
+              : "border-hairline bg-card text-foreground",
           )}
         >
           {added ? (
@@ -138,7 +138,7 @@ export function MobileReferenceProductCard({
         <Link
           to="/product/$slug"
           params={{ slug: mapped.slug }}
-          className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+          className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/35"
         >
           <h3
             className="line-clamp-2 text-[10px] font-semibold leading-4 text-neutral-800"
@@ -159,7 +159,7 @@ export function MobileReferenceProductCard({
             </span>
           ) : null}
           {discount > 0 ? (
-            <span className="rounded-full bg-blue-50 px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
+            <span className="rounded-full bg-brand-soft px-1.5 py-0.5 text-[8px] font-extrabold text-[#ff7621]">
               -{discount}%
             </span>
           ) : null}
@@ -172,8 +172,8 @@ export function MobileReferenceProductCard({
         >
           {(mapped.rating ?? 0) > 0 ? (
             <>
-              <span className="font-bold text-neutral-700">{mapped.rating?.toFixed(1)}</span>
-              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" aria-hidden />
+              <span className="font-bold text-foreground">{mapped.rating?.toFixed(1)}</span>
+              <Star className="h-2.5 w-2.5 fill-brand text-brand" aria-hidden />
               {mapped.reviews ? <span>({mapped.reviews})</span> : null}
             </>
           ) : null}
@@ -188,7 +188,7 @@ export function MobileReferenceProductCard({
         >
           {automotiveClaim ? (
             <span
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-1.5 py-0.5 text-[8px] font-extrabold text-[#ff7621]"
               title={automotiveClaim.detail}
               data-automotive-verification={mapped.automotiveVerification?.claim}
             >
@@ -199,13 +199,13 @@ export function MobileReferenceProductCard({
           {mapped.fastDelivery || mapped.freeShipping ? (
             <>
               {mapped.fastDelivery ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#1769e0]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-1.5 py-0.5 text-[8px] font-extrabold text-[#ff7621]">
                   <Zap className="h-2.5 w-2.5" aria-hidden />
                   {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
                 </span>
               ) : null}
               {mapped.freeShipping ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-soft px-1.5 py-0.5 text-[8px] font-extrabold text-brand">
                   <Truck className="h-2.5 w-2.5" aria-hidden />
                   {lang === "ar" ? "شحن مجاني" : "Free shipping"}
                 </span>

@@ -1,11 +1,11 @@
 import { BrandWordmark } from "@/components/common/brand-mark";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PageHeader } from "@/components/common/page-header";
+import { DesktopCatalogResults } from "@/components/commerce/desktop-catalog-results";
 import { GTGrowthCategoryZones } from "@/components/commerce/gt-growth-category-zones";
 import { MobileReferenceCategories } from "@/components/commerce/mobile-reference-categories";
-import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";
-import { ProductGrid } from "@/components/commerce/product-grid";
+import { MobileReferenceResults } from "@/components/commerce/mobile-reference-results";
+
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts } from "@/lib/api/catalog.functions";
 import { getMarketExperience } from "@/lib/commerce/market-experience";
@@ -13,10 +13,10 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 export const Route = createFileRoute("/catalog/")({
   head: () => ({
     meta: [
-      { title: "Catalog — SUPER Store" },
+      { title: "Catalog — HΛW¥Λ × GΛRH¥ TΞCH" },
       {
         name: "description",
-        content: "Browse the SUPER Store catalog.",
+        content: "Browse the HΛW¥Λ × GΛRH¥ TΞCH catalog.",
       },
     ],
   }),
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/catalog/")({
 });
 
 function CatalogIndex() {
-  const { products } = Route.useLoaderData();
+  const { products, total } = Route.useLoaderData();
   const { t, locale } = useLanguage();
   const copy = getMarketExperience(locale);
 
@@ -34,23 +34,18 @@ function CatalogIndex() {
       <MobileReferenceCategories />
 
       <div className="space-y-3 pb-24 md:hidden">
-        <div className="mx-3 overflow-hidden rounded-[18px] border border-[#dce8fb] bg-[linear-gradient(135deg,#07152f,#0d326b)] px-4 py-2 shadow-[0_16px_30px_-26px_rgba(15,43,91,.85)]">
+        <div className="mx-3 overflow-hidden rounded-[18px] border border-orange-500/20 bg-[linear-gradient(135deg,#080d15,#1c130d_58%,#3b1c0c)] px-4 py-2 shadow-[0_16px_30px_-26px_rgba(255,118,33,.22)]">
           <BrandWordmark className="mx-auto h-[64px] w-auto text-white" />
         </div>
         <GTGrowthCategoryZones />
-        <MobileReferenceRail
-          titleAr="المنتجات المتاحة"
-          titleEn="Available products"
-          products={products}
-          slow={false}
-        />
+        <MobileReferenceResults products={products} total={total} />
       </div>
 
       <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
-        <div className="mb-7 grid items-center gap-6 overflow-hidden rounded-[28px] border border-border bg-[linear-gradient(120deg,#07152f,#0f3f82)] px-7 py-5 shadow-[0_24px_55px_-42px_rgba(23,105,224,.9)] lg:grid-cols-[1fr_360px]">
+        <div className="mb-7 grid items-center gap-6 overflow-hidden rounded-[28px] border border-orange-500/20 bg-[linear-gradient(120deg,#080d15,#1a120d_62%,#3b1c0c)] px-7 py-5 shadow-[0_24px_55px_-42px_rgba(255,118,33,.28)] lg:grid-cols-[1fr_360px]">
           <div className="text-white">
-            <PageHeader eyebrow="SUPER Store" title={t("catalog.title")} />
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
+            <span className="text-[10px] font-black uppercase tracking-[.24em] text-orange-300">HΛW¥Λ × GΛRH¥ TΞCH</span>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">
               {copy.universe.subtitle}
             </p>
           </div>
@@ -59,7 +54,13 @@ function CatalogIndex() {
         <div className="mb-8">
           <GTGrowthCategoryZones />
         </div>
-        <ProductGrid products={products} emptySlots={12} />
+        <DesktopCatalogResults
+          products={products}
+          total={total}
+          title={t("catalog.title")}
+          eyebrow="HΛW¥Λ × GΛRH¥ TΞCH"
+          description={copy.universe.subtitle}
+        />
       </div>
     </>
   );

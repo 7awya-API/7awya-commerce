@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { LanguageToggle } from "@/components/common/language-toggle";
 import { RotatingSearchHint } from "@/components/common/rotating-search-hint";
-import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
 import { GtBalanceChip } from "@/components/commerce/gt-balance-chip";
 import { useCountry } from "@/contexts/commerce-context";
@@ -325,7 +324,6 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
               {arabic ? country.nameAr : country.name}
             </span>
           </button>
-          <ThemeToggle compact />
         </div>
 
         <button

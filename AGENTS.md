@@ -6,15 +6,19 @@ Build the official **GARHY TECH / GT Marketplace** platform as a GARHY-owned, pr
 
 ## Binding identity rules
 
-- Company name: `GARHY TECH`.
+- Canonical company/legal and technical name: `GARHY TECH`.
 - Parent brand: `GARHY`.
-- Product/store name: `GARHY Market`.
+- Store product name: `HΛW¥Λ`.
+- Exact public co-brand lockup: `HΛW¥Λ × GΛRH¥ TΞCH` (preserve these characters and spacing).
+- Corporate display wordmark: `GΛRH¥ TΞCH`; the canonical company name remains `GARHY TECH` in legal, account, infrastructure and integration records.
 - Storefront canonical website: `https://store.garhy.tech`.
 - Company website and existing email domain: `garhy.ai`; do not change its DNS or redirects as part of a storefront release.
 - Founder contact: `founder@garhy.ai`.
 - Security contact: `security@garhy.ai`.
 - Do not invent subdomains, company details, contact channels, commercial claims, ratings, stock, promotions, delivery promises or legal claims.
 - The approved logo is supplied separately. Never recreate or modify its geometry. Only approved color adaptations are allowed.
+- Use the exact public lockup `HΛW¥Λ × GΛRH¥ TΞCH` in customer-facing brand surfaces, metadata and PWA identity. Keep `HΛW¥Λ` as the compact store mark where space is constrained.
+- Technical identifiers must use stable ASCII slugs. Do not rename source paths, generated route files, package/workspace paths, worker names, database objects, migration files, deployment resources or repository slugs until every import, workflow, integration, redirect and rollback reference has a reviewed migration plan.
 
 ## Localization and UX
 

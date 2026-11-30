@@ -5,7 +5,7 @@ import {
   Heart,
   LayoutGrid,
   Search,
-  ShoppingBag,
+  Package,
   Sparkles,
   Tag,
 } from "lucide-react";
@@ -16,7 +16,6 @@ import { LanguageToggle } from "@/components/common/language-toggle";
 import { Logo } from "@/components/common/logo";
 import { RotatingSearchHint } from "@/components/common/rotating-search-hint";
 import { SearchOverlay } from "@/components/common/search-overlay";
-import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
 import { GtBalanceChip } from "@/components/commerce/gt-balance-chip";
 import { MobileDeliveryHeader } from "@/components/commerce/mobile-delivery-header";
@@ -27,6 +26,7 @@ import { useCart, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi } from "@/lib/commerce/market-ui";
 import { HANA_MARKET } from "@/lib/hana-brand";
+import { STORE_DISPLAY_NAME } from "@/lib/brand";
 
 export function SiteHeader() {
   const { t, locale } = useLanguage();
@@ -46,7 +46,7 @@ export function SiteHeader() {
       <header
         className="sticky top-0 z-50 border-b border-hairline bg-background shadow-[0_10px_30px_-26px_rgba(15,23,42,.8)]"
         role="banner"
-        aria-label="HΛWYΛ Store navigation"
+        aria-label={`${STORE_DISPLAY_NAME} navigation`}
         data-global-commerce-header
       >
         <div className="hidden md:block">
@@ -62,7 +62,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={openSearch}
-              className="group relative flex h-12 w-full items-center rounded-2xl border border-blue-100 bg-card px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(23,105,224,.72)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-[0_14px_30px_-20px_rgba(23,105,224,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 dark:border-white/10"
+              className="group relative flex h-12 w-full items-center rounded-2xl border border-orange-500/20 bg-card px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(255,118,33,.24)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#ff7621]/35 hover:shadow-[0_14px_30px_-20px_rgba(255,118,33,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30 dark:border-white/10"
               aria-label={t("nav.search")}
               data-global-smart-search-trigger
             >
@@ -91,7 +91,7 @@ export function SiteHeader() {
               >
                 <Heart className="h-4 w-4" />
                 {wish.count > 0 ? (
-                  <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#1769e0] px-1 text-[9px] font-extrabold text-white">
+                  <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff7621] px-1 text-[9px] font-extrabold text-white">
                     {wish.count}
                   </span>
                 ) : null}
@@ -114,11 +114,11 @@ export function SiteHeader() {
               type="button"
               onClick={() => cart.setOpen(true)}
               aria-label={t("nav.cart")}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <Package className="h-4 w-4" />
               {cart.count > 0 ? (
-                <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#1769e0] px-1 text-[9px] font-extrabold text-white">
+                <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff7621] px-1 text-[9px] font-extrabold text-white">
                   {cart.count}
                 </span>
               ) : null}
@@ -126,7 +126,7 @@ export function SiteHeader() {
 
             <Link
               to="/account"
-              className="hidden rounded-full p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:inline-flex"
+              className="hidden rounded-full p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30 lg:inline-flex"
               aria-label={t("nav.account")}
               data-global-account-trigger
             >
@@ -134,7 +134,6 @@ export function SiteHeader() {
             </Link>
 
             <div className="hidden xl:block">
-              <ThemeToggle />
             </div>
           </div>
         </div>
@@ -167,15 +166,15 @@ export function SiteHeader() {
             </button>
 
             <Link
-              to="/catalog"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#1769e0]"
+              to="/offers"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#ff7621]"
             >
               <Tag className="h-4 w-4" />
               {t("nav.offers")}
             </Link>
 
             <Link
-              to="/catalog"
+              to="/brands"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <Sparkles className="h-4 w-4" />
@@ -188,7 +187,7 @@ export function SiteHeader() {
             <a
               href="/hana"
               data-hana-desktop-trigger
-              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#1769e0]/20 bg-[#1769e0]/5 pe-3 ps-1.5 text-xs font-black text-[#1769e0] transition-colors hover:bg-[#1769e0]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30 lg:ms-2 dark:text-[#79b8ff]"
+              className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#ff7621]/20 bg-[#ff7621]/5 pe-3 ps-1.5 text-xs font-black text-[#ff7621] transition-colors hover:bg-[#ff7621]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30 lg:ms-2 dark:text-[#ffb07d]"
             >
               <HanaFace size={24} />
               {HANA_MARKET.name}

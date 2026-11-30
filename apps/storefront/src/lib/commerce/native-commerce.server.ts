@@ -458,6 +458,8 @@ export async function listNativeProducts(
   options: {
     segment?: ProductSegment;
     categorySlug?: string;
+    searchTerm?: string;
+    offersOnly?: boolean;
     limit?: number;
     offset?: number;
   } = {},
@@ -465,10 +467,30 @@ export async function listNativeProducts(
   const segment = options.segment ?? "all";
   const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 24)));
   const offset = Math.max(0, Math.floor(options.offset ?? 0));
+  const searchTerm = options.searchTerm
+    ?.trim()
+    .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
 
   if (fixtureMode()) {
     let rows = fixtureProducts.slice();
     if (options.categorySlug) rows = rows.filter((row) => row.category === options.categorySlug);
+    if (searchTerm) {
+      const needle = searchTerm.toLocaleLowerCase();
+      rows = rows.filter((row) =>
+        [row.title_ar, row.title_en, row.brand_name ?? ""]
+          .join(" ")
+          .toLocaleLowerCase()
+          .includes(needle),
+      );
+    }
+    if (options.offersOnly) {
+      rows = rows.filter(
+        (row) => row.compare_at_price !== null && row.compare_at_price > row.price,
+      );
+    }
     if (segment === "best-seller")
       rows = rows.slice(0, 4).map((row) => ({ ...row, badge: "best-seller" as const }));
     if (segment === "new")
@@ -505,6 +527,11 @@ export async function listNativeProducts(
     offset: String(offset),
   };
   if (categoryId) params.category_id = `eq.${categoryId}`;
+  if (options.offersOnly) params.compare_at_price = "not.is.null";
+  if (searchTerm) {
+    const pattern = searchTerm.replace(/\s+/g, " ").trim();
+    params.or = `(title_ar.ilike.*${pattern}*,title_en.ilike.*${pattern}*,brand_name.ilike.*${pattern}*)`;
+  }
   if (segment === "best-seller") params.is_best_seller = "eq.true";
   if (segment === "new") params.is_new_arrival = "eq.true";
   if (segment === "recommended") params.is_recommended = "eq.true";

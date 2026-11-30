@@ -40,11 +40,11 @@ function AuthMethodShortcut() {
   return (
     <aside
       aria-label={lang === "ar" ? "طرق تسجيل الدخول" : "Sign-in methods"}
-      className="fixed inset-x-3 bottom-20 z-[120] mx-auto max-w-md rounded-2xl border border-blue-100 bg-white/95 p-3 shadow-[0_18px_50px_-24px_rgba(23,105,224,.55)] backdrop-blur-sm lg:bottom-6 dark:border-blue-900/60 dark:bg-background/95"
+      className="fixed inset-x-3 bottom-20 z-[120] mx-auto max-w-md rounded-2xl border border-white/10 bg-card/95 p-3 shadow-[0_18px_50px_-24px_rgba(0,0,0,.55)] backdrop-blur-sm lg:bottom-6 dark:border-white/10 dark:bg-background/95"
       data-auth-method-shortcut
     >
       <div className="flex items-center gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#1769e0]/10 text-[#1769e0]">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
           <LockKeyhole className="h-5 w-5" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
@@ -59,7 +59,7 @@ function AuthMethodShortcut() {
         </div>
         <Link
           to="/otp"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1769e0] px-3 text-xs font-black text-white shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-xs font-black text-brand-foreground shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 focus-visible:ring-offset-2"
         >
           <KeyRound className="h-4 w-4" aria-hidden />
           {lang === "ar" ? "OTP" : "OTP"}

@@ -32,7 +32,6 @@ const CANONICAL_MARKET_CODES = [
   'TW',
 ] as const;
 const MARKETPLACE_CATEGORY_COUNT = 33;
-const GARHY_SUPPORT_WHATSAPP = 'https://wa.me/201222339088';
 
 async function selectStoredMarket(page: Page, countryCode: string) {
   await page.addInitScript((code) => {
@@ -74,11 +73,7 @@ async function expectMobileChrome(page: Page) {
   await expect(page.locator('[data-reference-mobile-header]')).toBeVisible();
   await expect(page.locator('[data-reference-mobile-home]')).toBeVisible();
   await expect(page.locator('[data-reference-bottom-nav]')).toBeVisible();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeVisible();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toHaveAttribute(
-    'href',
-    GARHY_SUPPORT_WHATSAPP,
-  );
+  await expect(page.locator('[data-mobile-nav-item="cart"]')).toContainText('BOXY');
   await expect(page.locator('[data-garhy-marquee-viewport]')).toBeHidden();
 }
 
@@ -87,7 +82,6 @@ async function expectDesktopMarquee(page: Page) {
   await expect(page.locator('[data-garhy-launch-marquee]')).toBeVisible();
   await expect(page.locator('[data-garhy-marquee-toggle]')).toHaveCount(0);
   await expect(page.locator('[data-reference-mobile-header]')).toBeHidden();
-  await expect(page.locator('[data-whatsapp-nav-trigger]')).toBeHidden();
 }
 
 async function expectMarketplaceDesktop(page: Page) {
@@ -324,9 +318,7 @@ test('registration exposes all canonical phone-code markets', async ({ page }) =
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile homepage hero is arrowless and advances automatically every five seconds', async ({
-  page,
-}) => {
+test('mobile homepage hero is arrowless, stable and manually navigable', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -334,7 +326,7 @@ test('mobile homepage hero is arrowless and advances automatically every five se
 
   const hero = page.locator('[data-home-auto-hero]');
   await expect(hero).toBeVisible();
-  await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');
+  await expect(hero).not.toHaveAttribute('data-auto-advance-ms');
   await expect(
     page.getByRole('button', { name: /Previous banner|Next banner|العرض السابق|العرض التالي/ }),
   ).toHaveCount(0);
@@ -343,8 +335,9 @@ test('mobile homepage hero is arrowless and advances automatically every five se
   await expect(currentDot).toHaveCount(1);
   const before = await currentDot.getAttribute('aria-label');
   await page.waitForTimeout(5_250);
-  const after = await hero.locator('button[aria-current="true"]').getAttribute('aria-label');
-  expect(after).not.toBe(before);
+  await expect(hero.locator('button[aria-current="true"]')).toHaveAttribute('aria-label', before!);
+  await hero.locator('button:not([aria-current="true"])').first().click();
+  await expect(hero.locator('button[aria-current="true"]')).not.toHaveAttribute('aria-label', before!);
   expect(runtimeIssues).toEqual([]);
 });
 
@@ -377,7 +370,7 @@ test('mobile search keeps the fixed Arabic prefix and types real categories in t
   await expect.poll(async () => (await term.textContent()) ?? '').not.toBe(beforeText);
 
   const typedColor = await term.evaluate((element) => getComputedStyle(element).color);
-  expect(typedColor).toBe('rgb(23, 105, 224)');
+  expect(typedColor).toBe('rgb(255, 118, 33)');
 
   const centers = await Promise.all([trigger.boundingBox(), hint.boundingBox()]);
   expect(centers[0]).not.toBeNull();
@@ -429,32 +422,19 @@ test('delivery location uses real browser geolocation and persists only a confir
   expect(runtimeIssues).toEqual([]);
 });
 
-test('day sunset and night appearance modes cycle coherently and persist the active design state', async ({
-  page,
-}) => {
+test('storefront is permanently dark and does not offer a light appearance control', async ({ page }) => {
   const runtimeIssues = watchClientRuntime(page);
   await selectStoredMarket(page, 'SA');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
   const root = page.locator('html');
-  const toggle = page.locator('[data-appearance-toggle]:visible');
-  await expect(toggle).toHaveCount(1);
-  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
-  await page.screenshot({ path: 'storefront-test-results/theme-day-390.png', fullPage: true });
-
-  await toggle.click();
-  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('sunset');
-  await page.screenshot({ path: 'storefront-test-results/theme-sunset-390.png', fullPage: true });
-
-  await toggle.click();
   await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('night');
   await expect(root).toHaveClass(/dark/);
-  await page.screenshot({ path: 'storefront-test-results/theme-night-390.png', fullPage: true });
-
-  await toggle.click();
-  await expect.poll(() => root.getAttribute('data-gt-appearance')).toBe('day');
-  await expect(root).not.toHaveClass(/dark/);
+  await expect(page.locator('[data-appearance-toggle]')).toHaveCount(0);
+  await expect(page.locator('[data-reference-mobile-home]')).toBeVisible();
+  await expect(page.locator('[data-continuous-interest-rail]')).toBeVisible();
+  await page.screenshot({ path: 'storefront-test-results/theme-dark-orange-390.png', fullPage: true });
   expect(runtimeIssues).toEqual([]);
 });
 

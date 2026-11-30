@@ -7,15 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/hooks/use-language";
-import { supabase } from "@/integrations/supabase/client";
+import { requestPasswordRecovery } from "@/lib/api/auth.functions";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — SUPER Store" },
+      { title: "Reset password — HΛW¥Λ × GΛRH¥ TΞCH" },
       {
         name: "description",
-        content: "Secure SUPER Store password recovery.",
+        content: "Secure HΛW¥Λ × GΛRH¥ TΞCH password recovery.",
       },
       { name: "robots", content: "noindex,nofollow" },
     ],
@@ -60,33 +60,15 @@ function ForgotPasswordPage() {
 
     setLoading(true);
     try {
-      const redirectTo = `${window.location.origin}/reset-password`;
-      const { error } = await supabase.auth.resetPasswordForEmail(normalized, { redirectTo });
-
-      if (error) {
-        if (
-          error.status === 429 ||
-          error.code === "over_request_rate_limit" ||
-          error.code === "over_email_send_rate_limit"
-        ) {
-          setErrorMessage(
-            arabic
-              ? "تم إرسال طلبات كثيرة. انتظر قليلًا ثم أعد المحاولة."
-              : "Too many requests. Wait a moment, then try again.",
-          );
-          return;
-        }
-
-        if (typeof error.status === "number" && error.status >= 500) {
-          setErrorMessage(
-            arabic
-              ? "خدمة استعادة كلمة المرور غير متاحة مؤقتًا. حاول مجددًا بعد قليل."
-              : "Password recovery is temporarily unavailable. Try again shortly.",
-          );
-          return;
-        }
+      const result = await requestPasswordRecovery({ data: { email: normalized } });
+      if (!result.accepted) {
+        setErrorMessage(
+          result.reason === "rate_limited"
+            ? (arabic ? "تم إرسال طلبات كثيرة. انتظر قليلًا ثم أعد المحاولة." : "Too many requests. Wait a moment, then try again.")
+            : (arabic ? "تعذر إرسال رسالة الاستعادة الآن. تحقق من إعدادات البريد أو حاول لاحقًا." : "The recovery email could not be sent. Check email delivery settings or try again later."),
+        );
+        return;
       }
-
       setSent(true);
     } catch {
       setErrorMessage(
@@ -129,7 +111,7 @@ function ForgotPasswordPage() {
 
           <Link
             to="/auth"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
             {arabic ? "العودة لتسجيل الدخول" : "Back to sign in"}
@@ -186,7 +168,7 @@ function ForgotPasswordPage() {
 
           <Link
             to="/auth"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#1769e0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-[#ff7621] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30"
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
             {arabic ? "العودة لتسجيل الدخول" : "Back to sign in"}

@@ -12,10 +12,9 @@ import {
   ShoppingBag,
   Smartphone,
   Sparkles,
-  Store,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";
 import { useLanguage } from "@/hooks/use-language";
 import type { HomePageData } from "@/lib/api/catalog.functions";
@@ -46,7 +45,7 @@ type HeroSlide = {
   bodyEn: string;
   ctaAr: string;
   ctaEn: string;
-  href: "/catalog" | "/auth";
+  href: "/catalog";
   Icon: LucideIcon;
   surface: string;
   glow: string;
@@ -77,7 +76,7 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/catalog",
     Icon: ShoppingBag,
     surface: "gt-hero-electric",
-    glow: "bg-cyan-300/25",
+    glow: "bg-[#ff7621]/25",
   },
   {
     key: "categories",
@@ -92,50 +91,19 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/catalog",
     Icon: Boxes,
     surface: "gt-hero-engineered",
-    glow: "bg-blue-300/25",
+    glow: "bg-[#ff7621]/20",
   },
-  {
-    key: "account",
-    eyebrowAr: "حساب حاوية ستور",
-    eyebrowEn: "Hawiya Store ACCOUNT",
-    titleAr: "ادخل إلى حسابك وأكمل تجربتك",
-    titleEn: "Sign in and continue your shopping experience",
-    bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
-    bodyEn: "Access your account, orders and settings from one place.",
-    ctaAr: "فتح الحساب",
-    ctaEn: "Open account",
-    href: "/auth",
-    Icon: Store,
-    surface: "gt-hero-account",
-    glow: "bg-pink-300/25",
-  },
+
 ];
 
 export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
 
   const campaignTiles = useMemo<CampaignTile[]>(() => {
     const tiles: CampaignTile[] = [
@@ -151,7 +119,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           : "Browse the complete store structure",
         href: "/catalog",
         Icon: Grid3X3,
-        surface: "bg-[#eef5ff] text-[#1769e0]",
+        surface: "bg-[#24170f] text-[#ff9a56]",
       },
     ];
 
@@ -164,7 +132,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.newArrivals.length} recently added products`,
         href: "/catalog",
         Icon: PackageOpen,
-        surface: "bg-[#f3f0ff] text-[#7254c5]",
+        surface: "bg-[#21170f] text-[#ffb07d]",
       });
     } else {
       tiles.push({
@@ -175,7 +143,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: "Browse products that are actually available",
         href: "/catalog",
         Icon: ShoppingBag,
-        surface: "bg-[#f4f7fb] text-[#334155]",
+        surface: "bg-[#171c24] text-[#f4f6fa]",
       });
     }
 
@@ -188,18 +156,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.flashDeals.length} catalog-backed offers`,
         href: "/catalog",
         Icon: BadgePercent,
-        surface: "bg-[#fff0f6] text-[#d13f85]",
-      });
-    } else {
-      tiles.push({
-        key: "account",
-        titleAr: "حسابي",
-        titleEn: "My account",
-        hintAr: "الدخول والطلبات والإعدادات",
-        hintEn: "Sign in, orders and settings",
-        href: "/auth",
-        Icon: Store,
-        surface: "bg-[#effaf8] text-[#16806f]",
+        surface: "bg-[#2a170d] text-[#ff914f]",
       });
     }
 
@@ -219,7 +176,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   };
 
   return (
-    <div className="bg-[#f3f4f6] pb-3 md:hidden" data-reference-mobile-home>
+    <div className="bg-background pb-3 md:hidden" data-reference-mobile-home>
       <section
         className="gt-mobile-masthead px-3 pb-3 pt-2"
         aria-label={arabic ? "عروض المتجر" : "Store highlights"}
@@ -231,7 +188,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           }}
           onTouchEnd={handleTouchEnd}
           data-home-auto-hero
-          data-auto-advance-ms="5000"
         >
           <>
             {HERO_SLIDES.map((slide, index) => {
@@ -264,7 +220,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                       </p>
                       <Link
                         to={slide.href}
-                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#0d2d68] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]"
+                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-[#ff7621] px-3.5 text-[9px] font-black text-[#170b04] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)]"
                       >
                         {arabic ? slide.ctaAr : slide.ctaEn}
                       </Link>
@@ -313,12 +269,12 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         </div>
       </section>
 
-      <section className="border-y border-neutral-100 bg-white py-3">
+      <section className="border-y border-white/10 bg-card py-3">
         <div className="mb-2 flex items-center justify-between px-3">
-          <h2 className="text-[14px] font-black text-neutral-950">
+          <h2 className="text-[14px] font-black text-foreground">
             {arabic ? "تسوق حسب القسم" : "Shop by category"}
           </h2>
-          <Link to="/catalog" className="text-[10px] font-black text-[#1769e0]">
+          <Link to="/catalog" className="text-[10px] font-black text-[#ff7621]">
             {arabic ? "الكل" : "All"}
           </Link>
         </div>
@@ -326,10 +282,10 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           {QUICK_CATEGORIES.map(({ slug, ar, en, Icon }) => {
             const content = (
               <>
-                <span className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-[#dce8fb] bg-[linear-gradient(145deg,#ffffff,#edf4ff)] text-[#1769e0] shadow-[0_8px_22px_-20px_rgba(23,105,224,.9)]">
+                <span className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-white/10 bg-[#171c24] text-[#ff9a56] shadow-[0_8px_22px_-20px_rgba(255,118,33,.45)]">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                 </span>
-                <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-neutral-750">
+                <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-muted-foreground">
                   {arabic ? ar : en}
                 </span>
               </>
@@ -353,7 +309,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
       </section>
 
       <section
-        className="bg-[#f3f4f6] px-3 py-3"
+        className="bg-background px-3 py-3"
         aria-label={arabic ? "استكشف المتجر" : "Explore the store"}
       >
         <div className="grid grid-cols-2 gap-2">
@@ -363,7 +319,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 <Link
                   to={href}
                   data-arrowless-card
-                  className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
+                  className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white/10 bg-card p-3 shadow-[0_10px_28px_-24px_rgba(0,0,0,.55)] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
                 >
                   <span
                     className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${surface}`}
@@ -371,10 +327,10 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                     <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <strong className="block text-[11px] font-black text-neutral-950">
+                    <strong className="block text-[11px] font-black text-foreground">
                       {arabic ? titleAr : titleEn}
                     </strong>
-                    <span className="mt-0.5 block text-[8px] font-medium leading-4 text-neutral-600">
+                    <span className="mt-0.5 block text-[8px] font-medium leading-4 text-muted-foreground">
                       {arabic ? hintAr : hintEn}
                     </span>
                   </span>
@@ -392,19 +348,19 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
             titleEn="Best sellers"
             products={data.bestSellers}
           />
-          <div className="h-2 bg-[#f3f4f6]" />
+          <div className="h-2 bg-background" />
           <MobileReferenceRail
             titleAr="مقترح لك"
             titleEn="Recommended for you"
             products={data.recommended}
           />
-          <div className="h-2 bg-[#f3f4f6]" />
+          <div className="h-2 bg-background" />
           <MobileReferenceRail
             titleAr="وصل حديثًا"
             titleEn="New arrivals"
             products={data.newArrivals}
           />
-          <div className="h-2 bg-[#f3f4f6]" />
+          <div className="h-2 bg-background" />
           <MobileReferenceRail
             titleAr="رائج الآن"
             titleEn="Trending now"
@@ -412,22 +368,22 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           />
         </>
       ) : (
-        <section className="bg-white px-3 pb-3 pt-1" data-reference-mobile-empty-catalog>
+        <section className="bg-background px-3 pb-3 pt-1" data-reference-mobile-empty-catalog>
           <Link
             to="/catalog"
             data-arrowless-card
-            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#f8fafc] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
+            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-white/10 bg-card px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#eef5ff] text-[#1769e0]">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#24170f] text-[#ff9a56]">
               <PackageOpen className="h-4.5 w-4.5" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <strong className="block text-[10px] font-black text-neutral-950">
+              <strong className="block text-[10px] font-black text-foreground">
                 {arabic
                   ? "المنتجات ستظهر هنا عند توفرها"
                   : "Products will appear here when available"}
               </strong>
-              <span className="mt-0.5 block text-[8px] font-medium text-neutral-600">
+              <span className="mt-0.5 block text-[8px] font-medium text-muted-foreground">
                 {arabic ? "لا نعرض مخزونًا تجريبيًا" : "We do not show demo inventory"}
               </span>
             </span>

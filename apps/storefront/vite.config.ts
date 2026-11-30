@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import process from "node:process";
 import { defineConfig, loadEnv } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -21,23 +22,15 @@ export default defineConfig(({ command, mode }) => {
     css: { transformer: "lightningcss" },
     build: {
       // Keep Vite's strict warning budget visible. Large chunks are a performance
-      // defect to optimize, never a warning to suppress. Keep React/TanStack on
-      // Rolldown's automatic chunking and isolate only the animation stack. The
-      // animation group deliberately does not capture React dependencies.
+      // defect to optimize, never a warning to suppress. Let Rolldown split
+      // the static storefront without shipping an unused animation runtime.
       chunkSizeWarningLimit: 500,
       rolldownOptions: {
         preserveEntrySignatures: "allow-extension",
         output: {
           strictExecutionOrder: true,
           codeSplitting: {
-            groups: [
-              {
-                name: "animation",
-                test: /node_modules[\\/].*(?:framer-motion|motion-dom|motion-utils)[\\/]/,
-                includeDependenciesRecursively: false,
-                priority: 20,
-              },
-            ],
+            groups: [],
           },
         },
       },
@@ -45,6 +38,10 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
+        "framer-motion": fileURLToPath(new URL("./src/components/motion/static-runtime.tsx", import.meta.url)),
+        ...(process.env.NITRO_PRESET === "cloudflare_module"
+          ? {}
+          : { "cloudflare:workers": fileURLToPath(new URL("./src/lib/ai/cloudflare-workers.node.ts", import.meta.url)) }),
       },
       dedupe: [
         "react",
@@ -84,8 +81,14 @@ export default defineConfig(({ command, mode }) => {
                 wrangler: {
                   name: "garhy-market-store",
                   keep_vars: true,
+                  ai: { binding: "AI" },
                   observability: { enabled: true },
-                  previews: {},
+                  // Workers AI is a stateless API binding; expose the same
+                  // model binding to branch Previews without sharing commerce
+                  // databases, storage, credentials or other production data.
+                  previews: {
+                    ai: { binding: "AI" },
+                  },
                 } as Record<string, unknown>,
               },
             }),

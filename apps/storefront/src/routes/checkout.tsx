@@ -42,14 +42,15 @@ import {
 import { commerceErrorCode, commerceErrorMessage } from "@/lib/commerce/commerce-errors";
 import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
+import { STORE_DISPLAY_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout — SUPER Store" },
+      { title: `Checkout — ${STORE_DISPLAY_NAME}` },
       {
         name: "description",
-        content: "Secure SUPER Store checkout with server-verified prices, stock and shipping.",
+        content: `Secure ${STORE_DISPLAY_NAME} checkout with server-verified prices, stock and shipping.`,
       },
     ],
   }),
@@ -767,7 +768,7 @@ function CheckoutPage() {
                             <div className="h-14 w-14 overflow-hidden rounded-lg bg-surface">
                               {line.product.image && (
                                 <img
-                                  src={line.product.image}
+                                  
                                   alt={line.product.imageAlt || line.product.title}
                                   loading="lazy"
                                   decoding="async"

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   Baby,
   Camera,
@@ -17,6 +16,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
 import { useLanguage } from "@/hooks/use-language";
 
 type CategoryTile = readonly [slug: string, ar: string, en: string, Icon: LucideIcon];
@@ -24,8 +24,7 @@ type CategoryRow = readonly [ar: string, en: string, slug?: string];
 type CategoryGroup = {
   titleAr: string;
   titleEn: string;
-  accent: string;
-  tiles: readonly CategoryTile[];
+    tiles: readonly CategoryTile[];
   rows: readonly CategoryRow[];
 };
 
@@ -33,7 +32,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الإلكترونيات",
     titleEn: "Electronics",
-    accent: "from-blue-50 to-cyan-50",
     tiles: [
       ["mobiles-accessories", "الجوالات والإكسسوارات", "Mobiles & accessories", Smartphone],
       ["electronics", "الإلكترونيات", "Electronics", MonitorSmartphone],
@@ -49,7 +47,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الجمال والعناية",
     titleEn: "Beauty & care",
-    accent: "from-pink-50 to-rose-50",
     tiles: [
       ["beauty", "الجمال", "Beauty", Sparkles],
       ["personal-care", "العناية الشخصية", "Personal care", HeartPulse],
@@ -65,7 +62,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الأزياء",
     titleEn: "Fashion",
-    accent: "from-violet-50 to-fuchsia-50",
     tiles: [
       ["men-fashion", "الأزياء الرجالية", "Men fashion", Shirt],
       ["women-fashion", "الأزياء النسائية", "Women fashion", ShoppingBag],
@@ -81,7 +77,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "البيت والمطبخ",
     titleEn: "Home & kitchen",
-    accent: "from-emerald-50 to-cyan-50",
     tiles: [
       ["home-kitchen", "البيت والمطبخ", "Home & kitchen", Home],
       ["baby", "معدات البيبي", "Baby gear", Baby],
@@ -97,7 +92,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الرياضة والألعاب",
     titleEn: "Sports & games",
-    accent: "from-amber-50 to-orange-50",
     tiles: [
       ["sports", "الرياضة والأنشطة الخارجية", "Sports & outdoors", Dumbbell],
       ["toys", "الألعاب", "Toys", Gamepad2],
@@ -120,17 +114,17 @@ export function MobileReferenceCategories() {
   const reducedMotion = useReducedMotion();
 
   return (
-    <div className="bg-[#f3f6fa] pb-24 md:hidden" data-reference-mobile-categories>
-      <div className="border-b border-blue-100 bg-white px-3 pb-3 pt-2">
-        <div className="overflow-hidden rounded-[22px] border border-blue-100 bg-[linear-gradient(135deg,#fbfdff_0%,#eef5ff_58%,#ffffff_100%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(23,105,224,.8)]">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
+    <div className="bg-background pb-24 md:hidden" data-reference-mobile-categories>
+      <div className="border-b border-hairline bg-background px-3 pb-3 pt-2">
+        <div className="overflow-hidden rounded-[22px] border border-orange-500/20 bg-[linear-gradient(135deg,#080d15_0%,#111a27_58%,#24170f_100%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(255,118,33,.28)]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#ff7621] shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden />
-            GARHY TECH
+            HΛW¥Λ × GΛRH¥ TΞCH
           </span>
-          <h1 className="mt-2 text-[20px] font-black leading-7 text-neutral-950">
+          <h1 className="mt-2 text-[20px] font-black leading-7 text-foreground">
             {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
           </h1>
-          <p className="mt-1 max-w-[300px] text-[10px] font-medium leading-5 text-neutral-600">
+          <p className="mt-1 max-w-[300px] text-[10px] font-medium leading-5 text-muted-foreground">
             {arabic
               ? "تصفح أقسام المتجر بسرعة، ثم انتقل مباشرة إلى المنتجات المتاحة داخل كل قسم."
               : "Browse the store quickly, then jump straight into the products available in each category."}
@@ -139,70 +133,47 @@ export function MobileReferenceCategories() {
       </div>
 
       {GROUPS.map((group, groupIndex) => (
-        <motion.section
+        <section
           key={group.titleEn}
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.16 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : {
-                  duration: 0.3,
-                  delay: Math.min(groupIndex * 0.03, 0.12),
-                  ease: [0.22, 1, 0.36, 1],
-                }
-          }
-          className="border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5"
+          className="border-b border-hairline bg-gradient-to-br from-[#080d15] via-[#101a28] to-[#20150f] px-3 py-3.5 dark:from-card dark:via-card dark:to-muted"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-black text-neutral-950">
+              <h2 className="text-[15px] font-black text-foreground">
                 {arabic ? group.titleAr : group.titleEn}
               </h2>
-              <span className="mt-0.5 block text-[9px] font-semibold text-neutral-600">
+              <span className="mt-0.5 block text-[9px] font-semibold text-muted-foreground">
                 {arabic ? "اختيارات سريعة" : "Quick access"}
               </span>
             </div>
-            <span className="rounded-full border border-blue-100 bg-blue-50 px-2.5 py-1 text-[8px] font-black text-[#1769e0]">
+            <span className="rounded-full border border-orange-500/20 bg-brand-soft px-2.5 py-1 text-[8px] font-black text-[#ff7621]">
               GT
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            {group.tiles.map(([slug, ar, en, Icon], tileIndex) => (
-              <motion.div
-                key={slug}
-                initial={reducedMotion ? false : { opacity: 0, scale: 0.97 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.24, delay: tileIndex * 0.04, ease: [0.22, 1, 0.36, 1] }
-                }
-                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
-              >
+            {group.tiles.map(([slug, ar, en, Icon]) => (
+              <div key={slug}>
                 <Link
                   to="/catalog/$category"
                   params={{ category: slug }}
                   data-arrowless-card
-                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                  className={`group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/35 ${reducedMotion ? "transition-none active:scale-100" : "transition-transform active:scale-[.985]"}`}
                 >
                   <span
-                    className={`relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-blue-100/80 bg-gradient-to-br ${group.accent} text-[#1769e0] shadow-[0_12px_30px_-26px_rgba(23,105,224,.85)] transition-shadow group-active:shadow-none`}
+                    className="relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#182333] via-[#121d2b] to-[#2a190f] text-[#ff9a56] shadow-[0_12px_30px_-26px_rgba(255,118,33,.28)] dark:from-muted dark:via-card dark:to-slate-800"
                   >
                     <span
-                      className="absolute inset-[7px] rounded-xl border border-white/90 bg-white/65"
+                      className="absolute inset-[7px] rounded-xl border border-white/10 bg-black/10"
                       aria-hidden
                     />
                     <Icon className="relative z-10 h-7 w-7" strokeWidth={1.8} aria-hidden />
                   </span>
-                  <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-neutral-800">
+                  <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-foreground/90">
                     {arabic ? ar : en}
                   </span>
                 </Link>
-              </motion.div>
+              </div>
             ))}
           </div>
 
@@ -216,19 +187,19 @@ export function MobileReferenceCategories() {
                   to="/catalog/$category"
                   params={{ category: target }}
                   data-arrowless-card
-                  className="group flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-[#fafbfc] px-2.5 text-start transition-all active:scale-[.985] active:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                  className="group flex min-h-11 items-center gap-2 rounded-xl border border-hairline bg-card px-2.5 text-start transition-all active:scale-[.985] active:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/35"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#1769e0] shadow-sm">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-card text-[#ff7621] shadow-sm">
                     <RowIcon className="h-3.5 w-3.5" aria-hidden />
                   </span>
-                  <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-neutral-700">
+                  <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-foreground/80">
                     {arabic ? ar : en}
                   </span>
                 </Link>
               );
             })}
           </div>
-        </motion.section>
+        </section>
       ))}
     </div>
   );

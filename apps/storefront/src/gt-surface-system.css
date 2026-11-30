@@ -4,40 +4,40 @@
  * No raster background dependency and no layout-based motion.
  */
 :root {
-  --gt-ink: #07162d;
-  --gt-navy: #0a2f70;
-  --gt-electric: #1769e0;
-  --gt-cyan: #67d5ff;
-  --gt-silver: #dfe8f3;
-  --gt-ice: #f5f9ff;
-  --gt-violet: #6653aa;
-  --gt-rose: #a64a78;
-  --gt-emerald: #147b68;
-  --gt-graphite: #26364b;
+  --gt-ink: #080d15;
+  --gt-navy: #21160f;
+  --gt-electric: #ff7621;
+  --gt-cyan: #ff9a56;
+  --gt-silver: #e8ddd4;
+  --gt-ice: #fff1e7;
+  --gt-violet: #d95d19;
+  --gt-rose: #a64a30;
+  --gt-emerald: #c95a1d;
+  --gt-graphite: #33251d;
 
-  --gt-canvas-start: #f8fbff;
-  --gt-canvas-end: #edf4fc;
-  --gt-commerce-start: #ffffff;
-  --gt-commerce-end: #f5f8fc;
-  --gt-glass-fill: rgb(255 255 255 / 72%);
-  --gt-glass-line: rgb(255 255 255 / 82%);
-  --gt-aurora-start: #07162d;
-  --gt-aurora-mid: #0a347d;
-  --gt-aurora-end: #1769e0;
-  --gt-aurora-glow: rgb(103 213 255 / 31%);
-  --gt-pattern-line: rgb(122 179 241 / 11%);
-  --gt-pattern-metal: rgb(226 237 249 / 14%);
-  --gt-agro-start: #f7fbff;
-  --gt-agro-end: #e8f5f1;
+  --gt-canvas-start: #080d15;
+  --gt-canvas-end: #0b111a;
+  --gt-commerce-start: #101a28;
+  --gt-commerce-end: #0b1422;
+  --gt-glass-fill: rgb(18 27 39 / 78%);
+  --gt-glass-line: rgb(255 255 255 / 12%);
+  --gt-aurora-start: #080d15;
+  --gt-aurora-mid: #21170f;
+  --gt-aurora-end: #45200e;
+  --gt-aurora-glow: rgb(255 118 33 / 25%);
+  --gt-pattern-line: rgb(255 145 79 / 10%);
+  --gt-pattern-metal: rgb(255 226 204 / 10%);
+  --gt-agro-start: #171c24;
+  --gt-agro-end: #111821;
   --gt-agro-line: rgb(20 123 104 / 11%);
-  --gt-auto-start: #f8fafc;
-  --gt-auto-end: #e7eef7;
+  --gt-auto-start: #171c24;
+  --gt-auto-end: #111821;
   --gt-auto-line: rgb(52 75 107 / 13%);
-  --gt-empty-start: #f4f9ff;
-  --gt-empty-end: #eaf1f9;
-  --gt-cart-cyan: #67d5ff;
-  --gt-cart-blue: #1769e0;
-  --gt-cart-deep: #0b3479;
+  --gt-empty-start: #101a28;
+  --gt-empty-end: #080d15;
+  --gt-cart-cyan: #ff9a56;
+  --gt-cart-blue: #ff7621;
+  --gt-cart-deep: #32180c;
   --gt-cart-metal-light: #ffffff;
   --gt-cart-metal-mid: #c9d7e8;
   --gt-cart-metal-deep: #75869b;
@@ -45,36 +45,6 @@
   --gt-card-height-mobile: 286px;
   --gt-card-media-height-mobile: 170px;
   --gt-hero-height-mobile: 174px;
-}
-
-html[data-gt-appearance="sunset"] {
-  --gt-canvas-start: #f4f3fa;
-  --gt-canvas-end: #e8e9f4;
-  --gt-commerce-start: #fbfaff;
-  --gt-commerce-end: #f0eff8;
-  --gt-glass-fill: rgb(248 247 255 / 74%);
-  --gt-glass-line: rgb(226 225 240 / 88%);
-  --gt-aurora-start: #071733;
-  --gt-aurora-mid: #292659;
-  --gt-aurora-end: #594684;
-  --gt-aurora-glow: rgb(166 74 120 / 24%);
-  --gt-pattern-line: rgb(183 181 215 / 12%);
-  --gt-pattern-metal: rgb(231 232 243 / 17%);
-  --gt-agro-start: #f4f5fb;
-  --gt-agro-end: #e5efed;
-  --gt-agro-line: rgb(20 123 104 / 10%);
-  --gt-auto-start: #f2f3f9;
-  --gt-auto-end: #e1e5ef;
-  --gt-auto-line: rgb(73 73 116 / 14%);
-  --gt-empty-start: #f1f0f8;
-  --gt-empty-end: #e3e5f0;
-  --gt-cart-cyan: #94c9ff;
-  --gt-cart-blue: #6554a6;
-  --gt-cart-deep: #2b2f62;
-  --gt-cart-metal-light: #f9f9ff;
-  --gt-cart-metal-mid: #c8cadc;
-  --gt-cart-metal-deep: #777c98;
-  --gt-cart-wheel: #242842;
 }
 
 html[data-gt-appearance="night"] {
@@ -85,11 +55,11 @@ html[data-gt-appearance="night"] {
   --gt-glass-fill: rgb(15 27 46 / 76%);
   --gt-glass-line: rgb(152 183 222 / 14%);
   --gt-aurora-start: #040a14;
-  --gt-aurora-mid: #071a36;
-  --gt-aurora-end: #0a3479;
-  --gt-aurora-glow: rgb(48 150 255 / 24%);
-  --gt-pattern-line: rgb(84 151 229 / 11%);
-  --gt-pattern-metal: rgb(205 221 241 / 10%);
+  --gt-aurora-mid: #1d140d;
+  --gt-aurora-end: #35190d;
+  --gt-aurora-glow: rgb(255 118 33 / 24%);
+  --gt-pattern-line: rgb(255 145 79 / 9%);
+  --gt-pattern-metal: rgb(255 226 204 / 9%);
   --gt-agro-start: #0c1c23;
   --gt-agro-end: #0a171f;
   --gt-agro-line: rgb(81 195 160 / 11%);
@@ -98,9 +68,9 @@ html[data-gt-appearance="night"] {
   --gt-auto-line: rgb(124 166 218 / 12%);
   --gt-empty-start: #0b1628;
   --gt-empty-end: #070d18;
-  --gt-cart-cyan: #71dcff;
-  --gt-cart-blue: #2380ff;
-  --gt-cart-deep: #0a2f70;
+  --gt-cart-cyan: #ffae78;
+  --gt-cart-blue: #ff7621;
+  --gt-cart-deep: #32180c;
   --gt-cart-metal-light: #edf5ff;
   --gt-cart-metal-mid: #9fb2ca;
   --gt-cart-metal-deep: #5f7188;
@@ -116,7 +86,7 @@ html[data-gt-appearance="night"] {
 
 [data-reference-mobile-home] {
   background:
-    radial-gradient(circle at 82% 2%, rgb(103 213 255 / 10%), transparent 26rem),
+    radial-gradient(circle at 82% 2%, rgb(255 118 33 / 10%), transparent 26rem),
     linear-gradient(180deg, var(--gt-canvas-start), var(--gt-canvas-end) 32rem, var(--background)) !important;
 }
 
@@ -126,7 +96,6 @@ html[data-gt-appearance="night"] {
 .gt-surface-electric,
 .gt-surface-glass,
 .gt-surface-commerce,
-.gt-surface-sunset,
 .gt-surface-midnight,
 .gt-surface-agro,
 .gt-surface-automotive,
@@ -269,12 +238,7 @@ html[data-gt-appearance="night"] {
     linear-gradient(145deg, var(--gt-commerce-start), var(--gt-commerce-end));
 }
 
-.gt-surface-sunset {
-  background:
-    radial-gradient(circle at 86% 2%, rgb(166 74 120 / 16%), transparent 18rem),
-    linear-gradient(140deg, #10234b, #3d376d 63%, #6c4b71);
-  color: #fff;
-}
+
 
 .gt-surface-midnight {
   background:
@@ -389,15 +353,15 @@ html[data-gt-appearance="night"] {
 }
 
 .gt-hero-engineered {
-  background: linear-gradient(132deg, #101827, #253957 58%, #48627f);
+  background: linear-gradient(132deg, #0c1119, #24170f 58%, #49220f);
 }
 
 .gt-hero-account {
-  background: linear-gradient(132deg, #111c3a, #40366b 64%, #76516f);
+  background: linear-gradient(132deg, #0c1119, #29190f 64%, #4a2412);
 }
 
 html[data-gt-appearance="night"] :is(.gt-hero-engineered, .gt-hero-account) {
-  background: linear-gradient(132deg, #050a13, #101d35 64%, #173c71);
+  background: linear-gradient(132deg, #050a13, #21160f 64%, #3a1d0d);
 }
 
 /* Seamless duplicated rail: JS changes scrollLeft every frame, never layout. */
@@ -488,7 +452,7 @@ html[data-gt-appearance="night"] :is(.gt-hero-engineered, .gt-hero-account) {
 }
 
 .gt-campaign-card[data-campaign="electric"] {
-  background: linear-gradient(135deg, #08265a, #1769e0);
+  background: linear-gradient(135deg, #24140b, #ff7621);
 }
 
 .gt-campaign-card[data-campaign="agro"] {
@@ -499,17 +463,11 @@ html[data-gt-appearance="night"] :is(.gt-hero-engineered, .gt-hero-account) {
   background: linear-gradient(135deg, #111c2d, #3e5877);
 }
 
-html[data-gt-appearance="sunset"] .gt-campaign-card[data-campaign="electric"] {
-  background: linear-gradient(135deg, #0b244d, #4b4a83);
-}
 
-html[data-gt-appearance="sunset"] .gt-campaign-card[data-campaign="agro"] {
-  background: linear-gradient(135deg, #173d42, #4d5f78);
-}
 
-html[data-gt-appearance="sunset"] .gt-campaign-card[data-campaign="automotive"] {
-  background: linear-gradient(135deg, #172039, #5a486d);
-}
+
+
+
 
 html[data-gt-appearance="night"] .gt-campaign-card {
   border-color: rgb(162 195 236 / 16%) !important;

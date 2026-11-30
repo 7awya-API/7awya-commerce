@@ -1,83 +1,44 @@
 /* GARHY TECH / GT Marketplace — canonical visual identity override.
    Loaded after the application stylesheet so the full storefront shares the
-   approved silver-white / electric-blue system with restrained Hana AI pink. */
+   approved midnight-navy / orange system with restrained HΛNΛ Λi accents. */
 
-:root {
-  --background: oklch(0.985 0.007 250);
-  --foreground: oklch(0.22 0.035 258);
-  --card: oklch(0.997 0.002 250);
-  --card-foreground: oklch(0.22 0.035 258);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.035 258);
-  --primary: oklch(0.55 0.205 257);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.965 0.016 250);
-  --secondary-foreground: oklch(0.25 0.04 258);
-  --muted: oklch(0.962 0.012 250);
-  --muted-foreground: oklch(0.5 0.03 258);
-  --accent: oklch(0.95 0.035 248);
-  --accent-foreground: oklch(0.26 0.06 258);
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.018 250);
-  --input: oklch(0.91 0.018 250);
-  --ring: oklch(0.55 0.205 257);
-
-  --brand: #0b57b7;
-  --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.955 0.035 250);
-  --luxury-purple: oklch(0.56 0.19 292);
-  --luxury-purple-foreground: oklch(0.99 0 0);
-  --luxury-purple-soft: oklch(0.96 0.03 292);
-  --cyan-accent: oklch(0.66 0.145 226);
-  --conversion: #b51f74;
-  --conversion-foreground: oklch(0.99 0 0);
-  --conversion-soft: oklch(0.965 0.035 350);
-  /* Existing components historically call this token “gold”. Keep the API but
-     map it to GARHY electric blue so legacy surfaces no longer reintroduce gold. */
-  --gold: oklch(0.55 0.205 257);
-  --gold-foreground: oklch(0.99 0 0);
-  --hairline: oklch(0.91 0.018 250);
-  --surface: oklch(0.972 0.014 250);
-  --surface-elevated: oklch(1 0 0);
-}
-
+:root,
 .dark {
-  --background: oklch(0.17 0.035 260);
-  --foreground: oklch(0.97 0.008 250);
-  --card: oklch(0.205 0.038 260);
-  --card-foreground: oklch(0.97 0.008 250);
-  --popover: oklch(0.205 0.038 260);
-  --popover-foreground: oklch(0.97 0.008 250);
-  --primary: oklch(0.7 0.17 252);
-  --primary-foreground: oklch(0.16 0.04 260);
-  --secondary: oklch(0.25 0.04 260);
-  --secondary-foreground: oklch(0.97 0.008 250);
-  --muted: oklch(0.25 0.035 260);
-  --muted-foreground: oklch(0.73 0.025 252);
-  --accent: oklch(0.29 0.07 270);
-  --accent-foreground: oklch(0.97 0.008 250);
-  --destructive: oklch(0.58 0.2 25);
-  --destructive-foreground: oklch(0.98 0.006 250);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.7 0.17 252);
-
-  --brand: oklch(0.7 0.17 252);
-  --brand-foreground: oklch(0.16 0.04 260);
-  --brand-soft: oklch(0.29 0.075 264);
-  --luxury-purple: oklch(0.7 0.16 292);
-  --luxury-purple-foreground: oklch(0.16 0.04 260);
-  --luxury-purple-soft: oklch(0.3 0.08 292);
-  --cyan-accent: oklch(0.74 0.14 226);
-  --conversion: oklch(0.73 0.18 350);
-  --conversion-foreground: oklch(0.16 0.035 350);
-  --conversion-soft: oklch(0.3 0.075 350);
-  --gold: oklch(0.7 0.17 252);
-  --gold-foreground: oklch(0.16 0.04 260);
-  --hairline: oklch(1 0 0 / 9%);
-  --surface: oklch(0.19 0.035 260);
-  --surface-elevated: oklch(0.225 0.04 260);
+  color-scheme: dark;
+  --background: #080d15;
+  --foreground: #f4f6fa;
+  --card: #101a28;
+  --card-foreground: #f4f6fa;
+  --popover: #111d2d;
+  --popover-foreground: #f4f6fa;
+  --primary: #ff7621;
+  --primary-foreground: #170b04;
+  --secondary: #192638;
+  --secondary-foreground: #f4f6fa;
+  --muted: #172231;
+  --muted-foreground: #a6b0bf;
+  --accent: #321d12;
+  --accent-foreground: #ffd8c1;
+  --destructive: #ef5350;
+  --destructive-foreground: #fff7f5;
+  --border: #263448;
+  --input: #2b3a50;
+  --ring: #ff7621;
+  --brand: #ff7621;
+  --brand-foreground: #170b04;
+  --brand-soft: #3a2115;
+  --luxury-purple: #e86c2a;
+  --luxury-purple-foreground: #170b04;
+  --luxury-purple-soft: #321c12;
+  --cyan-accent: #ff9a56;
+  --conversion: #ff7621;
+  --conversion-foreground: #170b04;
+  --conversion-soft: #3a2115;
+  --gold: #ff8b3c;
+  --gold-foreground: #170b04;
+  --hairline: rgb(255 255 255 / 9%);
+  --surface: #0c1420;
+  --surface-elevated: #152235;
 }
 
 ::selection {
@@ -158,7 +119,7 @@ html[dir="rtl"] .gt-product-ticker-track {
     0 0 0 3px rgba(23, 105, 224, 0.09);
 }
 
-/* Hana AI — integrated mobile navigation focal action. */
+/* HΛNΛ Λi — integrated mobile navigation focal action. */
 @keyframes gt-hana-nav-glow {
   0%, 100% {
     filter: drop-shadow(0 5px 10px rgba(74, 37, 126, 0.18));

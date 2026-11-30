@@ -1,5 +1,5 @@
 {
-  "name": "garhy-tech-marketplace",
+  "name": "hawaya-garhy-tech-storefront",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -12,7 +12,7 @@
     "build": "vite build",
     "assets": "node scripts/restore-brand-assets.mjs",
     "build:cloudflare": "NITRO_PRESET=cloudflare_module vite build",
-    "ci": "node scripts/restore-brand-assets.mjs && pnpm add -D wrangler@4 && pnpm run build:cloudflare",
+    "ci": "node scripts/restore-brand-assets.mjs && pnpm add -D wrangler@4 && pnpm run test && pnpm run typecheck && pnpm run build:cloudflare",
     "verify": "pnpm run test && pnpm run build:cloudflare",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",

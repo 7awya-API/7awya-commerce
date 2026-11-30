@@ -1,50 +1,26 @@
 export type CustomerAvatarId =
-  "gt-orbit" | "gt-nova" | "gt-pulse" | "gt-cyber" | "gt-lumen" | "hana-ai";
+  | "portrait-01"
+  | "portrait-02"
+  | "portrait-03"
+  | "portrait-04"
+  | "portrait-05"
+  | "portrait-06";
 
 export type CustomerAvatar = {
   id: CustomerAvatarId;
   src: string;
-  labelAr: string;
-  labelEn: string;
+  spriteIndex: number;
 };
 
+const CUSTOMER_AVATAR_SPRITE = "/assets/avatars/hawiya-avatars-sprite.webp";
+
 export const CUSTOMER_AVATARS: readonly CustomerAvatar[] = [
-  {
-    id: "gt-orbit",
-    src: "/assets/avatars/gt-orbit.svg",
-    labelAr: "أوربت",
-    labelEn: "Orbit",
-  },
-  {
-    id: "gt-nova",
-    src: "/assets/avatars/gt-nova.svg",
-    labelAr: "نوفا",
-    labelEn: "Nova",
-  },
-  {
-    id: "gt-pulse",
-    src: "/assets/avatars/gt-pulse.svg",
-    labelAr: "بالس",
-    labelEn: "Pulse",
-  },
-  {
-    id: "gt-cyber",
-    src: "/assets/avatars/gt-cyber.svg",
-    labelAr: "سايبر",
-    labelEn: "Cyber",
-  },
-  {
-    id: "gt-lumen",
-    src: "/assets/avatars/gt-lumen.svg",
-    labelAr: "لومن",
-    labelEn: "Lumen",
-  },
-  {
-    id: "hana-ai",
-    src: "/assets/hana-ai-nav-96.svg",
-    labelAr: "Hana AI",
-    labelEn: "Hana AI",
-  },
+  { id: "portrait-01", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 0 },
+  { id: "portrait-02", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 1 },
+  { id: "portrait-03", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 2 },
+  { id: "portrait-04", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 3 },
+  { id: "portrait-05", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 4 },
+  { id: "portrait-06", src: CUSTOMER_AVATAR_SPRITE, spriteIndex: 5 },
 ] as const;
 
 const AVATAR_IDS = new Set<string>(CUSTOMER_AVATARS.map((avatar) => avatar.id));

@@ -12,7 +12,7 @@ function marketSelectorCopy(locale: string) {
   const arabic = locale.toLowerCase().startsWith("ar");
   return arabic
     ? {
-        label: "اختيار سوق SUPER Store",
+        label: "اختيار سوق HΛW¥Λ × GΛRH¥ TΞCH",
         title: "اختر السوق",
         subtitle: "اختر دولتك لتحديث العملة وتجربة التسوق",
         available: `${COUNTRIES.length} أسواق متاحة`,
@@ -26,7 +26,7 @@ function marketSelectorCopy(locale: string) {
         fxData: "ExchangeRate-API",
       }
     : {
-        label: "Choose SUPER Store market",
+        label: "Choose HΛW¥Λ × GΛRH¥ TΞCH market",
         title: "Choose market",
         subtitle: "Select your country to update currency and shopping experience",
         available: `${COUNTRIES.length} markets available`,
@@ -103,14 +103,14 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
               type="button"
               onClick={() => chooseMarket(candidate.code)}
               className={cn(
-                "relative w-full text-start transition-[border-color,background-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30",
+                "relative w-full text-start transition-[border-color,background-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/30",
                 mobile
                   ? "flex min-h-[86px] flex-col justify-between rounded-2xl border p-3 active:scale-[.985]"
-                  : "flex min-h-14 items-center gap-3 border-b border-neutral-100 px-4 hover:bg-blue-50/45 active:bg-neutral-50",
+                  : "flex min-h-14 items-center gap-3 border-b border-hairline px-4 hover:bg-brand-soft/45 active:bg-surface",
                 mobile &&
                   (active
-                    ? "border-[#1769e0] bg-blue-50 shadow-[0_10px_24px_-20px_rgba(23,105,224,.9)]"
-                    : "border-neutral-200 bg-white"),
+                    ? "border-[#ff7621] bg-brand-soft shadow-[0_10px_24px_-20px_rgba(255,118,33,.3)]"
+                    : "border-hairline bg-card"),
               )}
               aria-current={active ? "true" : undefined}
               aria-label={`${arabic ? candidate.nameAr : candidate.name}, ${candidate.currency}${active ? `, ${copy.selected}` : ""}`}
@@ -119,7 +119,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                 <>
                   <div className="flex w-full items-start justify-between gap-2">
                     <span
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-neutral-100 bg-white text-[22px] shadow-sm"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-hairline bg-card text-[22px] shadow-sm"
                       aria-hidden
                     >
                       {candidate.flag}
@@ -128,8 +128,8 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                       className={cn(
                         "grid h-6 w-6 shrink-0 place-items-center rounded-full border",
                         active
-                          ? "border-[#1769e0] bg-[#1769e0] text-white"
-                          : "border-neutral-300 bg-white text-transparent",
+                          ? "border-[#ff7621] bg-[#ff7621] text-white"
+                          : "border-hairline bg-card text-transparent",
                       )}
                       aria-hidden
                     >
@@ -137,11 +137,11 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     </span>
                   </div>
                   <div className="mt-2 min-w-0">
-                    <span className="block text-[12px] font-black leading-5 text-neutral-950">
+                    <span className="block text-[12px] font-black leading-5 text-foreground">
                       {arabic ? candidate.nameAr : candidate.name}
                     </span>
                     <span
-                      className="mt-0.5 block text-[10px] font-bold tracking-[0.08em] text-neutral-500"
+                      className="mt-0.5 block text-[10px] font-bold tracking-[0.08em] text-muted-foreground"
                       dir="ltr"
                     >
                       {candidate.code} · {candidate.currency}
@@ -154,7 +154,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     className={cn(
                       "grid h-5 w-5 shrink-0 place-items-center rounded-full border",
                       active
-                        ? "border-[#1769e0] bg-[#1769e0] text-white"
+                        ? "border-[#ff7621] bg-[#ff7621] text-white"
                         : "border-neutral-300 text-transparent",
                     )}
                     aria-hidden
@@ -169,14 +169,14 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                       {arabic ? candidate.nameAr : candidate.name}
                     </span>
                     <span
-                      className="block text-[9px] font-semibold tracking-[0.08em] text-neutral-400"
+                      className="block text-[9px] font-semibold tracking-[0.08em] text-muted-foreground"
                       dir="ltr"
                     >
                       {candidate.code}
                     </span>
                   </span>
                   <span
-                    className="rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-extrabold text-neutral-600"
+                    className="rounded-full bg-surface px-2 py-1 text-[10px] font-extrabold text-neutral-600"
                     dir="ltr"
                   >
                     {candidate.currency}
@@ -193,9 +193,9 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
   const currencyStatus = (
     <div className="flex items-center gap-2">
       {fxStatus === "loading" ? (
-        <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#1769e0]" aria-hidden />
+        <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#ff7621]" aria-hidden />
       ) : (
-        <CircleDollarSign className="h-3.5 w-3.5 text-[#1769e0]" aria-hidden />
+        <CircleDollarSign className="h-3.5 w-3.5 text-[#ff7621]" aria-hidden />
       )}
       <span>
         {fxStatus === "loading"
@@ -217,32 +217,32 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         aria-label={copy.label}
         data-garhy-market-trigger
         className={cn(
-          "group inline-flex items-center rounded-full border border-neutral-200 bg-white font-semibold shadow-[0_8px_20px_-18px_rgba(15,23,42,.75)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/25",
+          "group inline-flex items-center rounded-full border border-hairline bg-card font-semibold shadow-[0_8px_20px_-18px_rgba(15,23,42,.75)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#ff7621]/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7621]/25",
           compact ? "h-9 min-w-0 gap-1.5 px-2" : "h-10 gap-2 px-3",
         )}
       >
         <span
-          className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-neutral-50 text-base leading-none"
+          className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface text-base leading-none"
           aria-hidden
         >
           {country.flag}
         </span>
-        <span className="text-[10px] font-black text-neutral-800 sm:hidden" dir="ltr">
+        <span className="text-[10px] font-black text-foreground sm:hidden" dir="ltr">
           {country.code}
         </span>
-        <span className="hidden max-w-24 truncate text-[11px] font-bold text-neutral-800 sm:inline">
+        <span className="hidden max-w-24 truncate text-[11px] font-bold text-foreground sm:inline">
           {arabic ? country.nameAr : country.name}
         </span>
         <span
           data-garhy-market-value
-          className="hidden rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-extrabold text-[#1769e0] min-[350px]:inline-flex"
+          className="hidden rounded-full bg-brand-soft px-2 py-0.5 text-[9px] font-extrabold text-[#ff7621] min-[350px]:inline-flex"
           dir="ltr"
         >
           {displayCurrencyCode || country.currency}
         </span>
         <ChevronDown
           className={cn(
-            "h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform",
+            "h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform",
             open && "rotate-180",
           )}
           aria-hidden
@@ -254,25 +254,25 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
           <div
             data-garhy-market-selector-desktop
             data-market-count={COUNTRIES.length}
-            className="absolute end-0 top-full z-[80] mt-2 hidden w-[25rem] overflow-hidden rounded-3xl border border-neutral-200 bg-white text-neutral-950 shadow-[0_24px_60px_-26px_rgba(15,23,42,.45)] sm:block"
+            className="absolute end-0 top-full z-[80] mt-2 hidden w-[25rem] overflow-hidden rounded-3xl border border-hairline bg-card text-foreground shadow-[0_24px_60px_-26px_rgba(15,23,42,.45)] sm:block"
             role="dialog"
             aria-labelledby="garhy-market-selector-title-desktop"
           >
-            <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#1769e0]">
+            <div className="flex items-center gap-3 border-b border-hairline px-4 py-3.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-[#ff7621]">
                 <Globe2 className="h-4 w-4" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
                 <p id="garhy-market-selector-title-desktop" className="text-sm font-black">
                   {copy.title}
                 </p>
-                <p className="mt-0.5 text-[10px] text-neutral-500">
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
                   {copy.subtitle} · {copy.available}
                 </p>
               </div>
             </div>
             {renderMarkets(false)}
-            <div className="border-t border-neutral-100 bg-neutral-50 px-4 py-2.5 text-[10px] text-neutral-500">
+            <div className="border-t border-hairline bg-surface px-4 py-2.5 text-[10px] text-muted-foreground">
               {currencyStatus}
               <p className="mt-1">{copy.disclaimer}</p>
               <a
@@ -302,7 +302,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                   <section
                     data-garhy-market-selector
                     data-market-count={COUNTRIES.length}
-                    className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[30px] border-t border-white/70 bg-[#f8fafc] text-neutral-950 shadow-[0_-24px_70px_-30px_rgba(2,12,27,.75)]"
+                    className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[30px] border-t border-white/70 bg-background text-foreground shadow-[0_-24px_70px_-30px_rgba(2,12,27,.75)]"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="garhy-market-selector-title-mobile"
@@ -312,7 +312,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                       aria-hidden
                     />
                     <div className="flex items-center gap-3 px-4 pb-3 pt-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-50 to-white text-[#1769e0] shadow-sm ring-1 ring-blue-100">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-soft to-card text-[#ff7621] shadow-sm ring-1 ring-brand/20">
                         <Globe2 className="h-5 w-5" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -322,10 +322,10 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                         >
                           {copy.title}
                         </p>
-                        <p className="mt-0.5 text-[10px] leading-4 text-neutral-500">
+                        <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
                           {copy.subtitle}
                         </p>
-                        <span className="mt-1 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-extrabold text-[#1769e0]">
+                        <span className="mt-1 inline-flex rounded-full bg-brand-soft px-2 py-0.5 text-[9px] font-extrabold text-[#ff7621]">
                           {copy.available}
                         </span>
                       </div>
@@ -333,7 +333,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                         type="button"
                         onClick={() => setOpen(false)}
                         aria-label={copy.close}
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-neutral-700 shadow-sm ring-1 ring-neutral-200"
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-sm ring-1 ring-neutral-200"
                       >
                         <X className="h-4 w-4" aria-hidden />
                       </button>
@@ -341,7 +341,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
 
                     {renderMarkets(true)}
 
-                    <div className="border-t border-neutral-200/80 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2.5 text-[10px] font-medium text-neutral-500">
+                    <div className="border-t border-hairline bg-card px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-2.5 text-[10px] font-medium text-muted-foreground">
                       {currencyStatus}
                     </div>
                   </section>

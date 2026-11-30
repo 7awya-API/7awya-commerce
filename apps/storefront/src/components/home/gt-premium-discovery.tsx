@@ -232,18 +232,18 @@ function useContinuousRail(speedPxPerSecond: number, reverse = false) {
 function InterestRail({ locale }: { locale: string }) {
   const arabic = locale.startsWith("ar");
   const experience = getMarketExperience(locale);
-  const rail = useContinuousRail(24, arabic);
+  const rail = useContinuousRail(10, arabic);
 
   return (
     <div
       ref={rail.ref}
       {...rail.handlers}
       dir="ltr"
-      className="gt-continuous-viewport"
-      style={{ touchAction: "auto" }}
+      className="gt-continuous-viewport overflow-x-auto"
+      style={{ touchAction: "pan-x pan-y" }}
       data-continuous-interest-rail
       data-page-scroll-safe
-      data-auto-scroll-speed="24"
+      data-auto-scroll-speed="10"
       data-rail-direction={rail.direction}
       data-rail-motion-state="initializing"
       aria-label={arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
@@ -269,9 +269,9 @@ function InterestRail({ locale }: { locale: string }) {
                 data-arrowless-card
                 data-interest-key={key}
                 data-zone={zone}
-                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-blue-100/70 px-2 text-center text-neutral-900 shadow-[0_14px_32px_-28px_rgba(23,105,224,.8)] transition-transform active:scale-[.975]"
+                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-white/10 bg-card px-2 text-center text-foreground shadow-[0_14px_32px_-28px_rgba(255,118,33,.3)] "
               >
-                <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#1769e0] shadow-sm">
+                <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/10 bg-card text-[#ff7621] shadow-sm">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                 </span>
                 <strong className="mt-2 line-clamp-2 min-h-9 text-[10px] font-black leading-[1.125rem]">
@@ -287,18 +287,20 @@ function InterestRail({ locale }: { locale: string }) {
 }
 
 function CampaignRail({ arabic }: { arabic: boolean }) {
-  const rail = useContinuousRail(20, arabic);
+  const rail = useContinuousRail(8, arabic);
   const campaigns = [
     {
       key: "electric",
+      category: "electronics",
       Icon: Globe2,
-      titleAr: "اكتشف SUPER Store",
-      titleEn: "Discover SUPER Store",
+      titleAr: "اكتشف HΛW¥Λ × GΛRH¥ TΞCH",
+      titleEn: "Discover HΛW¥Λ × GΛRH¥ TΞCH",
       bodyAr: "تصفح الأقسام والمنتجات المتاحة من واجهة واحدة سريعة وواضحة.",
       bodyEn: "Browse available categories and products through one fast, clear storefront.",
     },
     {
       key: "agro",
+      category: "agricultural-seeds",
       Icon: Leaf,
       titleAr: "منطقة الزراعة والري",
       titleEn: "Agriculture & irrigation",
@@ -307,6 +309,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     },
     {
       key: "automotive",
+      category: "automotive",
       Icon: Car,
       titleAr: "السيارات وقطع الغيار",
       titleEn: "Cars & automotive parts",
@@ -314,58 +317,56 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       bodyEn: "Manufacturer or source information appears only when verified in product data.",
     },
   ] as const;
-  const campaignSequence = [...campaigns, ...campaigns];
 
   return (
     <div
       ref={rail.ref}
       {...rail.handlers}
       dir="ltr"
-      className="gt-continuous-viewport"
-      style={{ touchAction: "auto" }}
+      className="gt-continuous-viewport overflow-x-auto"
+      style={{ touchAction: "pan-x pan-y" }}
+      data-campaign-rail
       data-continuous-campaign-rail
       data-page-scroll-safe
-      data-auto-scroll-speed="20"
+      data-auto-scroll-speed="8"
       data-rail-direction={rail.direction}
       data-rail-motion-state="initializing"
-      aria-label={arabic ? "مناطق SUPER Store" : "SUPER Store marketplace zones"}
+      aria-label={arabic ? "مناطق HΛW¥Λ × GΛRH¥ TΞCH" : "HΛW¥Λ × GΛRH¥ TΞCH marketplace zones"}
     >
       <div className="gt-continuous-track">
         {[0, 1].map((copy) => (
           <div
             key={copy}
-            ref={copy === 0 ? rail.copyRef : undefined}
             className="gt-continuous-copy gt-continuous-copy--campaign"
             data-continuous-copy={copy}
             aria-hidden={copy === 1 ? true : undefined}
             inert={copy === 1 ? true : undefined}
           >
-            {campaignSequence.map(
-              ({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
-                <Link
-                  key={`${copy}-${campaignIndex}-${key}`}
-                  to="/catalog"
-                  dir={arabic ? "rtl" : "ltr"}
-                  aria-hidden={copy === 1 || campaignIndex >= campaigns.length ? true : undefined}
-                  tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
-                  data-arrowless-card
-                  data-campaign={key}
-                  className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
-                >
-                  <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
-                    <Icon className="h-5 w-5" aria-hidden />
+            {campaigns.map(({ key, category, Icon, titleAr, titleEn, bodyAr, bodyEn }) => (
+              <Link
+                key={`${copy}-${key}`}
+                to="/catalog/$category"
+                params={{ category }}
+                dir={arabic ? "rtl" : "ltr"}
+                aria-hidden={copy === 1 ? true : undefined}
+                tabIndex={copy === 1 ? -1 : undefined}
+                data-arrowless-card
+                data-campaign={key}
+                className="gt-campaign-card relative flex min-h-0 min-w-[min(78vw,280px)] flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)] sm:min-w-0"
+              >
+                <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="relative z-10 min-w-0">
+                  <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
+                    {arabic ? titleAr : titleEn}
+                  </strong>
+                  <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
+                    {arabic ? bodyAr : bodyEn}
                   </span>
-                  <span className="relative z-10 min-w-0">
-                    <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
-                      {arabic ? titleAr : titleEn}
-                    </strong>
-                    <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
-                      {arabic ? bodyAr : bodyEn}
-                    </span>
-                  </span>
-                </Link>
-              ),
-            )}
+                </span>
+              </Link>
+            ))}
           </div>
         ))}
       </div>
@@ -380,18 +381,15 @@ export function GTPremiumDiscovery() {
   return (
     <div data-gt-premium-discovery>
       <section className="gt-surface-section gt-surface-ice py-4 sm:py-5" data-gt-interest-zone>
-        <div className="mx-auto mb-3 flex w-full max-w-7xl items-start justify-between gap-3 px-4 sm:items-end sm:px-6 lg:px-8">
+        <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="min-w-0">
-            <span className="text-[9px] font-black tracking-[.14em] text-[#1769e0]">
-              SUPER DISCOVERY
+            <span className="text-[9px] font-black tracking-[.14em] text-[#ff7621]">
+              HΛW¥Λ DISCOVERY
             </span>
             <h2 className="mt-1 text-[16px] font-black leading-tight text-foreground sm:text-lg md:text-xl">
               {arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
             </h2>
           </div>
-          <span className="max-w-[44%] shrink-0 text-end text-[9px] font-bold leading-4 text-muted-foreground sm:max-w-none sm:text-[10px]">
-            {arabic ? "حركة هادئة · سحب مرن" : "Slow motion · flexible swipe"}
-          </span>
         </div>
         <InterestRail locale={locale} />
       </section>
@@ -402,7 +400,7 @@ export function GTPremiumDiscovery() {
       >
         <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <span className="text-[9px] font-black tracking-[.14em] text-cyan-200">
-            SUPER CAMPAIGNS
+            HΛW¥Λ CAMPAIGNS
           </span>
           <h2 className="mt-1 text-[16px] font-black leading-tight text-white sm:text-lg md:text-xl">
             {arabic ? "اكتشف مناطق المتجر" : "Discover marketplace zones"}

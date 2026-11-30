@@ -6,7 +6,7 @@ import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/recently-viewed")({
-  head: () => ({ meta: [{ title: "Recently viewed — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Recently viewed — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: RecentlyViewedPage,
 });
 

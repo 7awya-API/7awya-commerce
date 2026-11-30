@@ -2,7 +2,7 @@
  * GARHY Night surface contract.
  *
  * The reference mobile storefront predates the tokenized appearance system and
- * intentionally keeps a few light-mode utility classes for Day/Sunset. This
+ * intentionally keeps a few light-mode utility classes for Day mode. This
  * layer is scoped to Night only so those reference surfaces inherit the same
  * semantic background, card, border and text tokens as the rest of the app.
  */
@@ -239,16 +239,6 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
     -webkit-backdrop-filter: blur(8px) saturate(122%);
   }
 
-  html.sunset [data-reference-mobile-header] [data-delivery-location-trigger],
-  html.sunset [data-reference-mobile-header] [data-global-smart-search-trigger],
-  html.sunset [data-reference-mobile-header] [data-appearance-toggle],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-delivery-location-trigger],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-global-smart-search-trigger],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-appearance-toggle] {
-    border-color: rgb(255 255 255 / 52%) !important;
-    background: rgb(255 250 246 / 89%) !important;
-  }
-
   html.night [data-reference-mobile-header] [data-delivery-location-trigger],
   html.night [data-reference-mobile-header] [data-global-smart-search-trigger],
   html.night [data-reference-mobile-header] [data-appearance-toggle],
@@ -279,4 +269,162 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
       transition: none !important;
     }
   }
+}
+
+
+/* HΛW¥Λ dark-orange storefront contract: no light surfaces, no yellow accents. */
+:root, html, html body {
+  color-scheme: dark !important;
+  background: #080d15 !important;
+  color: #f4f6fa;
+}
+html :is(.bg-white, [class*="bg-white/"], [class*="bg-[#f3f4f6]"], [class*="bg-[#f8fafc]"], [class*="bg-[#eef"], [class*="bg-[#edf"], [class*="bg-slate-50"], [class*="bg-neutral-50"], [class*="bg-blue-50"]) {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+html :is([class*="text-neutral-950"], [class*="text-neutral-900"], [class*="text-neutral-800"], [class*="text-black"]) {
+  color: var(--foreground) !important;
+}
+html :is([class*="text-neutral-600"], [class*="text-neutral-500"], [class*="text-slate-500"]) {
+  color: var(--muted-foreground) !important;
+}
+html :is([class*="bg-yellow"], [class*="bg-amber"], [class*="text-yellow"], [class*="text-amber"], [class*="border-yellow"], [class*="border-amber"]) {
+  border-color: color-mix(in srgb, var(--brand) 34%, transparent) !important;
+  color: var(--brand) !important;
+}
+html :is([class*="bg-[#1769e0]"], [class*="bg-blue-600"], [class*="bg-blue-700"], [class*="bg-indigo-600"]) {
+  background-color: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+}
+html :is([class*="text-[#1769e0]"], [class*="text-blue-600"], [class*="text-blue-700"], [class*="text-indigo-600"]) {
+  color: var(--brand) !important;
+}
+html :is([class*="border-blue-"], [class*="border-indigo-"]) {
+  border-color: var(--border) !important;
+}
+html [data-reference-mobile-header] {
+  background: #080d15 !important;
+  border-color: var(--border) !important;
+}
+html [data-reference-mobile-header] :is([data-delivery-location-trigger], [data-global-smart-search-trigger]) {
+  background: #101a28 !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+html [data-reference-bottom-nav] {
+  background: #0b1420 !important;
+  border-color: var(--border) !important;
+}
+html [data-reference-bottom-nav] a[aria-current="page"],
+html [data-reference-bottom-nav] [data-hana-nav-label] {
+  color: var(--brand) !important;
+}
+html [data-gt-interest-zone],
+html [data-gt-campaign-zone] {
+  background: #0a111c !important;
+  color: var(--foreground) !important;
+}
+html .gt-interest-card > span:first-child {
+  background: #1a2636 !important;
+  color: var(--brand) !important;
+  border-color: #35465b !important;
+}
+html .gt-campaign-card[data-campaign="electric"],
+html .gt-campaign-card[data-campaign="agro"],
+html .gt-campaign-card[data-campaign="automotive"] {
+  background: linear-gradient(135deg, #101a28 0%, #17263a 55%, #2c1b12 100%) !important;
+  border-color: rgb(255 118 33 / 28%) !important;
+}
+html [data-garhy-launch-marquee] {
+  color: #fff !important;
+}
+html [data-garhy-launch-marquee] [data-garhy-marquee-group] {
+  color: #ffe1cb !important;
+}
+html [data-garhy-marquee-viewport] {
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+html [data-global-commerce-header] {
+  background: rgb(8 13 21 / 96%) !important;
+  border-color: var(--border) !important;
+}
+html [data-brand-hero],
+html .gt-mobile-masthead {
+  background-color: #080d15 !important;
+}
+html :is(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--brand) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html *, html *::before, html *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* Brand palette overrides for legacy GT surfaces: orange, not yellow or electric blue. */
+:root, html[data-gt-appearance="night"] {
+  --gt-ink: #080d15;
+  --gt-navy: #101a28;
+  --gt-electric: #ff7621;
+  --gt-cyan: #ff9a56;
+  --gt-silver: #b9c5d3;
+  --gt-ice: #0c1420;
+  --gt-violet: #d85e22;
+  --gt-graphite: #1b293a;
+  --gt-canvas-start: #080d15;
+  --gt-canvas-end: #0d1724;
+  --gt-commerce-start: #101a28;
+  --gt-commerce-end: #0b1420;
+  --gt-glass-fill: rgb(16 26 40 / 90%);
+  --gt-glass-line: rgb(255 255 255 / 12%);
+  --gt-aurora-start: #060b13;
+  --gt-aurora-mid: #111d2c;
+  --gt-aurora-end: #352014;
+  --gt-aurora-glow: rgb(255 118 33 / 22%);
+  --gt-pattern-line: rgb(255 143 76 / 11%);
+  --gt-pattern-metal: rgb(255 255 255 / 9%);
+  --gt-agro-start: #10201f;
+  --gt-agro-end: #0b1719;
+  --gt-agro-line: rgb(255 143 76 / 13%);
+  --gt-auto-start: #142031;
+  --gt-auto-end: #0b1420;
+  --gt-auto-line: rgb(255 143 76 / 13%);
+  --gt-empty-start: #101a28;
+  --gt-empty-end: #080d15;
+  --gt-cart-cyan: #ff9a56;
+  --gt-cart-blue: #ff7621;
+  --gt-cart-deep: #311a10;
+}
+html :is([class*="bg-yellow"], [class*="bg-amber"]) {
+  background-color: var(--brand) !important;
+  color: var(--brand-foreground) !important;
+}
+html :is([class*="text-yellow"], [class*="text-amber"]) {
+  color: var(--brand) !important;
+}
+html :is([class*="border-yellow"], [class*="border-amber"]) {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent) !important;
+}
+html .gt-hero-electric {
+  background: linear-gradient(132deg, #080d15 0%, #101a28 58%, #352014 100%) !important;
+}
+html :is(.gt-surface-ice, .gt-surface-commerce) {
+  background: #0c1420 !important;
+  color: var(--foreground) !important;
+}
+html .gt-surface-electric {
+  background:
+    radial-gradient(circle at 88% 8%, rgb(255 118 33 / 19%), transparent 20rem),
+    linear-gradient(135deg, #111b29 0%, #101827 56%, #2d1b12 100%) !important;
+}
+
+
+html .gt-surface-aurora {
+  background-image:
+    linear-gradient(105deg, rgb(5 10 18 / 92%) 0%, rgb(5 10 18 / 60%) 58%, rgb(33 20 13 / 40%) 100%),
+    url("/assets/banners/hawiya-port-orange.svg") !important;
+  background-size: cover !important;
+  background-position: center !important;
 }

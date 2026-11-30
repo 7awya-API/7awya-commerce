@@ -64,6 +64,36 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
       throw new Error("Unauthorized: No user ID found in token");
     }
 
+    // If the account has a verified TOTP factor, every protected server
+    // function requires a JWT issued at AAL2. This protects direct function
+    // calls as well as the client-side authenticated route boundary.
+    const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    const productionRuntime = (process.env.GT_RUNTIME_ENV || "").trim().toLowerCase() === "production";
+    if (!serviceRoleKey && productionRuntime) {
+      throw new Error("MFA assurance check is unavailable in the production runtime.");
+    }
+    if (serviceRoleKey) {
+      const admin = createClient<Database>(SUPABASE_URL, serviceRoleKey, {
+        auth: {
+          storage: undefined,
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+      });
+      const { data: factorsData, error: factorsError } = await admin.auth.admin.mfa.listFactors({
+        userId: data.claims.sub,
+      });
+      if (factorsError) {
+        throw new Error("Unable to verify the account's MFA requirement.");
+      }
+      const hasVerifiedTotp = factorsData.factors.some(
+        (factor) => factor.factor_type === "totp" && factor.status === "verified",
+      );
+      if (hasVerifiedTotp && data.claims.aal !== "aal2") {
+        throw new Error("MFA_REQUIRED: Complete authenticator verification before continuing.");
+      }
+    }
+
     return next({
       context: {
         supabase,

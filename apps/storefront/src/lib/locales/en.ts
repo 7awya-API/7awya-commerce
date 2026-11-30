@@ -1,6 +1,6 @@
 export const en = {
   brand: {
-    name: "SUPER Store",
+    name: "HΛW¥Λ × GΛRH¥ TΞCH",
     tagline: "Your luxury destination for global commerce",
   },
   nav: {
@@ -10,7 +10,7 @@ export const en = {
     offers: "Offers",
     brands: "Brands",
     search: "Search",
-    cart: "Cart",
+    cart: "BOXY",
     wishlist: "Wishlist",
     account: "Account",
     admin: "Admin",
@@ -87,13 +87,13 @@ export const en = {
     brand: "Brand",
     availability: "Availability",
     noProducts: "No products to display yet",
-    addToCart: "Add to cart",
+    addToCart: "Add to BOXY",
     addToWishlist: "Add to wishlist",
   },
   cart: {
-    title: "Shopping Cart",
-    empty: "Your cart is empty",
-    emptyHint: "Browse the shop and add what you love",
+    title: "BOXY",
+    empty: "BOXY is empty",
+    emptyHint: "Choose your products and BOXY will keep them ready for checkout.",
     subtotal: "Subtotal",
     checkout: "Checkout",
   },

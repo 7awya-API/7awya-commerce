@@ -5,7 +5,7 @@ import test from "node:test";
 
 const read = (relativePath) => readFile(path.resolve(relativePath), "utf8");
 
-test("living masthead renders on the home page only and stays cheap", async () => {
+test("living masthead and BOXY use the approved dark orange banner", async () => {
   const [living, cartBanner, header, home, cart, restore, pkg] = await Promise.all([
     read("src/components/brand/living-masthead.tsx"),
     read("src/components/commerce/cart-hero-artwork.tsx"),
@@ -21,20 +21,19 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /requestIdleCallback/);
-  assert.match(living, /\/assets\/garhy-cart-3d\.webp/);
-  assert.match(living, /eyebrow = "SUPER Store"/);
-  assert.match(cartBanner, /\/assets\/gt-hero-flow\.webp/);
+  assert.match(living, /hawiya-port-orange\.svg/);
+  assert.match(living, /const BRAND_NAME = "HΛW¥Λ"/);
+  assert.match(cartBanner, /LivingBackdrop/);
+  assert.doesNotMatch(cartBanner, /backgroundImage|<img/);
   assert.match(cart, /<CartHeroArtwork/);
 
-  for (const asset of [
-    "garhy-cart-3d.webp",
-    "gt-mobile-header-hd.webp",
-    "gt-hero-night.webp",
-    "gt-hero-flow.webp",
-  ]) {
-    assert.ok(restore.includes(`"${asset}"`), `${asset} must be restored before the build`);
-  }
+  assert.match(restore, /approved dark orange artwork retained/);
+  assert.match(restore, /restoration disabled/);
+  assert.doesNotMatch(
+    restore,
+    /execFileSync|fetch|writeFileSync|DESIGN_COMMIT|gt-mobile-header|gt-hero-|garhy-cart-3d/,
+    "the build must never download or write remote artwork",
+  );
   assert.match(pkg, /"ci": "node scripts\/restore-brand-assets\.mjs && /);
 });
 
@@ -57,15 +56,14 @@ test("HANA tiara face is the single assistant identity across the chrome", async
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 });
 
-test("product gallery paints the first image immediately without an animation library", async () => {
+test("product gallery renders catalog media without an animation library", async () => {
   const gallery = await read("src/components/commerce/product-gallery.tsx");
   assert.doesNotMatch(gallery, /framer-motion/);
-  assert.match(gallery, /fetchPriority=\{idx === 0 \? "high" : "auto"\}/);
-  assert.match(gallery, /loading="eager"/);
-  assert.match(gallery, /role="dialog"/);
-  assert.match(gallery, /aria-modal="true"/);
+  assert.match(gallery, /src=\{currentImage\}/);
+  assert.match(gallery, /src=\{source\}/);
+  assert.match(gallery, /onTouchEnd=\{handleTouchEnd\}/);
+  assert.match(gallery, /Product image is not currently available/);
 });
-
 test("mobile results filters really narrow the list", async () => {
   const results = await read("src/components/commerce/mobile-reference-results.tsx");
   assert.doesNotMatch(results, /framer-motion/);

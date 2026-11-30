@@ -1,19 +1,23 @@
-/**
- * Single source of truth for customer-facing brand names.
- * Internal identifiers intentionally retain their historical names.
- */
-export const STORE_NAME = "HΛWYΛ";
-export const STORE_DISPLAY_NAME = "HΛWYΛ $TO₹€";
-export const STORE_PUBLISHER = "GΛ₹H¥ TΞCH";
-export const STORE_BYLINE = `₿¥ ${STORE_PUBLISHER}`;
-export const ASSISTANT_NAME = "HANA Market";
+/** Canonical storefront identity and retired-name registry. */
+export const STORE_NAME = "HΛW¥Λ";
+export const STORE_PUBLISHER = "GΛRH¥ TΞCH";
+export const STORE_DISPLAY_NAME = `${STORE_NAME} × ${STORE_PUBLISHER}`;
+export const STORE_BYLINE = STORE_DISPLAY_NAME;
 
-/** Retired storefront names that must never reappear in shopper-facing copy. */
+export const ASSISTANT_NAME = "HANA Market";
+export const AI_PLATFORM_NAME = "GΛRHY Λi";
+export const AI_TEAM_NAME = "HΛNΛ Λi";
+
 export const RETIRED_STORE_NAMES = [
+  "SUPER Store",
+  "SUPERSTORE",
   "GARHY Market",
+  "GARHY MARKET",
+  "GARHYMarket",
   "GT Marketplace",
   "GARHY Store",
-  "GARHYMarket",
+  "HΛWYΛ $TO₹€",
+  "HΛWYΛ",
 ] as const;
 
 export function pageTitle(section?: string): string {

@@ -1,15 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProductGrid } from "@/components/commerce/product-grid";
+import { DesktopCatalogResults } from "@/components/commerce/desktop-catalog-results";
 import { MobileReferenceResults } from "@/components/commerce/mobile-reference-results";
-import { PageHeader } from "@/components/common/page-header";
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/catalog/$category")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.category} — SUPER Store` },
-      { name: "description", content: `Browse ${params.category} products in SUPER Store.` },
+      { title: `${params.category} — HΛW¥Λ × GΛRH¥ TΞCH` },
+      { name: "description", content: `Browse ${params.category} products in HΛW¥Λ × GΛRH¥ TΞCH.` },
     ],
   }),
   loader: ({ params }) =>
@@ -26,16 +25,19 @@ function CategoryPage() {
 
   return (
     <>
-      <MobileReferenceResults category={category} products={products} />
+      <MobileReferenceResults category={category} products={products} total={data?.total ?? products.length} />
 
-      <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
-        <PageHeader eyebrow={t("catalog.category")} title={category.replace(/-/g, " ")} />
-        <p className="mb-8 max-w-2xl text-sm leading-6 text-muted-foreground">
-          {ar
-            ? "تظهر هنا منتجات هذا القسم فور توفرها. تابعنا لتكون أول من يطّلع على المنتجات الجديدة."
-            : "Products in this department appear here as soon as they are available. Check back soon for new arrivals."}
-        </p>
-        <ProductGrid products={products} emptySlots={8} />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <DesktopCatalogResults
+          products={products}
+          total={data?.total ?? products.length}
+          category={category}
+          eyebrow={t("catalog.category")}
+          title={category.replace(/-/g, " ")}
+          description={ar
+            ? "تصفح المنتجات المتاحة، وقارن الخيارات ورتب النتائج حسب السعر والتقييم."
+            : "Browse available products, compare options and sort by price or rating."}
+        />
       </div>
     </>
   );

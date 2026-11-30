@@ -14,7 +14,6 @@ test("GT Surface System exposes every reusable coded surface without raster back
     "electric",
     "glass",
     "commerce",
-    "sunset",
     "midnight",
     "agro",
     "automotive",
@@ -23,7 +22,6 @@ test("GT Surface System exposes every reusable coded surface without raster back
     assert.match(css, new RegExp(`\\.gt-surface-${surface}\\b`), `missing GT ${surface}`);
   }
   assert.match(css, /\[data-global-commerce-header\]/);
-  assert.match(css, /data-gt-appearance="sunset"/);
   assert.match(css, /data-gt-appearance="night"/);
   assert.match(css, /repeating-linear-gradient/);
   assert.doesNotMatch(css, /url\([^)]*\.(?:png|jpe?g|webp|gif|avif)/i);
@@ -37,15 +35,18 @@ test("continuous motion stays scoped while every rail preserves native vertical 
   ]);
 
   assert.match(discovery, /data-continuous-interest-rail/);
+  assert.match(discovery, /data-campaign-rail/);
+  assert.match(discovery, /overflow-x-auto/);
+  assert.match(discovery, /useContinuousRail\(10, arabic\)/);
+  assert.match(discovery.slice(discovery.indexOf("function CampaignRail")), /useContinuousRail\(8, arabic\)/);
   assert.match(discovery, /data-continuous-campaign-rail/);
-  assert.match(discovery, /useContinuousRail\(24, arabic\)/);
-  assert.match(discovery, /useContinuousRail\(20, arabic\)/);
+  assert.doesNotMatch(discovery.slice(discovery.indexOf("function CampaignRail")), /setInterval/);
   assert.match(discovery, /\[0, 1\]\.map\(\(copy\)/);
   assert.match(discovery, /data-continuous-copy/);
   assert.match(discovery, /window\.requestAnimationFrame/);
   assert.match(discovery, /onPointerDown: beginInteraction/);
   assert.doesNotMatch(discovery, /onTouchStart: beginInteraction/);
-  assert.match(discovery, /touchAction: "auto"/);
+  assert.match(discovery, /touchAction: "pan-x pan-y"/);
   assert.match(discovery, /data-page-scroll-safe/);
   assert.match(discovery, /interacting\.current/);
   assert.match(discovery, /railMotionState = "reduced"/);
@@ -146,20 +147,24 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
   assert.match(illustration, /role="img"/);
   assert.match(illustration, /useId/);
   assert.match(illustration, /data-coded-cart-illustration/);
-  assert.match(illustration, /var\(--gt-cart-blue\)/);
+  assert.match(illustration, /BOXY/);
+  assert.match(illustration, /#ff7621/);
   assert.match(css, /--gt-cart-blue:/);
-  assert.match(css, /data-gt-appearance="sunset"[\s\S]*--gt-cart-blue:/);
   assert.match(css, /data-gt-appearance="night"[\s\S]*--gt-cart-blue:/);
   assert.doesNotMatch(illustration, /<img|backgroundImage|https?:\/\//i);
   assert.doesNotMatch(illustration, /\.(?:png|jpe?g|webp|gif|avif)/i);
 });
 
-test("appearance tokens keep sunset cool and avoid a default-day hydration token repaint", async () => {
+test("appearance tokens expose only the required dark orange mode", async () => {
   const providers = await read("components/providers.tsx");
-  assert.match(providers, /sunset:/);
-  assert.match(providers, /oklch\(0\.95 0\.012 280\)/);
-  assert.doesNotMatch(providers, /oklch\(0\.955 0\.02 65\)/);
-  assert.match(providers, /root\.style\.removeProperty\(property\)/);
-  assert.match(providers, /if \(mode === "day"\) return/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  const tokens = await read("styles.css");
+  assert.match(providers, /Record<"night"/);
+  assert.match(providers, /--background": "#080d15"/);
+  assert.match(providers, /--primary": "#ff7621"/);
+  assert.match(providers, /forcedTheme="night"/);
+  assert.match(providers, /themes=\{\["night"\]\}/);
+  assert.match(providers, /defaultTheme="night"/);
+  assert.doesNotMatch(providers, /mode === "day"|defaultTheme="day"|themes=\{\["day"/);
+  assert.match(tokens, /--background: #080d15/);
+  assert.match(tokens, /--brand: #ff7621/);
 });

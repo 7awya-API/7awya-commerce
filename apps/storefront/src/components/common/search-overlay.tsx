@@ -226,7 +226,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     }
     setRecent(next);
     onClose();
-    navigate({ to: "/search" });
+    navigate({ to: "/search", search: { q } });
   };
 
   const startVoice = () => {
@@ -260,9 +260,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     }
   };
 
-  const suggestions = query
-    ? [`${query} — ${ui.bestDeals}`, `${query} — ${ui.bestSellers}`, `${query} — ${ui.newArrivals}`]
-    : [];
+  const suggestions = query.trim() ? [query.trim()] : [];
 
   const hasContent = recent.length > 0 || categories.length > 0 || query.length > 0;
 

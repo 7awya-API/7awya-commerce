@@ -1,6 +1,6 @@
 export const ar = {
   brand: {
-    name: "SUPER Store",
+    name: "HΛW¥Λ × GΛRH¥ TΞCH",
     tagline: "وجهتك الفاخرة للتسوق العالمي الذكي",
   },
   nav: {
@@ -10,7 +10,7 @@ export const ar = {
     offers: "العروض",
     brands: "العلامات",
     search: "بحث",
-    cart: "السلة",
+    cart: "BOXY",
     wishlist: "المفضلة",
     account: "حسابي",
     admin: "لوحة الإدارة",
@@ -87,13 +87,13 @@ export const ar = {
     brand: "العلامة التجارية",
     availability: "التوفر",
     noProducts: "لا توجد منتجات لعرضها بعد",
-    addToCart: "أضف إلى السلة",
+    addToCart: "أضف إلى BOXY",
     addToWishlist: "أضف للمفضلة",
   },
   cart: {
-    title: "سلة التسوق",
-    empty: "سلتك فارغة",
-    emptyHint: "تصفح المتجر وأضف ما يعجبك",
+    title: "الصندوق",
+    empty: "الصندوق فارغ",
+    emptyHint: "اختر منتجاتك وسيحتفظ بها BOXY جاهزة لإتمام الطلب.",
     subtotal: "المجموع الفرعي",
     checkout: "إتمام الشراء",
   },

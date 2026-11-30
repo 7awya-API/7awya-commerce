@@ -7,28 +7,30 @@ import {
   Scripts,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
 import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
+import { StorefrontRouteBanner } from "@/components/layout/storefront-route-banner";
 import { AppProviders } from "@/components/providers";
+import { STORE_DISPLAY_NAME, STORE_NAME, STORE_PUBLISHER } from "@/lib/brand";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
-const socialImage = `${canonicalOrigin}/og.png?v=2`;
 
-const SITE_TITLE = "HΛWYΛ Store | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
-const SITE_DESCRIPTION =
-  "HΛWYΛ Store من GΛ₹H¥ TΞCH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
+const SITE_TITLE = STORE_DISPLAY_NAME;
+const SITE_DESCRIPTION = "تسوق إلكتروني للتقنية والمنتجات المحلية والدولية.";
 const SITE_KEYWORDS = [
-  "HΛWYΛ Store",
-  "HΛWYΛ",
-  "GΛ₹H¥ TΞCH",
+  STORE_DISPLAY_NAME,
+  STORE_NAME,
+  STORE_PUBLISHER,
+  "GARHY TECH",
   "متجر إلكتروني",
   "تسوق أونلاين",
   "شراء اونلاين",
@@ -52,23 +54,15 @@ const STRUCTURED_DATA = JSON.stringify([
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": `${canonicalOrigin}/#organization`,
-    name: "HΛWYΛ Store",
-    alternateName: ["HΛWYΛ Store by GΛ₹H¥ TΞCH", "HΛWYΛ"],
+    name: "GARHY TECH",
+    alternateName: STORE_DISPLAY_NAME,
     url: canonicalOrigin,
-    logo: `${canonicalOrigin}/favicon-96.png`,
-    image: socialImage,
-    parentOrganization: { "@type": "Organization", name: "GΛ₹H¥ TΞCH", url: "https://garhy.tech" },
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "@id": `${canonicalOrigin}/#website`,
-    name: "HΛWYΛ Store",
-    alternateName: "HΛWYΛ",
+    name: STORE_DISPLAY_NAME,
     url: canonicalOrigin,
-    inLanguage: ["ar", "en"],
-    publisher: { "@id": `${canonicalOrigin}/#organization` },
   },
 ]);
 
@@ -84,6 +78,7 @@ function shouldNoIndex(pathname?: string) {
   return (
     path === "/auth" ||
     path === "/cart" ||
+    path === "/boxy" ||
     path === "/checkout" ||
     path === "/search" ||
     path === "/wishlist" ||
@@ -104,7 +99,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
           >
             Home / الرئيسية
           </Link>
@@ -152,41 +147,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#1769e0" },
+        { name: "theme-color", content: "#080d15" },
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "application-name", content: "HΛWYΛ Store" },
-        { name: "apple-mobile-web-app-title", content: "HΛWYΛ" },
+        { name: "application-name", content: STORE_DISPLAY_NAME },
         { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
-        { property: "og:title", content: "HΛWYΛ Store — تقنية تُلهم. جودة تُوثق." },
+        { property: "og:title", content: SITE_TITLE },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "HΛWYΛ Store" },
-        { property: "og:locale", content: "ar_SA" },
-        { property: "og:locale:alternate", content: "en_US" },
+        { property: "og:site_name", content: STORE_DISPLAY_NAME },
         { property: "og:url", content: canonicalHref },
-        { property: "og:image", content: socialImage },
-        { property: "og:image:secure_url", content: socialImage },
-        { property: "og:image:type", content: "image/png" },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "HΛWYΛ Store by GΛ₹H¥ TΞCH" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "HΛWYΛ Store — تقنية تُلهم. جودة تُوثق." },
+        { name: "twitter:card", content: "summary" },
+        { name: "twitter:title", content: SITE_TITLE },
         { name: "twitter:description", content: SITE_DESCRIPTION },
-        { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "HΛWYΛ Store by GΛ₹H¥ TΞCH" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
-        { rel: "icon", type: "image/svg+xml", href: "/brand/hawiya-symbol.svg" },
-        { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96.png" },
-        { rel: "shortcut icon", href: "/favicon.ico" },
-        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
         { rel: "canonical", href: canonicalHref },
         { rel: "alternate", href: canonicalHref, hrefLang: "x-default" },
         { rel: "alternate", href: canonicalHref, hrefLang: "en" },
@@ -208,6 +188,11 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`
+          /* Render approved storefront artwork and product media normally. */
+          img, picture, video, canvas { max-width: 100%; }
+          img { height: auto; }
+          [data-storefront-image-background] { background-repeat: no-repeat; background-size: cover; background-position: center; }
+
           /* Search and other primary modal surfaces avoid full-screen backdrop
              filtering. This preserves the same geometry while removing an
              expensive compositor operation from the critical interaction path. */
@@ -222,7 +207,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the HΛWYΛ Store brand mark.
+          /* Keep account/auth identity coherent using the HΛW¥Λ brand mark.
              The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
@@ -236,7 +221,7 @@ function RootShell({ children }: { children: ReactNode }) {
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            background-image: url("/brand/hawiya-symbol.svg");
+            background-image: none;
             background-repeat: no-repeat;
             background-position: 50% 18%;
             background-size: min(46vw, 320px);
@@ -263,12 +248,9 @@ function RootShell({ children }: { children: ReactNode }) {
             /* Keep every hero card on a stable, crisp compositor surface. */
             [data-reference-mobile-home] [data-home-hero-card] {
               border: 1px solid rgb(255 255 255 / 24%) !important;
-              background: linear-gradient(
-                132deg,
-                rgb(2 15 42 / 56%) 0%,
-                rgb(5 35 82 / 46%) 58%,
-                rgb(8 57 122 / 38%) 100%
-              ) !important;
+              background:
+                linear-gradient(132deg, rgb(5 10 18 / 88%) 0%, rgb(5 10 18 / 54%) 58%, rgb(45 26 15 / 30%) 100%),
+                url("/assets/banners/hawiya-port-orange.svg") center / cover no-repeat !important;
               box-shadow:
                 inset 0 1px 0 rgb(255 255 255 / 16%),
                 0 16px 36px -26px rgb(1 10 30 / 82%) !important;
@@ -279,9 +261,8 @@ function RootShell({ children }: { children: ReactNode }) {
             /* Intentional premium background for the engineered shortcut card. */
             [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
               background:
-                radial-gradient(circle at 84% 18%, rgb(80 166 255 / 30%), transparent 34%),
-                radial-gradient(circle at 12% 88%, rgb(54 98 209 / 24%), transparent 38%),
-                linear-gradient(132deg, #06152f 0%, #0a2e67 54%, #0b58b8 100%) !important;
+                linear-gradient(132deg, rgb(5 10 18 / 88%) 0%, rgb(5 10 18 / 56%) 58%, rgb(55 29 16 / 38%) 100%),
+                url("/assets/banners/hawiya-port-orange.svg") center / cover no-repeat !important;
             }
 
             [data-reference-mobile-home] [data-home-hero-card] h1,
@@ -311,7 +292,7 @@ function RootShell({ children }: { children: ReactNode }) {
               overflow: visible !important;
               padding-top: 8px !important;
               background: var(--background) !important;
-              background-image: none !important;
+              
               box-shadow: 0 10px 26px -24px rgb(15 23 42 / 52%) !important;
               backdrop-filter: none !important;
               -webkit-backdrop-filter: none !important;
@@ -323,18 +304,11 @@ function RootShell({ children }: { children: ReactNode }) {
               display: none !important;
             }
 
-            html.sunset [data-reference-mobile-header] [data-language-active="true"],
-            html[data-gt-appearance="sunset"]
-              [data-reference-mobile-header]
-              [data-language-active="true"] {
-              color: #0f56bd !important;
-            }
-
             html.night [data-reference-mobile-header] [data-language-active="true"],
             html[data-gt-appearance="night"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #79b8ff !important;
+              color: #ffb07d !important;
             }
           }
         `}</style>
@@ -349,10 +323,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
-        <Outlet />
+        <div key={pathname} data-route-path={pathname}>
+          <StorefrontRouteBanner />
+          <Outlet />
+        </div>
         <DeferredGlobalUI />
         <MobileBottomNav />
       </AppProviders>
