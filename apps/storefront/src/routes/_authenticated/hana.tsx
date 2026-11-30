@@ -140,7 +140,7 @@ function HanaStorePage() {
             <div className="flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-6" aria-live="polite">
               {messages.length === 0 ? (
                 <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center sm:py-14">
-                  <HanaAvatar3D size={156} state={sending ? "think" : avatarState} />
+                  <HanaAvatar3D size={156} state={sending ? "think" : avatarState} staticMode />
                   <h2 className="mt-4 text-lg font-black">
                     {ar ? "كيف أساعدك داخل SUPER Store؟" : "How can I help inside SUPER Store?"}
                   </h2>
@@ -180,7 +180,7 @@ function HanaStorePage() {
               {sending ? (
                 <div className="flex justify-start">
                   <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-500">
-                    <HanaAvatar3D size={30} state="think" />
+                    <HanaAvatar3D size={30} state="think" staticMode />
                     {ar ? `${HANA_MARKET.name} تفكر...` : `${HANA_MARKET.name} is thinking...`}
                   </div>
                 </div>
