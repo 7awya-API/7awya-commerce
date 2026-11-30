@@ -21,7 +21,7 @@ test("brand registry exposes the SUPER Store identity", () => {
   const registry = readFileSync(REGISTRY, "utf8");
   assert.match(registry, /STORE_NAME = "HΛWYΛ"/);
   assert.match(registry, /ASSISTANT_NAME = "HANA Market"/);
-  assert.match(registry, /STORE_PUBLISHER = "GARHY TECH"/);
+  assert.match(registry, /STORE_PUBLISHER = "GΛ₹H¥ TΞCH"/);
   for (const name of RETIRED) assert.ok(registry.includes(`"${name}"`), `${name} must be registered`);
 });
 
