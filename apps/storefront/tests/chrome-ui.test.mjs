@@ -332,7 +332,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
 
   assert.match(logo, /BrandMark/);
   assert.match(logo, /BrandWordmark/);
-  assert.match(rootRoute, /\/assets\/super-mark\.svg/);
+  assert.match(rootRoute, /\/brand\/hawiya-symbol\.svg/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {
