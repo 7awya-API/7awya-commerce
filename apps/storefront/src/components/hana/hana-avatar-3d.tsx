@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { HanaBadge, type HanaFaceState } from "@/components/hana/hana-face";
 import "./hana-avatar-3d-element";
@@ -16,29 +16,37 @@ export function HanaAvatar3D({
   className = "",
   title = "HΛNΛ AI live 3D assistant",
   joy = false,
+  staticMode = false,
 }: {
   size?: number;
   state?: HanaAvatarState;
   className?: string;
   title?: string;
   joy?: boolean;
+  staticMode?: boolean;
 }) {
   const mountRef = useRef<HTMLSpanElement | null>(null);
   const avatarRef = useRef<HTMLElement | null>(null);
+  const [webglReady, setWebglReady] = useState(false);
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
     const avatar = document.createElement("hana-avatar-3d");
     avatar.setAttribute("state", state);
+    if (staticMode) avatar.setAttribute("static", "");
     avatar.setAttribute("aria-hidden", "true");
+    const observer = new MutationObserver(() => setWebglReady(avatar.hasAttribute("data-ready")));
+    observer.observe(avatar, { attributes: true, attributeFilter: ["data-ready"] });
+    setWebglReady(avatar.hasAttribute("data-ready"));
     mount.appendChild(avatar);
     avatarRef.current = avatar;
     return () => {
+      observer.disconnect();
       avatar.remove();
       avatarRef.current = null;
     };
-  }, []);
+  }, [staticMode]);
 
   useEffect(() => {
     avatarRef.current?.setAttribute("state", state);
@@ -55,7 +63,7 @@ export function HanaAvatar3D({
       aria-label={title}
       data-hana-avatar-3d
     >
-      <span className="pointer-events-none absolute inset-0 grid place-items-center">
+      <span className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${webglReady ? "opacity-0" : "opacity-100"}`}>
         <HanaBadge size={Math.round(size * 0.84)} state={fallbackState} joy={joy} />
       </span>
       <span ref={mountRef} className="absolute inset-0 z-10 block" aria-hidden="true" />
