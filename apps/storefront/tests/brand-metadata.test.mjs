@@ -14,7 +14,7 @@ test("Hawiya Store social, favicon and app identity use the canonical marks", ()
   assert.match(route, /og:image:type.*image\/png/);
   assert.match(route, /og:image:width.*1200/);
   assert.match(route, /og:image:height.*630/);
-  assert.match(route, /og:site_name.*Hawiya Store/);
+  assert.match(route, /og:site_name.*HΛWYΛ Store/);
   assert.match(route, /twitter:card.*summary_large_image/);
   assert.match(route, /\/favicon-96\.png/);
   assert.match(route, /\/favicon\.ico/);
