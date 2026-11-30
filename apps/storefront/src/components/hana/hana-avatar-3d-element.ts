@@ -63,14 +63,14 @@
     stop(){if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;}
     draw(ms){
       const gl=this.gl,p=this.program;if(!gl||!p||!this.canvas.width||!this.canvas.height)return;
-      const motion=!this.reduced&&!this.staticMode,t=motion?ms*.001:0,think=this.state==="think",listen=this.state==="listen",speak=this.state==="speak",blink=motion&&(t%5.2)>4.92&&(t%5.2)<5.08,gx=this.pointer[0]*.12,gy=this.pointer[1]*.09,fy=motion?Math.sin(t*1.1)*.035,rot=[gy+(think?.08:0),gx+(motion?Math.sin(t*.4)*.09:0),0];
+      const motion=!this.reduced&&!this.staticMode,t=motion?ms*.001:0,think=this.state==="think",listen=this.state==="listen",speak=this.state==="speak",blink=motion&&(t%5.2)>4.92&&(t%5.2)<5.08,gx=this.pointer[0]*.12,gy=this.pointer[1]*.09,fy=motion?Math.sin(t*1.1)*.035:0,rot=[gy+(think ? .08 : 0),gx+(motion?Math.sin(t*.4)*.09:0),0];
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p.x);gl.uniformMatrix4fv(p.proj,false,perspective(Math.PI/4,this.canvas.width/this.canvas.height,.1,30));gl.uniformMatrix4fv(p.view,false,T(0,0,-4.15));
       const draw=(shape,pos,size,color,glow=.2,rotation=[0,0,0])=>{const b=this.buffers[shape];if(!b)return;gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.enableVertexAttribArray(p.p);gl.vertexAttribPointer(p.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.enableVertexAttribArray(p.n);gl.vertexAttribPointer(p.n,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(p.model,false,M(pos,size,rotation));gl.uniform4fv(p.color,color);gl.uniform1f(p.glow,glow);gl.drawArrays(gl.TRIANGLES,0,b.count);};
       draw("ring",[0,fy,-.3],[1.12,.86,.92],[.18,.62,1,.52],1,[.92,t*.1,.08]);draw("ring",[0,fy,-.34],[1.18,.9,.96],[.64,.48,1,.24],.7,[.92,-t*.07,-.04]);
       draw("sphere",[0,fy,0],[.82,.88,.64],[.88,.93,1,1],.32,rot);draw("sphere",[0,fy-.01,.53],[.68,.34,.16],[.035,.075,.17,1],.72,rot);draw("sphere",[0,fy+.2,.625],[.48,.035,.025],[.38,.68,1,.22],1,rot);
-      const ey=fy+(listen?.045:.035),eh=blink?.016:listen?.155:.125,ew=listen?.105:.098;
+      const ey=fy+(listen ? .045 : .035),eh=blink ? .016 : (listen ? .155 : .125),ew=listen ? .105 : .098;
       draw("sphere",[-.255,ey,.675],[ew,eh,.045],[.57,.86,1,1],1,rot);draw("sphere",[.255,ey,.675],[ew,eh,.045],[.57,.86,1,1],1,rot);draw("sphere",[-.255+gx*.1,ey,.715],[.027,.043,.018],[.98,1,1,1],.7,rot);draw("sphere",[.255+gx*.1,ey,.715],[.027,.043,.018],[.98,1,1,1],.7,rot);
-      const mouth=speak?.045+Math.abs(Math.sin(t*8.5))*.09:think?.028:.022;draw("sphere",[0,fy-.245,.683],[.12,mouth,.035],speak?[.95,.5,.82,1]:[.45,.77,1,1],.78,rot);
+      const mouth=speak ? .045+Math.abs(Math.sin(t*8.5))*.09 : (think ? .028 : .022);draw("sphere",[0,fy-.245,.683],[.12,mouth,.035],speak?[.95,.5,.82,1]:[.45,.77,1,1],.78,rot);
       draw("sphere",[-.435,fy-.16,.49],[.09,.045,.026],[1,.53,.72,.42],.1,rot);draw("sphere",[.435,fy-.16,.49],[.09,.045,.026],[1,.53,.72,.42],.1,rot);
       draw("ring",[0,fy+.755,.025],[.59,.24,.76],[.72,.56,.2,.96],.7,[.12,0,0]);
       const crown=[[-.43,.79,.16],[-.22,.81,.27],[0,.82,.36],[.22,.81,.27],[.43,.79,.16]];
