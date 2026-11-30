@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LoaderCircle, MessageCircleMore, Send, ShoppingBag, Sparkles } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-import { HanaBadge, HanaFace } from "@/components/hana/hana-face";
+import { HanaAvatar3D, type HanaAvatarState } from "@/components/hana/hana-avatar-3d";
 import { SiteHeader } from "@/components/layout/site-header";
 import { useLanguage } from "@/hooks/use-language";
 import { askHanaStore } from "@/lib/api/hana-store.functions";
@@ -35,11 +35,13 @@ function HanaStorePage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [joy, setJoy] = useState(false);
+  const [avatarState, setAvatarState] = useState<HanaAvatarState>("idle");
   const [error, setError] = useState("");
   const sequence = useRef(0);
   const joyTimer = useRef<number | undefined>(undefined);
+  const avatarTimer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(joyTimer.current), []);
+  useEffect(() => () => { window.clearTimeout(joyTimer.current); window.clearTimeout(avatarTimer.current); }, []);
 
   const celebrate = () => {
     window.clearTimeout(joyTimer.current);
@@ -66,6 +68,8 @@ function HanaStorePage() {
     setInput("");
     setError("");
     setSending(true);
+    setAvatarState("think");
+    window.clearTimeout(avatarTimer.current);
 
     try {
       const response = await askHanaStore({
@@ -78,6 +82,8 @@ function HanaStorePage() {
         ...current,
         { id: `a-${++sequence.current}`, role: "assistant", content: response.reply },
       ]);
+      setAvatarState("speak");
+      avatarTimer.current = window.setTimeout(() => setAvatarState("idle"), 1800);
       celebrate();
     } catch {
       setError(
@@ -134,7 +140,7 @@ function HanaStorePage() {
             <div className="flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-6" aria-live="polite">
               {messages.length === 0 ? (
                 <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center sm:py-14">
-                  <HanaFace size={84} state="look" />
+                  <HanaAvatar3D size={156} state={sending ? "think" : avatarState === "idle" ? "listen" : avatarState} />
                   <h2 className="mt-4 text-lg font-black">
                     {ar ? "كيف أساعدك داخل SUPER Store؟" : "How can I help inside SUPER Store?"}
                   </h2>
