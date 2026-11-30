@@ -21,7 +21,7 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /requestIdleCallback/);
+  assert.match(living, /setInterval/);
   assert.match(living, /className="gt-live__mark"/);
   assert.match(living, /BRAND_NAME = "HΛWYΛ"/);
   assert.match(cartBanner, /<LivingBackdrop/);
