@@ -130,8 +130,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(bottomNav, /bg-white\b/, "bottom nav must follow the active theme");
   assert.doesNotMatch(bottomNav, /key: "offers"/, "Offers duplicated the Categories destination");
   assert.doesNotMatch(bottomNav, /text-\[8px\]/, "labels must stay legible");
-  assert.match(bottomNav, /data-hana-nav-trigger/);
-  assert.match(bottomNav, /<HanaBadge size=\{50\} \/>/);
+  assert.match(bottomNav, /data-hana-nav-trigger/);\n  assert.match(bottomNav, /data-hana-nav-portrait/);
+  assert.match(bottomNav, /<HanaAvatar3D size=\{50\} staticMode \/>/);
   assert.match(bottomNav, /المساعدة الذكية \$\{HANA_MARKET\.name\}/);
   assert.doesNotMatch(bottomNav, /whatsapp|wa\.me|PRIMARY_/i, "no phone or WhatsApp channels");
   assert.match(bottomNav, /to="\/hana"/);
@@ -293,7 +293,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.doesNotMatch(gtBot, /PRIMARY_WHATSAPP|wa\.me/);
   assert.match(gtBot, /data-gt-bot-contact/);
   assert.match(gtBot, /to="\/contact"/);
-  assert.match(gtBot, /<HanaBadge size=\{42\} \/>/);
+  assert.match(gtBot, /<HanaAvatar3D size=\{52\} state="idle" staticMode \/>/);
   assert.match(gtBot, /import\("@\/integrations\/supabase\/client"\)/);
   assert.match(gtBot, /isSupabaseConfigured/);
   assert.match(gtBot, /Guests consume no AI credits|الزائر/);
