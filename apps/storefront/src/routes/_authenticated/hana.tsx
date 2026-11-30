@@ -140,7 +140,7 @@ function HanaStorePage() {
             <div className="flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-6" aria-live="polite">
               {messages.length === 0 ? (
                 <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center sm:py-14">
-                  <HanaAvatar3D size={156} state={sending ? "think" : avatarState === "idle" ? "listen" : avatarState} />
+                  <HanaAvatar3D size={156} state={sending ? "think" : avatarState} />
                   <h2 className="mt-4 text-lg font-black">
                     {ar ? "كيف أساعدك داخل SUPER Store؟" : "How can I help inside SUPER Store?"}
                   </h2>
