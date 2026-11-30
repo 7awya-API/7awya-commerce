@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { LockKeyhole, Mail, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { HanaBadge } from "@/components/hana/hana-face";
+import { HanaAvatar3D } from "@/components/hana/hana-avatar-3d";
 import { useLanguage } from "@/hooks/use-language";
 import { HANA_MARKET } from "@/lib/hana-brand";
 import { HANA_OPEN_EVENT } from "@/lib/hana-panel";
@@ -109,7 +109,7 @@ export function GTBotPanel() {
     >
       <header className="flex items-center justify-between gap-3 border-b border-neutral-100 px-3.5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <HanaBadge size={42} />
+          <HanaAvatar3D size={52} state="idle" />
           <div className="min-w-0">
             <strong id="gt-bot-storefront-title" className="block text-sm font-black">
               {HANA_MARKET.name}
