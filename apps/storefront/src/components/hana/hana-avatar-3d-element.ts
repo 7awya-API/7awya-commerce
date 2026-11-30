@@ -35,13 +35,13 @@
   const createProgram=gl=>{const x=gl.createProgram();gl.attachShader(x,compile(gl,gl.VERTEX_SHADER,VS));gl.attachShader(x,compile(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(x);if(!gl.getProgramParameter(x,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(x)||"link failure");const a=k=>gl.getAttribLocation(x,k),u=k=>gl.getUniformLocation(x,k);return{x,p:a("p"),n:a("n"),proj:u("proj"),view:u("view"),model:u("model"),color:u("color"),glow:u("glow")};};
 
   class HanaAvatar3D extends HTMLElement {
-    static get observedAttributes(){return ["state"];}
+    static get observedAttributes(){return ["state","static"];}
     constructor(){
       super();this.attachShadow({mode:"open"});
       this.shadowRoot.innerHTML = "<style>:host{display:block;position:relative;width:100%;height:100%;min-width:36px;min-height:36px;opacity:0;transition:opacity .3s ease;contain:layout paint style}:host([data-ready]){opacity:1}.stage{position:absolute;inset:0;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(72,150,255,.22),rgba(17,55,125,.1) 48%,transparent 72%)}canvas{display:block;width:100%;height:100%;touch-action:pan-y}.glint{position:absolute;inset:8%;border:1px solid rgba(130,204,255,.18);border-radius:50%;pointer-events:none;box-shadow:inset 0 0 24px rgba(72,160,255,.08),0 0 28px rgba(72,160,255,.08)}@media(prefers-reduced-motion:reduce){:host{transition:none}}</style><div class='stage'><canvas role='img' aria-label='HΛNΛ AI live interactive 3D character'></canvas><i class='glint'></i></div>";
-      this.canvas=this.shadowRoot.querySelector("canvas");this.state=this.getAttribute("state")||"idle";this.buffers={};this.raf=0;this.visible=true;this.pointer=[0,0];this.reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      this.onPointer=e=>{const r=this.getBoundingClientRect();if(r.width&&r.height){this.pointer=[Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)),Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1))];if(this.reduced)this.draw(0);}};
-      this.onLeave=()=>{this.pointer=[0,0];if(this.reduced)this.draw(0);};this.onVisibility=()=>this.schedule();
+      this.canvas=this.shadowRoot.querySelector("canvas");this.state=this.getAttribute("state")||"idle";this.buffers={};this.raf=0;this.visible=true;this.pointer=[0,0];this.reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;this.staticMode=this.hasAttribute("static");
+      this.onPointer=e=>{const r=this.getBoundingClientRect();if(r.width&&r.height){this.pointer=[Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)),Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1))];if(this.reduced||this.staticMode)this.draw(0);}};
+      this.onLeave=()=>{this.pointer=[0,0];if(this.reduced||this.staticMode)this.draw(0);};this.onVisibility=()=>this.schedule();
     }
     connectedCallback(){
       if(this.started)return;this.started=true;this.setAttribute("role","img");this.setAttribute("aria-label",this.getAttribute("aria-label")||"HΛNΛ AI live interactive 3D assistant");
@@ -56,14 +56,14 @@
       }catch(error){this.removeAttribute("data-ready");this.dispatchEvent(new CustomEvent("hana3d-error",{detail:String(error?.message||error)}));}
     }
     disconnectedCallback(){this.stop();this.resizeObserver?.disconnect();this.intersectionObserver?.disconnect();document.removeEventListener("visibilitychange",this.onVisibility);this.removeEventListener("pointermove",this.onPointer);this.removeEventListener("pointerleave",this.onLeave);Object.values(this.buffers).forEach(b=>{this.gl?.deleteBuffer(b.p);this.gl?.deleteBuffer(b.n);});this.started=false;}
-    attributeChangedCallback(name,_old,value){if(name==="state")this.state=["idle","think","listen","speak"].includes(value)?value:"idle";if(this.gl&&this.reduced)this.draw(0);}
+    attributeChangedCallback(name,_old,value){if(name==="state"){this.state=["idle","think","listen","speak"].includes(value)?value:"idle";if(this.gl&&(this.reduced||this.staticMode))this.draw(0);}if(name==="static"){this.staticMode=this.hasAttribute("static");if(this.gl){if(this.staticMode){this.stop();this.draw(0);}else this.schedule();}}}
     makeBuffer(data){const gl=this.gl,p=gl.createBuffer(),n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,data.p,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,data.n,gl.STATIC_DRAW);return{p,n,count:data.p.length/3};}
-    resize(){if(!this.gl)return;const r=this.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.gl.viewport(0,0,w,h);}if(this.reduced)this.draw(0);else this.schedule();}
-    schedule(){if(!this.gl||!this.visible||document.visibilityState==="hidden")return;if(this.reduced){this.draw(0);return;}if(!this.raf)this.raf=requestAnimationFrame(t=>{this.raf=0;this.draw(t);this.schedule();});}
+    resize(){if(!this.gl)return;const r=this.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,1.5),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.gl.viewport(0,0,w,h);}if(this.reduced||this.staticMode)this.draw(0);else this.schedule();}
+    schedule(){if(!this.gl||!this.visible||document.visibilityState==="hidden")return;if(this.reduced||this.staticMode){this.draw(0);return;}if(!this.raf)this.raf=requestAnimationFrame(t=>{this.raf=0;this.draw(t);this.schedule();});}
     stop(){if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;}
     draw(ms){
       const gl=this.gl,p=this.program;if(!gl||!p||!this.canvas.width||!this.canvas.height)return;
-      const t=this.reduced?0:ms*.001,think=this.state==="think",listen=this.state==="listen",speak=this.state==="speak",blink=!this.reduced&&(t%5.2)>4.92&&(t%5.2)<5.08,gx=this.pointer[0]*.12,gy=this.pointer[1]*.09,fy=this.reduced?0:Math.sin(t*1.1)*.035,rot=[gy+(think?.08:0),gx+(this.reduced?0:Math.sin(t*.4)*.09),0];
+      const motion=!this.reduced&&!this.staticMode,t=motion?ms*.001:0,think=this.state==="think",listen=this.state==="listen",speak=this.state==="speak",blink=motion&&(t%5.2)>4.92&&(t%5.2)<5.08,gx=this.pointer[0]*.12,gy=this.pointer[1]*.09,fy=motion?Math.sin(t*1.1)*.035,rot=[gy+(think?.08:0),gx+(motion?Math.sin(t*.4)*.09:0),0];
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p.x);gl.uniformMatrix4fv(p.proj,false,perspective(Math.PI/4,this.canvas.width/this.canvas.height,.1,30));gl.uniformMatrix4fv(p.view,false,T(0,0,-4.15));
       const draw=(shape,pos,size,color,glow=.2,rotation=[0,0,0])=>{const b=this.buffers[shape];if(!b)return;gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.enableVertexAttribArray(p.p);gl.vertexAttribPointer(p.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.enableVertexAttribArray(p.n);gl.vertexAttribPointer(p.n,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(p.model,false,M(pos,size,rotation));gl.uniform4fv(p.color,color);gl.uniform1f(p.glow,glow);gl.drawArrays(gl.TRIANGLES,0,b.count);};
       draw("ring",[0,fy,-.3],[1.12,.86,.92],[.18,.62,1,.52],1,[.92,t*.1,.08]);draw("ring",[0,fy,-.34],[1.18,.9,.96],[.64,.48,1,.24],.7,[.92,-t*.07,-.04]);
@@ -76,7 +76,7 @@
       const crown=[[-.43,.79,.16],[-.22,.81,.27],[0,.82,.36],[.22,.81,.27],[.43,.79,.16]];
       crown.forEach(([x,y,h],i)=>{draw("cone",[x,fy+y+h*.3,.06],[.1,h,.1],i===2?[1,.84,.42,1]:[.78,.86,1,1],.9,[0,0,(i-2)*-.12]);draw("sphere",[x,fy+y+h*.78,.065],[.045,.05,.04],i===2?[1,.9,.58,1]:[.82,.92,1,1],1);});
       draw("sphere",[0,fy+1.23,.08],[.075,.09,.07],[1,.85,.97,1],1);draw("ring",[-.81,fy-.04,.02],[.145,.145,.32],[.78,.6,.24,.96],.75,[.26,0,0]);draw("ring",[.81,fy-.04,.02],[.145,.145,.32],[.78,.6,.24,.96],.75,[.26,0,0]);
-      if(think)for(let i=0;i<3;i++){const phase=this.reduced?i*1.2:t*3+i*1.2;draw("sphere",[(i-1)*.18,fy+1.35+Math.sin(phase)*.035,.02],[.045,.045,.045],[.48,.82,1,1],1);}
+      if(think)for(let i=0;i<3;i++){const phase=motion?t*3+i*1.2:i*1.2;draw("sphere",[(i-1)*.18,fy+1.35+Math.sin(phase)*.035,.02],[.045,.045,.045],[.48,.82,1,1],1);}
       if(listen)draw("ring",[0,fy,-.22],[1.29,1.02,.9],[.3,.82,1,.3],1,[.96,t*.08,0]);
     }
   }
