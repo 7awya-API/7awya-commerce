@@ -130,7 +130,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(bottomNav, /bg-white\b/, "bottom nav must follow the active theme");
   assert.doesNotMatch(bottomNav, /key: "offers"/, "Offers duplicated the Categories destination");
   assert.doesNotMatch(bottomNav, /text-\[8px\]/, "labels must stay legible");
-  assert.match(bottomNav, /data-hana-nav-trigger/);\n  assert.match(bottomNav, /data-hana-nav-portrait/);
+  assert.match(bottomNav, /data-hana-nav-trigger/);
+  assert.match(bottomNav, /data-hana-nav-portrait/);
   assert.match(bottomNav, /<HanaAvatar3D size=\{50\} staticMode \/>/);
   assert.match(bottomNav, /المساعدة الذكية \$\{HANA_MARKET\.name\}/);
   assert.doesNotMatch(bottomNav, /whatsapp|wa\.me|PRIMARY_/i, "no phone or WhatsApp channels");
