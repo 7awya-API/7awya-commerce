@@ -153,3 +153,19 @@ do_action(
 ```
 
 Event allowlists and data-minimization rules must remain defined before attaching additional WooCommerce hooks. Payment credentials, raw payment payloads, authentication secrets, and unnecessary personal data must never be exported.
+
+## Canonical configuration reconciliation — 2026-11-30
+
+The canonical project declared by this document is `zuvcvsrmrhgybgwkuvfo`. The current Storefront browser fallback in `apps/storefront/src/integrations/supabase/public-config.ts` declares a different project reference, `uogjtebmwlholssfejnm`. The production `garhy-market-store` Worker was also observed with the latter project URL during the 2026-11-30 infrastructure review. This establishes a source/runtime configuration discrepancy; it does not establish which project currently contains the complete, authoritative production dataset.
+
+GARHY Platform Identity/API configuration and JWT issuer contracts still name `zuvcvsrmrhgybgwkuvfo`. A DNS probe for that project returned NXDOMAIN during the same review. Treat that as an unresolved availability/ownership finding and re-probe it before any cutover; do not treat the repository's historical `ACTIVE_HEALTHY` field as proof of current reachability.
+
+### Release controls
+
+- `node scripts/check-supabase-canonical.mjs --json` reports the canonical/documented reference versus the Storefront source reference without printing any credential values.
+- `node scripts/check-supabase-canonical.mjs --strict` exits non-zero on invalid or mismatched source configuration.
+- The storefront integration workflow reports alignment on pull requests and applies the strict check on pushes to `main`.
+- This source check does not replace a read-only verification of Vercel/Cloudflare runtime variables, Supabase Auth discovery/JWKS, schema/RLS/function parity, or representative Storefront reads.
+- Do not change project references, publishable/service-role credentials, auth issuer validation, or production Worker bindings until the canonical project is reachable and its identity, data, functions, and rollback path are independently verified.
+
+Current disposition: **BLOCKED — canonical project cutover is not verified.**
