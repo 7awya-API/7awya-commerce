@@ -1,5 +1,6 @@
 import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
+
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { resolveCustomerAvatar, type CustomerAvatarId } from "@/lib/customer-avatars";
 
@@ -13,39 +14,44 @@ export function CustomerAvatar({
   className?: string;
 }) {
   const [resolvedId, setResolvedId] = useState<CustomerAvatarId | null>(avatarId ?? null);
+  const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
+    setImageFailed(false);
     if (avatarId !== undefined) {
       setResolvedId(avatarId);
-      return;
-    }
-
-    if (!isSupabaseConfigured()) {
-      setResolvedId(null);
       return;
     }
 
     let active = true;
     let unsubscribe: (() => void) | undefined;
 
-    void supabase.auth
-      .getUser()
-      .then(({ data }) => {
-        if (!active) return;
-        const candidate = resolveCustomerAvatar(data.user?.user_metadata?.gt_avatar_id);
-        setResolvedId(candidate?.id ?? null);
-      })
-      .catch(() => {
-        if (active) setResolvedId(null);
-      });
-
     try {
+      if (!isSupabaseConfigured()) {
+        setResolvedId(null);
+        return;
+      }
+
       const { data } = supabase.auth.onAuthStateChange((_event, session) => {
         if (!active) return;
-        const candidate = resolveCustomerAvatar(session?.user.user_metadata?.gt_avatar_id);
-        setResolvedId(candidate?.id ?? null);
+        setResolvedId(
+          resolveCustomerAvatar(session?.user.user_metadata?.gt_avatar_id)?.id ?? null,
+        );
+        setImageFailed(false);
       });
       unsubscribe = () => data.subscription.unsubscribe();
+
+      void supabase.auth
+        .getUser()
+        .then(({ data: userData }) => {
+          if (!active) return;
+          setResolvedId(
+            resolveCustomerAvatar(userData.user?.user_metadata?.gt_avatar_id)?.id ?? null,
+          );
+        })
+        .catch(() => {
+          if (active) setResolvedId(null);
+        });
     } catch {
       setResolvedId(null);
     }
@@ -67,17 +73,23 @@ export function CustomerAvatar({
   return (
     <span
       data-customer-avatar={avatar?.id ?? "default"}
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-blue-200/70 bg-gradient-to-br from-white via-blue-50 to-violet-50 shadow-[0_8px_24px_-14px_rgba(23,105,224,.72)] ${sizing} ${className}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-blue-200/70 bg-slate-100 shadow-[0_8px_24px_-14px_rgba(23,105,224,.55)] ${sizing} ${className}`}
     >
-      {avatar ? (
+      {avatar && !imageFailed ? (
         <img
+          data-customer-avatar-image
           src={avatar.src}
           alt=""
-          width={96}
-          height={96}
+          aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover"
+          width={160}
+          height={160}
+          onError={() => setImageFailed(true)}
+          className="absolute h-[200%] w-[300%] max-w-none object-fill"
+          style={{
+            transform: `translate(-${(avatar.spriteIndex % 3) * 33.333333}%, -${Math.floor(avatar.spriteIndex / 3) * 50}%)`,
+          }}
         />
       ) : (
         <UserRound className="h-[48%] w-[48%] text-[#1769e0]" aria-hidden />

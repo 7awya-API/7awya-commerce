@@ -1,9 +1,9 @@
-# GARHY TECH — GT Marketplace
+# HΛW¥Λ × GΛRH¥ TΞCH — Marketplace Platform
 
 Private, production-oriented marketplace platform for **GARHY TECH**.
 
 - Official company: **GARHY TECH**
-- Product: **GT Marketplace**
+- Storefront display identity: **HΛW¥Λ × GΛRH¥ TΞCH**
 - Official domain: **https://garhy.ai**
 - Default storefront language/direction: **Arabic / RTL**
 - Secondary language/direction: **English / LTR**
@@ -47,7 +47,7 @@ See `docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md` for the binding runti
 
 ## Native commerce implementation
 
-The migration workstream lives in Draft PR **#73** until validation is complete.
+The native commerce implementation is maintained on the active development branches. Release promotion remains gated by exact-SHA validation and explicit owner approval.
 
 Key files:
 
@@ -126,7 +126,7 @@ Server-only environment variables (never exposed to the browser):
 
 ## Brand asset rule
 
-The approved GARHY TECH logo must not be redrawn, distorted, simplified or reinterpreted. Only approved color adaptations are permitted.
+The approved GARHY TECH logo must not be redrawn, distorted, simplified or reinterpreted. Only approved color adaptations are permitted. The customer-facing co-brand lockup is exactly `HΛW¥Λ × GΛRH¥ TΞCH`; changing the wordmark does not authorize changes to the approved logo geometry.
 
 ## License
 

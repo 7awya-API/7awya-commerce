@@ -1,6 +1,6 @@
 /* GARHY TECH / GT Marketplace — canonical visual identity override.
    Loaded after the application stylesheet so the full storefront shares the
-   approved silver-white / electric-blue system with restrained Hana AI pink. */
+   approved silver-white / electric-blue system with restrained HΛNΛ Λi pink. */
 
 :root {
   --background: oklch(0.985 0.007 250);
@@ -158,7 +158,7 @@ html[dir="rtl"] .gt-product-ticker-track {
     0 0 0 3px rgba(23, 105, 224, 0.09);
 }
 
-/* Hana AI — integrated mobile navigation focal action. */
+/* HΛNΛ Λi — integrated mobile navigation focal action. */
 @keyframes gt-hana-nav-glow {
   0%, 100% {
     filter: drop-shadow(0 5px 10px rgba(74, 37, 126, 0.18));

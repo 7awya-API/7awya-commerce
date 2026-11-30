@@ -12,10 +12,9 @@ import {
   ShoppingBag,
   Smartphone,
   Sparkles,
-  Store,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";
 import { useLanguage } from "@/hooks/use-language";
 import type { HomePageData } from "@/lib/api/catalog.functions";
@@ -46,7 +45,7 @@ type HeroSlide = {
   bodyEn: string;
   ctaAr: string;
   ctaEn: string;
-  href: "/catalog" | "/auth";
+  href: "/catalog";
   Icon: LucideIcon;
   surface: string;
   glow: string;
@@ -94,48 +93,17 @@ const HERO_SLIDES: HeroSlide[] = [
     surface: "gt-hero-engineered",
     glow: "bg-blue-300/25",
   },
-  {
-    key: "account",
-    eyebrowAr: "حساب حاوية ستور",
-    eyebrowEn: "Hawiya Store ACCOUNT",
-    titleAr: "ادخل إلى حسابك وأكمل تجربتك",
-    titleEn: "Sign in and continue your shopping experience",
-    bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
-    bodyEn: "Access your account, orders and settings from one place.",
-    ctaAr: "فتح الحساب",
-    ctaEn: "Open account",
-    href: "/auth",
-    Icon: Store,
-    surface: "gt-hero-account",
-    glow: "bg-pink-300/25",
-  },
+
 ];
 
 export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
 
   const campaignTiles = useMemo<CampaignTile[]>(() => {
     const tiles: CampaignTile[] = [
@@ -190,17 +158,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         Icon: BadgePercent,
         surface: "bg-[#fff0f6] text-[#d13f85]",
       });
-    } else {
-      tiles.push({
-        key: "account",
-        titleAr: "حسابي",
-        titleEn: "My account",
-        hintAr: "الدخول والطلبات والإعدادات",
-        hintEn: "Sign in, orders and settings",
-        href: "/auth",
-        Icon: Store,
-        surface: "bg-[#effaf8] text-[#16806f]",
-      });
     }
 
     return tiles;
@@ -231,7 +188,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           }}
           onTouchEnd={handleTouchEnd}
           data-home-auto-hero
-          data-auto-advance-ms="5000"
         >
           <>
             {HERO_SLIDES.map((slide, index) => {
@@ -264,7 +220,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                       </p>
                       <Link
                         to={slide.href}
-                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#0d2d68] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]"
+                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#0d2d68] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)]"
                       >
                         {arabic ? slide.ctaAr : slide.ctaEn}
                       </Link>
@@ -363,7 +319,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 <Link
                   to={href}
                   data-arrowless-card
-                  className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] transition-transform active:scale-[.985] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
+                  className={`flex min-h-[82px] items-center gap-3 rounded-[18px] border border-white bg-white p-3 shadow-[0_10px_28px_-24px_rgba(15,23,42,.45)] ${index === 0 ? "justify-between" : "flex-col items-start"}`}
                 >
                   <span
                     className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${surface}`}

@@ -8,8 +8,8 @@ import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.funct
 export const Route = createFileRoute("/catalog/$category")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.category} — SUPER Store` },
-      { name: "description", content: `Browse ${params.category} products in SUPER Store.` },
+      { title: `${params.category} — HΛW¥Λ × GΛRH¥ TΞCH` },
+      { name: "description", content: `Browse ${params.category} products in HΛW¥Λ × GΛRH¥ TΞCH.` },
     ],
   }),
   loader: ({ params }) =>

@@ -145,9 +145,11 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
   assert.doesNotMatch(mobileHome, /framer-motion/);
-  assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /5000/);
-  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
+  assert.doesNotMatch(
+    mobileHome,
+    /setInterval|setTimeout|data-auto-advance-ms|5000/,
+    "the homepage hero must remain manual and must not auto-advance",
+  );
   assert.match(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
@@ -157,7 +159,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
-  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(mobileHome, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
@@ -209,12 +211,12 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(markets, /United Kingdom \(England\)/);
   assert.match(markets, /South Korea/);
 
-  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
+  assert.match(themeToggle, /type AppearanceMode = "day" \\| "night"/);
   assert.match(themeToggle, /data-appearance-toggle/);
   assert.match(themeToggle, /data-appearance-mode/);
-  assert.match(themeToggle, /Sunset/);
+  assert.doesNotMatch(themeToggle, /Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(providers, /themes=\{\["day", "night"\]\}/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
 
@@ -306,7 +308,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(header, /href="\/hana"/);
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 
-  assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
+  assert.match(brandCss, /HΛNΛ Λi — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
   assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 
@@ -331,7 +333,8 @@ test("Hana owns intentional responsive navigation entry points without a floatin
 
   assert.match(logo, /BrandMark/);
   assert.match(logo, /BrandWordmark/);
-  assert.match(rootRoute, /\/assets\/super-mark\.svg/);
+  assert.doesNotMatch(rootRoute, /super-mark|og:image|twitter:image|favicon\.ico/i);
+  assert.match(rootRoute, /Store-wide image-free mode/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {

@@ -25,7 +25,7 @@ import {
 import { GT_BALANCE_POLICY } from "@/lib/commerce/gt-balance-policy";
 
 export const Route = createFileRoute("/_authenticated/account/wallet")({
-  head: () => ({ meta: [{ title: "SUPER Balance — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "HΛW¥Λ Wallet — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   component: WalletPage,
 });
 
@@ -135,7 +135,7 @@ function WalletPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow={arabic ? "المالية" : "Finance"}
-        title={arabic ? "رصيد SUPER" : "SUPER Balance"}
+        title={arabic ? "محفظة HΛW¥Λ" : "HΛW¥Λ Wallet"}
       />
 
       <section className="relative overflow-hidden rounded-3xl border border-blue-200/60 bg-gradient-to-br from-[#061426] via-[#0c294b] to-[#164d87] p-5 text-white shadow-[0_24px_60px_-34px_rgba(23,105,224,.8)] sm:p-7">
@@ -148,7 +148,7 @@ function WalletPage() {
             <div className="flex items-center gap-2 text-blue-100">
               <WalletCards className="h-4 w-4" aria-hidden />
               <span className="text-[10px] font-black uppercase tracking-[0.16em]">
-                SUPER BALANCE
+                HΛW¥Λ WALLET
               </span>
             </div>
             <p className="mt-3 text-[11px] font-semibold text-blue-100/80">

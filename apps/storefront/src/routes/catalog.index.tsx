@@ -13,10 +13,10 @@ import { getMarketExperience } from "@/lib/commerce/market-experience";
 export const Route = createFileRoute("/catalog/")({
   head: () => ({
     meta: [
-      { title: "Catalog — SUPER Store" },
+      { title: "Catalog — HΛW¥Λ × GΛRH¥ TΞCH" },
       {
         name: "description",
-        content: "Browse the SUPER Store catalog.",
+        content: "Browse the HΛW¥Λ × GΛRH¥ TΞCH catalog.",
       },
     ],
   }),
@@ -49,7 +49,7 @@ function CatalogIndex() {
       <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
         <div className="mb-7 grid items-center gap-6 overflow-hidden rounded-[28px] border border-border bg-[linear-gradient(120deg,#07152f,#0f3f82)] px-7 py-5 shadow-[0_24px_55px_-42px_rgba(23,105,224,.9)] lg:grid-cols-[1fr_360px]">
           <div className="text-white">
-            <PageHeader eyebrow="SUPER Store" title={t("catalog.title")} />
+            <PageHeader eyebrow="HΛW¥Λ × GΛRH¥ TΞCH" title={t("catalog.title")} />
             <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
               {copy.universe.subtitle}
             </p>

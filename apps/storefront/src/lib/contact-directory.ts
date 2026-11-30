@@ -1,5 +1,7 @@
+import { AI_PLATFORM_NAME } from "@/lib/brand";
+
 /**
- * Public contact routes for SUPER Store.
+ * Public contact routes for HΛW¥Λ × GΛRH¥ TΞCH.
  *
  * Policy: only these three channels are public. The UI renders each one as a
  * button labelled with the department name only — addresses are never printed
@@ -22,7 +24,7 @@ export const CONTACT_DEPARTMENTS: readonly ContactDepartment[] = [
   {
     key: "garhy-ai",
     email: "founder@garhy.ai",
-    title: { ar: "GARHY AI", en: "GARHY AI" },
+    title: { ar: AI_PLATFORM_NAME, en: AI_PLATFORM_NAME },
   },
   {
     key: "security",

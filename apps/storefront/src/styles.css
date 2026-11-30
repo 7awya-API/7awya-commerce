@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "../src";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -347,14 +346,6 @@ body::before {
   }
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
 .shimmer {
   background: linear-gradient(
     90deg,
@@ -363,10 +354,16 @@ body::before {
     color-mix(in oklab, var(--muted) 60%, transparent) 100%
   );
   background-size: 200% 100%;
-  animation: shimmer 1.8s ease-in-out infinite;
+  animation: none;
 }
+
+/* Respect reduced motion without suppressing the storefront's normal motion
+   and interaction feedback for users who have not requested this preference. */
 @media (prefers-reduced-motion: reduce) {
-  .shimmer {
-    animation: none;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

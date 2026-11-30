@@ -1,6 +1,6 @@
 export const en = {
   brand: {
-    name: "SUPER Store",
+    name: "HΛW¥Λ × GΛRH¥ TΞCH",
     tagline: "Your luxury destination for global commerce",
   },
   nav: {

@@ -74,7 +74,7 @@ function Zone({
             params={{ category: slug }}
             data-arrowless-card
             data-growth-category-card={slug}
-            className="gt-surface-glass group flex min-h-[132px] flex-col justify-between overflow-hidden rounded-[20px] border border-border bg-card/80 p-3 text-start shadow-[0_16px_34px_-30px_rgba(15,43,91,.75)] transition-transform active:scale-[.985]"
+            className="gt-surface-glass group flex min-h-[132px] flex-col justify-between overflow-hidden rounded-[20px] border border-border bg-card/80 p-3 text-start shadow-[0_16px_34px_-30px_rgba(15,43,91,.75)]"
           >
             <span className="grid h-10 w-10 place-items-center rounded-[14px] border border-border bg-card text-brand shadow-sm">
               <Icon className="h-5 w-5" aria-hidden />

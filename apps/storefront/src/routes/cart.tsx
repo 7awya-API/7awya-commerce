@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { Minus, Plus, ShieldCheck, Tag, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Minus, Package, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { CartHeroArtwork } from "@/components/commerce/cart-hero-artwork";
 import { GTEmptyCartIllustration } from "@/components/commerce/gt-empty-cart-illustration";
 import { MobileReferenceEmptyCart } from "@/components/commerce/mobile-reference-empty-cart";
@@ -13,7 +12,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Cart — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Cart — HΛW¥Λ × GΛRH¥ TΞCH" }] }),
   loader: () => getHomePageData(),
   component: CartPage,
 });
@@ -23,11 +22,6 @@ function CartPage() {
   const { lang, dir } = useLanguage();
   const { lines, subtotal, setQty, remove, count } = useCart();
   const { format } = useCountry();
-  const [coupon, setCoupon] = useState("");
-  const [applied, setApplied] = useState<{ code: string; pct: number } | null>(null);
-
-  const discount = applied ? subtotal * (applied.pct / 100) : 0;
-  const total = Math.max(0, subtotal - discount);
   const referenceProducts = homeData.bestSellers.length
     ? homeData.bestSellers
     : homeData.recommended.length
@@ -38,7 +32,7 @@ function CartPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1 bg-surface/40">
-        <CartHeroArtwork label={lang === "ar" ? "سلة SUPER Store" : "SUPER Store cart"} />
+        <CartHeroArtwork label="HΛW¥Λ — BOXY™" />
         {lines.length === 0 ? (
           <>
             <MobileReferenceEmptyCart products={referenceProducts} />
@@ -51,8 +45,8 @@ function CartPage() {
                   <GTEmptyCartIllustration
                     label={
                       lang === "ar"
-                        ? "عربة تسوق SUPER Store فارغة"
-                        : "Empty SUPER Store shopping cart"
+                        ? "عربة تسوق HΛW¥Λ × GΛRH¥ TΞCH فارغة"
+                        : "Empty HΛW¥Λ × GΛRH¥ TΞCH shopping cart"
                     }
                   />
                 </div>
@@ -63,8 +57,8 @@ function CartPage() {
                 </h1>
                 <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                   {lang === "ar"
-                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل SUPER Store."
-                    : "Start with the categories or products actually available in SUPER Store."}
+                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل HΛW¥Λ × GΛRH¥ TΞCH."
+                    : "Start with the categories or products actually available in HΛW¥Λ × GΛRH¥ TΞCH."}
                 </p>
                 <Link
                   to="/catalog"
@@ -79,7 +73,7 @@ function CartPage() {
           <div className="mx-auto max-w-7xl px-3 pb-28 pt-4 sm:px-6 md:py-10 lg:px-8">
             <div className="hidden md:block">
               <PageHeader
-                title={lang === "ar" ? "السلة" : "Shopping cart"}
+                title="HΛW¥Λ — BOXY™"
                 description={`${count} ${lang === "ar" ? "منتج" : "items"}`}
               />
             </div>
@@ -98,17 +92,26 @@ function CartPage() {
                       transition={{ duration: 0.22 }}
                       className="flex gap-3 rounded-xl border border-hairline bg-card p-3 md:gap-4 md:rounded-2xl md:p-5"
                     >
-                      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-surface md:h-28 md:w-28 md:rounded-xl">
-                        <img
-                          src={l.product.image}
-                          alt={l.product.title}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(event) => {
-                            event.currentTarget.style.visibility = "hidden";
-                          }}
-                          className="h-full w-full object-contain"
-                        />
+                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-surface md:h-28 md:w-28 md:rounded-xl">
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 grid place-items-center text-muted-foreground"
+                        >
+                          <Package className="h-7 w-7" />
+                        </div>
+                        {l.product.image ? (
+                          <img
+                            data-cart-product-image
+                            src={l.product.image}
+                            alt={l.product.imageAlt || l.product.title}
+                            loading="lazy"
+                            decoding="async"
+                            onError={(event) => {
+                              event.currentTarget.hidden = true;
+                            }}
+                            className="relative h-full w-full object-contain"
+                          />
+                        ) : null}
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
@@ -130,7 +133,9 @@ function CartPage() {
                             type="button"
                             onClick={() => remove(l.id)}
                             className="rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                            aria-label={lang === "ar" ? "إزالة المنتج" : "Remove item"}
+                            aria-label={
+                              lang === "ar" ? "إزالة المنتج" : "Remove item"
+                            }
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -140,7 +145,11 @@ function CartPage() {
                             <button
                               type="button"
                               onClick={() => setQty(l.id, l.qty - 1)}
-                              aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
+                              aria-label={
+                                lang === "ar"
+                                  ? "تقليل الكمية"
+                                  : "Decrease quantity"
+                              }
                               className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Minus className="h-3.5 w-3.5" />
@@ -157,7 +166,11 @@ function CartPage() {
                             <button
                               type="button"
                               onClick={() => setQty(l.id, l.qty + 1)}
-                              aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
+                              aria-label={
+                                lang === "ar"
+                                  ? "زيادة الكمية"
+                                  : "Increase quantity"
+                              }
                               className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Plus className="h-3.5 w-3.5" />
@@ -181,65 +194,23 @@ function CartPage() {
               <aside className="lg:sticky lg:top-28 lg:self-start">
                 <div className="space-y-4 rounded-xl border border-hairline bg-card p-4 md:rounded-2xl md:p-5">
                   <h2 className="font-display text-base font-bold md:text-lg">
-                    {lang === "ar" ? "ملخص الطلب" : "Order summary"}
+                    {lang === "ar" ? "ملخص BOXY™" : "BOXY™ summary"}
                   </h2>
-
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <Tag className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                      <input
-                        value={coupon}
-                        onChange={(event) => setCoupon(event.target.value)}
-                        placeholder={lang === "ar" ? "كود الخصم" : "Coupon code"}
-                        aria-label={lang === "ar" ? "كود الخصم" : "Coupon code"}
-                        className="h-10 w-full rounded-md border border-hairline bg-background ps-9 pe-3 text-sm outline-none transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/50 md:rounded-full"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const code = coupon.trim().toUpperCase();
-                        if (!code) return;
-                        setApplied({ code, pct: 0 });
-                      }}
-                      className="h-10 rounded-md bg-foreground px-4 text-xs font-bold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 md:rounded-full"
-                    >
-                      {lang === "ar" ? "تطبيق" : "Apply"}
-                    </button>
-                  </div>
-                  {applied && applied.pct === 0 ? (
-                    <p className="text-[11px] font-semibold text-destructive">
-                      {lang === "ar" ? "كود غير صالح" : "Invalid code"}
-                    </p>
-                  ) : null}
 
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between text-muted-foreground">
-                      <span>{lang === "ar" ? "المجموع الفرعي" : "Subtotal"}</span>
-                      <span className="font-semibold text-foreground">{format(subtotal)}</span>
+                      <span>
+                        {lang === "ar" ? "المجموع الفرعي" : "Subtotal"}
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {format(subtotal)}
+                      </span>
                     </div>
-                    {discount > 0 ? (
-                      <div className="flex justify-between text-conversion">
-                        <span>{lang === "ar" ? "الخصم" : "Discount"}</span>
-                        <span>-{format(discount)}</span>
-                      </div>
-                    ) : null}
                     <div className="flex justify-between text-muted-foreground">
                       <span>{lang === "ar" ? "الشحن" : "Shipping"}</span>
-                      <span>{lang === "ar" ? "يُحسب عند الدفع" : "At checkout"}</span>
-                    </div>
-                    <div className="mt-1 flex items-baseline justify-between border-t border-hairline pt-2">
-                      <span className="font-display text-sm font-bold">
-                        {lang === "ar" ? "الإجمالي" : "Total"}
+                      <span>
+                        {lang === "ar" ? "يُحسب عند الدفع" : "At checkout"}
                       </span>
-                      <motion.span
-                        key={total}
-                        initial={{ y: -3, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        className="font-display text-xl font-extrabold"
-                      >
-                        {format(total)}
-                      </motion.span>
                     </div>
                   </div>
 
@@ -251,7 +222,9 @@ function CartPage() {
                   </Link>
                   <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
                     <ShieldCheck className="h-3 w-3" />
-                    {lang === "ar" ? "دفع آمن ومحمي" : "Secure & encrypted checkout"}
+                    {lang === "ar"
+                      ? "دفع آمن ومحمي"
+                      : "Secure & encrypted checkout"}
                   </p>
                 </div>
               </aside>

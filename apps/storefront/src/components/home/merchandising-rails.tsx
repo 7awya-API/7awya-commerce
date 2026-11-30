@@ -78,7 +78,7 @@ export function MerchandisingRails({
                   }
                 >
                   <Sparkles className="h-3 w-3" aria-hidden />
-                  SUPER Store
+                  HΛW¥Λ × GΛRH¥ TΞCH
                 </span>
                 <h2 className="mt-2 text-xl font-black leading-tight tracking-tight sm:text-2xl">
                   {arabic ? rail.ar : rail.en}

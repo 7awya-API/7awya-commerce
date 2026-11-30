@@ -171,7 +171,7 @@ export function HanaFace({
 }
 
 /**
- * The HANA Market backdrop: SUPER Store blue disc that frames the face.
+ * The HANA Market backdrop: HΛW¥Λ blue disc that frames the face.
  * Other products swap only these colours, never the face itself.
  */
 export function HanaBadge({

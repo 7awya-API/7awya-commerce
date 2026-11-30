@@ -21,20 +21,17 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /requestIdleCallback/);
-  assert.match(living, /\/assets\/garhy-cart-3d\.webp/);
-  assert.match(living, /eyebrow = "SUPER Store"/);
-  assert.match(cartBanner, /\/assets\/gt-hero-flow\.webp/);
+  assert.doesNotMatch(living, /\/assets\//);
+  assert.match(living, /const BRAND_NAME = "HΛW¥Λ"/);
+  assert.doesNotMatch(cartBanner, /\/assets\/|backgroundImage|<img/);
   assert.match(cart, /<CartHeroArtwork/);
 
-  for (const asset of [
-    "garhy-cart-3d.webp",
-    "gt-mobile-header-hd.webp",
-    "gt-hero-night.webp",
-    "gt-hero-flow.webp",
-  ]) {
-    assert.ok(restore.includes(`"${asset}"`), `${asset} must be restored before the build`);
-  }
+  assert.match(restore, /restoration disabled/);
+  assert.doesNotMatch(
+    restore,
+    /execFileSync|fetch|writeFileSync|DESIGN_COMMIT|gt-mobile-header|gt-hero-|garhy-cart-3d/,
+    "the image-free build must never restore deleted artwork",
+  );
   assert.match(pkg, /"ci": "node scripts\/restore-brand-assets\.mjs && /);
 });
 
@@ -57,13 +54,10 @@ test("HANA tiara face is the single assistant identity across the chrome", async
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 });
 
-test("product gallery paints the first image immediately without an animation library", async () => {
+test("product gallery stays out of the image-free storefront without an animation library", async () => {
   const gallery = await read("src/components/commerce/product-gallery.tsx");
   assert.doesNotMatch(gallery, /framer-motion/);
-  assert.match(gallery, /fetchPriority=\{idx === 0 \? "high" : "auto"\}/);
-  assert.match(gallery, /loading="eager"/);
-  assert.match(gallery, /role="dialog"/);
-  assert.match(gallery, /aria-modal="true"/);
+  assert.doesNotMatch(gallery, /src=\{|srcSet=/);
 });
 
 test("mobile results filters really narrow the list", async () => {

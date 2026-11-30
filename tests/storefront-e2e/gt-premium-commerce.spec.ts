@@ -16,7 +16,7 @@ async function installLayoutShiftObserver(page: Page) {
   });
 }
 
-async function setAppearance(page: Page, mode: 'day' | 'sunset' | 'night') {
+async function setAppearance(page: Page, mode: 'day' | 'night') {
   await page.evaluate((value) => window.localStorage.setItem('theme', value), mode);
   await page.reload();
   await expect.poll(() => page.locator('html').getAttribute('data-gt-appearance')).toBe(mode);
@@ -345,7 +345,7 @@ test('empty cart uses one accessible theme-aware coded illustration on mobile an
   await expect(emptyCart.getByRole('link', { name: /ابدأ التسوق|Start shopping/ })).toBeVisible();
 
   const themeColors = new Set<string>();
-  for (const mode of ['day', 'sunset', 'night'] as const) {
+  for (const mode of ['day', 'night'] as const) {
     await setAppearance(page, mode);
     const color = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--gt-cart-blue').trim(),

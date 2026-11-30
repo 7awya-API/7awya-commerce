@@ -77,6 +77,7 @@ const CATEGORY_ICONS: Record<MarketCategoryKey, LucideIcon> = {
   internationalProducts: Globe2,
 };
 
+
 export function MarketplaceUniverse() {
   const { locale } = useLanguage();
   const copy = getMarketExperience(locale);
@@ -100,7 +101,7 @@ export function MarketplaceUniverse() {
         </div>
         <Link
           to="/catalog"
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-border bg-card px-3 text-[10px] font-black text-brand shadow-sm transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-border bg-card px-3 text-[10px] font-black text-brand shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
         >
           {copy.universe.viewAll}
         </Link>
@@ -118,7 +119,7 @@ export function MarketplaceUniverse() {
               to="/catalog"
               data-arrowless-card
               className={cn(
-                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-card p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] transition-[transform,box-shadow,border-color] hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_14px_30px_-24px_rgba(23,105,224,.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 motion-reduce:transform-none lg:flex-col lg:items-start",
+                "group relative flex min-h-[82px] items-center gap-2.5 overflow-hidden rounded-[16px] border border-border bg-gradient-to-br from-card via-card to-brand-soft/45 p-2.5 shadow-[0_8px_22px_-22px_rgba(15,23,42,.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 lg:flex-col lg:items-start",
                 manufacturing && "border-brand/25 bg-brand-soft/55",
                 global && "border-cyan-accent/20 bg-surface",
               )}
@@ -127,7 +128,7 @@ export function MarketplaceUniverse() {
             >
               <span
                 className={cn(
-                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-brand-soft text-brand transition-transform duration-300 group-hover:scale-105",
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-brand-soft text-brand",
                   manufacturing && "bg-card text-brand",
                   global && "bg-card text-cyan-accent",
                 )}

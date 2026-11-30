@@ -120,7 +120,7 @@ export function ProductCard({
             </div>
             {hasImage ? (
               <img
-                src={image}
+                
                 alt={product.imageAlt || product.title}
                 loading={priority ? "eager" : "lazy"}
                 decoding="async"

@@ -33,6 +33,7 @@ function categoryIcon(slug: string): LucideIcon {
   return Boxes;
 }
 
+
 export function Categories({ categories }: { categories: CatalogCategory[] }) {
   const { lang, locale } = useLanguage();
   const copy = getMarketExperience(locale);
@@ -67,7 +68,7 @@ export function Categories({ categories }: { categories: CatalogCategory[] }) {
               to="/catalog/$category"
               params={{ category: category.slug }}
               data-arrowless-card
-              className="group relative min-w-[112px] snap-start overflow-hidden rounded-[20px] border border-brand/10 bg-card p-3.5 text-center shadow-[0_10px_28px_-24px_rgba(22,91,255,.42)] transition-[transform,box-shadow,border-color] hover:-translate-y-1 hover:border-brand/35 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 motion-reduce:transform-none sm:min-w-0"
+              className="group relative min-w-[112px] snap-start overflow-hidden rounded-[20px] border border-brand/10 bg-gradient-to-br from-card via-brand-soft/35 to-surface p-3.5 text-center shadow-[0_10px_28px_-24px_rgba(22,91,255,.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 sm:min-w-0"
             >
               <div className="gt-metallic-ring mx-auto grid h-14 w-14 place-items-center text-brand">
                 <Icon className="h-6 w-6" aria-hidden />

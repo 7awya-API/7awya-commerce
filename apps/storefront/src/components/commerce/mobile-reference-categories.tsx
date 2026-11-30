@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   Baby,
   Camera,
@@ -17,6 +16,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
 import { useLanguage } from "@/hooks/use-language";
 
 type CategoryTile = readonly [slug: string, ar: string, en: string, Icon: LucideIcon];
@@ -24,8 +24,7 @@ type CategoryRow = readonly [ar: string, en: string, slug?: string];
 type CategoryGroup = {
   titleAr: string;
   titleEn: string;
-  accent: string;
-  tiles: readonly CategoryTile[];
+    tiles: readonly CategoryTile[];
   rows: readonly CategoryRow[];
 };
 
@@ -33,7 +32,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الإلكترونيات",
     titleEn: "Electronics",
-    accent: "from-blue-50 to-cyan-50",
     tiles: [
       ["mobiles-accessories", "الجوالات والإكسسوارات", "Mobiles & accessories", Smartphone],
       ["electronics", "الإلكترونيات", "Electronics", MonitorSmartphone],
@@ -49,7 +47,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الجمال والعناية",
     titleEn: "Beauty & care",
-    accent: "from-pink-50 to-rose-50",
     tiles: [
       ["beauty", "الجمال", "Beauty", Sparkles],
       ["personal-care", "العناية الشخصية", "Personal care", HeartPulse],
@@ -65,7 +62,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الأزياء",
     titleEn: "Fashion",
-    accent: "from-violet-50 to-fuchsia-50",
     tiles: [
       ["men-fashion", "الأزياء الرجالية", "Men fashion", Shirt],
       ["women-fashion", "الأزياء النسائية", "Women fashion", ShoppingBag],
@@ -81,7 +77,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "البيت والمطبخ",
     titleEn: "Home & kitchen",
-    accent: "from-emerald-50 to-cyan-50",
     tiles: [
       ["home-kitchen", "البيت والمطبخ", "Home & kitchen", Home],
       ["baby", "معدات البيبي", "Baby gear", Baby],
@@ -97,7 +92,6 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الرياضة والألعاب",
     titleEn: "Sports & games",
-    accent: "from-amber-50 to-orange-50",
     tiles: [
       ["sports", "الرياضة والأنشطة الخارجية", "Sports & outdoors", Dumbbell],
       ["toys", "الألعاب", "Toys", Gamepad2],
@@ -139,21 +133,9 @@ export function MobileReferenceCategories() {
       </div>
 
       {GROUPS.map((group, groupIndex) => (
-        <motion.section
+        <section
           key={group.titleEn}
-          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.16 }}
-          transition={
-            reducedMotion
-              ? { duration: 0 }
-              : {
-                  duration: 0.3,
-                  delay: Math.min(groupIndex * 0.03, 0.12),
-                  ease: [0.22, 1, 0.36, 1],
-                }
-          }
-          className="border-b-[7px] border-[#f3f6fa] bg-white px-3 py-3.5"
+          className="border-b-[7px] border-[#f3f6fa] bg-gradient-to-br from-white via-[#f8fbff] to-[#eaf2ff] px-3 py-3.5 dark:from-card dark:via-card dark:to-muted"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
@@ -170,27 +152,16 @@ export function MobileReferenceCategories() {
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            {group.tiles.map(([slug, ar, en, Icon], tileIndex) => (
-              <motion.div
-                key={slug}
-                initial={reducedMotion ? false : { opacity: 0, scale: 0.97 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.24, delay: tileIndex * 0.04, ease: [0.22, 1, 0.36, 1] }
-                }
-                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
-              >
+            {group.tiles.map(([slug, ar, en, Icon]) => (
+              <div key={slug}>
                 <Link
                   to="/catalog/$category"
                   params={{ category: slug }}
                   data-arrowless-card
-                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                  className={`group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 ${reducedMotion ? "transition-none active:scale-100" : "transition-transform active:scale-[.985]"}`}
                 >
                   <span
-                    className={`relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-blue-100/80 bg-gradient-to-br ${group.accent} text-[#1769e0] shadow-[0_12px_30px_-26px_rgba(23,105,224,.85)] transition-shadow group-active:shadow-none`}
+                    className="relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-blue-100/80 bg-gradient-to-br from-white via-blue-50 to-[#dceaff] text-[#1769e0] shadow-[0_12px_30px_-26px_rgba(23,105,224,.85)] dark:from-muted dark:via-card dark:to-slate-800"
                   >
                     <span
                       className="absolute inset-[7px] rounded-xl border border-white/90 bg-white/65"
@@ -202,7 +173,7 @@ export function MobileReferenceCategories() {
                     {arabic ? ar : en}
                   </span>
                 </Link>
-              </motion.div>
+              </div>
             ))}
           </div>
 
@@ -228,7 +199,7 @@ export function MobileReferenceCategories() {
               );
             })}
           </div>
-        </motion.section>
+        </section>
       ))}
     </div>
   );

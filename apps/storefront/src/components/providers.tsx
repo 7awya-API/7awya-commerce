@@ -17,7 +17,7 @@ function LangSync({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-const APPEARANCE_TOKENS: Record<"day" | "sunset" | "night", Record<string, string>> = {
+const APPEARANCE_TOKENS: Record<"day" | "night", Record<string, string>> = {
   day: {
     "--background": "oklch(0.974 0.005 250)",
     "--foreground": "oklch(0.23 0.03 264)",
@@ -48,37 +48,6 @@ const APPEARANCE_TOKENS: Record<"day" | "sunset" | "night", Record<string, strin
     "--sidebar": "oklch(0.985 0.01 264)",
     "--sidebar-foreground": "oklch(0.23 0.03 264)",
     "--sidebar-border": "oklch(0.92 0.012 264)",
-  },
-  sunset: {
-    "--background": "oklch(0.95 0.012 280)",
-    "--foreground": "oklch(0.22 0.04 265)",
-    "--card": "oklch(0.985 0.008 280)",
-    "--card-foreground": "oklch(0.22 0.04 265)",
-    "--popover": "oklch(0.985 0.008 280)",
-    "--popover-foreground": "oklch(0.22 0.04 265)",
-    "--primary": "#0b57b7",
-    "--primary-foreground": "oklch(0.99 0.004 280)",
-    "--secondary": "oklch(0.91 0.025 280)",
-    "--secondary-foreground": "oklch(0.27 0.045 270)",
-    "--muted": "oklch(0.93 0.018 280)",
-    "--muted-foreground": "oklch(0.46 0.035 275)",
-    "--accent": "oklch(0.9 0.04 325)",
-    "--accent-foreground": "oklch(0.28 0.055 285)",
-    "--border": "oklch(0.85 0.025 280)",
-    "--input": "oklch(0.85 0.025 280)",
-    "--ring": "#0b57b7",
-    "--brand": "#0b57b7",
-    "--brand-foreground": "oklch(0.99 0.004 280)",
-    "--brand-soft": "oklch(0.92 0.04 278)",
-    "--luxury-purple": "oklch(0.5 0.15 300)",
-    "--luxury-purple-soft": "oklch(0.92 0.04 300)",
-    "--cyan-accent": "oklch(0.58 0.1 225)",
-    "--hairline": "oklch(0.85 0.025 280)",
-    "--surface": "oklch(0.96 0.015 280)",
-    "--surface-elevated": "oklch(0.99 0.006 280)",
-    "--sidebar": "oklch(0.955 0.016 280)",
-    "--sidebar-foreground": "oklch(0.22 0.04 265)",
-    "--sidebar-border": "oklch(0.85 0.025 280)",
   },
   night: {
     "--background": "oklch(0.18 0.025 265)",
@@ -117,7 +86,7 @@ function AppearanceSync() {
   const { theme } = useTheme();
 
   useEffect(() => {
-    const mode = theme === "sunset" || theme === "night" ? theme : "day";
+    const mode = theme === "night" ? "night" : "day";
     const root = document.documentElement;
     root.dataset.gtAppearance = mode;
     root.classList.toggle("dark", mode === "night");
@@ -140,7 +109,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <ThemeProvider
       attribute="class"
       defaultTheme="day"
-      themes={["day", "sunset", "night"]}
+      themes={["day", "night"]}
       enableSystem={false}
       disableTransitionOnChange={false}
     >

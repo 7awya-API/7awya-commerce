@@ -2,7 +2,7 @@
  * GARHY Night surface contract.
  *
  * The reference mobile storefront predates the tokenized appearance system and
- * intentionally keeps a few light-mode utility classes for Day/Sunset. This
+ * intentionally keeps a few light-mode utility classes for Day mode. This
  * layer is scoped to Night only so those reference surfaces inherit the same
  * semantic background, card, border and text tokens as the rest of the app.
  */
@@ -237,16 +237,6 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
       inset 0 1px 0 rgb(255 255 255 / 82%) !important;
     backdrop-filter: blur(8px) saturate(122%);
     -webkit-backdrop-filter: blur(8px) saturate(122%);
-  }
-
-  html.sunset [data-reference-mobile-header] [data-delivery-location-trigger],
-  html.sunset [data-reference-mobile-header] [data-global-smart-search-trigger],
-  html.sunset [data-reference-mobile-header] [data-appearance-toggle],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-delivery-location-trigger],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-global-smart-search-trigger],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-appearance-toggle] {
-    border-color: rgb(255 255 255 / 52%) !important;
-    background: rgb(255 250 246 / 89%) !important;
   }
 
   html.night [data-reference-mobile-header] [data-delivery-location-trigger],
