@@ -10,6 +10,8 @@ on:
       - 'supabase/migrations/**'
       - 'deploy/vercel-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
+      - 'docs/integrations/SUPABASE.md'
+      - 'scripts/check-supabase-canonical.mjs'
   push:
     branches:
       - main
@@ -21,6 +23,8 @@ on:
       - 'supabase/migrations/**'
       - 'deploy/vercel-storefront.md'
       - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
+      - 'docs/integrations/SUPABASE.md'
+      - 'scripts/check-supabase-canonical.mjs'
   workflow_dispatch:
 
 permissions:
@@ -73,6 +77,13 @@ jobs:
           test -f apps/storefront/src/lib/commerce/native-commerce.server.ts
           test -f supabase/migrations/20260904033000_garhy_native_commerce_core.sql
           test -f supabase/migrations/20260904040000_garhy_native_commerce_health.sql
+
+      - name: Report canonical Supabase alignment
+        run: node scripts/check-supabase-canonical.mjs --json
+
+      - name: Block mainline integration while Supabase project references drift
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node scripts/check-supabase-canonical.mjs --strict
 
       - name: Reject committed storefront secrets
         run: |
