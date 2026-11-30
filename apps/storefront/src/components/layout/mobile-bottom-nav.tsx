@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Home, LayoutGrid, ShoppingCart, UserRound } from "lucide-react";
-import { HanaBadge } from "@/components/hana/hana-face";
+import { HanaAvatar3D } from "@/components/hana/hana-avatar-3d";
 import { useCart } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { HANA_MARKET } from "@/lib/hana-brand";
@@ -74,9 +74,10 @@ export function MobileBottomNav() {
                 >
                   <span
                     data-hana-nav-mark
+                    data-hana-nav-portrait
                     className="relative -mt-5 rounded-full ring-4 ring-background shadow-[0_10px_22px_-10px_rgba(23,105,224,.85)]"
                   >
-                    <HanaBadge size={50} />
+                    <HanaAvatar3D size={50} staticMode />
                   </span>
                   <span
                     data-hana-nav-label

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LoaderCircle, MessageCircleMore, Send, ShoppingBag, Sparkles } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
-import { HanaBadge, HanaFace } from "@/components/hana/hana-face";
+import { HanaAvatar3D, type HanaAvatarState } from "@/components/hana/hana-avatar-3d";
 import { SiteHeader } from "@/components/layout/site-header";
 import { useLanguage } from "@/hooks/use-language";
 import { askHanaStore } from "@/lib/api/hana-store.functions";
@@ -17,10 +17,10 @@ type ChatMessage = {
 export const Route = createFileRoute("/_authenticated/hana")({
   head: () => ({
     meta: [
-      { title: `${HANA_MARKET.name} — SUPER Store` },
+      { title: `${HANA_MARKET.name} — HΛWYΛ Store` },
       {
         name: "description",
-        content: `${HANA_MARKET.name} is the smart shopping assistant for SUPER Store products, shopping, cart, account, orders and store support.`,
+        content: `${HANA_MARKET.name} is the smart shopping assistant for HΛWYΛ Store products, shopping, cart, account, orders and store support.`,
       },
       { name: "robots", content: "noindex,follow" },
     ],
@@ -35,11 +35,13 @@ function HanaStorePage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [joy, setJoy] = useState(false);
+  const [avatarState, setAvatarState] = useState<HanaAvatarState>("idle");
   const [error, setError] = useState("");
   const sequence = useRef(0);
   const joyTimer = useRef<number | undefined>(undefined);
+  const avatarTimer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(joyTimer.current), []);
+  useEffect(() => () => { window.clearTimeout(joyTimer.current); window.clearTimeout(avatarTimer.current); }, []);
 
   const celebrate = () => {
     window.clearTimeout(joyTimer.current);
@@ -66,6 +68,8 @@ function HanaStorePage() {
     setInput("");
     setError("");
     setSending(true);
+    setAvatarState("think");
+    window.clearTimeout(avatarTimer.current);
 
     try {
       const response = await askHanaStore({
@@ -78,6 +82,8 @@ function HanaStorePage() {
         ...current,
         { id: `a-${++sequence.current}`, role: "assistant", content: response.reply },
       ]);
+      setAvatarState("speak");
+      avatarTimer.current = window.setTimeout(() => setAvatarState("idle"), 1800);
       celebrate();
     } catch {
       setError(
@@ -102,13 +108,13 @@ function HanaStorePage() {
         <section className="overflow-hidden rounded-[28px] border border-blue-100 bg-white shadow-[0_22px_70px_-35px_rgba(23,105,224,.35)]">
           <header className="border-b border-neutral-100 bg-[radial-gradient(circle_at_top_right,rgba(23,105,224,.12),transparent_42%),linear-gradient(180deg,#fff,#f9fbff)] px-4 py-5 sm:px-6">
             <div className="flex items-center gap-3">
-              <HanaBadge size={60} state={sending ? "think" : "idle"} joy={joy} />
+              <HanaAvatar3D size={72} state={sending ? "think" : avatarState} joy={joy} className={joy ? "scale-[1.03] transition-transform" : ""} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl font-black sm:text-2xl">{HANA_MARKET.name}</h1>
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-[10px] font-black text-[#1769e0]">
                     <Sparkles className="h-3 w-3" aria-hidden />
-                    {ar ? "SUPER Store فقط" : "SUPER Store only"}
+                    {ar ? "HΛWYΛ Store فقط" : "HΛWYΛ Store only"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs font-semibold leading-5 text-neutral-500 sm:text-sm">
@@ -134,9 +140,9 @@ function HanaStorePage() {
             <div className="flex-1 space-y-4 overflow-y-auto px-3 py-5 sm:px-6" aria-live="polite">
               {messages.length === 0 ? (
                 <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center sm:py-14">
-                  <HanaFace size={84} state="look" />
+                  <HanaAvatar3D size={156} state={sending ? "think" : avatarState} staticMode />
                   <h2 className="mt-4 text-lg font-black">
-                    {ar ? "كيف أساعدك داخل SUPER Store؟" : "How can I help inside SUPER Store?"}
+                    {ar ? "كيف أساعدك داخل HΛWYΛ Store؟" : "How can I help inside HΛWYΛ Store?"}
                   </h2>
                   <p className="mt-2 max-w-md text-sm leading-6 text-neutral-500">
                     {ar
@@ -174,7 +180,7 @@ function HanaStorePage() {
               {sending ? (
                 <div className="flex justify-start">
                   <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-500">
-                    <HanaFace size={26} state="think" />
+                    <HanaAvatar3D size={30} state="think" staticMode />
                     {ar ? `${HANA_MARKET.name} تفكر...` : `${HANA_MARKET.name} is thinking...`}
                   </div>
                 </div>
@@ -204,8 +210,8 @@ function HanaStorePage() {
               </div>
               <p className="mt-2 text-center text-[10px] font-semibold leading-4 text-neutral-400">
                 {ar
-                  ? `${HANA_MARKET.name} مخصصة لـ SUPER Store فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم ${HANA_PRO.name} على garhy.ai.`
-                  : `${HANA_MARKET.name} is limited to SUPER Store. For professional coding, development and audits, use ${HANA_PRO.name} at garhy.ai.`}
+                  ? `${HANA_MARKET.name} مخصصة لـ HΛWYΛ Store فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم ${HANA_PRO.name} على garhy.ai.`
+                  : `${HANA_MARKET.name} is limited to HΛWYΛ Store. For professional coding, development and audits, use ${HANA_PRO.name} at garhy.ai.`}
               </p>
             </form>
           </div>

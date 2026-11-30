@@ -14,7 +14,7 @@ test("Hawiya Store social, favicon and app identity use the canonical marks", ()
   assert.match(route, /og:image:type.*image\/png/);
   assert.match(route, /og:image:width.*1200/);
   assert.match(route, /og:image:height.*630/);
-  assert.match(route, /og:site_name.*Hawiya Store/);
+  assert.match(route, /og:site_name.*HΛWYΛ Store/);
   assert.match(route, /twitter:card.*summary_large_image/);
   assert.match(route, /\/favicon-96\.png/);
   assert.match(route, /\/favicon\.ico/);
@@ -74,8 +74,8 @@ test("embedded raster routes carry valid PNG / ICO signatures and declared sizes
 
 test("brand manifest declares the Hawiya Store standalone app identity", () => {
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
-  assert.equal(manifest.name, "Hawiya Store");
-  assert.equal(manifest.short_name, "Hawiya");
+  assert.equal(manifest.name, "HΛWYΛ Store");
+  assert.equal(manifest.short_name, "HΛWYΛ");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.theme_color, "#1769e0");
   assert.ok(manifest.icons.length >= 1);

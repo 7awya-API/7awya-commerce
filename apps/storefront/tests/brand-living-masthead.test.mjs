@@ -21,10 +21,10 @@ test("living masthead renders on the home page only and stays cheap", async () =
   assert.match(living, /prefers-reduced-motion/);
   assert.match(living, /IntersectionObserver/);
   assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /requestIdleCallback/);
-  assert.match(living, /\/assets\/garhy-cart-3d\.webp/);
-  assert.match(living, /eyebrow = "SUPER Store"/);
-  assert.match(cartBanner, /\/assets\/gt-hero-flow\.webp/);
+  assert.match(living, /setInterval/);
+  assert.match(living, /className="gt-live__mark"/);
+  assert.match(living, /BRAND_NAME = "HΛWYΛ"/);
+  assert.match(cartBanner, /<LivingBackdrop/);
   assert.match(cart, /<CartHeroArtwork/);
 
   for (const asset of [
@@ -51,9 +51,9 @@ test("HANA tiara face is the single assistant identity across the chrome", async
   assert.match(face, /export const HANA_FACE_CSS/);
   assert.match(face, /prefers-reduced-motion:reduce/);
   assert.match(root, /<style>\{HANA_FACE_CSS\}<\/style>/);
-  assert.match(nav, /<HanaBadge size=\{50\} \/>/);
-  assert.match(bot, /<HanaBadge size=\{42\} \/>/);
-  assert.match(hana, /state=\{sending \? "think" : "idle"\}/);
+  assert.match(nav, /<HanaAvatar3D size=\{50\} staticMode \/>/);
+  assert.match(bot, /<HanaAvatar3D size=\{52\} state="idle" staticMode \/>/);
+  assert.match(hana, /state=\{sending \? "think" : avatarState\}/);
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 });
 
