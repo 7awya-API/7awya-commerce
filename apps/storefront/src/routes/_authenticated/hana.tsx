@@ -108,7 +108,7 @@ function HanaStorePage() {
         <section className="overflow-hidden rounded-[28px] border border-blue-100 bg-white shadow-[0_22px_70px_-35px_rgba(23,105,224,.35)]">
           <header className="border-b border-neutral-100 bg-[radial-gradient(circle_at_top_right,rgba(23,105,224,.12),transparent_42%),linear-gradient(180deg,#fff,#f9fbff)] px-4 py-5 sm:px-6">
             <div className="flex items-center gap-3">
-              <HanaBadge size={60} state={sending ? "think" : "idle"} joy={joy} />
+              <HanaAvatar3D size={72} state={sending ? "think" : avatarState} className={joy ? "scale-[1.03] transition-transform" : ""} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl font-black sm:text-2xl">{HANA_MARKET.name}</h1>
@@ -180,7 +180,7 @@ function HanaStorePage() {
               {sending ? (
                 <div className="flex justify-start">
                   <div className="inline-flex items-center gap-2 rounded-2xl rounded-es-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-bold text-neutral-500">
-                    <HanaFace size={26} state="think" />
+                    <HanaAvatar3D size={30} state="think" />
                     {ar ? `${HANA_MARKET.name} تفكر...` : `${HANA_MARKET.name} is thinking...`}
                   </div>
                 </div>
