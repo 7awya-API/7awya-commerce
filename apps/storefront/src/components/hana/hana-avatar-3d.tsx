@@ -15,11 +15,13 @@ export function HanaAvatar3D({
   state = "idle",
   className = "",
   title = "HΛNΛ AI live 3D assistant",
+  joy = false,
 }: {
   size?: number;
   state?: HanaAvatarState;
   className?: string;
   title?: string;
+  joy?: boolean;
 }) {
   const mountRef = useRef<HTMLSpanElement | null>(null);
   const avatarRef = useRef<HTMLElement | null>(null);
@@ -54,7 +56,7 @@ export function HanaAvatar3D({
       data-hana-avatar-3d
     >
       <span className="pointer-events-none absolute inset-0 grid place-items-center">
-        <HanaBadge size={Math.round(size * 0.84)} state={fallbackState} />
+        <HanaBadge size={Math.round(size * 0.84)} state={fallbackState} joy={joy} />
       </span>
       <span ref={mountRef} className="absolute inset-0 z-10 block" aria-hidden="true" />
     </span>
