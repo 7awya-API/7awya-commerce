@@ -35,3 +35,7 @@ Then test responsive RTL/LTR views, WebGL fallback, reduced-motion and the exact
 ## Rollback
 
 Remove the `HanaAvatar3D` imports/usages from the route, mobile navigation and assistant panel; restore the previous `HanaBadge` imports; remove the wrapper and `hana-avatar-3d-element.ts`. The existing assistant backend remains unchanged.
+
+## CI infrastructure note
+
+The candidate CI runner returned `startup_failure` before creating any jobs. This is an infrastructure-level failure, not a test failure. A new commit is used to trigger a fresh run; required tests and production-like build remain release gates.
