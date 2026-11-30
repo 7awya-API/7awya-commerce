@@ -67,7 +67,7 @@ test("recovery branding uses the SUPER Store emblem without exposing secrets", a
   assert.match(client, /autoRefreshToken: true/);
   // Public configuration may contain only a publishable key; canonical
   // project alignment is checked by the repository-level drift guard.
-  assert.match(publicConfig, /GT_SUPABASE_URL\\s*=/);
+  assert.match(publicConfig, /GT_SUPABASE_URL\s*=/);
   assert.match(publicConfig, /sb_publishable_[A-Za-z0-9_-]+/);
   assert.doesNotMatch(publicConfig, /service_role|sb_secret_/i);
 
