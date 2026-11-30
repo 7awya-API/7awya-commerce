@@ -81,8 +81,7 @@ jobs:
       - name: Report canonical Supabase alignment
         run: node scripts/check-supabase-canonical.mjs --json
 
-      - name: Block mainline integration while Supabase project references drift
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Block pull requests and mainline integration while Supabase project references drift
         run: node scripts/check-supabase-canonical.mjs --strict
 
       - name: Reject committed storefront secrets
