@@ -139,7 +139,7 @@ export function MegaMenu({ open, onClose }: { open: boolean; onClose: () => void
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.25),transparent_60%)]" />
                 <div className="relative">
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-80">
-                    SUPER Store
+                    HΛWYΛ $TO₹€
                   </p>
                   <h3 className="mt-2 font-display text-xl font-extrabold leading-tight">
                     {copy.universe.title}

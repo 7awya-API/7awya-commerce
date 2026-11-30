@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { Logo } from "@/components/common/logo";
+import { BrandMark } from "@/components/common/brand-mark";
 import { LanguageToggle } from "@/components/common/language-toggle";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { CountrySwitcher } from "@/components/commerce/country-switcher";
@@ -34,7 +35,7 @@ import {
 } from "@/lib/commerce/phone-country-codes";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Sign in — HΛWYΛ $TO₹€" }] }),
   component: AuthPage,
 });
 
@@ -327,27 +328,18 @@ function AuthPage() {
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               className="gt-metallic-ring mx-auto grid h-[112px] w-[112px] place-items-center overflow-hidden bg-white"
             >
-              <img
-                src="/assets/super-mark.svg"
-                alt="SUPER Store"
-                width={64}
-                height={64}
-                loading="eager"
-                decoding="async"
-                data-primary-brand-image
-                className="h-[84px] w-[84px] object-contain"
-              />
+              <BrandMark className="h-[84px] w-[84px]" />
             </motion.div>
 
             <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-blue-100 bg-white/90 px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-[#1769e0] shadow-sm">
               <Sparkles className="h-3 w-3" aria-hidden />
-              SUPER Store
+              HΛWYΛ $TO₹€
             </span>
 
             <h1 className="mx-auto mt-3 max-w-[330px] text-[21px] font-black leading-[1.35] text-neutral-950">
               {lang === "ar"
-                ? "حسابك هو مركز تجربتك في SUPER Store"
-                : "Your SUPER Store experience starts here"}
+                ? "حسابك هو مركز تجربتك في HΛWYΛ $TO₹€"
+                : "Your HΛWYΛ $TO₹€ experience starts here"}
             </h1>
             <p className="mx-auto mt-2 max-w-[315px] text-[10px] font-medium leading-5 text-neutral-600">
               {lang === "ar"
@@ -425,7 +417,7 @@ function AuthPage() {
           <div className="rounded-2xl border border-neutral-200 bg-white p-4 text-center shadow-[0_12px_28px_-28px_rgba(23,105,224,.55)]">
             <div className="flex items-center justify-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#1769e0]" aria-hidden />
-              <p className="text-[10px] font-black text-neutral-700">SUPER Store</p>
+              <p className="text-[10px] font-black text-neutral-700">HΛWYΛ $TO₹€</p>
             </div>
             <p className="mx-auto mt-1.5 max-w-[280px] text-[9px] font-medium leading-4 text-neutral-500">
               {lang === "ar"
@@ -438,7 +430,7 @@ function AuthPage() {
               <Facebook className="h-4 w-4" />
             </div>
             <p className="mt-4 text-[8px] font-medium text-neutral-500" suppressHydrationWarning>
-              © {new Date().getFullYear()} SUPER Store by GARHY TECH. All rights reserved.
+              © {new Date().getFullYear()} HΛWYΛ $TO₹€ by GARHY TECH. All rights reserved.
             </p>
           </div>
         </div>
@@ -461,7 +453,7 @@ function AuthPage() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.08em] text-[#1769e0]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                SUPER Store
+                HΛWYΛ $TO₹€
               </span>
               <button
                 ref={mobileAuthCloseRef}
@@ -475,15 +467,7 @@ function AuthPage() {
             </div>
             <div className="mx-auto mt-8 w-full max-w-md">
               <div className="mx-auto grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_14px_28px_-22px_rgba(23,105,224,.75)]">
-                <img
-                  src="/assets/super-mark.svg"
-                  alt=""
-                  width={64}
-                  height={64}
-                  decoding="async"
-                  data-primary-brand-image
-                  className="h-[60px] w-[60px] object-contain"
-                />
+                <BrandMark className="h-[60px] w-[60px]" />
               </div>
               <h2
                 id="gt-auth-mobile-title"
@@ -509,14 +493,14 @@ function AuthPage() {
         <div className="relative flex flex-col justify-between border-e border-hairline bg-surface p-10">
           <Logo />
           <div className="max-w-md">
-            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">SUPER Store</p>
+            <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold">HΛWYΛ $TO₹€</p>
             <p className="mt-4 font-display text-4xl font-semibold leading-tight">
               {t("brand.tagline")}
             </p>
             <div className="mt-4 h-px w-12 bg-gold" />
           </div>
           <p className="text-xs text-muted-foreground" suppressHydrationWarning>
-            © {new Date().getFullYear()} SUPER Store by GARHY TECH
+            © {new Date().getFullYear()} HΛWYΛ $TO₹€ by GARHY TECH
           </p>
         </div>
 
@@ -541,6 +525,19 @@ function AuthPage() {
   );
 }
 
+async function createRequiredTotpChallenge(): Promise<{ factorId: string; challengeId: string } | null> {
+  const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assuranceError) throw assuranceError;
+  if (assurance.currentLevel === "aal2" || assurance.nextLevel !== "aal2") return null;
+  const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+  if (factorsError) throw factorsError;
+  const factor = factors.totp.find((candidate) => candidate.status === "verified");
+  if (!factor) throw new Error("A verified authenticator is required for this account.");
+  const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
+  if (challengeError) throw challengeError;
+  return { factorId: factor.id, challengeId: challenge.id };
+}
+
 function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   const { lang, t } = useLanguage();
   const navigate = useNavigate();
@@ -549,7 +546,25 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [totp, setTotp] = useState<{ factorId: string; challengeId: string } | null>(null);
+  const [totpCode, setTotpCode] = useState("");
+  const [verifyingTotp, setVerifyingTotp] = useState(false);
   const arabic = lang === "ar";
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user) return;
+      const challenge = await createRequiredTotpChallenge();
+      if (active && challenge) setTotp(challenge);
+    })().catch(() => {
+      if (active) setErrorMessage(arabic
+        ? "تعذر التحقق من حالة المصادقة. أعد تحميل الصفحة أو سجّل الدخول مجددًا."
+        : "Could not check your authentication state. Reload the page or sign in again.");
+    });
+    return () => { active = false; };
+  }, [arabic]);
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -563,27 +578,23 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
       setErrorMessage(arabic ? "أدخل كلمة المرور." : "Enter your password.");
       return;
     }
-
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: normalized,
-        password,
-      });
+      const { error } = await supabase.auth.signInWithPassword({ email: normalized, password });
       if (error) {
         setErrorMessage(
           error.status === 429
-            ? arabic
-              ? "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا."
-              : "Too many attempts. Wait a moment, then try again."
+            ? arabic ? "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا." : "Too many attempts. Wait a moment, then try again."
             : error.code === "email_not_confirmed"
-              ? arabic
-                ? "لم يتم تأكيد بريدك بعد. افتح تبويب «إنشاء حساب» لإدخال رمز التحقق."
-                : "Your email is not confirmed yet. Open “Create account” to enter the verification code."
-              : arabic
-                ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
-                : "Sign-in failed. Check your email and password.",
+              ? arabic ? "لم يتم تأكيد بريدك بعد. افتح تبويب «إنشاء حساب» لإدخال رمز التحقق." : "Your email is not confirmed yet. Open “Create account” to enter the verification code."
+              : arabic ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور." : "Sign-in failed. Check your email and password.",
         );
+        return;
+      }
+      const challenge = await createRequiredTotpChallenge();
+      if (challenge) {
+        setTotp(challenge);
+        setTotpCode("");
         return;
       }
       toast.success(arabic ? "تم تسجيل الدخول بأمان." : "Signed in securely.");
@@ -591,20 +602,96 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
     } catch {
       setErrorMessage(
         arabic
-          ? "تعذر الوصول إلى خدمة الدخول. تحقق من الاتصال ثم حاول مجددًا."
-          : "The sign-in service is unavailable. Check your connection and try again.",
+          ? "تعذر الوصول إلى خدمة الدخول أو التحقق. تحقق من الاتصال ثم حاول مجددًا."
+          : "The sign-in or verification service is unavailable. Check your connection and try again.",
       );
     } finally {
       setLoading(false);
     }
   };
 
+  const verifyTotp = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!totp || !/^\d{6}$/.test(totpCode)) {
+      setErrorMessage(arabic ? "أدخل رمز تطبيق المصادقة المكوّن من 6 أرقام." : "Enter the 6-digit authenticator code.");
+      return;
+    }
+    setVerifyingTotp(true);
+    setErrorMessage("");
+    try {
+      const { error } = await supabase.auth.mfa.verify({
+        factorId: totp.factorId,
+        challengeId: totp.challengeId,
+        code: totpCode,
+      });
+      if (error) {
+        setErrorMessage(arabic ? "الرمز غير صحيح أو انتهت صلاحيته. حاول مجددًا." : "The code is invalid or expired. Try again.");
+        setTotpCode("");
+        return;
+      }
+      const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance.currentLevel !== "aal2") {
+        setErrorMessage(arabic ? "لم يكتمل التحقق الإضافي. حاول مرة أخرى." : "The second verification step did not complete. Try again.");
+        return;
+      }
+      toast.success(arabic ? "تم التحقق بخطوتين بنجاح." : "Two-step verification completed.");
+      await navigate({ to: "/account", replace: true });
+    } catch {
+      setErrorMessage(arabic ? "تعذر إكمال التحقق. تحقق من الاتصال وحاول مجددًا." : "Could not complete verification. Check your connection and try again.");
+    } finally {
+      setVerifyingTotp(false);
+    }
+  };
+
+  if (totp) {
+    return (
+      <form onSubmit={verifyTotp} className="space-y-4" noValidate data-login-totp-step>
+        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4 dark:border-blue-900/60 dark:bg-blue-950/25">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <ShieldCheck className="h-5 w-5 text-[#1769e0]" aria-hidden />
+            {arabic ? "تحقق بخطوتين" : "Two-step verification"}
+          </div>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">
+            {arabic ? "أدخل الرمز الحالي من تطبيق المصادقة المرتبط بحسابك." : "Enter the current code from the authenticator app linked to your account."}
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={idPrefix + "totp-code"}>{arabic ? "رمز تطبيق المصادقة" : "Authenticator code"}</Label>
+          <Input
+            id={idPrefix + "totp-code"}
+            name="totp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={6}
+            value={totpCode}
+            onChange={(event) => setTotpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            disabled={verifyingTotp}
+            className="h-12 text-center font-mono text-xl font-black tracking-[0.5em]"
+            dir="ltr"
+            required
+          />
+        </div>
+        <div className="min-h-5 text-xs" aria-live="polite">
+          {errorMessage ? <p role="alert" className="font-semibold text-destructive">{errorMessage}</p> : null}
+        </div>
+        <Button type="submit" className="min-h-11 w-full" disabled={verifyingTotp || totpCode.length !== 6}>
+          {verifyingTotp ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+          {arabic ? "تأكيد الرمز وتسجيل الدخول" : "Verify code and sign in"}
+        </Button>
+        <button type="button" className="w-full text-xs font-bold text-muted-foreground underline-offset-4 hover:underline" onClick={async () => { await supabase.auth.signOut(); setTotp(null); setTotpCode(""); setPassword(""); }}>
+          {arabic ? "استخدام حساب آخر" : "Use another account"}
+        </button>
+      </form>
+    );
+  }
+
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       <div className="space-y-2">
-        <Label htmlFor={`${idPrefix}email`}>{t("auth.email")}</Label>
+        <Label htmlFor={idPrefix + "email"}>{t("auth.email")}</Label>
         <Input
-          id={`${idPrefix}email`}
+          id={idPrefix + "email"}
           name="email"
           type="email"
           inputMode="email"
@@ -613,24 +700,21 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
           onChange={(event) => setEmail(event.target.value)}
           disabled={loading}
           aria-invalid={Boolean(errorMessage)}
-          aria-describedby={`${idPrefix}sign-in-error`}
+          aria-describedby={idPrefix + "sign-in-error"}
           maxLength={254}
           required
         />
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor={`${idPrefix}password`}>{t("auth.password")}</Label>
-          <Link
-            to="/forgot-password"
-            className="text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
-          >
+          <Label htmlFor={idPrefix + "password"}>{t("auth.password")}</Label>
+          <Link to="/forgot-password" className="text-xs font-bold text-[#1769e0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30">
             {arabic ? "هل نسيت كلمة السر؟" : "Forgot password?"}
           </Link>
         </div>
         <div className="relative">
           <Input
-            id={`${idPrefix}password`}
+            id={idPrefix + "password"}
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
@@ -638,7 +722,7 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
             onChange={(event) => setPassword(event.target.value)}
             disabled={loading}
             aria-invalid={Boolean(errorMessage)}
-            aria-describedby={`${idPrefix}sign-in-error`}
+            aria-describedby={idPrefix + "sign-in-error"}
             className="pe-12"
             maxLength={128}
             required
@@ -647,31 +731,15 @@ function EmailSignIn({ idPrefix }: { idPrefix: string }) {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             disabled={loading}
-            aria-label={
-              showPassword
-                ? arabic
-                  ? "إخفاء كلمة المرور"
-                  : "Hide password"
-                : arabic
-                  ? "إظهار كلمة المرور"
-                  : "Show password"
-            }
+            aria-label={showPassword ? (arabic ? "إخفاء كلمة المرور" : "Hide password") : (arabic ? "إظهار كلمة المرور" : "Show password")}
             className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-e-md text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30"
           >
-            {showPassword ? (
-              <EyeOff className="h-4 w-4" aria-hidden />
-            ) : (
-              <Eye className="h-4 w-4" aria-hidden />
-            )}
+            {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
           </button>
         </div>
       </div>
-      <div id={`${idPrefix}sign-in-error`} className="min-h-5 text-xs" aria-live="polite">
-        {errorMessage ? (
-          <p role="alert" className="font-semibold text-destructive">
-            {errorMessage}
-          </p>
-        ) : null}
+      <div id={idPrefix + "sign-in-error"} className="min-h-5 text-xs" aria-live="polite">
+        {errorMessage ? <p role="alert" className="font-semibold text-destructive">{errorMessage}</p> : null}
       </div>
       <Button type="submit" className="min-h-11 w-full" disabled={loading}>
         {loading ? <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden /> : null}

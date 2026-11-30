@@ -13,7 +13,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { getHomePageData } from "@/lib/api/catalog.functions";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Cart — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Cart — HΛWYΛ $TO₹€" }] }),
   loader: () => getHomePageData(),
   component: CartPage,
 });
@@ -38,7 +38,7 @@ function CartPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1 bg-surface/40">
-        <CartHeroArtwork label={lang === "ar" ? "سلة SUPER Store" : "SUPER Store cart"} />
+        <CartHeroArtwork label={lang === "ar" ? "سلة HΛWYΛ $TO₹€" : "HΛWYΛ $TO₹€ cart"} />
         {lines.length === 0 ? (
           <>
             <MobileReferenceEmptyCart products={referenceProducts} />
@@ -51,8 +51,8 @@ function CartPage() {
                   <GTEmptyCartIllustration
                     label={
                       lang === "ar"
-                        ? "عربة تسوق SUPER Store فارغة"
-                        : "Empty SUPER Store shopping cart"
+                        ? "عربة تسوق HΛWYΛ $TO₹€ فارغة"
+                        : "Empty HΛWYΛ $TO₹€ shopping cart"
                     }
                   />
                 </div>
@@ -63,8 +63,8 @@ function CartPage() {
                 </h1>
                 <p className="relative z-10 mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
                   {lang === "ar"
-                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل SUPER Store."
-                    : "Start with the categories or products actually available in SUPER Store."}
+                    ? "ابدأ من الأقسام أو المنتجات المتاحة فعليًا داخل HΛWYΛ $TO₹€."
+                    : "Start with the categories or products actually available in HΛWYΛ $TO₹€."}
                 </p>
                 <Link
                   to="/catalog"
@@ -100,7 +100,7 @@ function CartPage() {
                     >
                       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-surface md:h-28 md:w-28 md:rounded-xl">
                         <img
-                          src={l.product.image}
+                          
                           alt={l.product.title}
                           loading="lazy"
                           decoding="async"

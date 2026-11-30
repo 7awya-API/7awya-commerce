@@ -1,47 +1,59 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-const assetsRoot = path.resolve("public/assets");
-const legacyBrandAssets = [
-  "app-cover.webp",
-  "garhy-tech-logo.webp",
-  "gt-developer-mark.webp",
-  "gt-hero-emblem.webp",
-  "og-garhy-tech.jpg",
-];
+async function walk(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(entries.map((entry) => {
+    const filePath = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(filePath) : [filePath];
+  }));
+  return nested.flat();
+}
 
-test("GARHY TECH corporate WebP stays compressed and legacy brand media is absent", async () => {
-  const brand = await readFile(path.join(assetsRoot, "garhy-primary-brand.webp"));
-  assert.ok(brand.byteLength > 0);
-  assert.ok(brand.byteLength <= 20_000, `primary brand image is ${brand.byteLength} bytes`);
-  assert.equal(brand.subarray(0, 4).toString("ascii"), "RIFF");
-  assert.equal(brand.subarray(8, 12).toString("ascii"), "WEBP");
+test("storefront ships only the optimized customer-avatar sprite and cannot restore retired artwork", async () => {
+  const root = await readFile("src/routes/__root.tsx", "utf8");
+  const manifest = JSON.parse(await readFile("public/manifest.webmanifest", "utf8"));
+  const restore = await readFile("scripts/restore-brand-assets.mjs", "utf8");
+  const home = await readFile("src/routes/index.tsx", "utf8");
+  const hero = await readFile("src/components/home/hero.tsx", "utf8");
+  const avatar = await readFile("src/components/common/customer-avatar.tsx", "utf8");
 
-  for (const asset of legacyBrandAssets) {
-    await assert.rejects(access(path.join(assetsRoot, asset)));
+  assert.match(root, /Store-wide image-free mode/);
+  assert.match(root, /img, picture, video, canvas/);
+  assert.match(root, /img\[data-customer-avatar-image\], img\[data-mfa-qr\] \{ display: block !important; \}/);
+  assert.match(root, /background-image: none !important/);
+  assert.doesNotMatch(home, /cssUrl|imageUrl|backgroundImage|background-image/);
+  assert.doesNotMatch(hero, /imageUrl|backgroundImage|url\(/);
+  assert.equal(manifest.icons.length, 0);
+  assert.match(restore, /restoration disabled/);
+  assert.doesNotMatch(restore, /execFileSync|writeFileSync|DESIGN_COMMIT|\.webp|\.svg/);
+  assert.match(avatar, /data-customer-avatar-image/);
+  assert.match(avatar, /hawiya-avatars-sprite\.webp/);
+
+  const publicFiles = await walk("public");
+  const publicMedia = publicFiles.filter((file) => /\.(?:png|jpe?g|webp|gif|avif|ico|svg)$/i.test(file));
+  assert.deepEqual(
+    publicMedia.map((file) => file.split(path.sep).join("/")),
+    ["public/assets/avatars/hawiya-avatars-sprite.webp"],
+    "only the optimized six-portrait WebP sprite is allowed in public assets",
+  );
+
+  const sourceFiles = await walk("src");
+  const textFiles = [...publicFiles, ...sourceFiles].filter((file) =>
+    /\.(?:ts|tsx|js|jsx|mjs|cjs|css|html|webmanifest)$/i.test(file),
+  );
+  const offenders = [];
+  for (const file of textFiles) {
+    const source = await readFile(file, "utf8");
+    const tags = [...source.matchAll(/<(?:img|motion\.img)\b[^>]*>/gis)].map((match) => match[0]);
+    for (const tag of tags) {
+      const hasRequest = /\b(?:src|srcSet)\s*=/.test(tag);
+      const approved = /data-customer-avatar-image|data-mfa-qr/.test(tag);
+      if (hasRequest && !approved) offenders.push(file + " -> unapproved image source");
+    }
+    if (/<source\b[^>]*\bsrcSet\s*=/is.test(source)) offenders.push(file + " -> source srcSet");
   }
-  await assert.rejects(access(path.join(assetsRoot, "logo.png")));
-  await assert.rejects(access(path.join(assetsRoot, "intro")));
-});
-
-test("SUPER Store home renders the inline emblem and never preloads the retired raster masthead", async () => {
-  const [mark, header, homeRoute, themeContract] = await Promise.all([
-    readFile(path.join(assetsRoot, "super-mark.svg"), "utf8"),
-    readFile(path.resolve("src/components/layout/site-header.tsx"), "utf8"),
-    readFile(path.resolve("src/routes/index.tsx"), "utf8"),
-    readFile(path.resolve("src/night-surface-contract.css"), "utf8"),
-  ]);
-
-  assert.match(mark, /viewBox="0 0 64 64"/);
-  assert.ok(Buffer.byteLength(mark) < 4_000, "SUPER mark must stay lightweight");
-
-  for (const source of [header, homeRoute]) {
-    assert.doesNotMatch(source, /gt-mobile-header(?:-hd)?\.webp/);
-    assert.doesNotMatch(source, /MOBILE_MASTHEAD_SRC_SET/);
-  }
-  assert.doesNotMatch(homeRoute, /imageSrcSet/);
-  assert.doesNotMatch(themeContract, /url\("\/assets\/gt-mobile-header/);
-  assert.doesNotMatch(homeRoute, /gt-mobile-commerce-stage\.jpg/);
+  assert.deepEqual([...new Set(offenders)], [], "only customer avatars and MFA QR may request raster images");
 });

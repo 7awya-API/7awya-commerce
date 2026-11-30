@@ -16,7 +16,8 @@ test("password sign-in is explicit, accessible, and links to recovery", async ()
   assert.match(authRoute, /Forgot password\?/);
   assert.match(authRoute, /aria-label=/);
   assert.match(authRoute, /role="alert"/);
-  assert.match(authRoute, /data-primary-brand-image/);
+  assert.match(authRoute, /<BrandMark/);
+  assert.doesNotMatch(authRoute, /\/assets\/super-mark\.svg/);
   assert.doesNotMatch(authRoute, /console\.(?:log|info|warn|error).*password/i);
 });
 
@@ -46,7 +47,7 @@ test("reset-password flow validates recovery, updates password, and clears the l
   assert.match(resetRoute, /AuthRecoveryShell/);
 });
 
-test("recovery branding uses the SUPER Store emblem without exposing secrets", async () => {
+test("recovery branding uses the HΛWYΛ mark without exposing secrets", async () => {
   const [shell, brandMark, client, publicConfig] = await Promise.all([
     read("src/components/auth/auth-recovery-shell.tsx"),
     read("src/components/common/brand-mark.tsx"),
@@ -56,8 +57,8 @@ test("recovery branding uses the SUPER Store emblem without exposing secrets", a
 
   assert.match(shell, /<BrandMark/);
   assert.match(shell, /pointer-events-none/);
-  assert.match(shell, /SUPER Store/);
-  assert.match(shell, /SUPER Store by GARHY TECH/);
+  assert.ok(shell.includes("HΛWYΛ $TO₹€"));
+  assert.ok(shell.includes("HΛWYΛ $TO₹€ by GARHY TECH"));
   assert.doesNotMatch(shell, /\.webp/);
   // Decorative marks render without a title and are hidden from assistive tech.
   assert.match(brandMark, /aria-hidden=\{title \? undefined : true\}/);

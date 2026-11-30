@@ -6,7 +6,7 @@ import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.funct
 
 export const Route = createFileRoute("/catalog/$category/$subcategory")({
   head: ({ params }) => ({
-    meta: [{ title: `${params.subcategory} — SUPER Store` }],
+    meta: [{ title: `${params.subcategory} — HΛWYΛ $TO₹€` }],
   }),
   loader: ({ params }) =>
     getCatalogProducts({ data: { category: params.subcategory, limit: 24, offset: 0 } }),

@@ -70,7 +70,7 @@ export function MobileReferenceProductCard({
           </div>
           {mapped.image ? (
             <img
-              src={mapped.image}
+              
               alt={mapped.title}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : "auto"}

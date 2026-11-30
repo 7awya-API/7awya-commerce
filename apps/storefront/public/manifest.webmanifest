@@ -1,7 +1,7 @@
 {
-  "name": "HΛWYΛ Store",
+  "name": "HΛWYΛ $TO₹€",
   "short_name": "HΛWYΛ",
-  "description": "HΛWYΛ من GΛ₹H¥ TΞCH: تسوّق التقنية والمنتجات المحلية والدولية مع شحن محلي ودولي ودفع آمن.",
+  "description": "تسوق إلكتروني للتقنية والمنتجات المحلية والدولية.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,9 +10,5 @@
   "theme_color": "#1769e0",
   "lang": "ar",
   "dir": "rtl",
-  "icons": [
-    {"src": "/brand/hawiya-symbol.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "/favicon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any"},
-    {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
-  ]
+  "icons": []
 }

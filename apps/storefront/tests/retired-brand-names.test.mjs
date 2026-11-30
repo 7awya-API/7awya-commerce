@@ -5,7 +5,7 @@ import test from "node:test";
 
 // lib/brand.ts is the single registry that is allowed to spell the retired names.
 const REGISTRY = join("src", "lib", "brand.ts");
-const RETIRED = ["GARHY Market", "GT Marketplace", "GARHY Store", "GARHYMarket"];
+const RETIRED = ["SUPER Store", "SUPERSTORE", "GARHY Market", "GT Marketplace", "GARHY Store", "GARHYMarket"];
 
 function collect(root) {
   const out = [];
@@ -17,12 +17,12 @@ function collect(root) {
   return out;
 }
 
-test("brand registry exposes the SUPER Store identity", () => {
+test("brand registry exposes the approved HΛWYΛ identity", () => {
   const registry = readFileSync(REGISTRY, "utf8");
-  assert.match(registry, /STORE_NAME = "SUPER Store"/);
+  assert.match(registry, /STORE_DISPLAY_NAME = "HΛWYΛ \\$TO₹€"/);
   assert.match(registry, /ASSISTANT_NAME = "HANA Market"/);
-  assert.match(registry, /STORE_PUBLISHER = "GARHY TECH"/);
-  for (const name of RETIRED) assert.ok(registry.includes(`"${name}"`), `${name} must be registered`);
+  assert.match(registry, /STORE_PUBLISHER = "GΛ₹H¥ TΞCH"/);
+  for (const name of RETIRED) assert.ok(registry.includes(name), `${name} must be registered`);
 });
 
 test("retired store names never reach shipped storefront code or the manifest", () => {

@@ -16,6 +16,12 @@ export const Route = createFileRoute("/_authenticated")({
       const { data, error } = await supabase.auth.getUser();
       if (error || !data.user) throw redirect({ to: "/auth" });
 
+      const { data: assurance, error: assuranceError } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!assuranceError && assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+        throw redirect({ to: "/auth" });
+      }
+
       // Defense-in-depth: re-validate the session at the server boundary. The
       // client check above runs first; this ensures the guard also holds server-side.
       await verifyAuthenticated();

@@ -9,7 +9,7 @@ import { useCart, useCountry, useWishlist } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/wishlist")({
-  head: () => ({ meta: [{ title: "Wishlist — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Wishlist — HΛWYΛ $TO₹€" }] }),
   component: WishlistPage,
 });
 
@@ -66,7 +66,7 @@ function WishlistPage() {
                     >
                       <div className="aspect-square overflow-hidden bg-surface">
                         <img
-                          src={p.image}
+                          
                           alt={p.title}
                           loading="lazy"
                           decoding="async"

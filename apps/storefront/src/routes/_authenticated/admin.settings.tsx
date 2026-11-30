@@ -32,7 +32,7 @@ import {
 import { compressStoreImage } from "@/lib/media/compress-store-image";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
-  head: () => ({ meta: [{ title: "GT COMMERCE OS — Store Studio — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "GT COMMERCE OS — Store Studio — HΛWYΛ $TO₹€" }] }),
   component: StoreStudioPage,
 });
 
@@ -406,7 +406,7 @@ function StoreStudioPage() {
               <div className="relative grid min-h-64 place-items-center p-6 text-center">
                 <div className="rounded-2xl border border-white/15 bg-black/35 px-5 py-4 text-white shadow-xl backdrop-blur-md">
                   <p className="text-[10px] font-black uppercase tracking-[.2em]">LIVE PREVIEW</p>
-                  <p className="mt-1 text-sm font-bold">SUPER Store · GT COMMERCE</p>
+                  <p className="mt-1 text-sm font-bold">HΛWYΛ $TO₹€ · GT COMMERCE</p>
                 </div>
               </div>
             </div>
@@ -524,7 +524,7 @@ function StoreStudioPage() {
                       }`}
                     >
                       <img
-                        src={asset.public_url}
+                        
                         alt=""
                         className="h-full w-full object-cover"
                         loading="lazy"
@@ -612,7 +612,7 @@ function StoreStudioPage() {
                 >
                   <div className="aspect-[4/3] bg-surface">
                     <img
-                      src={asset.public_url}
+                      
                       alt={asset.alt_en || asset.alt_ar || ""}
                       className="h-full w-full object-contain p-2"
                       loading="lazy"

@@ -32,11 +32,11 @@ export function AuthRecoveryShell({
           <section className="w-full max-w-md rounded-[28px] border border-hairline bg-background/95 p-5 shadow-[0_30px_80px_-48px_rgba(27,60,255,0.48)] backdrop-blur sm:p-7">
             <div className="mb-7 text-center">
               <BrandMark
-                title="SUPER Store"
+                title="HΛWYΛ $TO₹€"
                 className="mx-auto h-20 w-20 drop-shadow-[0_16px_36px_rgba(27,60,255,0.45)]"
               />
               <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#1b3cff] dark:text-[#8fb0ff]">
-                SUPER Store
+                HΛWYΛ $TO₹€
               </p>
               <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
                 {title}
@@ -54,7 +54,7 @@ export function AuthRecoveryShell({
           className="pb-2 text-center text-[11px] text-muted-foreground"
           suppressHydrationWarning
         >
-          © {new Date().getFullYear()} SUPER Store by GARHY TECH · store.garhy.tech
+          © {new Date().getFullYear()} HΛWYΛ $TO₹€ by GARHY TECH · store.garhy.tech
         </footer>
       </div>
     </main>

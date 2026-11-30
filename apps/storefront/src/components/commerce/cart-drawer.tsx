@@ -106,7 +106,7 @@ export function CartDrawer() {
                       <li key={line.id} className="flex gap-3 py-4">
                         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface">
                           <img
-                            src={line.product.image}
+                            
                             alt={line.product.title}
                             loading="lazy"
                             decoding="async"

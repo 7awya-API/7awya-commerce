@@ -122,7 +122,7 @@ export function QuickViewModal({ product, onClose }: { product: Product; onClose
         <div className="relative aspect-square bg-surface sm:aspect-auto">
           {product.image?.trim() ? (
             <img
-              src={product.image}
+              
               alt={product.imageAlt || product.title}
               loading="lazy"
               decoding="async"

@@ -37,7 +37,7 @@ export const Route = createFileRoute("/product/$slug")({
     const description = (product?.description_ar || product?.description_en || "").slice(0, 160);
     return {
       meta: [
-        { title: `${name} — SUPER Store` },
+        { title: `${name} — HΛWYΛ $TO₹€` },
         ...(description ? [{ name: "description", content: description }] : []),
       ],
     };

@@ -209,12 +209,12 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(markets, /United Kingdom \(England\)/);
   assert.match(markets, /South Korea/);
 
-  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
+  assert.match(themeToggle, /type AppearanceMode = "day" \\| "night"/);
   assert.match(themeToggle, /data-appearance-toggle/);
   assert.match(themeToggle, /data-appearance-mode/);
-  assert.match(themeToggle, /Sunset/);
+  assert.doesNotMatch(themeToggle, /Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(providers, /themes=\{\["day", "night"\]\}/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
 
@@ -306,7 +306,7 @@ test("Hana owns intentional responsive navigation entry points without a floatin
   assert.match(header, /href="\/hana"/);
   assert.match(header, /<HanaFace size=\{24\} \/>/);
 
-  assert.match(brandCss, /Hana AI — integrated mobile navigation focal action/);
+  assert.match(brandCss, /HΛNΛ Λi — integrated mobile navigation focal action/);
   assert.match(brandCss, /\[data-hana-nav-portrait\]/);
   assert.doesNotMatch(brandCss, /data-gt-bot-float/);
 
@@ -331,7 +331,8 @@ test("Hana owns intentional responsive navigation entry points without a floatin
 
   assert.match(logo, /BrandMark/);
   assert.match(logo, /BrandWordmark/);
-  assert.match(rootRoute, /\/assets\/super-mark\.svg/);
+  assert.doesNotMatch(rootRoute, /super-mark|og:image|twitter:image|favicon\.ico/i);
+  assert.match(rootRoute, /Store-wide image-free mode/);
 });
 
 test("existing marketplace security and deterministic motion contracts remain intact", async () => {

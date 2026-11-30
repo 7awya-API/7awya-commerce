@@ -1,6 +1,6 @@
 export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
   "de-DE": {
-    brand: { name: "SUPER Store", tagline: "Global einkaufen. Lokal erleben." },
+    brand: { name: "HΛWYΛ $TO₹€", tagline: "Global einkaufen. Lokal erleben." },
     nav: {
       home: "Startseite",
       catalog: "Shop",
@@ -104,7 +104,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "fr-FR": {
-    brand: { name: "SUPER Store", tagline: "Le commerce mondial, adapté à votre marché." },
+    brand: { name: "HΛWYΛ $TO₹€", tagline: "Le commerce mondial, adapté à votre marché." },
     nav: {
       home: "Accueil",
       catalog: "Boutique",
@@ -208,7 +208,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "it-IT": {
-    brand: { name: "SUPER Store", tagline: "Commercio globale, esperienza locale." },
+    brand: { name: "HΛWYΛ $TO₹€", tagline: "Commercio globale, esperienza locale." },
     nav: {
       home: "Home",
       catalog: "Negozio",
@@ -312,7 +312,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "zh-CN": {
-    brand: { name: "SUPER Store", tagline: "全球商品，本地化购物体验。" },
+    brand: { name: "HΛWYΛ $TO₹€", tagline: "全球商品，本地化购物体验。" },
     nav: {
       home: "首页",
       catalog: "商城",
@@ -416,7 +416,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "ja-JP": {
-    brand: { name: "SUPER Store", tagline: "世界の商品を、あなたの市場に合わせて。" },
+    brand: { name: "HΛWYΛ $TO₹€", tagline: "世界の商品を、あなたの市場に合わせて。" },
     nav: {
       home: "ホーム",
       catalog: "ショップ",
@@ -520,7 +520,7 @@ export const marketLocaleOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   "ms-MY": {
-    brand: { name: "SUPER Store", tagline: "Dagangan global, pengalaman tempatan." },
+    brand: { name: "HΛWYΛ $TO₹€", tagline: "Dagangan global, pengalaman tempatan." },
     nav: {
       home: "Utama",
       catalog: "Kedai",
