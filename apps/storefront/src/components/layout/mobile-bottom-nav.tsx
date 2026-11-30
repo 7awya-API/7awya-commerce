@@ -74,6 +74,7 @@ export function MobileBottomNav() {
                 >
                   <span
                     data-hana-nav-mark
+                    data-hana-nav-portrait
                     className="relative -mt-5 rounded-full ring-4 ring-background shadow-[0_10px_22px_-10px_rgba(23,105,224,.85)]"
                   >
                     <HanaAvatar3D size={50} staticMode />
