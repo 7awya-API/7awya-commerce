@@ -30,7 +30,7 @@ test("the SUPER Store vector emblem replaces every legacy storefront brand asset
   const mark = readFileSync(HAWIYA_MARK, "utf8");
   assert.match(mark, /<svg[\s>]/);
   assert.ok(statSync(HAWIYA_MARK).size > 0, "SUPER mark must not be empty");
-  assert.ok(statSync(SUPER_MARK).size < 4_000, "SUPER mark must stay a lightweight vector");
+  assert.ok(statSync(HAWIYA_MARK).size < 4_000, "SUPER mark must stay a lightweight vector");
   assert.doesNotMatch(mark, /<script|data:image\/(?:png|jpe?g|webp)/i);
 
   for (const asset of LEGACY_BRAND_ASSETS) {
