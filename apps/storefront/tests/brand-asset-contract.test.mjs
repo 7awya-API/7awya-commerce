@@ -10,7 +10,7 @@ const LEGACY_BRAND_ASSETS = [
   "gt-hero-emblem.webp",
   "og-garhy-tech.jpg",
 ];
-const SUPER_MARK = "public/assets/super-mark.svg";
+const HAWIYA_MARK = "public/brand/hawiya-symbol.svg";
 
 function collectTextFiles(root) {
   const results = [];
@@ -26,10 +26,10 @@ function collectTextFiles(root) {
 }
 
 test("the SUPER Store vector emblem replaces every legacy storefront brand asset", () => {
-  assert.equal(existsSync(SUPER_MARK), true, `${SUPER_MARK} must exist`);
-  const mark = readFileSync(SUPER_MARK, "utf8");
+  assert.equal(existsSync(HAWIYA_MARK), true, `${HAWIYA_MARK} must exist`);
+  const mark = readFileSync(HAWIYA_MARK, "utf8");
   assert.match(mark, /<svg[\s>]/);
-  assert.ok(statSync(SUPER_MARK).size > 0, "SUPER mark must not be empty");
+  assert.ok(statSync(HAWIYA_MARK).size > 0, "SUPER mark must not be empty");
   assert.ok(statSync(SUPER_MARK).size < 4_000, "SUPER mark must stay a lightweight vector");
   assert.doesNotMatch(mark, /<script|data:image\/(?:png|jpe?g|webp)/i);
 
@@ -50,13 +50,13 @@ test("the SUPER Store vector emblem replaces every legacy storefront brand asset
   const logoSource = readFileSync("src/components/common/logo.tsx", "utf8");
   const heroSource = readFileSync("src/components/home/hero.tsx", "utf8");
   const brandMarkSource = readFileSync("src/components/common/brand-mark.tsx", "utf8");
-  assert.match(rootSource, /\/assets\/super-mark\.svg/);
+  assert.match(rootSource, /\/brand\/hawiya-symbol\.svg/);
   assert.match(rootSource, /image\/svg\+xml/);
   assert.match(rootSource, /\/og\.png/);
   assert.match(rootSource, /night-surface-contract\.css/);
   assert.match(logoSource, /BrandMark/);
   assert.match(logoSource, /BrandWordmark/);
-  assert.match(logoSource, /aria-label="SUPER Store"/);
+  assert.match(logoSource, /aria-label="HΛWYΛ Store"/);
   assert.match(heroSource, /BrandMark/);
   assert.match(brandMarkSource, /export function BrandMark/);
   assert.match(brandMarkSource, /export function BrandWordmark/);
