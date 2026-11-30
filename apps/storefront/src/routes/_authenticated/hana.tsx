@@ -17,10 +17,10 @@ type ChatMessage = {
 export const Route = createFileRoute("/_authenticated/hana")({
   head: () => ({
     meta: [
-      { title: `${HANA_MARKET.name} — SUPER Store` },
+      { title: `${HANA_MARKET.name} — HΛWYΛ Store` },
       {
         name: "description",
-        content: `${HANA_MARKET.name} is the smart shopping assistant for SUPER Store products, shopping, cart, account, orders and store support.`,
+        content: `${HANA_MARKET.name} is the smart shopping assistant for HΛWYΛ Store products, shopping, cart, account, orders and store support.`,
       },
       { name: "robots", content: "noindex,follow" },
     ],
@@ -114,7 +114,7 @@ function HanaStorePage() {
                   <h1 className="text-xl font-black sm:text-2xl">{HANA_MARKET.name}</h1>
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-1 text-[10px] font-black text-[#1769e0]">
                     <Sparkles className="h-3 w-3" aria-hidden />
-                    {ar ? "SUPER Store فقط" : "SUPER Store only"}
+                    {ar ? "HΛWYΛ Store فقط" : "HΛWYΛ Store only"}
                   </span>
                 </div>
                 <p className="mt-1 text-xs font-semibold leading-5 text-neutral-500 sm:text-sm">
@@ -142,7 +142,7 @@ function HanaStorePage() {
                 <div className="mx-auto flex max-w-xl flex-col items-center py-8 text-center sm:py-14">
                   <HanaAvatar3D size={156} state={sending ? "think" : avatarState} staticMode />
                   <h2 className="mt-4 text-lg font-black">
-                    {ar ? "كيف أساعدك داخل SUPER Store؟" : "How can I help inside SUPER Store?"}
+                    {ar ? "كيف أساعدك داخل HΛWYΛ Store؟" : "How can I help inside HΛWYΛ Store?"}
                   </h2>
                   <p className="mt-2 max-w-md text-sm leading-6 text-neutral-500">
                     {ar
@@ -210,8 +210,8 @@ function HanaStorePage() {
               </div>
               <p className="mt-2 text-center text-[10px] font-semibold leading-4 text-neutral-400">
                 {ar
-                  ? `${HANA_MARKET.name} مخصصة لـ SUPER Store فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم ${HANA_PRO.name} على garhy.ai.`
-                  : `${HANA_MARKET.name} is limited to SUPER Store. For professional coding, development and audits, use ${HANA_PRO.name} at garhy.ai.`}
+                  ? `${HANA_MARKET.name} مخصصة لـ HΛWYΛ Store فقط. للبرمجة والتطوير والتدقيق الاحترافي استخدم ${HANA_PRO.name} على garhy.ai.`
+                  : `${HANA_MARKET.name} is limited to HΛWYΛ Store. For professional coding, development and audits, use ${HANA_PRO.name} at garhy.ai.`}
               </p>
             </form>
           </div>
