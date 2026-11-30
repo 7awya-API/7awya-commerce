@@ -109,7 +109,7 @@ export function GTBotPanel() {
     >
       <header className="flex items-center justify-between gap-3 border-b border-neutral-100 px-3.5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <HanaAvatar3D size={52} state="idle" />
+          <HanaAvatar3D size={52} state="idle" staticMode />
           <div className="min-w-0">
             <strong id="gt-bot-storefront-title" className="block text-sm font-black">
               {HANA_MARKET.name}
