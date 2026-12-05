@@ -1,5 +1,7 @@
 # Vercel Storefront Deployment
 
+> **Status: superseded for storefront CI/CD.** The current target is the existing Cloudflare Worker `garhy-market-store` using Cloudflare Workers Builds. Follow [deploy/cloudflare-storefront-builds.md](./cloudflare-storefront-builds.md). This document is retained as historical Vercel migration context; do not use it to create or promote a Vercel project or alter the production domain.
+
 ## Project role
 
 Use the existing Vercel project `gt-marketplace` for the GARHY TECH TanStack Start platform. In the target architecture, GARHY native commerce runs through server functions in the storefront and PostgreSQL/Supabase; WordPress/WooCommerce are not required by the customer runtime.
