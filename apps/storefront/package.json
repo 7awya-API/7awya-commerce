@@ -9,9 +9,9 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "pnpm run build:cloudflare",
     "assets": "node scripts/restore-brand-assets.mjs",
-    "build:cloudflare": "NITRO_PRESET=cloudflare_module vite build",
+    "build:cloudflare": "pnpm run verify:cloudflare && NITRO_PRESET=cloudflare_module vite build",
     "ci": "pnpm run ci:cloudflare",
     "verify": "pnpm run test && pnpm run build:cloudflare",
     "build:dev": "vite build --mode development",
@@ -22,9 +22,8 @@
     "format": "prettier --write src vite.config.ts eslint.config.js",
     "typecheck": "vite build --mode development >/dev/null && tsc --noEmit",
     "lint:ci": "prettier --check src vite.config.ts eslint.config.js && eslint src vite.config.ts eslint.config.js",
-    "ci:cloudflare": "node scripts/restore-brand-assets.mjs && pnpm run typecheck && pnpm run lint:ci && GT_COMMERCE_FIXTURE_MODE=1 GT_COMMERCE_CURRENCY=USD GT_RUNTIME_ENV=test pnpm run test && pnpm run build:cloudflare",
-    "deploy:cloudflare": "pnpm dlx wrangler@4.165.0 deploy",
-    "preview:cloudflare": "pnpm dlx wrangler@4.165.0 preview"
+    "ci:cloudflare": "pnpm run build:cloudflare",
+    "verify:cloudflare": "node scripts/restore-brand-assets.mjs && pnpm run typecheck && pnpm run lint:ci && GT_COMMERCE_FIXTURE_MODE=1 GT_COMMERCE_CURRENCY=USD GT_RUNTIME_ENV=test pnpm run test"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.8",
