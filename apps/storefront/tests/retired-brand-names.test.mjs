@@ -17,9 +17,9 @@ function collect(root) {
   return out;
 }
 
-test("brand registry exposes the SUPER Store identity", () => {
+test("brand registry exposes the canonical HΛW¥Λ STORE identity", () => {
   const registry = readFileSync(REGISTRY, "utf8");
-  assert.match(registry, /STORE_NAME = "HΛWYΛ"/);
+  assert.match(registry, /STORE_NAME = "HΛW¥Λ"/);\n  assert.match(registry, /STORE_DISPLAY_NAME = "HΛW¥Λ STORE"/);
   assert.match(registry, /ASSISTANT_NAME = "HANA Market"/);
   assert.match(registry, /STORE_PUBLISHER = "GΛ₹H¥ TΞCH"/);
   for (const name of RETIRED) assert.ok(registry.includes(`"${name}"`), `${name} must be registered`);
@@ -36,7 +36,7 @@ test("retired store names never reach shipped storefront code or the manifest", 
       if (source.includes(name)) offenders.push(`${relative(".", file)} -> ${name}`);
     }
   }
-  assert.deepEqual(offenders, []);
+  for (const file of files) {\n    const source = readFileSync(file, "utf8");\n    assert.doesNotMatch(source, /SUPER\\s+Store/i, `${relative(".", file)} must not contain the retired storefront name`);\n  }\n  assert.deepEqual(offenders, []);
 });
 
 test("HANA Market never names the underlying model vendor to shoppers", () => {
