@@ -15,7 +15,7 @@ export function ContactDirectoryFooter() {
     >
       <div className="mx-auto max-w-5xl px-4 pt-9 pb-[calc(7rem_+_env(safe-area-inset-bottom))] sm:px-6 md:py-10 lg:px-8">
         <p className="text-[10px] font-black uppercase tracking-[0.24em] text-blue-300">
-          SUPER Store
+          HΛW¥Λ STORE
         </p>
         <h2
           id="gt-global-contact-directory"
