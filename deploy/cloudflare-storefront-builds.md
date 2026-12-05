@@ -1,81 +1,62 @@
-# Storefront CI/CD — Cloudflare Pages
+# Storefront CI/CD — Cloudflare Workers Builds
 
-**Cloudflare Pages project:** `gt-marketplace-wordpress`  
+**Production Worker:** `garhy-market-store`  
 **Production hostname:** `store.garhy.tech`  
 **Repository:** `gar7y-tech/gt-marketplace-wordpress`  
 **Production branch:** `main`  
 **Root directory:** `apps/storefront`
 
-The connected Cloudflare GitHub App identifies the deployment target as **Cloudflare Pages** and posts `*.gt-marketplace-wordpress.pages.dev` Preview URLs on pull requests. The storefront must therefore build with Nitro's **`cloudflare_pages` preset**. Do not build it with the `cloudflare_module` Workers preset while deploying it as a Pages project: that creates a different output structure and can produce a green upload with a Pages 404.
+## Correct deployment target
 
-## Required Cloudflare Pages build settings
+The canonical production configuration on `main` identifies this storefront as an SSR **Cloudflare Worker**, using Nitro's `cloudflare_module` preset and Worker name `garhy-market-store`. The connected Cloudflare Workers Builds integration also reports this Worker and a production deployment record.
 
-In Cloudflare Dashboard → **Workers & Pages → gt-marketplace-wordpress → Settings → Builds & deployments**, verify these exact settings for the existing Git-integrated Pages project:
+The separate Cloudflare Pages integration for project `gt-marketplace-wordpress` posts `*.pages.dev` Preview links, but those links return HTTP 404 for this SSR storefront. A green Pages upload is not a successful storefront deployment. Do not change the production app to the Pages preset or promote a `pages.dev` preview as production.
 
-| Setting | Required value |
+## Workers Builds configuration
+
+In Cloudflare Dashboard → **Workers & Pages → garhy-market-store → Settings → Builds**, confirm the connected repository, root directory and production branch. The checked-in build uses:
+
+| Setting | Value |
 |---|---|
 | Production branch | `main` |
 | Root directory | `apps/storefront` |
-| Build command | `pnpm run build` |
-| Build output directory | `dist` |
-| Node.js build version | `24` |
-| pnpm | `10.28.0` from `packageManager` |
+| Build command | `pnpm run ci` |
+| Worker name | `garhy-market-store` |
+| Nitro preset | `cloudflare_module` |
+| Node.js | `24` |
+| pnpm | `10.28.0` |
 
-The output directory is `dist` relative to the configured root directory `apps/storefront`. Pages Git integration performs branch Preview uploads and production uploads itself; do not add a separate `wrangler deploy`, `wrangler pages deploy`, or GitHub Actions deployment to this project.
+The repository's `ci` script restores required assets, provisions Wrangler v4 in the build environment, and invokes the verified Cloudflare Worker build. Keep the existing Cloudflare dashboard variables and bindings. Do not edit the production Worker name, compatibility settings, secrets, or custom domain as part of a preview repair.
 
-**Do not change the existing production custom domain, runtime variables, secrets, bindings, or branch-control settings as part of this fix.** The current repository does not include a downloaded Wrangler Pages configuration, so the existing dashboard settings remain the source of those project-level runtime bindings. Only verify or correct the build output directory to `dist`.
+Cloudflare Workers Builds controls build and deployment for this Worker. Do not create a second production deploy from GitHub Actions or Pages.
 
-## Build and output contract
+## Verification and release gate
 
-`apps/storefront/package.json` routes `build` and `ci:cloudflare` through the same gate:
+The storefront's `build:cloudflare` command runs the project verification gate (asset restoration, typecheck, non-mutating Prettier/ESLint, and tests with test-only fixtures) before building Nitro with `NITRO_PRESET=cloudflare_module`.
 
-1. Restore required brand assets.
-2. Run TypeScript checks.
-3. Run Prettier in check-only mode and ESLint.
-4. Run unit/contract tests with test-only fixture environment variables.
-5. Build using `NITRO_PRESET=cloudflare_pages`.
-6. Run `scripts/verify-cloudflare-pages-output.mjs`.
+For each commit:
 
-The final output verifier requires all of the following before the build exits successfully:
+1. Wait for the **Workers Builds** check, not just the Pages check.
+2. Confirm the Worker build is `success` and the deployment is `deployed`; a failed build or `Not deployed` blocks acceptance.
+3. Obtain the actual Worker Preview URL from the successful Workers Builds deployment/check. Do not use the unrelated `pages.dev` URL.
+4. Probe the Preview root and key routes; 404, blank response, missing assets or unavailable preview is a failure.
+5. Inspect in a real browser at desktop and mobile widths, Arabic RTL and English LTR. Check home, catalog, product, search, cart, checkout, contact, policy and auth routes, console/network, route transitions, accessibility, images and fonts.
+6. Confirm the rendered brand is `HΛW¥Λ STORE` and retired `SUPER Store` copy is absent, including published database announcements.
+7. If any check fails, repair, push a new commit, and repeat all gates on that exact head SHA.
 
-- `dist/_worker.js/index.js` — the Nitro SSR Pages Function entry.
-- `dist/_routes.json` — the Cloudflare Pages routing manifest.
-- A non-empty `dist` directory containing the Worker and public assets.
+Preview environments must use safe non-production bindings and must not create live orders, change inventory, trigger payments, or access production customer records.
 
-The build must fail if any of these are missing. This is specifically intended to prevent Cloudflare reporting a successful asset upload when the published Pages directory cannot serve the application.
+## Production promotion
 
-## Preview and mandatory browser QA
+Do not merge until the latest Worker build and Preview are successful and visual QA is recorded. After an approved merge to `main`, verify the Cloudflare production deployment is tied to the exact merge SHA, reports success/deployed, and the live `https://store.garhy.tech/` returns HTTP 200 with current storefront assets and branding.
 
-Cloudflare Pages Git integration creates a Preview for the PR branch and posts its immutable and branch Preview URLs to the PR. Always obtain the latest URL from the latest Cloudflare check/comment; never reuse an older deployment URL after another commit is pushed.
-
-For every code change:
-
-1. Confirm the latest Cloudflare check refers to the exact PR head SHA.
-2. Probe the Preview root and key routes; a 404, blank response, missing Worker, or missing assets is a failed deployment even when the upload check is green.
-3. Open the deployed Preview in a real browser and inspect desktop and mobile layouts, Arabic RTL and English LTR, route transitions, images, fonts, network requests, browser console, and accessibility.
-4. Fix observed issues, push the correction, and repeat the Preview check and browser inspection on the new commit.
-
-At minimum verify Home, catalog, product, search, cart, checkout, contact, policies, and authentication routes. Confirm the visible brand is `HΛW¥Λ STORE`, retired `SUPER Store` copy is absent (including database-backed announcements), no horizontal overflow or clipped navigation exists, and keyboard focus/labels remain usable.
-
-Preview deployments must use safe preview bindings and must not create production orders, alter inventory, trigger live payments, or read production customer data. Do not expose production secrets in the browser.
-
-## Production promotion and rollback
-
-Do not merge until the latest Preview passes route probes and visual QA, and all checks refer to the exact same latest commit. Merging to `main` triggers Cloudflare Pages production deployment.
-
-After the merge, verify:
-
-- Cloudflare reports the production deployment succeeded for the merge commit SHA.
-- `https://store.garhy.tech/` returns HTTP 200 and renders the current storefront.
-- The canonical name `HΛW¥Λ STORE` appears in the live page and the old announcement branding is absent.
-- Key routes and static assets return successfully, and the browser console/network remain clean.
-
-If production fails, stop promotion and restore the last verified successful Pages deployment through Cloudflare. Do not make speculative DNS, domain, secret, or database changes as a recovery shortcut.
+If production fails, roll back through the Cloudflare Worker deployment history to the last verified successful version. Do not alter DNS, payment configuration, production data, or secrets as a speculative fix.
 
 ## Current acceptance status
 
-- A Cloudflare Pages check reported a successful upload for commit `44638c0`.
-- Direct HTTP probing of that check's Preview URL returned **HTTP 404**. That is a failed acceptance result, despite the green upload check.
-- The source branch is being corrected from the mismatched `cloudflare_module` preset to the proper `cloudflare_pages` preset and now verifies the Pages Worker entry and routes manifest before the upload step.
-- The Pages dashboard's output directory must be `dist`; the current Browser QA gate must then be rerun against the newly generated Preview.
-- Production has not been merged or promoted by this change.
+- User's screenshot confirms the Cloudflare Pages Preview URL returns **HTTP 404**.
+- Cloudflare Pages check for commit `06ea5f5` was green, but the separate Workers Builds record for the production Worker `garhy-market-store` was **Failed / Not deployed** for that same commit.
+- The source branch was temporarily switched to the Pages preset; that was inconsistent with the canonical production Worker configuration and is now being reverted.
+- Latest corrective commits restore `cloudflare_module`, the production Worker name, and the original Wrangler provisioning step in `ci`.
+- The current Worker deployment must now complete successfully and provide a valid Worker Preview before visual QA and production promotion.
+- Production remains on `main`; no merge, DNS changes, payment/order actions, or production database mutations were made by this repair.
