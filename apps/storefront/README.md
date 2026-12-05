@@ -28,7 +28,7 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 | Auth/support services | Supabase where explicitly required        |
 | Styling               | Tailwind CSS v4 + Lightning CSS           |
 | i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Cloudflare Pages Functions (Nitro SSR)     |
+| Runtime               | Cloudflare Workers (Nitro SSR)     |
 | Package manager       | pnpm                                      |
 
 ## Cloudflare deployment
