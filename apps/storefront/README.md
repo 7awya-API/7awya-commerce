@@ -28,24 +28,26 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 | Auth/support services | Supabase where explicitly required        |
 | Styling               | Tailwind CSS v4 + Lightning CSS           |
 | i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Node.js 24.x on Vercel                    |
+| Runtime               | Cloudflare Pages Functions (Nitro SSR)     |
 | Package manager       | pnpm                                      |
 
 ## Cloudflare deployment
 
-The production storefront Worker is `garhy-market-store`. Cloudflare Workers Builds is the storefront's CI/CD provider; GitHub Actions must not build or deploy this Worker.
+The live storefront is deployed by the existing **Cloudflare Pages Git integration** in the project `gt-marketplace-wordpress`. The app uses Nitro's `cloudflare_pages` preset and publishes an SSR Pages Function plus static assets in `dist/`.
 
-Cloudflare's Git connection is configured in the Cloudflare dashboard, not in this repository. Follow [the Cloudflare Workers Builds runbook](../../deploy/cloudflare-storefront-builds.md) for the production branch, root directory, build/deploy/Preview commands, safe runtime bindings, and browser visual QA.
+Cloudflare Pages owns branch Preview and production deployments from the connected repository. GitHub Actions must not deploy this storefront. Keep the existing domain, Pages bindings, environment variables, and secrets unchanged.
+
+Follow [the Cloudflare Pages runbook](../../deploy/cloudflare-storefront-builds.md) for the production branch, root directory, build command, required `dist` output directory, Preview validation, and browser visual QA.
 
 Available scripts:
 
 ```bash
-pnpm run build               # checks + Cloudflare-targeted Nitro bundle
-pnpm run ci:cloudflare       # same Cloudflare verification/build entrypoint
+pnpm run build               # tests + Cloudflare Pages SSR build + output verification
+pnpm run ci:cloudflare       # same Cloudflare Pages verification/build entrypoint
 pnpm run verify:cloudflare   # typecheck, lint, and unit/contract tests
 ```
 
-Cloudflare Pages Git integration performs branch Preview and production deployment automatically; there is no storefront GitHub Actions deploy or ad-hoc Wrangler production command.
+The build fails unless Nitro produces both `dist/_worker.js/index.js` and `dist/_routes.json`. This prevents a green build from silently publishing an empty Pages directory.
 
 ## Local development
 
