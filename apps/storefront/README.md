@@ -31,6 +31,20 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 | Runtime               | Node.js 24.x on Vercel                    |
 | Package manager       | pnpm                                      |
 
+## Cloudflare deployment
+
+The production storefront Worker is `garhy-market-store`. Cloudflare Workers Builds is the storefront's CI/CD provider; GitHub Actions must not build or deploy this Worker.
+
+Cloudflare's Git connection is configured in the Cloudflare dashboard, not in this repository. Follow [the Cloudflare Workers Builds runbook](../../deploy/cloudflare-storefront-builds.md) for the production branch, root directory, build/deploy/Preview commands, safe runtime bindings, and browser visual QA.
+
+Available scripts:
+
+```bash
+pnpm run ci:cloudflare       # deterministic checks + Cloudflare Nitro build
+pnpm run deploy:cloudflare   # deploy through Wrangler
+pnpm run preview:cloudflare  # create/update a Cloudflare Worker Preview
+```
+
 ## Local development
 
 ```bash
