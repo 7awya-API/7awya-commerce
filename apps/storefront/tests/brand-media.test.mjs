@@ -3,7 +3,8 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-const assetsRoot = path.resolve("public/assets");\nconst brandRoot = path.resolve("public/brand");
+const assetsRoot = path.resolve("public/assets");
+const brandRoot = path.resolve("public/brand");
 const legacyBrandAssets = [
   "app-cover.webp",
   "garhy-tech-logo.webp",
@@ -35,7 +36,7 @@ test("HΛW¥Λ STORE home renders the inline emblem and never preloads the retir
   ]);
 
   assert.match(mark, /<svg[\\s>]/);
-  assert.ok(Buffer.byteLength(mark) < 4_000, "Hawiya symbol must stay lightweight");
+  assert.ok(Buffer.byteLength(mark) < 4_000, "HΛW¥Λ symbol must stay lightweight");
 
   for (const source of [header, homeRoute]) {
     assert.doesNotMatch(source, /gt-mobile-header(?:-hd)?\.webp/);
