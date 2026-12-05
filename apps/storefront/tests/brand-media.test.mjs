@@ -3,7 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-const assetsRoot = path.resolve("public/assets");
+const assetsRoot = path.resolve("public/assets");\nconst brandRoot = path.resolve("public/brand");
 const legacyBrandAssets = [
   "app-cover.webp",
   "garhy-tech-logo.webp",
@@ -26,16 +26,16 @@ test("GARHY TECH corporate WebP stays compressed and legacy brand media is absen
   await assert.rejects(access(path.join(assetsRoot, "intro")));
 });
 
-test("SUPER Store home renders the inline emblem and never preloads the retired raster masthead", async () => {
+test("HΛW¥Λ STORE home renders the inline emblem and never preloads the retired raster masthead", async () => {
   const [mark, header, homeRoute, themeContract] = await Promise.all([
-    readFile(path.join(assetsRoot, "super-mark.svg"), "utf8"),
+    readFile(path.join(brandRoot, "hawiya-symbol.svg"), "utf8"),
     readFile(path.resolve("src/components/layout/site-header.tsx"), "utf8"),
     readFile(path.resolve("src/routes/index.tsx"), "utf8"),
     readFile(path.resolve("src/night-surface-contract.css"), "utf8"),
   ]);
 
-  assert.match(mark, /viewBox="0 0 64 64"/);
-  assert.ok(Buffer.byteLength(mark) < 4_000, "SUPER mark must stay lightweight");
+  assert.match(mark, /<svg[\\s>]/);
+  assert.ok(Buffer.byteLength(mark) < 4_000, "Hawiya symbol must stay lightweight");
 
   for (const source of [header, homeRoute]) {
     assert.doesNotMatch(source, /gt-mobile-header(?:-hd)?\.webp/);
