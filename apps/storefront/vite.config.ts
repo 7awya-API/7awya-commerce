@@ -68,17 +68,18 @@ export default defineConfig(({ command, mode }) => {
         // Route the bundled server entry through src/server.ts (SSR error wrapper).
         server: { entry: "server" },
       }),
-      // Cloudflare Pages Git integration serves this TanStack Start SSR app
-      // through Nitro's Pages Functions output. Use the Pages project name here;
-      // Pages branch previews and production deploys are managed by Cloudflare.
+      // The production SSR service is the Cloudflare Worker `garhy-market-store`.
+      // Keep the module preset and dashboard-managed variables for Workers Builds.
       ...(command === "build"
         ? [
             nitro({
-              // Keep the tested Workers runtime compatibility date stable.
               compatibilityDate: "2026-10-10",
               cloudflare: {
                 wrangler: {
-                  name: "gt-marketplace-wordpress",
+                  name: "garhy-market-store",
+                  keep_vars: true,
+                  observability: { enabled: true },
+                  previews: {},
                 } as Record<string, unknown>,
               },
             }),
