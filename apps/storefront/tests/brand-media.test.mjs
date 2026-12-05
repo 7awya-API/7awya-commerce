@@ -35,8 +35,8 @@ test("HΛW¥Λ STORE home renders the inline emblem and never preloads the retir
     readFile(path.resolve("src/night-surface-contract.css"), "utf8"),
   ]);
 
-  assert.match(mark, /<svg[\\s>]/);
-  assert.ok(Buffer.byteLength(mark) < 4_000, "HΛW¥Λ symbol must stay lightweight");
+  assert.match(mark, /^<svg/);
+  assert.ok(Buffer.byteLength(mark) < 4_000, "HΛW¥Λ symbol must stay lightweight");\n  await assert.rejects(access(path.join(assetsRoot, "super-mark.svg")));
 
   for (const source of [header, homeRoute]) {
     assert.doesNotMatch(source, /gt-mobile-header(?:-hd)?\.webp/);
