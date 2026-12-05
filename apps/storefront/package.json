@@ -11,7 +11,7 @@
     "dev": "vite dev",
     "build": "pnpm run build:cloudflare",
     "assets": "node scripts/restore-brand-assets.mjs",
-    "build:cloudflare": "pnpm run verify:cloudflare && NITRO_PRESET=cloudflare_module vite build",
+    "build:cloudflare": "pnpm run verify:cloudflare && NITRO_PRESET=cloudflare_pages vite build && node scripts/verify-cloudflare-pages-output.mjs",
     "ci": "pnpm run ci:cloudflare",
     "verify": "pnpm run test && pnpm run build:cloudflare",
     "build:dev": "vite build --mode development",
