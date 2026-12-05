@@ -40,10 +40,12 @@ Cloudflare's Git connection is configured in the Cloudflare dashboard, not in th
 Available scripts:
 
 ```bash
-pnpm run ci:cloudflare       # deterministic checks + Cloudflare Nitro build
-pnpm run deploy:cloudflare   # deploy through Wrangler
-pnpm run preview:cloudflare  # create/update a Cloudflare Worker Preview
+pnpm run build               # checks + Cloudflare-targeted Nitro bundle
+pnpm run ci:cloudflare       # same Cloudflare verification/build entrypoint
+pnpm run verify:cloudflare   # typecheck, lint, and unit/contract tests
 ```
+
+Cloudflare Pages Git integration performs branch Preview and production deployment automatically; there is no storefront GitHub Actions deploy or ad-hoc Wrangler production command.
 
 ## Local development
 
