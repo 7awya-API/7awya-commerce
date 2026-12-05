@@ -22,7 +22,7 @@ export function BrandMark({
   return (
     <svg
       viewBox="0 0 120 120"
-      className={`super-mark ${className}`}
+      className={`hawiya-mark ${className}`}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
@@ -37,12 +37,12 @@ export function BrandMark({
   );
 }
 
-/** "HΛWYΛ $TO₹€" wordmark. Colour follows currentColor. */
+/** "HΛW¥Λ STORE" wordmark. Colour follows currentColor. */
 export function BrandWordmark({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 260 44"
-      className={`super-wordmark ${className}`}
+      className={`hawiya-wordmark ${className}`}
       aria-hidden="true"
       focusable="false"
       fill="currentColor"
@@ -55,7 +55,7 @@ export function BrandWordmark({ className = "" }: { className?: string }) {
         fontWeight="800"
         letterSpacing="-0.5"
       >
-        HΛWYΛ Store
+        HΛW¥Λ STORE
       </text>
     </svg>
   );
