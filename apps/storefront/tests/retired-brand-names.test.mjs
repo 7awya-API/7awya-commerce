@@ -59,7 +59,7 @@ test("published database announcements are normalized to the current storefront 
   assert.match(presentation, /STORE_DISPLAY_NAME/);
   assert.match(presentation, /normalizeAnnouncementText\\(row\\.text_ar\\)/);
   assert.match(presentation, /normalizeAnnouncementText\\(row\\.text_en\\)/);
-  assert.match(presentation, /SUPER\\\\s\+STORE|SUPER\\\\s\+STORE/i);
+  assert.match(presentation, /SUPER\\s\+STORE/i);
 });
 
 test("HANA Market never names the underlying model vendor to shoppers", () => {
