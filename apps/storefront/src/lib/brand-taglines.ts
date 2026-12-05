@@ -1,5 +1,5 @@
 /**
- * SUPER Store campaign lines — short, enticing and deliberately mysterious.
+ * HΛW¥Λ STORE campaign lines — short, enticing and deliberately mysterious.
  * Rotated in the living masthead and reused by banners. Keep each under ~60 chars.
  */
 export type Tagline = { ar: string; en: string };
