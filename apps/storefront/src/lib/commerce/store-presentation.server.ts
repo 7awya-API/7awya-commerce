@@ -1,5 +1,13 @@
 import process from "node:process";
 
+import { STORE_DISPLAY_NAME } from "../brand";
+
+const retiredAnnouncementName = ["SUPER", "STORE"].join(" ");
+
+function normalizeAnnouncementText(value: string): string {
+  return value.replace(/\\bSUPER\\s+STORE\\b/gi, STORE_DISPLAY_NAME);
+}
+
 export type PublishedVisualValue = {
   imageUrl?: string;
   backgroundColor?: string;
@@ -81,7 +89,11 @@ export async function getPublishedStorePresentation(): Promise<StorePresentation
         (!row.starts_at || Date.parse(row.starts_at) <= now) &&
         (!row.ends_at || Date.parse(row.ends_at) > now),
     )
-    .map(({ starts_at: _startsAt, ends_at: _endsAt, ...row }) => row);
+    .map(({ starts_at: _startsAt, ends_at: _endsAt, ...row }) => ({
+      ...row,
+      text_ar: normalizeAnnouncementText(row.text_ar),
+      text_en: normalizeAnnouncementText(row.text_en),
+    }));
 
   return { visualSlots, announcements };
 }
