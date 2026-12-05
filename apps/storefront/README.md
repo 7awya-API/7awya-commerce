@@ -33,21 +33,23 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 
 ## Cloudflare deployment
 
-The live storefront is deployed by the existing **Cloudflare Pages Git integration** in the project `gt-marketplace-wordpress`. The app uses Nitro's `cloudflare_pages` preset and publishes an SSR Pages Function plus static assets in `dist/`.
+The production storefront SSR service is the Cloudflare Worker **`garhy-market-store`**. Its Vite/Nitro configuration uses `NITRO_PRESET=cloudflare_module` and the matching Worker name.
 
-Cloudflare Pages owns branch Preview and production deployments from the connected repository. GitHub Actions must not deploy this storefront. Keep the existing domain, Pages bindings, environment variables, and secrets unchanged.
+The `*.pages.dev` Preview deployment is a separate Cloudflare Pages integration and has returned HTTP 404 for this SSR storefront. Do not treat its green Pages upload as a production acceptance signal or change this app to the Pages Functions preset.
 
-Follow [the Cloudflare Pages runbook](../../deploy/cloudflare-storefront-builds.md) for the production branch, root directory, build command, required `dist` output directory, Preview validation, and browser visual QA.
+Cloudflare Workers Builds owns deployment of `garhy-market-store`; preserve its dashboard-managed variables and bindings. GitHub Actions must not deploy this Worker. Do not change the production domain, secrets, or runtime bindings.
+
+Follow [the Cloudflare Worker runbook](../../deploy/cloudflare-storefront-builds.md) for the actual Worker build/deploy configuration and Preview QA.
 
 Available scripts:
 
 ```bash
-pnpm run build               # tests + Cloudflare Pages SSR build + output verification
-pnpm run ci:cloudflare       # same Cloudflare Pages verification/build entrypoint
+pnpm run build               # checks + Cloudflare module Worker SSR build
+pnpm run ci                  # restore assets, provide Wrangler, then verify/build
 pnpm run verify:cloudflare   # typecheck, lint, and unit/contract tests
 ```
 
-The build fails unless Nitro produces both `dist/_worker.js/index.js` and `dist/_routes.json`. This prevents a green build from silently publishing an empty Pages directory.
+Workers Builds deployment and its actual Worker Preview must be successful and visually verified before production promotion.
 
 ## Local development
 
