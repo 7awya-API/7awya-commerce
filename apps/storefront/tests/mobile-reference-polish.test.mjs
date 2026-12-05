@@ -6,7 +6,7 @@ import test from "node:test";
 const srcRoot = path.resolve("src");
 const source = (relativePath) => readFile(path.join(srcRoot, relativePath), "utf8");
 
-test("mobile account, categories and empty catalog use intentional SUPER Store surfaces", async () => {
+test("mobile account, categories and empty catalog use intentional HΛW¥Λ STORE surfaces", async () => {
   const [auth, categories, mobileHome, homeRoute] = await Promise.all([
     source("routes/auth.tsx"),
     source("components/commerce/mobile-reference-categories.tsx"),
