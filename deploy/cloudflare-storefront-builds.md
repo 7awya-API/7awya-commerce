@@ -1,40 +1,39 @@
-# Storefront CI/CD — Cloudflare Pages
+# Storefront CI/CD — Cloudflare Workers Builds
 
-**Cloudflare project:** `gt-marketplace-wordpress`  
+**Production Worker:** `garhy-market-store`  
 **Repository:** `gar7y-tech/gt-marketplace-wordpress`  
 **Production branch:** `main`  
 **Root directory:** `apps/storefront`
 
-Cloudflare Pages Git integration is already connected: the Cloudflare GitHub App reported a successful deployment and generated a branch Preview URL for this PR. Use that Cloudflare Preview as the visual review surface; do not use a GitHub Actions Quick Tunnel or TinyFish for this workflow.
+The storefront's Vite/Nitro configuration targets a Cloudflare Worker (`NITRO_PRESET=cloudflare_module` and Worker name `garhy-market-store`). Treat **Workers Builds** as the deployment authority. Do not describe or configure this SSR Worker as a static Cloudflare Pages site.
 
-## Deployment model
+## Workers Builds configuration
 
-- Cloudflare Pages builds and deploys commits from the connected repository.
-- `main` is the production branch; feature branches and pull requests receive isolated `pages.dev` Preview deployments.
-- Cloudflare's deployment check is the storefront deploy/preview status.
-- The storefront build script now runs verification before producing the Cloudflare-targeted Nitro bundle.
-- Keep unrelated PHP, security, and platform release workflows separate; this migration is specifically for storefront build and deployment.
-
-## Cloudflare Pages build settings
-
-In Cloudflare Dashboard → **Workers & Pages → gt-marketplace-wordpress → Settings → Builds & deployments**, verify these settings without changing the existing production domain or DNS:
+In Cloudflare Dashboard → **Workers & Pages → garhy-market-store → Settings → Build**, verify the connected repository and the following commands. Do not change production routes, domains, secrets, or bindings as part of this CI/CD correction.
 
 | Setting | Value |
 |---|---|
 | Production branch | `main` |
 | Root directory | `apps/storefront` |
 | Build command | `pnpm run build` |
-| Node.js build version | `24` |
-| pnpm | `10.28.0` from packageManager |
-| Build variables | `NODE_OPTIONS=--max-old-space-size=4096` only if needed |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler preview` |
+| Node.js | `24` |
+| pnpm | `10.28.0` from `packageManager` |
 
-**Build output directory:** retain the project's current validated Cloudflare Pages output directory. Do not guess or replace it with `dist`, `.output`, or `.output/public` until the Cloudflare deployment log confirms which directory the connected project expects. The existing successful Cloudflare deployment is the baseline.
+Workers Builds owns repository connection, branch controls, commands, and build-time secrets. The checked-in Vite/Nitro Worker configuration owns the Worker name, runtime compatibility, static assets and runtime settings. Confirm the effective generated Worker configuration and build logs before changing output paths.
 
-Enable Preview deployments for pull requests and custom branches. Use watch paths for `apps/storefront/**`, `packages/**`, and the storefront deployment/configuration files so unrelated repository changes do not trigger this site.
+## Preview URL contract — critical
 
-## Checks included in the Cloudflare build
+Workers Builds previews are **Worker Preview URLs**, not necessarily `*.pages.dev` URLs. The Preview command must report a working preview URL to Workers Builds. Use the URL attached to the latest successful Preview check/comment or shown in the Worker dashboard.
 
-`pnpm run build` now delegates to `build:cloudflare`, which runs:
+A successful build status is not a successful preview. If a link returns HTTP 404, record it as a failed QA gate, inspect the Worker build/preview logs and generated asset binding, correct the configuration, push a new commit, and retest. Never circulate a stale or unverified URL as a working preview.
+
+Workers Previews must use isolated/non-production bindings and secrets. They must not create production orders, alter inventory, trigger live payments, or read production customer data.
+
+## Verification executed by the build
+
+`pnpm run build` delegates to `build:cloudflare`, which runs:
 
 1. Restore required brand assets.
 2. Typecheck.
@@ -42,25 +41,24 @@ Enable Preview deployments for pull requests and custom branches. Use watch path
 4. Unit/contract tests using test-only fixture settings.
 5. Cloudflare Nitro build with `NITRO_PRESET=cloudflare_module`.
 
-The test fixture environment is scoped to the test command. It is not applied to the production build or runtime.
+Test fixture environment variables are scoped to the test command only; they are not applied to production build or runtime.
 
-## Preview and browser visual QA
+## Mandatory visual QA — during development and before promotion
 
-For every changed storefront branch, open the **Cloudflare Pages Preview URL** shown in the GitHub Cloudflare deployment check. Verify it is the branch deployment and not the production domain.
+For every changed commit, obtain the current Worker Preview URL and visually inspect the actual deployed build before continuing implementation. Re-open the updated Preview after each repair. A 404, blank page, missing assets, or unavailable Preview blocks approval.
 
-Review desktop and mobile layouts, Arabic RTL and English LTR, route transitions, network errors, console errors, metadata, assets and accessibility. Confirm:
+At minimum inspect desktop and mobile, Arabic RTL and English LTR, route transitions, network requests, browser console, metadata, assets and accessibility. Confirm:
 
 - Home, catalog, product, search, cart, checkout, contact, policy and auth routes load.
-- No horizontal overflow, clipped navigation, broken image or hydration/console errors.
-- The canonical name is `HΛW¥Λ STORE` and retired `SUPER Store` branding is absent from rendered content and metadata.
+- No horizontal overflow, clipped navigation, broken image, hydration error or console exception.
+- Customer-facing identity is `HΛW¥Λ STORE`; retired names do not appear in rendered copy, metadata or database-backed announcements.
 - Keyboard navigation, focus visibility, labels and contrast remain usable.
-- Preview runtime bindings use non-production services/data; preview must not create production orders, alter inventory, trigger live payments, or access production customer data.
-- Preview pages remain noindex.
+- Preview has noindex behavior and isolated data bindings.
 
-## Rollback and production safety
+## Production promotion and rollback
 
-A failed Cloudflare build must not be promoted. Use Cloudflare Pages' last successful production deployment for rollback. Do not change the custom domain, DNS, Worker routes, or runtime secrets as part of this CI migration.
+Do not merge/promote until the latest commit's checks pass and visual QA is recorded. After merge, verify the production deployment's exact commit SHA, deployment status, live custom domain, key routes and current rendered branding. If production fails, roll back to the last verified successful Worker deployment using the Cloudflare dashboard; do not improvise a new deployment command or change DNS as a recovery shortcut.
 
-## Status
+## Current acceptance status
 
-Cloudflare Pages Git integration and PR Preview deployment are confirmed by the Cloudflare check on the current draft PR. The repository build scripts and runbook have been prepared. The exact Pages output-directory setting and a visual browser inspection still require access to the Cloudflare deployment details and a connected browser session.
+The user's reported Pages Preview returned HTTP 404. It is not accepted as a QA surface. The next valid Preview must be obtained from Workers Builds and verified against the latest PR head. Browser visual inspection and production promotion remain outstanding until that succeeds.
