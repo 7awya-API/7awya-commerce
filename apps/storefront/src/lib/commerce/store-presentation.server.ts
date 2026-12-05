@@ -4,7 +4,7 @@ import { STORE_DISPLAY_NAME } from "../brand";
 
 
 function normalizeAnnouncementText(value: string): string {
-  return value.replace(/\\bSUPER\\s+STORE\\b/gi, STORE_DISPLAY_NAME);
+  return value.replace(/\bSUPER\s+STORE\b/gi, STORE_DISPLAY_NAME);
 }
 
 export type PublishedVisualValue = {
