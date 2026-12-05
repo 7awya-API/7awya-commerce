@@ -2,8 +2,8 @@
  * Single source of truth for customer-facing brand names.
  * Internal identifiers intentionally retain their historical names.
  */
-export const STORE_NAME = "HΛWYΛ";
-export const STORE_DISPLAY_NAME = "HΛWYΛ $TO₹€";
+export const STORE_NAME = "HΛW¥Λ";
+export const STORE_DISPLAY_NAME = "HΛW¥Λ STORE";
 export const STORE_PUBLISHER = "GΛ₹H¥ TΞCH";
 export const STORE_BYLINE = `₿¥ ${STORE_PUBLISHER}`;
 export const ASSISTANT_NAME = "HANA Market";
