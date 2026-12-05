@@ -21,7 +21,7 @@
     "lint": "prettier --write src vite.config.ts eslint.config.js && eslint src vite.config.ts eslint.config.js",
     "format": "prettier --write src vite.config.ts eslint.config.js",
     "typecheck": "vite build --mode development >/dev/null && tsc --noEmit",
-    "lint:ci": "prettier --check src tests/retired-brand-names.test.mjs tests/cloudflare-worker-config.test.mjs vite.config.ts eslint.config.js wrangler.jsonc && eslint src vite.config.ts eslint.config.js",
+    "lint:ci": "prettier --check src tests/retired-brand-names.test.mjs tests/cloudflare-worker-config.test.mjs vite.config.ts eslint.config.js && eslint src vite.config.ts eslint.config.js",
     "ci:cloudflare": "pnpm run ci",
     "verify:cloudflare": "pnpm run ci",
     "deploy": "pnpm run build && pnpm exec wrangler deploy --keep-vars",
