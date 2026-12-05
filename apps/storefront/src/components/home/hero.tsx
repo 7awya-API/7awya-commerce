@@ -67,7 +67,7 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black tracking-[.12em] text-white/80 backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                HΛWYΛ Store
+                HΛW¥Λ STORE
               </span>
 
               <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[54px]">
@@ -77,8 +77,8 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
               </h1>
               <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-white/72 sm:text-base">
                 {arabic
-                  ? "واجهة HΛWYΛ Store للتصفح والشراء والوصول إلى حسابك وخدمات المتجر من مكان واحد."
-                  : "HΛWYΛ Store brings browsing, shopping, account access and store services into one marketplace."}
+                  ? "واجهة HΛW¥Λ STORE للتصفح والشراء والوصول إلى حسابك وخدمات المتجر من مكان واحد."
+                  : "HΛW¥Λ STORE brings browsing, shopping, account access and store services into one marketplace."}
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2.5">
