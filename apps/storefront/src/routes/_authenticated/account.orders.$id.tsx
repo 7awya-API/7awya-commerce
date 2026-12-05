@@ -5,7 +5,7 @@ import { FadeIn } from "@/components/motion";
 import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/_authenticated/account/orders/$id")({
-  head: ({ params }) => ({ meta: [{ title: `Order ${params.id} — SUPER Store` }] }),
+  head: ({ params }) => ({ meta: [{ title: `Order ${params.id} — HΛW¥Λ STORE` }] }),
   component: OrderTracking,
 });
 
