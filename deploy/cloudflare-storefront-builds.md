@@ -1,80 +1,66 @@
-# Storefront CI/CD — Cloudflare Workers Builds
+# Storefront CI/CD — Cloudflare Pages
 
-**Canonical target:** the existing Cloudflare Worker `garhy-market-store`  
+**Cloudflare project:** `gt-marketplace-wordpress`  
 **Repository:** `gar7y-tech/gt-marketplace-wordpress`  
 **Production branch:** `main`  
-**Project root:** `apps/storefront`
+**Root directory:** `apps/storefront`
 
-This runbook supersedes the storefront deployment instructions in `deploy/vercel-storefront.md` for new storefront builds. It does not authorize changing the production hostname, DNS, Worker routes, or runtime secrets.
+Cloudflare Pages Git integration is already connected: the Cloudflare GitHub App reported a successful deployment and generated a branch Preview URL for this PR. Use that Cloudflare Preview as the visual review surface; do not use a GitHub Actions Quick Tunnel or TinyFish for this workflow.
 
 ## Deployment model
 
-Use Cloudflare **Workers Builds** as the storefront CI/CD runner. Do not use a GitHub Actions workflow to build or deploy the storefront.
+- Cloudflare Pages builds and deploys commits from the connected repository.
+- `main` is the production branch; feature branches and pull requests receive isolated `pages.dev` Preview deployments.
+- Cloudflare's deployment check is the storefront deploy/preview status.
+- The storefront build script now runs verification before producing the Cloudflare-targeted Nitro bundle.
+- Keep unrelated PHP, security, and platform release workflows separate; this migration is specifically for storefront build and deployment.
 
-- Push to `main`: Cloudflare runs the verification build and deploys the existing Worker.
-- Push to a non-production branch / pull request: Cloudflare runs the same verification and creates or updates an isolated Worker Preview.
-- Preview review: open the Cloudflare Preview URL in a real browser, inspect desktop and mobile layouts, Arabic RTL and English LTR, route transitions, network errors, and console errors. Preview URLs must never be treated as production.
-- The repository's unrelated PHP, security, and platform release workflows remain separate; this migration is scoped to the storefront's build/deploy pipeline.
+## Cloudflare Pages build settings
 
-## One-time Cloudflare dashboard connection
+In Cloudflare Dashboard → **Workers & Pages → gt-marketplace-wordpress → Settings → Builds & deployments**, verify these settings without changing the existing production domain or DNS:
 
-Cloudflare Workers Builds Git settings are stored in Cloudflare, not in this repository. A repository commit cannot create or authorize this connection.
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Root directory | `apps/storefront` |
+| Build command | `pnpm run build` |
+| Node.js build version | `24` |
+| pnpm | `10.28.0` from packageManager |
+| Build variables | `NODE_OPTIONS=--max-old-space-size=4096` only if needed |
 
-1. Open Cloudflare Dashboard → **Workers & Pages** → existing Worker **garhy-market-store** → **Settings → Builds**.
-2. Inspect the existing Git connection, custom domains/routes, runtime variables, secrets, and bindings before changing anything.
-3. Connect the GitHub repository `gar7y-tech/gt-marketplace-wordpress` using the Cloudflare Workers & Pages GitHub App. Grant access only to this repository.
-4. Set the production branch to `main`, root directory to `apps/storefront`, and enable branch Preview builds.
-5. Configure these commands:
+**Build output directory:** retain the project's current validated Cloudflare Pages output directory. Do not guess or replace it with `dist`, `.output`, or `.output/public` until the Cloudflare deployment log confirms which directory the connected project expects. The existing successful Cloudflare deployment is the baseline.
 
-   **Build command**
-   ```bash
-   corepack enable && pnpm install --frozen-lockfile && pnpm run ci:cloudflare
-   ```
+Enable Preview deployments for pull requests and custom branches. Use watch paths for `apps/storefront/**`, `packages/**`, and the storefront deployment/configuration files so unrelated repository changes do not trigger this site.
 
-   **Deploy command**
-   ```bash
-   pnpm run deploy:cloudflare
-   ```
+## Checks included in the Cloudflare build
 
-   **Preview command**
-   ```bash
-   pnpm run preview:cloudflare
-   ```
+`pnpm run build` now delegates to `build:cloudflare`, which runs:
 
-6. Set the Node build version to 24 and keep the pnpm version pinned by `apps/storefront/package.json` (`pnpm@10.28.0`). If the build runner needs more heap, set `NODE_OPTIONS=--max-old-space-size=4096` as a build variable.
-7. Add build watch paths for `apps/storefront/**`, `packages/**`, and storefront deployment/configuration files. Do not rebuild this Worker for unrelated WordPress-only changes.
-8. Keep runtime bindings and secret values in the Worker environment settings, not Workers Builds build variables. Do not print or copy secrets into this repository.
-
-## Verification included in the Cloudflare build
-
-`pnpm run ci:cloudflare` runs, in order:
-
-1. Restore required brand assets from the repository's asset contract.
+1. Restore required brand assets.
 2. Typecheck.
 3. Prettier check and ESLint without rewriting tracked source.
-4. Unit/contract tests using explicit test-only fixture settings.
-5. Build the Cloudflare Nitro module with `NITRO_PRESET=cloudflare_module`.
+4. Unit/contract tests using test-only fixture settings.
+5. Cloudflare Nitro build with `NITRO_PRESET=cloudflare_module`.
 
-The test fixture environment is scoped to the test command. It is not applied to the production Worker build or runtime.
+The test fixture environment is scoped to the test command. It is not applied to the production build or runtime.
 
-## Preview safety and visual QA
+## Preview and browser visual QA
 
-For each Preview, verify it is a separate preview deployment and not the production Worker URL. Configure Preview runtime bindings to use non-production services/data. Never expose the production Supabase service-role key, payment credentials, or live commerce secrets to a Preview unless a separate security review explicitly authorizes it.
+For every changed storefront branch, open the **Cloudflare Pages Preview URL** shown in the GitHub Cloudflare deployment check. Verify it is the branch deployment and not the production domain.
 
-Browser QA checklist:
+Review desktop and mobile layouts, Arabic RTL and English LTR, route transitions, network errors, console errors, metadata, assets and accessibility. Confirm:
 
 - Home, catalog, product, search, cart, checkout, contact, policy and auth routes load.
-- Desktop and mobile breakpoints have no horizontal overflow or clipped navigation.
-- Arabic is RTL; English is LTR; switching locale preserves usable navigation.
-- Canonical identity is `HΛW¥Λ STORE`; retired `SUPER Store` branding is absent from rendered pages and metadata.
-- No uncaught browser console errors, failed first-party requests, broken brand assets, or hydration warnings.
-- Forms and buttons are keyboard reachable; focus indicators and accessible names are present.
-- Preview pages remain noindex and do not write to production orders, inventory, payments, or customer data.
+- No horizontal overflow, clipped navigation, broken image or hydration/console errors.
+- The canonical name is `HΛW¥Λ STORE` and retired `SUPER Store` branding is absent from rendered content and metadata.
+- Keyboard navigation, focus visibility, labels and contrast remain usable.
+- Preview runtime bindings use non-production services/data; preview must not create production orders, alter inventory, trigger live payments, or access production customer data.
+- Preview pages remain noindex.
 
-## Rollback
+## Rollback and production safety
 
-A failed Cloudflare build must not promote the candidate. Use Cloudflare's previous successful Worker deployment/version to roll back. Do not edit DNS or detach the existing custom domain as part of CI migration.
+A failed Cloudflare build must not be promoted. Use Cloudflare Pages' last successful production deployment for rollback. Do not change the custom domain, DNS, Worker routes, or runtime secrets as part of this CI migration.
 
 ## Status
 
-The repository now contains the deterministic build/preview/deploy scripts. The Cloudflare Git integration, Preview configuration, and actual deployment status still require verification in the Cloudflare account dashboard; they are not editable through Git alone.
+Cloudflare Pages Git integration and PR Preview deployment are confirmed by the Cloudflare check on the current draft PR. The repository build scripts and runbook have been prepared. The exact Pages output-directory setting and a visual browser inspection still require access to the Cloudflare deployment details and a connected browser session.
