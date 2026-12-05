@@ -1,5 +1,5 @@
 /**
- * SUPER Store public store policies (Arabic: Simplified MSA / English).
+ * HΛW¥Λ STORE public store policies (Arabic: Simplified MSA / English).
  * Business terms (return window, contact routes) are centralized here so the
  * store team can revise them in one place. Every statement reflects how the
  * platform actually operates today: USD settlement, cash on delivery only,
@@ -131,12 +131,12 @@ const AR: Record<PolicySlug, PolicyPage> = {
   terms: {
     slug: "terms",
     title: "الشروط والأحكام",
-    summary: "الشروط التي تنظّم استخدامك لمتجر SUPER Store والشراء منه.",
+    summary: "الشروط التي تنظّم استخدامك لمتجر HΛW¥Λ STORE والشراء منه.",
     sections: [
       {
         heading: "التعريف",
         body: [
-          "متجر SUPER Store منصة تجارة إلكترونية تديرها GARHY TECH. باستخدامك المتجر أو إتمام طلب فإنك توافق على هذه الشروط.",
+          "متجر HΛW¥Λ STORE منصة تجارة إلكترونية تديرها GARHY TECH. باستخدامك المتجر أو إتمام طلب فإنك توافق على هذه الشروط.",
         ],
       },
       {
@@ -312,12 +312,12 @@ const EN: Record<PolicySlug, PolicyPage> = {
   terms: {
     slug: "terms",
     title: "Terms & Conditions",
-    summary: "The terms that govern your use of and purchases from SUPER Store.",
+    summary: "The terms that govern your use of and purchases from HΛW¥Λ STORE.",
     sections: [
       {
         heading: "About",
         body: [
-          "SUPER Store is an e-commerce platform operated by GARHY TECH. By using the store or placing an order, you agree to these terms.",
+          "HΛW¥Λ STORE is an e-commerce platform operated by GARHY TECH. By using the store or placing an order, you agree to these terms.",
         ],
       },
       {
