@@ -16,7 +16,7 @@ import {
 } from "@/lib/customer-avatars";
 
 export const Route = createFileRoute("/_authenticated/account/profile")({
-  head: () => ({ meta: [{ title: "Profile — SUPER Store" }] }),
+  head: () => ({ meta: [{ title: "Profile — HΛW¥Λ STORE" }] }),
   component: ProfilePage,
 });
 
@@ -91,7 +91,7 @@ function ProfilePage() {
                 <div className="flex items-center gap-2 text-blue-100">
                   <Sparkles className="h-4 w-4" aria-hidden />
                   <span className="text-[10px] font-black uppercase tracking-[0.14em]">
-                    SUPER Store ID
+                    HΛW¥Λ STORE ID
                   </span>
                 </div>
                 <h2 id="avatar-picker-title" className="mt-1 text-lg font-black">
@@ -99,8 +99,8 @@ function ProfilePage() {
                 </h2>
                 <p className="mt-1 text-[11px] leading-5 text-blue-100/85">
                   {arabic
-                    ? "صور ثابتة وآمنة من SUPER Store. لا نحتاج إلى رفع ملفات شخصية من جهازك."
-                    : "Curated SUPER Store avatars with no personal image uploads required."}
+                    ? "صور ثابتة وآمنة من HΛW¥Λ STORE. لا نحتاج إلى رفع ملفات شخصية من جهازك."
+                    : "Curated HΛW¥Λ STORE avatars with no personal image uploads required."}
                 </p>
               </div>
             </div>
