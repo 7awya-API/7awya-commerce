@@ -14,7 +14,7 @@ test("mobile account, categories and empty catalog use intentional HΛW¥Λ STOR
     source("routes/index.tsx"),
   ]);
 
-  assert.match(auth, /\/assets\/super-mark\.svg/);
+  assert.match(auth, /hawiya-symbol/);
   assert.match(auth, /data-reference-account-guest/);
   assert.doesNotMatch(auth, /ImageIcon/);
   assert.doesNotMatch(auth, /Millions of products from global brands/);
