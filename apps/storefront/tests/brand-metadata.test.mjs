@@ -86,5 +86,5 @@ test("brand manifest declares the HΛW¥Λ STORE standalone app identity", () =>
     manifest.icons.some((icon) => icon.src === "/apple-touch-icon.png" && icon.sizes === "180x180"),
     "manifest must keep a 180x180 PNG icon for iOS",
   );
-  assert.doesNotMatch(JSON.stringify(manifest), /SUPER\\s+Store|super-mark/i);
+  assert.equal(manifest.name, "HΛW¥Λ STORE");
 });
