@@ -57,8 +57,8 @@ test("published database announcements are normalized to the current storefront 
     "utf8",
   );
   assert.match(presentation, /STORE_DISPLAY_NAME/);
-  assert.match(presentation, /normalizeAnnouncementText\\(row\\.text_ar\\)/);
-  assert.match(presentation, /normalizeAnnouncementText\\(row\\.text_en\\)/);
+  assert.match(presentation, /normalizeAnnouncementText\(row\.text_ar\)/);
+  assert.match(presentation, /normalizeAnnouncementText\(row\.text_en\)/);
   assert.match(presentation, /SUPER\\s\+STORE/i);
 });
 
