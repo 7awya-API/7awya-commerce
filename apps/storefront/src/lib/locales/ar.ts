@@ -1,6 +1,6 @@
 export const ar = {
   brand: {
-    name: "SUPER Store",
+    name: "HΛW¥Λ STORE",
     tagline: "وجهتك الفاخرة للتسوق العالمي الذكي",
   },
   nav: {
