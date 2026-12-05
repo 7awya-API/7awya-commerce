@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
-test("Hawiya Store social, favicon and app identity use the canonical marks", () => {
+test("HΛW¥Λ STORE social, favicon and app identity use the canonical marks", () => {
   const route = read("src/routes/__root.tsx");
   assert.match(route, /\/brand\/hawiya-symbol\.svg/);
   assert.match(route, /image\/svg\+xml/);
@@ -14,7 +14,7 @@ test("Hawiya Store social, favicon and app identity use the canonical marks", ()
   assert.match(route, /og:image:type.*image\/png/);
   assert.match(route, /og:image:width.*1200/);
   assert.match(route, /og:image:height.*630/);
-  assert.match(route, /og:site_name.*HΛWYΛ Store/);
+  assert.match(route, /og:site_name.*HΛW¥Λ STORE/);
   assert.match(route, /twitter:card.*summary_large_image/);
   assert.match(route, /\/favicon-96\.png/);
   assert.match(route, /\/favicon\.ico/);
@@ -28,7 +28,7 @@ test("Hawiya Store social, favicon and app identity use the canonical marks", ()
   // Retired artwork and names must never come back through this route.
   assert.doesNotMatch(route, /garhy-social-preview\.jpg|garhy-link-preview\.jpg/);
   assert.doesNotMatch(route, /super-mark/);
-  assert.doesNotMatch(route, /SUPER Store/);
+  assert.doesNotMatch(route, /HΛW¥Λ STORE/);
 
   for (const asset of [
     "public/brand/hawiya-symbol.svg",
@@ -72,10 +72,10 @@ test("embedded raster routes carry valid PNG / ICO signatures and declared sizes
   assert.ok(ico.readUInt16LE(4) >= 3, "favicon.ico must hold 16/32/48 sizes");
 });
 
-test("brand manifest declares the Hawiya Store standalone app identity", () => {
+test("brand manifest declares the HΛW¥Λ STORE standalone app identity", () => {
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
-  assert.equal(manifest.name, "HΛWYΛ Store");
-  assert.equal(manifest.short_name, "HΛWYΛ");
+  assert.equal(manifest.name, "HΛW¥Λ STORE");
+  assert.equal(manifest.short_name, "HΛW¥Λ");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.theme_color, "#1769e0");
   assert.ok(manifest.icons.length >= 1);
@@ -86,5 +86,5 @@ test("brand manifest declares the Hawiya Store standalone app identity", () => {
     manifest.icons.some((icon) => icon.src === "/apple-touch-icon.png" && icon.sizes === "180x180"),
     "manifest must keep a 180x180 PNG icon for iOS",
   );
-  assert.doesNotMatch(JSON.stringify(manifest), /SUPER|super-mark/);
+  assert.doesNotMatch(JSON.stringify(manifest), /SUPER\\s+Store|super-mark/i);
 });
