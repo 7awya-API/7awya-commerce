@@ -12,7 +12,7 @@
     "build": "vite build",
     "assets": "node scripts/restore-brand-assets.mjs",
     "build:cloudflare": "NITRO_PRESET=cloudflare_module vite build",
-    "ci": "node scripts/restore-brand-assets.mjs && pnpm add -D wrangler@4 && pnpm run build:cloudflare",
+    "ci": "pnpm run ci:cloudflare",
     "verify": "pnpm run test && pnpm run build:cloudflare",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
@@ -20,7 +20,11 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "lint": "prettier --write src vite.config.ts eslint.config.js && eslint src vite.config.ts eslint.config.js",
     "format": "prettier --write src vite.config.ts eslint.config.js",
-    "typecheck": "vite build --mode development >/dev/null && tsc --noEmit"
+    "typecheck": "vite build --mode development >/dev/null && tsc --noEmit",
+    "lint:ci": "prettier --check src vite.config.ts eslint.config.js && eslint src vite.config.ts eslint.config.js",
+    "ci:cloudflare": "node scripts/restore-brand-assets.mjs && pnpm run typecheck && pnpm run lint:ci && GT_COMMERCE_FIXTURE_MODE=1 GT_COMMERCE_CURRENCY=USD GT_RUNTIME_ENV=test pnpm run test && pnpm run build:cloudflare",
+    "deploy:cloudflare": "pnpm dlx wrangler@4.165.0 deploy",
+    "preview:cloudflare": "pnpm dlx wrangler@4.165.0 preview"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.8",
