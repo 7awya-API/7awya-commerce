@@ -2,7 +2,6 @@ import process from "node:process";
 
 import { STORE_DISPLAY_NAME } from "../brand";
 
-const retiredAnnouncementName = ["SUPER", "STORE"].join(" ");
 
 function normalizeAnnouncementText(value: string): string {
   return value.replace(/\\bSUPER\\s+STORE\\b/gi, STORE_DISPLAY_NAME);
