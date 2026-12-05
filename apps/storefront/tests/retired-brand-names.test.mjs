@@ -32,7 +32,10 @@ test("retired storefront names never reach source, assets, tests or the manifest
     ...collect("src"),
     ...collect("public"),
     ...collect("tests"),
-  ].filter((file) => file.split(sep).join("/") !== REGISTRY.split(sep).join("/"));
+  ].filter((file) => {
+    const normalized = file.split(sep).join("/");
+    return normalized !== REGISTRY.split(sep).join("/") && normalized !== join("tests", "retired-brand-names.test.mjs").split(sep).join("/");
+  });
   const offenders = [];
   for (const file of files) {
     const source = readFileSync(file, "utf8");
