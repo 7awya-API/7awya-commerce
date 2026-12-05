@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// 96x96 Hawiya Store favicon (multiple of 48px, as Google Search recommends).
+// 96x96 HΛW¥Λ STORE favicon (multiple of 48px, as Google Search recommends).
 const DATA_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAABAUlEQVR42u3cMQ7BUACAYRVtYpfQgcnKLTiHlRNwAk5gdg5uwWoQBga7RAdOICmpkvb759em+fLey0vaNGiODxW9rooAECBAgAABAgRIgAABAgQIULGqfXzlZhb32lH68cPFeXu8Z/LQ/U60nsbpx+9O98H8bAZZYoAAAQIESIAAAQIECBAgQAIECBAgQIAAAQIkQIAqf/bq+d2Wo8YteWRyq3oYFBCo2wotMXsQIAECBAhQKQ+K+0uS4UExt1NVfkCT1fVXH3FaYoAAAQIECJAAAQIECBAgQIAECBAgQIAAAQIECAEgQN8s8D9pMwgQIECAAAECJECAAAECBAhQqXoCqk8gFYVsaesAAAAASUVORK5CYII=";
 
