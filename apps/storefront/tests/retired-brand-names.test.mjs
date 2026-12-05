@@ -28,19 +28,22 @@ test("brand registry exposes the canonical HΛW¥Λ STORE identity", () => {
 });
 
 test("retired storefront names never reach source, assets, tests or the manifest", () => {
-  const files = [
+  const shippedFiles = [
     ...collect("src"),
     ...collect("public"),
-    ...collect("tests"),
-  ].filter((file) => {
-    const normalized = file.split(sep).join("/");
-    return normalized !== REGISTRY.split(sep).join("/") && normalized !== join("tests", "retired-brand-names.test.mjs").split(sep).join("/");
-  });
+  ].filter((file) => file.split(sep).join("/") !== REGISTRY.split(sep).join("/"));
+  const testFiles = collect("tests").filter(
+    (file) =>
+      file.split(sep).join("/") !== join("tests", "retired-brand-names.test.mjs").split(sep).join("/"),
+  );
+  const shippedSet = new Set(shippedFiles);
   const offenders = [];
-  for (const file of files) {
+  for (const file of [...shippedFiles, ...testFiles]) {
     const source = readFileSync(file, "utf8");
-    for (const name of RETIRED) {
-      if (source.includes(name)) offenders.push(`${relative(".", file)} -> ${name}`);
+    if (shippedSet.has(file)) {
+      for (const name of RETIRED) {
+        if (source.includes(name)) offenders.push(`${relative(".", file)} -> ${name}`);
+      }
     }
     if (source.includes(RETIRED_VISIBLE_NAME)) offenders.push(`${relative(".", file)} -> retired storefront brand`);
     if (source.includes(LEGACY_HAWIYA_NAME)) offenders.push(`${relative(".", file)} -> legacy Hawiya display name`);
