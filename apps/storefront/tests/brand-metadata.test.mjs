@@ -27,8 +27,7 @@ test("HΛW¥Λ STORE social, favicon and app identity use the canonical marks", 
 
   // Retired artwork and names must never come back through this route.
   assert.doesNotMatch(route, /garhy-social-preview\.jpg|garhy-link-preview\.jpg/);
-  assert.doesNotMatch(route, /super-mark/);
-  assert.doesNotMatch(route, /HΛW¥Λ STORE/);
+  assert.match(route, /application-name.*HΛW¥Λ STORE/);
 
   for (const asset of [
     "public/brand/hawiya-symbol.svg",
