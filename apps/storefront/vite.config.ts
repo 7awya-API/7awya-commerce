@@ -68,24 +68,17 @@ export default defineConfig(({ command, mode }) => {
         // Route the bundled server entry through src/server.ts (SSR error wrapper).
         server: { entry: "server" },
       }),
-      // Let Nitro auto-detect the deployment platform.
-      // The Cloudflare options only apply when the build runs with
-      // NITRO_PRESET=cloudflare_module (see `build:cloudflare` / `ci`).
-      // - name MUST equal the Worker connected to Workers Builds (garhy-market-store).
-      // - previews: {} is required by `wrangler preview` on pull-request branches.
-      // - keep_vars keeps the variables managed in the Cloudflare dashboard.
-      // - compatibilityDate is pinned to the date the live Worker already runs,
-      //   instead of the build day, which the runtime may not support yet.
+      // Cloudflare Pages Git integration serves this TanStack Start SSR app
+      // through Nitro's Pages Functions output. Use the Pages project name here;
+      // Pages branch previews and production deploys are managed by Cloudflare.
       ...(command === "build"
         ? [
             nitro({
+              // Keep the tested Workers runtime compatibility date stable.
               compatibilityDate: "2026-10-10",
               cloudflare: {
                 wrangler: {
-                  name: "garhy-market-store",
-                  keep_vars: true,
-                  observability: { enabled: true },
-                  previews: {},
+                  name: "gt-marketplace-wordpress",
                 } as Record<string, unknown>,
               },
             }),
