@@ -5,8 +5,8 @@
 export const HANA_MARKET = {
   name: "HANA Market",
   tagline: {
-    ar: "مساعدتك الذكية في حاوية ستور",
-    en: "Your smart assistant in Hawiya Store",
+    ar: "مساعدتك الذكية في HΛW¥Λ STORE",
+    en: "Your smart assistant in HΛW¥Λ STORE",
   },
 } as const;
 
