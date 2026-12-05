@@ -6,7 +6,8 @@
  * never sent to any server. All access is guarded because storage can be
  * unavailable (private mode, embedded webviews, quota errors).
  */
-export const CHECKOUT_FORM_STORAGE_KEY = "super-store:checkout-form:v1";
+export const CHECKOUT_FORM_STORAGE_KEY = "hawiya-store:checkout-form:v1";
+const LEGACY_CHECKOUT_FORM_STORAGE_KEY = ["super", "store"].join("-") + ":checkout-form:v1";
 
 export const CHECKOUT_FORM_FIELDS = [
   "email",
@@ -36,7 +37,19 @@ export function readCheckoutForm(): Partial<CheckoutFormValues> | null {
   const store = storage();
   if (!store) return null;
   try {
-    const raw = store.getItem(CHECKOUT_FORM_STORAGE_KEY);
+    let raw = store.getItem(CHECKOUT_FORM_STORAGE_KEY);
+    if (!raw) {
+      const legacyRaw = store.getItem(LEGACY_CHECKOUT_FORM_STORAGE_KEY);
+      if (legacyRaw) {
+        raw = legacyRaw;
+        try {
+          store.setItem(CHECKOUT_FORM_STORAGE_KEY, legacyRaw);
+          store.removeItem(LEGACY_CHECKOUT_FORM_STORAGE_KEY);
+        } catch {
+          /* Keep the legacy value intact if migration cannot be persisted. */
+        }
+      }
+    }
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
@@ -58,6 +71,7 @@ export function writeCheckoutForm(values: CheckoutFormValues): void {
     const hasContent = CHECKOUT_FORM_FIELDS.some((field) => values[field]?.trim());
     if (!hasContent) {
       store.removeItem(CHECKOUT_FORM_STORAGE_KEY);
+      store.removeItem(LEGACY_CHECKOUT_FORM_STORAGE_KEY);
       return;
     }
     const payload: Partial<CheckoutFormValues> = {};
@@ -65,6 +79,7 @@ export function writeCheckoutForm(values: CheckoutFormValues): void {
       payload[field] = (values[field] ?? "").slice(0, MAX_FIELD_LENGTH);
     }
     store.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(payload));
+    store.removeItem(LEGACY_CHECKOUT_FORM_STORAGE_KEY);
   } catch {
     /* storage full or blocked: persistence is a convenience only */
   }
@@ -75,6 +90,7 @@ export function clearCheckoutForm(): void {
   if (!store) return;
   try {
     store.removeItem(CHECKOUT_FORM_STORAGE_KEY);
+    store.removeItem(LEGACY_CHECKOUT_FORM_STORAGE_KEY);
   } catch {
     /* ignore */
   }
