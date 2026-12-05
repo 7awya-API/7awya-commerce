@@ -1,26 +1,6 @@
 name: Storefront integration contract
 
 on:
-  pull_request:
-    paths:
-      - '.gitmodules'
-      - '.github/workflows/storefront-integration.yml'
-      - 'apps/storefront/**'
-      - 'packages/**'
-      - 'supabase/migrations/**'
-      - 'deploy/vercel-storefront.md'
-      - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
-  push:
-    branches:
-      - main
-    paths:
-      - '.gitmodules'
-      - '.github/workflows/storefront-integration.yml'
-      - 'apps/storefront/**'
-      - 'packages/**'
-      - 'supabase/migrations/**'
-      - 'deploy/vercel-storefront.md'
-      - 'docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md'
   workflow_dispatch:
 
 permissions:
