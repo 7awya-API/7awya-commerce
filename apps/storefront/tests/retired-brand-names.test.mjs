@@ -59,6 +59,10 @@ test("published database announcements are normalized to the current storefront 
   assert.match(presentation, /STORE_DISPLAY_NAME/);
   assert.match(presentation, /normalizeAnnouncementText\(row\.text_ar\)/);
   assert.match(presentation, /normalizeAnnouncementText\(row\.text_en\)/);
+  assert.ok(presentation.includes("function isSafePreviewFixture"));
+  assert.ok(presentation.includes("GARHY_DEPLOYMENT_ENV"));
+  assert.ok(presentation.includes("GT_COMMERCE_FIXTURE_MODE"));
+  assert.ok(presentation.includes("if (isSafePreviewFixture())"));
   assert.match(presentation, /SUPER\\s\+STORE/i);
 });
 

@@ -28,28 +28,39 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 | Auth/support services | Supabase where explicitly required        |
 | Styling               | Tailwind CSS v4 + Lightning CSS           |
 | i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Cloudflare Workers (Nitro SSR)     |
+| Runtime               | Cloudflare Workers (Cloudflare Vite plugin + TanStack Start SSR) |
 | Package manager       | pnpm                                      |
 
 ## Cloudflare deployment
 
-The production storefront SSR service is the Cloudflare Worker **`garhy-market-store`**. Its Vite/Nitro configuration uses `NITRO_PRESET=cloudflare_module` and the matching Worker name.
+The production storefront runs as the Cloudflare Worker `garhy-market-store`. TanStack Start is integrated through Cloudflare's official Vite plugin; the Nitro adapter is not used.
 
-The `*.pages.dev` Preview deployment is a separate Cloudflare Pages integration and has returned HTTP 404 for this SSR storefront. Do not treat its green Pages upload as a production acceptance signal or change this app to the Pages Functions preset.
+Cloudflare Workers Builds is the only storefront CI/CD runner. GitHub is used as the source repository and pull-request review surface; the storefront does not use GitHub Actions workflows.
 
-Cloudflare Workers Builds owns deployment of `garhy-market-store`; preserve its dashboard-managed variables and bindings. GitHub Actions must not deploy this Worker. Do not change the production domain, secrets, or runtime bindings.
+Workers Builds settings for the existing Worker:
 
-Follow [the Cloudflare Worker runbook](../../deploy/cloudflare-storefront-builds.md) for the actual Worker build/deploy configuration and Preview QA.
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Root directory | `apps/storefront` |
+| Build command | `pnpm run ci` |
+| Deploy command | `pnpm exec wrangler deploy --keep-vars` |
+| Preview command | `pnpm exec wrangler preview` |
+| Node.js | `24` |
+| pnpm | `10.28.0` |
+
+The repository's `wrangler.jsonc` declares Worker runtime settings and a separate Preview configuration. Preview requests use fixture commerce data and return an empty presentation payload; they must never read production presentation rows, mutate live inventory, create real orders, or invoke real payments.
+
+Follow [the Cloudflare Workers runbook](../../deploy/cloudflare-storefront-builds.md) for the Worker Preview migration, environment isolation, visual QA and production release gates.
 
 Available scripts:
 
 ```bash
-pnpm run build               # checks + Cloudflare module Worker SSR build
-pnpm run ci                  # restore assets, provide Wrangler, then verify/build
-pnpm run verify:cloudflare   # typecheck, lint, and unit/contract tests
+pnpm run ci                  # assets, typecheck, non-mutating lint, tests and Worker build
+pnpm run deploy              # local/manual Worker production deployment
+pnpm run preview:worker      # create/update the current branch's Worker Preview
+pnpm run cf-typegen          # generate Worker runtime types
 ```
-
-Workers Builds deployment and its actual Worker Preview must be successful and visually verified before production promotion.
 
 ## Local development
 
