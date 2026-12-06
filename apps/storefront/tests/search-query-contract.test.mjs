@@ -10,12 +10,12 @@ test("catalog search carries the query from the overlay into a validated server 
   const api = read("src/lib/api/catalog.functions.ts");
   const service = read("src/lib/commerce/native-commerce.server.ts");
 
-  assert.match(overlay, /navigate\(\{\s*to:\s*"\/search",\s*search:\s*\{\s*q\s*\}\s*\}\)/);
-  assert.match(route, /validateSearch:/);
-  assert.match(route, /loaderDeps: \(\{ search \}\) => \(\{ q: search\.q \}\)/);
-  assert.match(route, /data: \{ search: deps\.q \|\| undefined, limit: 24, offset: 0 \}/);
-  assert.match(route, /<ProductGrid products=\{loadedProducts\} emptySlots=\{0\} \/>/);
-  assert.match(route, /offset: loadedProducts\.length/);
+  assert.match(overlay, /navigate\\(\\{\\s*to:\\s*"\\/search",\\s*search:\\s*\\{\\s*q, page:\\s*1\\s*\\}\\s*\\}\\)/);
+  assert.match(route, /validateSearch:/);\n  assert.match(route, /page: Number\\.isInteger\\(requestedPage\\)/);
+  assert.match(route, /loaderDeps: \\(\\{ search \\}\\) => \\(\\{ q: search\\.q, page: search\\.page \\}\\)/);
+  assert.match(route, /offset: \\(deps\\.page - 1\\) \\* PAGE_SIZE/);
+  assert.match(route, /<ProductGrid products=\\{products\\} emptySlots=\\{0\\} \\/>/);
+  assert.match(route, /search: \\{ q, page: nextPage \\}/);
   assert.match(api, /search: z\.string\(\)\.trim\(\)\.max\(120\)\.optional\(\)/);
   assert.match(api, /searchTerm: data\.search/);
   assert.match(service, /params\.or = \[/);
