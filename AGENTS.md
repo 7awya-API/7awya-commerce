@@ -8,7 +8,7 @@ Build the official **GARHY TECH / GT Marketplace** platform as a GARHY-owned, pr
 
 - Company name: `GARHY TECH`.
 - Parent brand: `GARHY`.
-- Product/store name: `GARHY Market`.
+- Product/store name: `HΛW¥A • S₮O₹Ξ` (HΛW¥A is the customer-facing storefront brand; GARHY TECH remains the parent and technical company).
 - Storefront canonical website: `https://store.garhy.tech`.
 - Company website and existing email domain: `garhy.ai`; do not change its DNS or redirects as part of a storefront release.
 - Founder contact: `founder@garhy.ai`.
