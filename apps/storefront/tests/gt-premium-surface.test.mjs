@@ -203,11 +203,12 @@ test("cart avoids client-side coupon math and exposes accessible BOXY controls",
 
   for (const source of [cartPage, cartDrawer]) {
     assert.doesNotMatch(source, /couponCode|applyCoupon|setApplied|const discount|const total/);
-    assert.doesNotMatch(source, /ui\\.cart\\.total|\\bInvalid code\\b|كود غير صالح/);
-    assert.match(source, /atCheckout/);
+    assert.doesNotMatch(source, /ui\.cart\.total|\bInvalid code\b|كود غير صالح/);
   }
 
-  assert.doesNotMatch(cartPage, /#1769e0|rgba\\(23,105,224/);
+  assert.match(cartPage, /يُحسب عند الدفع|At checkout/);
+  assert.match(cartDrawer, /atCheckout/);
+  assert.doesNotMatch(cartPage, /#1769e0|rgba\(23,105,224/);
   assert.match(cartPage, /bg-brand/);
   assert.match(cartPage, /h-11 w-11/);
   assert.match(cartDrawer, /BOXY™/);
