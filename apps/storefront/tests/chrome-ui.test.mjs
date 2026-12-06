@@ -152,7 +152,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
-  assert.match(mobileHome, /data-home-banner-media-slot/);
+  assert.match(mobileHome, /data-home-hero-image/);
+  assert.doesNotMatch(mobileHome, /data-home-banner-media-slot/);
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);
   assert.match(mobileHome, /data\.newArrivals/);
