@@ -66,6 +66,12 @@ test("currency display conversion remains automatic, cached and fail-safe", asyn
   assert.doesNotMatch(fx, /API[_-]?KEY/i);
 
   assert.match(context, /getDisplayFxRates/);
+  // Browser-region and shopper-selected markets both use local display currency.
+  assert.doesNotMatch(context, /explicitMarket/);
+  assert.match(context, /const detected = COUNTRIES.find/);
+  assert.match(context, /if \(baseCode === country.currency\) return 1;/);
+  assert.match(context, /const rate = fxRates\[country.currency\]/);
+  assert.match(context, /const displayCurrencyCode = conversionRate \? country.currency : storeCurrencyCode;/);
   assert.match(context, /baseValue \* conversionRate/);
   assert.match(context, /currencyDisplay: "narrowSymbol"/);
   assert.match(context, /FX_CLIENT_CACHE_MAX_AGE_MS/);
