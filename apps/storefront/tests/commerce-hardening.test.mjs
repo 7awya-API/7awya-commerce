@@ -18,8 +18,10 @@ test("USD is the settlement currency everywhere commerce defaults are defined", 
   assert.doesNotMatch(studio, /\.default\("OMR"\)/);
   assert.match(adminProducts, /currencyCode: "USD"/);
   assert.match(context, /useState\("USD"\)/);
-  // Prices only convert after an explicit market choice, never from auto-detection.
-  assert.match(context, /if \(!explicitMarket\) return null;/);
+  // Settlement remains USD while the selected market controls display currency.
+  assert.doesNotMatch(context, /explicitMarket/);
+  assert.match(context, /getMarketFromEdge/);
+  assert.match(context, /if \(baseCode === country.currency\) return 1;/);
 });
 
 test("QA fixture mode fails closed on every host, not only Vercel", async () => {
