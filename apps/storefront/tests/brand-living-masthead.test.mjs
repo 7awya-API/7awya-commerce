@@ -35,7 +35,7 @@ test("living masthead renders on the home page only and stays cheap", async () =
   ]) {
     assert.ok(restore.includes(`"${asset}"`), `${asset} must be restored before the build`);
   }
-  assert.match(pkg, /"ci": "node scripts\/restore-brand-assets\.mjs && /);
+  assert.match(pkg, /"ci": "pnpm run assets && /);
 });
 
 test("HANA tiara face is the single assistant identity across the chrome", async () => {
