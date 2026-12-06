@@ -35,3 +35,53 @@ export const CATEGORY_VISUAL_ASSETS: Record<MarketCategoryKey, string> = {
   localProducts: "/assets/category-scenes/local.svg",
   internationalProducts: "/assets/category-scenes/world.svg",
 };
+
+const CATEGORY_VISUAL_KEYS_BY_SLUG: Record<string, MarketCategoryKey> = {
+  "mobiles-accessories": "phones",
+  electronics: "computers",
+  tablets: "tablets",
+  tv: "tv",
+  gaming: "gaming",
+  audio: "audio",
+  cameras: "cameras",
+  wearables: "wearables",
+  appliances: "appliances",
+  kitchen: "kitchen",
+  home: "home",
+  "home-kitchen": "kitchen",
+  fashion: "fashion",
+  "men-fashion": "fashion",
+  "women-fashion": "fashion",
+  "kids-fashion": "baby",
+  shoes: "shoes",
+  beauty: "beauty",
+  "personal-care": "beauty",
+  fragrance: "perfumes",
+  perfumes: "perfumes",
+  watches: "watches",
+  grocery: "grocery",
+  baby: "baby",
+  "baby-care": "beauty",
+  toys: "toys",
+  sports: "sports",
+  "agricultural-seeds": "agriculturalSeeds",
+  "agricultural-pesticides": "agriculturalPesticides",
+  "agricultural-machinery": "agriculturalMachinery",
+  "irrigation-equipment": "irrigationEquipment",
+  automotive: "automotive",
+  "automotive-parts": "automotiveParts",
+  tools: "tools",
+  office: "office",
+  books: "books",
+  travel: "travel",
+  "apparel-manufacturing": "apparelManufacturing",
+  "local-products": "localProducts",
+  "international-products": "internationalProducts",
+};
+
+export function getCategoryVisualKeyFromSlug(slug: string): MarketCategoryKey {
+  return (
+    CATEGORY_VISUAL_KEYS_BY_SLUG[slug.trim().toLowerCase()] ??
+    "internationalProducts"
+  );
+}

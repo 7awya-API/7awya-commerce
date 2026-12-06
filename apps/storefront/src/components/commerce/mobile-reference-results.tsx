@@ -1,10 +1,11 @@
 import { ArrowDownUp, Check, ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
 import { cn } from "@/lib/utils";
+import { CATEGORY_VISUAL_ASSETS, getCategoryVisualKeyFromSlug } from "@/lib/commerce/category-visuals";
 
 type SortKey = "featured" | "rating" | "price-asc" | "price-desc" | "popular";
 
@@ -109,6 +110,10 @@ export function MobileReferenceResults({
   const { lang } = useLanguage();
   const { format } = useCountry();
   const arabic = lang === "ar";
+  const visualKey = getCategoryVisualKeyFromSlug(category);
+  const categorySceneStyle = {
+    "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visualKey]}")`,
+  } as CSSProperties;
   const Back = arabic ? ChevronRight : ChevronLeft;
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
@@ -241,14 +246,23 @@ export function MobileReferenceResults({
       </div>
 
       <section className="px-3 py-3">
-        <h1 className="text-[16px] font-black capitalize text-foreground">
-          {category.replace(/-/g, " ")}
-        </h1>
-        <p className="mt-1 text-[11px] text-muted-foreground" aria-live="polite">
-          {arabic
-            ? `${visibleProducts.length} من ${products.length} منتج`
-            : `${visibleProducts.length} of ${products.length} products`}
-        </p>
+        <section
+          className="mobile-category-results-hero"
+          data-mobile-category-results-hero={visualKey}
+          style={categorySceneStyle}
+        >
+          <span className="relative z-10 text-[9px] font-black uppercase tracking-[.14em] text-orange-100">
+            {arabic ? "HΛW¥Λ STORE · القسم" : "HΛW¥Λ STORE · CATEGORY"}
+          </span>
+          <h1 className="relative z-10 mt-2 text-[20px] font-black capitalize leading-7 text-white">
+            {category.replace(/-/g, " ")}
+          </h1>
+          <p className="relative z-10 mt-1 text-[11px] font-semibold text-white/85" aria-live="polite">
+            {arabic
+              ? `${visibleProducts.length} من ${products.length} منتج`
+              : `${visibleProducts.length} of ${products.length} products`}
+          </p>
+        </section>
 
         <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-4">
           {products.length === 0

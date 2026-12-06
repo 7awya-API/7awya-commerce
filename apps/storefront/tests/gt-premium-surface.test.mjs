@@ -91,6 +91,22 @@ test("HΛW¥A identity is orange, white and black across marks, hero and shared 
   assert.ok(mobileHome.includes('glow: "bg-orange-300/25"'));
 });
 
+test("category result pages render their own 3D scene on mobile and desktop", async () => {
+  const [visuals, mobileResults, categoryRoute, css] = await Promise.all([
+    read("lib/commerce/category-visuals.ts"),
+    read("components/commerce/mobile-reference-results.tsx"),
+    read("routes/catalog.$category.tsx"),
+    read("gt-surface-system.css"),
+  ]);
+  assert.match(visuals, /export function getCategoryVisualKeyFromSlug/);
+  assert.match(mobileResults, /data-mobile-category-results-hero=\{visualKey\}/);
+  assert.match(mobileResults, /CATEGORY_VISUAL_ASSETS\[visualKey\]/);
+  assert.match(categoryRoute, /data-category-page-hero=\{visualKey\}/);
+  assert.match(categoryRoute, /CATEGORY_VISUAL_ASSETS\[visualKey\]/);
+  assert.match(css, /\.mobile-category-results-hero,[\\s\\S]*\.category-page-hero/);
+  assert.match(css, /var\(--gt-category-scene, none\)/);
+});
+
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),

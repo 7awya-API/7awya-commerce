@@ -1154,3 +1154,34 @@ html[data-gt-appearance="night"] {
 [data-brand-hero] .hawiya-mark path:first-of-type {
   fill: #171310;
 }
+
+/* Category result pages reuse the exact scene assigned to their canonical slug. */
+.mobile-category-results-hero,
+.category-page-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff;
+  background-image:
+    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 62%) 62%, rgb(23 19 16 / 36%) 100%),
+    var(--gt-category-scene, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border: 1px solid rgb(242 106 33 / 42%);
+  box-shadow: 0 20px 45px -34px rgb(23 19 16 / 85%);
+}
+.mobile-category-results-hero {
+  min-height: 132px;
+  margin: 12px;
+  padding: 16px;
+  border-radius: 20px;
+}
+.category-page-hero {
+  min-height: 230px;
+  padding: 30px 34px;
+  border-radius: 26px;
+}
