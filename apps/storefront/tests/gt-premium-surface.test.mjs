@@ -195,6 +195,24 @@ test("dark-only orange styling is consistent across discovery, navigation, categ
   assert.doesNotMatch(hanaPanel, /bg-white\b|bg-neutral-50|bg-neutral-100/);
 });
 
+test("mobile category and subcategory results page through the server catalog", async () => {
+  const [mobile, category, subcategory] = await Promise.all([
+    read("components/commerce/mobile-reference-results.tsx"),
+    read("routes/catalog.$category.tsx"),
+    read("routes/catalog.$category.$subcategory.tsx"),
+  ]);
+
+  assert.match(mobile, /getCatalogProducts/);
+  assert.match(mobile, /offset: loadedProducts\.length/);
+  assert.match(mobile, /loadedProducts\.length < total/);
+  assert.match(mobile, /Load more/);
+  assert.match(mobile, /role="alert"/);
+  assert.match(mobile, /No products are currently listed/);
+  assert.match(category, /total=\{data\?\.total/);
+  assert.match(subcategory, /MobileReferenceResults/);
+  assert.match(subcategory, /total=\{data\?\.total/);
+});
+
 test("desktop category results provide accessible sorting, data-backed filters and pagination", async () => {
   const [desktop, category, subcategory] = await Promise.all([
     read("components/commerce/desktop-catalog-results.tsx"),

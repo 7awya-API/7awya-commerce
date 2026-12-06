@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
-import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
+import { getCatalogProducts, toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
 import { cn } from "@/lib/utils";
 import {
   CATEGORY_VISUAL_ASSETS,
@@ -106,9 +106,11 @@ function ToggleRow({
 export function MobileReferenceResults({
   category,
   products,
+  total,
 }: {
   category: string;
   products: CatalogProduct[];
+  total: number;
 }) {
   const { lang } = useLanguage();
   const { format } = useCountry();
@@ -122,15 +124,25 @@ export function MobileReferenceResults({
   const [sortOpen, setSortOpen] = useState(false);
   const [sort, setSort] = useState<SortKey>("featured");
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [loadedProducts, setLoadedProducts] = useState(products);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const closeFilter = useMemo(() => () => setFilterOpen(false), []);
   const closeSort = useMemo(() => () => setSortOpen(false), []);
   useSheetBehaviour(filterOpen, closeFilter);
   useSheetBehaviour(sortOpen, closeSort);
 
+  useEffect(() => {
+    setLoadedProducts(products);
+    setFilters(EMPTY_FILTERS);
+    setSort("featured");
+    setLoadError("");
+  }, [products, category]);
+
   const mapped = useMemo(
-    () => products.map((product) => ({ product, view: toProduct(product, lang) })),
-    [products, lang],
+    () => loadedProducts.map((product) => ({ product, view: toProduct(product, lang) })),
+    [loadedProducts, lang],
   );
 
   const brands = useMemo(() => {
@@ -159,6 +171,31 @@ export function MobileReferenceResults({
     if (sort === "popular") return filtered.sort((a, b) => b.review_count - a.review_count);
     return filtered;
   }, [mapped, filters, sort]);
+
+  const canLoadMore = loadedProducts.length < total;
+
+  const loadMore = async () => {
+    if (loadingMore || !canLoadMore) return;
+    setLoadingMore(true);
+    setLoadError("");
+    try {
+      const next = await getCatalogProducts({
+        data: { category, limit: 24, offset: loadedProducts.length },
+      });
+      setLoadedProducts((current) => {
+        const ids = new Set(current.map((product) => product.id));
+        return [...current, ...next.products.filter((product) => !ids.has(product.id))];
+      });
+    } catch {
+      setLoadError(
+        arabic
+          ? "تعذر تحميل المزيد من المنتجات. حاول مرة أخرى."
+          : "Could not load more products. Try again.",
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const activeCount = activeFilterCount(filters);
   const update = (patch: Partial<Filters>) => setFilters((current) => ({ ...current, ...patch }));
@@ -265,13 +302,13 @@ export function MobileReferenceResults({
             aria-live="polite"
           >
             {arabic
-              ? `${visibleProducts.length} من ${products.length} منتج`
-              : `${visibleProducts.length} of ${products.length} products`}
+              ? `${visibleProducts.length} من ${loadedProducts.length} محمّل · الإجمالي ${total}`
+              : `${visibleProducts.length} of ${loadedProducts.length} loaded · ${total} total`}
           </p>
         </section>
 
         <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-4">
-          {products.length === 0
+          {loadedProducts.length === 0 && total > 0
             ? Array.from({ length: 9 }, (_, index) => (
                 <div key={index} className="w-full" aria-hidden>
                   <div className="aspect-[.9] animate-pulse rounded-xl bg-muted" />
@@ -285,7 +322,15 @@ export function MobileReferenceResults({
               ))}
         </div>
 
-        {products.length > 0 && visibleProducts.length === 0 ? (
+        {loadedProducts.length === 0 && total === 0 ? (
+          <div className="mt-8 rounded-2xl border border-dashed border-hairline p-6 text-center">
+            <p className="text-sm font-black">
+              {arabic ? "لا توجد منتجات في هذا القسم حاليًا" : "No products are currently listed in this category"}
+            </p>
+          </div>
+        ) : null}
+
+        {loadedProducts.length > 0 && visibleProducts.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-hairline p-6 text-center">
             <p className="text-sm font-black">
               {arabic ? "لا توجد منتجات تطابق هذه التصفية" : "No products match these filters"}
@@ -293,9 +338,34 @@ export function MobileReferenceResults({
             <button
               type="button"
               onClick={() => setFilters(EMPTY_FILTERS)}
-              className="mt-3 inline-flex h-10 items-center rounded-full bg-[#f26a21] px-5 text-xs font-black text-white"
+              className="mt-3 inline-flex h-11 items-center rounded-full bg-[#f26a21] px-5 text-xs font-black text-white"
             >
               {arabic ? "مسح التصفية" : "Clear filters"}
+            </button>
+          </div>
+        ) : null}
+
+        {loadError ? (
+          <p role="alert" className="mt-4 text-center text-xs font-semibold text-destructive">
+            {loadError}
+          </p>
+        ) : null}
+
+        {canLoadMore ? (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => void loadMore()}
+              disabled={loadingMore}
+              className="inline-flex h-11 min-w-48 items-center justify-center rounded-full border border-[#f26a21]/40 bg-background px-5 text-xs font-black text-[#f26a21] disabled:cursor-wait disabled:opacity-60 dark:text-[#ffb17f]"
+            >
+              {loadingMore
+                ? arabic
+                  ? "جارٍ تحميل المنتجات…"
+                  : "Loading products…"
+                : arabic
+                  ? `تحميل المزيد (${loadedProducts.length} من ${total})`
+                  : `Load more (${loadedProducts.length} of ${total})`}
             </button>
           </div>
         ) : null}
