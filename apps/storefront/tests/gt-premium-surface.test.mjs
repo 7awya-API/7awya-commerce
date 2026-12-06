@@ -69,6 +69,27 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });
 
+test("live masthead, theme metadata and mobile hero stay on the approved orange-white-black identity", async () => {
+  const [masthead, root, symbol, wordmark, surfaces, night] = await Promise.all([
+    read("components/brand/living-masthead.tsx"),
+    read("routes/__root.tsx"),
+    read("public/brand/hawiya-symbol.svg"),
+    read("public/assets/hawiya-wordmark.svg"),
+    read("gt-surface-system.css"),
+    read("night-surface-contract.css"),
+  ]);
+  assert.match(masthead, /#f26a21/);
+  assert.doesNotMatch(masthead, /#1769e0|#3df0ff|#ffd23f|#9fd2ff|#5aa2ff/);
+  assert.match(root, /theme-color.*#f26a21/);
+  assert.doesNotMatch(root, /#1769e0|#0d2d68|#082a61|#0f56bd/);
+  assert.match(symbol, /fill="#f26a21"/);
+  assert.doesNotMatch(symbol, /#1769E0/);
+  assert.match(wordmark, /#f26a21/);
+  assert.match(surfaces, /data-home-auto-hero[\\s\\S]*#f26a21/);
+  assert.match(surfaces, /data-home-hero-card]\\.gt-hero-engineered[\\s\\S]*#171310/);
+  assert.doesNotMatch(night, /#082a61|#0f56bd|#79b8ff/);
+});
+
 test("HΛW¥A identity is orange, white and black across marks, hero and shared controls", async () => {
   const [mark, hero, mobileHome, css] = await Promise.all([
     read("components/common/brand-mark.tsx"),

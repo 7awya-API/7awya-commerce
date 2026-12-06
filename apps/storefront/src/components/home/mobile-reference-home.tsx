@@ -291,7 +291,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                       </p>
                       <Link
                         to={slide.href}
-                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#0d2d68] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]"
+                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#171310] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]"
                       >
                         {arabic ? slide.ctaAr : slide.ctaEn}
                       </Link>
@@ -345,7 +345,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           <h2 className="text-[14px] font-black text-neutral-950">
             {arabic ? "تسوق حسب القسم" : "Shop by category"}
           </h2>
-          <Link to="/catalog" className="text-[10px] font-black text-[#1769e0]">
+          <Link to="/catalog" className="text-[10px] font-black text-[#f26a21]">
             {arabic ? "الكل" : "All"}
           </Link>
         </div>
@@ -455,9 +455,9 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           <Link
             to="/catalog"
             data-arrowless-card
-            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#f8fafc] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
+            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#fffaf6] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#eef5ff] text-[#1769e0]">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fff0e5] text-[#f26a21]">
               <PackageOpen className="h-4.5 w-4.5" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">

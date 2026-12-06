@@ -152,7 +152,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#1769e0" },
+        { name: "theme-color", content: "#f26a21" },
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
@@ -268,9 +268,9 @@ function RootShell({ children }: { children: ReactNode }) {
               border: 1px solid rgb(255 255 255 / 24%) !important;
               background: linear-gradient(
                 132deg,
-                rgb(2 15 42 / 56%) 0%,
-                rgb(5 35 82 / 46%) 58%,
-                rgb(8 57 122 / 38%) 100%
+                rgb(23 19 16 / 58%) 0%,
+                rgb(48 32 24 / 45%) 58%,
+                rgb(242 106 33 / 28%) 100%
               ) !important;
               box-shadow:
                 inset 0 1px 0 rgb(255 255 255 / 16%),
@@ -282,9 +282,9 @@ function RootShell({ children }: { children: ReactNode }) {
             /* Intentional premium background for the engineered shortcut card. */
             [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
               background:
-                radial-gradient(circle at 84% 18%, rgb(80 166 255 / 30%), transparent 34%),
-                radial-gradient(circle at 12% 88%, rgb(54 98 209 / 24%), transparent 38%),
-                linear-gradient(132deg, #06152f 0%, #0a2e67 54%, #0b58b8 100%) !important;
+                radial-gradient(circle at 84% 18%, rgb(242 106 33 / 30%), transparent 34%),
+                radial-gradient(circle at 12% 88%, rgb(255 177 127 / 22%), transparent 38%),
+                linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
             }
 
             [data-reference-mobile-home] [data-home-hero-card] h1,
@@ -298,7 +298,7 @@ function RootShell({ children }: { children: ReactNode }) {
             }
 
             [data-reference-mobile-home] [data-home-banner-media-slot] > div {
-              background: rgb(5 30 72 / 34%) !important;
+              background: rgb(242 106 33 / 18%) !important;
               backdrop-filter: none !important;
               -webkit-backdrop-filter: none !important;
             }
@@ -330,14 +330,14 @@ function RootShell({ children }: { children: ReactNode }) {
             html[data-gt-appearance="sunset"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #0f56bd !important;
+              color: #f26a21 !important;
             }
 
             html.night [data-reference-mobile-header] [data-language-active="true"],
             html[data-gt-appearance="night"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #79b8ff !important;
+              color: #ffb17f !important;
             }
           }
         `}</style>
