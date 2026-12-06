@@ -207,9 +207,7 @@ export const getCatalogOffers = createServerFn({ method: "GET" })
     }),
   )
   .handler(
-    async ({
-      data,
-    }): Promise<{ products: CatalogProduct[]; total: number; nextOffset: number }> =>
+    async ({ data }): Promise<{ products: CatalogProduct[]; total: number; nextOffset: number }> =>
       safePublicCatalogRead(
         "offers",
         { products: [], total: 0, nextOffset: data.offset },
@@ -223,8 +221,7 @@ export const getCatalogOffers = createServerFn({ method: "GET" })
           });
           const products = catalog.products.filter(
             (product) =>
-              product.compare_at_price !== null &&
-              product.compare_at_price > product.price,
+              product.compare_at_price !== null && product.compare_at_price > product.price,
           );
           return {
             products,
