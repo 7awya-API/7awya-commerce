@@ -122,7 +122,6 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaEn: "Browse categories",
     href: "/catalog",
     surface: "gt-hero-engineered",
-    glow: "bg-orange-300/25",
   },
   {
     key: "account",
@@ -139,7 +138,6 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaEn: "Start shopping",
     href: "/catalog",
     surface: "gt-hero-account",
-    glow: "bg-orange-300/25",
   },
 ];
 
