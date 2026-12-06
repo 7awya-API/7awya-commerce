@@ -35,7 +35,7 @@ test("search query sanitization excludes PostgREST grammar and wildcard characte
 
   assert.ok(
     service.includes(
-      ".replace(/[^" + slash + "p{L}" + slash + "p{M}" + slash + "p{N}" + 's-]/gu, " ")',
+      ".replace(/[^" + slash + "p{L}" + slash + "p{M}" + slash + "p{N}" + slash + "s-]/gu, \" \")",
     ),
   );
   assert.ok(service.includes(".replace(/" + slash + 's+/g, " ")'));
