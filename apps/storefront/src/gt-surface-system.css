@@ -1041,9 +1041,9 @@ html[data-gt-appearance="night"] {
 [data-brand-hero-stage] {
   background-image:
     linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 55%) 57%, rgb(23 19 16 / 8%) 100%),
-    url("/assets/category-scenes/world.svg") !important;
-  background-size: cover !important;
-  background-position: center right !important;
+    url("/assets/category-scenes/world.svg");
+  background-size: cover;
+  background-position: center right;
 }
 [data-brand-hero] [data-brand-side-card]:first-child {
   background-image:
