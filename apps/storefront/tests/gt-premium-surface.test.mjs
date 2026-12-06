@@ -31,12 +31,14 @@ test("GT Surface System exposes every reusable coded surface without raster back
 });
 
 test("all canonical marketplace categories resolve to branded SVG scenes across every category rail", async () => {
-  const [experience, visuals, discovery, mobileHome, zones, css] = await Promise.all([
+  const [experience, visuals, discovery, mobileHome, zones, universe, mobileCategories, css] = await Promise.all([
     read("lib/commerce/market-experience.ts"),
     read("lib/commerce/category-visuals.ts"),
     read("components/home/gt-premium-discovery.tsx"),
     read("components/home/mobile-reference-home.tsx"),
     read("components/commerce/gt-growth-category-zones.tsx"),
+    read("components/home/marketplace-universe.tsx"),
+    read("components/commerce/mobile-reference-categories.tsx"),
     read("gt-surface-system.css"),
   ]);
   const keys = [...experience.matchAll(/^\s*\|\s*"([A-Za-z]+)"/gm)].map((match) => match[1]);
@@ -61,6 +63,8 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(mobileHome.includes("CATEGORY_VISUAL_ASSETS[visual]"));
   assert.ok(zones.includes("data-growth-category-card={slug}"));
   assert.ok(zones.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.ok(universe.includes("CATEGORY_VISUAL_ASSETS[key]"));
+  assert.ok(mobileCategories.includes("CATEGORY_VISUAL_ASSETS[visual]"));
   assert.ok(css.includes(".gt-interest-card") && css.includes("var(--gt-category-scene"));
   assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });

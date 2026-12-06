@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
 import {
   Baby,
   BookOpen,
@@ -40,6 +41,7 @@ import {
   type MarketCategoryKey,
 } from "@/lib/commerce/market-experience";
 import { cn } from "@/lib/utils";
+import { CATEGORY_VISUAL_ASSETS } from "@/lib/commerce/category-visuals";
 
 const CATEGORY_ICONS: Record<MarketCategoryKey, LucideIcon> = {
   phones: Smartphone,
@@ -88,7 +90,7 @@ export function MarketplaceUniverse() {
     >
       <div className="mb-4 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#1769e0]">
+          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#f26a21]">
             {copy.universe.eyebrow}
           </p>
           <h2 className="mt-1.5 text-xl font-black tracking-tight text-foreground sm:text-2xl">
@@ -124,6 +126,7 @@ export function MarketplaceUniverse() {
               )}
               aria-label={copy.universe.labels[key]}
               data-marketplace-category={key}
+              style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")` } as CSSProperties}
             >
               <span
                 className={cn(
