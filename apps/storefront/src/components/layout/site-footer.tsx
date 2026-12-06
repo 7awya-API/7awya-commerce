@@ -24,8 +24,8 @@ export function SiteFooter() {
 
         <FooterColumn title={t("footer.shop")}>
           <FooterLink to="/catalog">{t("nav.categories")}</FooterLink>
-          <FooterLink to="/catalog">{t("nav.offers")}</FooterLink>
-          <FooterLink to="/catalog">{t("nav.brands")}</FooterLink>
+          <FooterLink to="/offers">{t("nav.offers")}</FooterLink>
+          <FooterLink to="/brands">{t("nav.brands")}</FooterLink>
           <FooterLink to="/search">{t("nav.search")}</FooterLink>
         </FooterColumn>
 
