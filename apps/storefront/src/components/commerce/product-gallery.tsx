@@ -141,7 +141,10 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
               >
                 <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
               </button>
-              <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 md:hidden" aria-hidden>
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 md:hidden"
+                aria-hidden
+              >
                 {images.map((_, i) => (
                   <span
                     key={i}

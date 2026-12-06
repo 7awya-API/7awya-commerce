@@ -41,7 +41,13 @@ function HanaStorePage() {
   const joyTimer = useRef<number | undefined>(undefined);
   const avatarTimer = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => { window.clearTimeout(joyTimer.current); window.clearTimeout(avatarTimer.current); }, []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(joyTimer.current);
+      window.clearTimeout(avatarTimer.current);
+    },
+    [],
+  );
 
   const celebrate = () => {
     window.clearTimeout(joyTimer.current);
@@ -53,8 +59,18 @@ function HanaStorePage() {
   const suggestions = useMemo(
     () =>
       ar
-        ? ["ساعديني أختار منتجًا من المتجر", "ما المنتجات المتاحة؟", "كيف أتابع طلبي؟", "اشرحِي لي خطوات الشراء"]
-        : ["Help me choose a store product", "What products are available?", "How do I track my order?", "Explain how checkout works"],
+        ? [
+            "ساعديني أختار منتجًا من المتجر",
+            "ما المنتجات المتاحة؟",
+            "كيف أتابع طلبي؟",
+            "اشرحِي لي خطوات الشراء",
+          ]
+        : [
+            "Help me choose a store product",
+            "What products are available?",
+            "How do I track my order?",
+            "Explain how checkout works",
+          ],
     [ar],
   );
 
@@ -62,7 +78,11 @@ function HanaStorePage() {
     const clean = value.trim();
     if (!clean || sending) return;
 
-    const userMessage: ChatMessage = { id: `u-${++sequence.current}`, role: "user", content: clean };
+    const userMessage: ChatMessage = {
+      id: `u-${++sequence.current}`,
+      role: "user",
+      content: clean,
+    };
     const nextMessages = [...messages, userMessage];
     setMessages(nextMessages);
     setInput("");
@@ -108,7 +128,12 @@ function HanaStorePage() {
         <section className="overflow-hidden rounded-[28px] border border-blue-100 bg-white shadow-[0_22px_70px_-35px_rgba(23,105,224,.35)]">
           <header className="border-b border-neutral-100 bg-[radial-gradient(circle_at_top_right,rgba(23,105,224,.12),transparent_42%),linear-gradient(180deg,#fff,#f9fbff)] px-4 py-5 sm:px-6">
             <div className="flex items-center gap-3">
-              <HanaAvatar3D size={72} state={sending ? "think" : avatarState} joy={joy} className={joy ? "scale-[1.03] transition-transform" : ""} />
+              <HanaAvatar3D
+                size={72}
+                state={sending ? "think" : avatarState}
+                joy={joy}
+                className={joy ? "scale-[1.03] transition-transform" : ""}
+              />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl font-black sm:text-2xl">{HANA_MARKET.name}</h1>
@@ -125,11 +150,17 @@ function HanaStorePage() {
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/catalog" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-black shadow-sm">
+              <Link
+                to="/catalog"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-black shadow-sm"
+              >
                 <ShoppingBag className="h-4 w-4 text-[#1769e0]" aria-hidden />
                 {ar ? "تصفح المنتجات" : "Browse products"}
               </Link>
-              <Link to="/account/orders" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-black shadow-sm">
+              <Link
+                to="/account/orders"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-black shadow-sm"
+              >
                 <MessageCircleMore className="h-4 w-4 text-[#1769e0]" aria-hidden />
                 {ar ? "طلباتي" : "My orders"}
               </Link>
@@ -164,7 +195,10 @@ function HanaStorePage() {
                 </div>
               ) : (
                 messages.map((message) => (
-                  <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div
+                    key={message.id}
+                    className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+                  >
                     <div
                       className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-7 sm:max-w-[76%] ${
                         message.role === "user"
@@ -185,7 +219,11 @@ function HanaStorePage() {
                   </div>
                 </div>
               ) : null}
-              {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{error}</p> : null}
+              {error ? (
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
+                  {error}
+                </p>
+              ) : null}
             </div>
 
             <form onSubmit={onSubmit} className="border-t border-neutral-100 bg-white p-3 sm:p-4">
@@ -193,7 +231,9 @@ function HanaStorePage() {
                 <textarea
                   value={input}
                   onChange={(event) => setInput(event.target.value.slice(0, 4_000))}
-                  placeholder={ar ? `اكتب رسالتك إلى ${HANA_MARKET.name}...` : `Message ${HANA_MARKET.name}...`}
+                  placeholder={
+                    ar ? `اكتب رسالتك إلى ${HANA_MARKET.name}...` : `Message ${HANA_MARKET.name}...`
+                  }
                   rows={1}
                   disabled={sending}
                   aria-label={ar ? "رسالتك" : "Your message"}
@@ -205,7 +245,11 @@ function HanaStorePage() {
                   aria-label={ar ? "إرسال" : "Send"}
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#1769e0] text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {sending ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden /> : <Send className="h-5 w-5" aria-hidden />}
+                  {sending ? (
+                    <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />
+                  ) : (
+                    <Send className="h-5 w-5" aria-hidden />
+                  )}
                 </button>
               </div>
               <p className="mt-2 text-center text-[10px] font-semibold leading-4 text-neutral-400">

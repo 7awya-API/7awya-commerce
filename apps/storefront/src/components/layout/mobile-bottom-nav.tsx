@@ -97,7 +97,10 @@ export function MobileBottomNav() {
                 to={item.to}
                 activeOptions={{ exact: item.exact }}
                 className="relative flex min-w-0 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold text-foreground/70 transition-colors hover:text-foreground"
-                activeProps={{ className: "text-[#1769e0] dark:text-[#79b8ff]", "aria-current": "page" }}
+                activeProps={{
+                  className: "text-[#1769e0] dark:text-[#79b8ff]",
+                  "aria-current": "page",
+                }}
               >
                 <span className="relative grid h-7 w-8 place-items-center rounded-full">
                   <Icon className="h-[19px] w-[19px]" aria-hidden />

@@ -139,7 +139,8 @@ export function MobileReferenceResults({
         if (filters.fastDelivery && !view.fastDelivery) return false;
         if (filters.topRated && !(product.rating >= 4)) return false;
         if (filters.priceMax !== null && product.price > filters.priceMax) return false;
-        if (filters.brands.length && !(view.brand && filters.brands.includes(view.brand))) return false;
+        if (filters.brands.length && !(view.brand && filters.brands.includes(view.brand)))
+          return false;
         return true;
       })
       .map(({ product }) => product);
@@ -161,7 +162,12 @@ export function MobileReferenceResults({
         : [...current.brands, brand],
     }));
 
-  const quickChips: Array<{ key: keyof Filters; label: string; active: boolean; toggle: () => void }> = [
+  const quickChips: Array<{
+    key: keyof Filters;
+    label: string;
+    active: boolean;
+    toggle: () => void;
+  }> = [
     {
       key: "offers",
       label: arabic ? "العروض" : "Offers",
@@ -189,20 +195,31 @@ export function MobileReferenceResults({
   ];
 
   return (
-    <div className="relative bg-background pb-40 text-foreground md:hidden" data-reference-mobile-results>
+    <div
+      className="relative bg-background pb-40 text-foreground md:hidden"
+      data-reference-mobile-results
+    >
       <div className="sticky top-[104px] z-20 border-b border-hairline bg-background px-3 py-2 shadow-[0_4px_16px_-14px_rgba(0,0,0,.5)]">
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="toolbar" aria-label={arabic ? "تصفية سريعة" : "Quick filters"}>
+        <div
+          className="no-scrollbar flex gap-1.5 overflow-x-auto"
+          role="toolbar"
+          aria-label={arabic ? "تصفية سريعة" : "Quick filters"}
+        >
           <button
             type="button"
             onClick={() => setFilterOpen(true)}
             className={cn(
               "inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-bold",
-              activeCount ? "border-[#1769e0] bg-[#1769e0] text-white" : "border-hairline bg-background text-foreground/80",
+              activeCount
+                ? "border-[#1769e0] bg-[#1769e0] text-white"
+                : "border-hairline bg-background text-foreground/80",
             )}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
             {arabic ? "فلترة" : "Filters"}
-            {activeCount ? <span className="rounded-full bg-white/25 px-1.5">{activeCount}</span> : null}
+            {activeCount ? (
+              <span className="rounded-full bg-white/25 px-1.5">{activeCount}</span>
+            ) : null}
           </button>
           {quickChips.map((chip) => (
             <button
@@ -224,7 +241,9 @@ export function MobileReferenceResults({
       </div>
 
       <section className="px-3 py-3">
-        <h1 className="text-[16px] font-black capitalize text-foreground">{category.replace(/-/g, " ")}</h1>
+        <h1 className="text-[16px] font-black capitalize text-foreground">
+          {category.replace(/-/g, " ")}
+        </h1>
         <p className="mt-1 text-[11px] text-muted-foreground" aria-live="polite">
           {arabic
             ? `${visibleProducts.length} من ${products.length} منتج`
@@ -315,10 +334,26 @@ export function MobileReferenceResults({
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            <ToggleRow label={arabic ? "العروض والتخفيضات" : "Offers and discounts"} checked={filters.offers} onChange={(value) => update({ offers: value })} />
-            <ToggleRow label={arabic ? "شحن مجاني" : "Free shipping"} checked={filters.freeShipping} onChange={(value) => update({ freeShipping: value })} />
-            <ToggleRow label={arabic ? "توصيل سريع" : "Fast delivery"} checked={filters.fastDelivery} onChange={(value) => update({ fastDelivery: value })} />
-            <ToggleRow label={arabic ? "تقييم 4 نجوم فأكثر" : "Rated 4 stars and up"} checked={filters.topRated} onChange={(value) => update({ topRated: value })} />
+            <ToggleRow
+              label={arabic ? "العروض والتخفيضات" : "Offers and discounts"}
+              checked={filters.offers}
+              onChange={(value) => update({ offers: value })}
+            />
+            <ToggleRow
+              label={arabic ? "شحن مجاني" : "Free shipping"}
+              checked={filters.freeShipping}
+              onChange={(value) => update({ freeShipping: value })}
+            />
+            <ToggleRow
+              label={arabic ? "توصيل سريع" : "Fast delivery"}
+              checked={filters.fastDelivery}
+              onChange={(value) => update({ fastDelivery: value })}
+            />
+            <ToggleRow
+              label={arabic ? "تقييم 4 نجوم فأكثر" : "Rated 4 stars and up"}
+              checked={filters.topRated}
+              onChange={(value) => update({ topRated: value })}
+            />
 
             <fieldset className="border-b border-hairline px-4 py-4">
               <legend className="text-sm font-black">{arabic ? "السعر حتى" : "Price up to"}</legend>
@@ -329,7 +364,9 @@ export function MobileReferenceResults({
                   onClick={() => update({ priceMax: null })}
                   className={cn(
                     "rounded-full border px-3 py-2 text-xs font-bold",
-                    filters.priceMax === null ? "border-[#1769e0] bg-[#1769e0] text-white" : "border-hairline",
+                    filters.priceMax === null
+                      ? "border-[#1769e0] bg-[#1769e0] text-white"
+                      : "border-hairline",
                   )}
                 >
                   {arabic ? "أي سعر" : "Any price"}
@@ -342,7 +379,9 @@ export function MobileReferenceResults({
                     onClick={() => update({ priceMax: ceiling })}
                     className={cn(
                       "rounded-full border px-3 py-2 text-xs font-bold",
-                      filters.priceMax === ceiling ? "border-[#1769e0] bg-[#1769e0] text-white" : "border-hairline",
+                      filters.priceMax === ceiling
+                        ? "border-[#1769e0] bg-[#1769e0] text-white"
+                        : "border-hairline",
                     )}
                     dir="ltr"
                   >
@@ -366,7 +405,9 @@ export function MobileReferenceResults({
                         onClick={() => toggleBrand(brand)}
                         className={cn(
                           "inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-bold",
-                          selected ? "border-[#1769e0] bg-[#1769e0]/10 text-[#1769e0] dark:text-[#79b8ff]" : "border-hairline",
+                          selected
+                            ? "border-[#1769e0] bg-[#1769e0]/10 text-[#1769e0] dark:text-[#79b8ff]"
+                            : "border-hairline",
                         )}
                       >
                         {selected ? <Check className="h-3.5 w-3.5" aria-hidden /> : null}
@@ -415,7 +456,10 @@ export function MobileReferenceResults({
             aria-modal="true"
             aria-labelledby="gt-results-sort-title"
           >
-            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-muted-foreground/40" aria-hidden />
+            <div
+              className="mx-auto mt-2 h-1 w-10 rounded-full bg-muted-foreground/40"
+              aria-hidden
+            />
             <div className="flex items-center justify-between px-4 py-4">
               <strong id="gt-results-sort-title" className="text-base font-black">
                 {arabic ? "ترتيب النتائج" : "Sort results"}

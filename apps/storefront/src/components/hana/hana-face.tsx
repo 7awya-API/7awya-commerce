@@ -112,7 +112,13 @@ export function HanaFace({
             strokeWidth="1.05"
             strokeLinejoin="round"
           />
-          <path d="M20.3 12.74A23.4 23.4 0 0 1 43.7 12.74" fill="none" stroke={url("hT")} strokeWidth="1.5" strokeLinecap="round" />
+          <path
+            d="M20.3 12.74A23.4 23.4 0 0 1 43.7 12.74"
+            fill="none"
+            stroke={url("hT")}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
           <g fill="#ffe3f1">
             <circle cx="22.5" cy="7.3" r=".8" />
             <circle cx="27" cy="5.7" r=".9" />
@@ -135,17 +141,38 @@ export function HanaFace({
           />
           <path d="M32 -.6L34 2.1L32 5.1L30 2.1Z" fill={url("hG")} />
           <path d="M32 -.1L33 2.1L32 1.4L31 2.1Z" fill="#fff" opacity=".85" />
-          <path className="spark" d="M38.6 1.2L39 2.4L40.2 2.8L39 3.2L38.6 4.4L38.2 3.2L37 2.8L38.2 2.4Z" fill="#fff" />
+          <path
+            className="spark"
+            d="M38.6 1.2L39 2.4L40.2 2.8L39 3.2L38.6 4.4L38.2 3.2L37 2.8L38.2 2.4Z"
+            fill="#fff"
+          />
         </g>
         <rect x="13" y="22.5" width="38" height="21" rx="10.5" fill={url("hV")} />
-        <path d="M19 25.6q13-2.6 26 0" fill="none" stroke="#fff" strokeWidth=".8" strokeLinecap="round" opacity=".22" />
+        <path
+          d="M19 25.6q13-2.6 26 0"
+          fill="none"
+          stroke="#fff"
+          strokeWidth=".8"
+          strokeLinecap="round"
+          opacity=".22"
+        />
         <ellipse cx="16.6" cy="46.6" rx="2.5" ry="1.35" fill="#ff9cc4" opacity=".38" />
         <ellipse cx="47.4" cy="46.6" rx="2.5" ry="1.35" fill="#ff9cc4" opacity=".38" />
         <g className="eyes" strokeLinecap="round" fill="none">
           <g className="smile">
-            <path d="M21 35.8q4.2-5.6 8.4 0M34.6 35.8q4.2-5.6 8.4 0" stroke="#5aa2ff" strokeWidth="6" opacity=".1" />
+            <path
+              d="M21 35.8q4.2-5.6 8.4 0M34.6 35.8q4.2-5.6 8.4 0"
+              stroke="#5aa2ff"
+              strokeWidth="6"
+              opacity=".1"
+            />
             <path className="eye-l" d="M21 35.8q4.2-5.6 8.4 0" stroke="#bfe4ff" strokeWidth="2.8" />
-            <path className="eye-r" d="M34.6 35.8q4.2-5.6 8.4 0" stroke="#bfe4ff" strokeWidth="2.8" />
+            <path
+              className="eye-r"
+              d="M34.6 35.8q4.2-5.6 8.4 0"
+              stroke="#bfe4ff"
+              strokeWidth="2.8"
+            />
           </g>
           <g className="open" fill="#bfe4ff" stroke="none">
             <rect x="23" y="29.5" width="4.4" height="7.6" rx="2.2" />

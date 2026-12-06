@@ -12,13 +12,7 @@ const G_PATH =
   "M47.7 106.3C54.5 106.3 59.4 102.2 59.4 95.1V91.5H47.9V96.5H52.6C52.5 98.8 50.9 100.2 47.8 100.2C44.1 100.2 42.3 97.5 42.3 92.9C42.3 88.4 44.3 85.8 47.8 85.8C50.1 85.8 51.6 86.8 52 88.6H59.1C58.6 83.4 53.8 79.7 47.7 79.7C40.7 79.7 35 84.5 35 93.1C35 101.3 40.1 106.3 47.7 106.3Z";
 const T_PATH = "M62.4 85.7H70.2V106H77.2V85.7H85V80H62.4Z";
 
-export function BrandMark({
-  className = "",
-  title,
-}: {
-  className?: string;
-  title?: string;
-}) {
+export function BrandMark({ className = "", title }: { className?: string; title?: string }) {
   return (
     <svg
       viewBox="0 0 120 120"

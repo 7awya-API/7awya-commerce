@@ -4,7 +4,11 @@ import { CART_TAGLINE } from "@/lib/brand-taglines";
 /** Cart page banner: the native Hawiya scene. The eyebrow is always the English brand name. */
 export function CartHeroArtwork({ label: _label }: { label: string }) {
   return (
-    <section aria-label="HΛW¥Λ STORE" className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-6 lg:px-8" data-cart-hero>
+    <section
+      aria-label="HΛW¥Λ STORE"
+      className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-6 lg:px-8"
+      data-cart-hero
+    >
       <LivingBackdrop
         lines={[CART_TAGLINE]}
         eyebrow="HΛW¥Λ STORE"

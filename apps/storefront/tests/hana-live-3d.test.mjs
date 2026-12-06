@@ -37,7 +37,10 @@ test("HANA live 3D avatar remains progressive, self-contained and accessible", a
 
 test("store assistant authentication, rate limit and server-only backend stay unchanged", async () => {
   const service = await read("src/lib/api/hana-store.functions.ts");
-  assert.match(service, /createRateLimit\(\{ name: "hana-store-chat", limit: 20, windowMs: 10 \* 60_000 \}\)/);
+  assert.match(
+    service,
+    /createRateLimit\(\{\s*name:\s*"hana-store-chat",\s*limit:\s*20,\s*windowMs:\s*10\s*\*\s*60_000,\s*\}\)/,
+  );
   assert.match(service, /middleware\(\[hanaStoreRateLimit, requireSupabaseAuth\]\)/);
   assert.match(service, /process\.env\.HANA_AI_BACKEND_URL/);
   assert.doesNotMatch(service, /VITE_.*HANA|import\.meta\.env.*HANA/);

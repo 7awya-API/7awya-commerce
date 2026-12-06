@@ -233,7 +233,9 @@ function CheckoutPage() {
     const required = (REQUIRED_FIELDS as readonly string[]).includes(key);
     if (required && !value) return arabic ? "هذا الحقل مطلوب" : "This field is required";
     if (key === "email" && value && !isValidEmail(value)) {
-      return arabic ? "أدخل بريدًا إلكترونيًا صحيحًا مثل name@example.com" : "Enter a valid email, e.g. name@example.com";
+      return arabic
+        ? "أدخل بريدًا إلكترونيًا صحيحًا مثل name@example.com"
+        : "Enter a valid email, e.g. name@example.com";
     }
     if (key === "phone" && value && !isValidPhone(value)) {
       return arabic
@@ -247,9 +249,9 @@ function CheckoutPage() {
     () =>
       Boolean(
         country.code &&
-          REQUIRED_FIELDS.every((key) => form[key].trim()) &&
-          isValidEmail(form.email) &&
-          isValidPhone(form.phone),
+        REQUIRED_FIELDS.every((key) => form[key].trim()) &&
+        isValidEmail(form.email) &&
+        isValidPhone(form.phone),
       ),
     [country.code, form],
   );
