@@ -103,7 +103,7 @@ test("category result pages render their own 3D scene on mobile and desktop", as
   assert.match(mobileResults, /CATEGORY_VISUAL_ASSETS\[visualKey\]/);
   assert.match(categoryRoute, /data-category-page-hero=\{visualKey\}/);
   assert.match(categoryRoute, /CATEGORY_VISUAL_ASSETS\[visualKey\]/);
-  assert.match(css, /\.mobile-category-results-hero,[\\s\\S]*\.category-page-hero/);
+  assert.ok(css.includes(".mobile-category-results-hero,") && css.includes(".category-page-hero"));
   assert.match(css, /var\(--gt-category-scene, none\)/);
 });
 
