@@ -1,5 +1,18 @@
 import process from "node:process";
 
+import { STORE_DISPLAY_NAME } from "../brand";
+
+function normalizeAnnouncementText(value: string): string {
+  return value.replace(/\bSUPER\s+STORE\b/gi, STORE_DISPLAY_NAME);
+}
+
+function isSafePreviewFixture(): boolean {
+  return (
+    process.env.GARHY_DEPLOYMENT_ENV?.trim().toLowerCase() === "preview" &&
+    process.env.GT_COMMERCE_FIXTURE_MODE === "1"
+  );
+}
+
 export type PublishedVisualValue = {
   imageUrl?: string;
   backgroundColor?: string;
@@ -50,6 +63,9 @@ async function rows<T>(table: string, params: Record<string, string>): Promise<T
 }
 
 export async function getPublishedStorePresentation(): Promise<StorePresentation> {
+  // Worker Previews must not read production presentation rows or require production secrets.
+  if (isSafePreviewFixture()) return { visualSlots: {}, announcements: [] };
+
   const [visualRows, announcementRows] = await Promise.all([
     rows<{ slot_key: string; published_value: PublishedVisualValue }>("store_visual_slots", {
       select: "slot_key,published_value",
@@ -81,7 +97,11 @@ export async function getPublishedStorePresentation(): Promise<StorePresentation
         (!row.starts_at || Date.parse(row.starts_at) <= now) &&
         (!row.ends_at || Date.parse(row.ends_at) > now),
     )
-    .map(({ starts_at: _startsAt, ends_at: _endsAt, ...row }) => row);
+    .map(({ starts_at: _startsAt, ends_at: _endsAt, ...row }) => ({
+      ...row,
+      text_ar: normalizeAnnouncementText(row.text_ar),
+      text_en: normalizeAnnouncementText(row.text_en),
+    }));
 
   return { visualSlots, announcements };
 }

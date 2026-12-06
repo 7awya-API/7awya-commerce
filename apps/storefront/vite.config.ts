@@ -1,11 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { nitro } from "nitro/vite";
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
   // Inline VITE_* env vars so they are available in both client and SSR bundles.
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const define: Record<string, string> = {};
@@ -16,28 +16,33 @@ export default defineConfig(({ command, mode }) => {
   return {
     base: "/",
     define,
-    // Use Lightning CSS in dev and build so the preview matches the built output
-    // (PostCSS-only dev can mask build-time CSS transforms).
     css: { transformer: "lightningcss" },
     build: {
-      // Keep Vite's strict warning budget visible. Large chunks are a performance
-      // defect to optimize, never a warning to suppress. Keep React/TanStack on
-      // Rolldown's automatic chunking and isolate only the animation stack. The
-      // animation group deliberately does not capture React dependencies.
       chunkSizeWarningLimit: 500,
       rolldownOptions: {
         preserveEntrySignatures: "allow-extension",
         output: {
           strictExecutionOrder: true,
-          codeSplitting: {
-            groups: [
-              {
-                name: "animation",
-                test: /node_modules[\\/].*(?:framer-motion|motion-dom|motion-utils)[\\/]/,
-                includeDependenciesRecursively: false,
-                priority: 20,
+        },
+      },
+    },
+    // The animation split is browser-only. Keep it out of the SSR Worker bundle.
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: "animation",
+                    test: /node_modules[\\/].*(?:framer-motion|motion-dom|motion-utils)[\\/]/,
+                    includeDependenciesRecursively: false,
+                    priority: 20,
+                  },
+                ],
               },
-            ],
+            },
           },
         },
       },
@@ -56,6 +61,7 @@ export default defineConfig(({ command, mode }) => {
       ],
     },
     plugins: [
+      cloudflare({ viteEnvironment: { name: "ssr" } }),
       tailwindcss(),
       tanstackStart({
         importProtection: {
@@ -65,32 +71,8 @@ export default defineConfig(({ command, mode }) => {
             specifiers: ["server-only"],
           },
         },
-        // Route the bundled server entry through src/server.ts (SSR error wrapper).
         server: { entry: "server" },
       }),
-      // Let Nitro auto-detect the deployment platform.
-      // The Cloudflare options only apply when the build runs with
-      // NITRO_PRESET=cloudflare_module (see `build:cloudflare` / `ci`).
-      // - name MUST equal the Worker connected to Workers Builds (garhy-market-store).
-      // - previews: {} is required by `wrangler preview` on pull-request branches.
-      // - keep_vars keeps the variables managed in the Cloudflare dashboard.
-      // - compatibilityDate is pinned to the date the live Worker already runs,
-      //   instead of the build day, which the runtime may not support yet.
-      ...(command === "build"
-        ? [
-            nitro({
-              compatibilityDate: "2026-10-10",
-              cloudflare: {
-                wrangler: {
-                  name: "garhy-market-store",
-                  keep_vars: true,
-                  observability: { enabled: true },
-                  previews: {},
-                } as Record<string, unknown>,
-              },
-            }),
-          ]
-        : []),
       viteReact(),
     ],
     server: {

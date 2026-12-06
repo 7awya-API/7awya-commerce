@@ -28,8 +28,39 @@ Supabase is not a parallel commerce database. It may be used for authentication,
 | Auth/support services | Supabase where explicitly required        |
 | Styling               | Tailwind CSS v4 + Lightning CSS           |
 | i18n                  | i18next / react-i18next, Arabic + English |
-| Runtime               | Node.js 24.x on Vercel                    |
+| Runtime               | Cloudflare Workers (Cloudflare Vite plugin + TanStack Start SSR) |
 | Package manager       | pnpm                                      |
+
+## Cloudflare deployment
+
+The production storefront runs as the Cloudflare Worker `garhy-market-store`. TanStack Start is integrated through Cloudflare's official Vite plugin; the Nitro adapter is not used.
+
+Cloudflare Workers Builds is the only storefront CI/CD runner. GitHub is used as the source repository and pull-request review surface; the storefront does not use GitHub Actions workflows.
+
+Workers Builds settings for the existing Worker:
+
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Root directory | `apps/storefront` |
+| Build command | `pnpm run ci` |
+| Deploy command | `pnpm exec wrangler deploy --keep-vars` |
+| Preview command | `pnpm exec wrangler preview` |
+| Node.js | `24` |
+| pnpm | `10.28.0` |
+
+The repository's `wrangler.jsonc` declares Worker runtime settings and a separate Preview configuration. Preview requests use fixture commerce data and return an empty presentation payload; they must never read production presentation rows, mutate live inventory, create real orders, or invoke real payments.
+
+Follow [the Cloudflare Workers runbook](../../deploy/cloudflare-storefront-builds.md) for the Worker Preview migration, environment isolation, visual QA and production release gates.
+
+Available scripts:
+
+```bash
+pnpm run ci                  # assets, typecheck, non-mutating lint, tests and Worker build
+pnpm run deploy              # local/manual Worker production deployment
+pnpm run preview:worker      # create/update the current branch's Worker Preview
+pnpm run cf-typegen          # generate Worker runtime types
+```
 
 ## Local development
 
