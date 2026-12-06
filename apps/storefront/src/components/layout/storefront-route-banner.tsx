@@ -6,22 +6,34 @@ function bannerCopy(pathname: string, arabic: boolean) {
   if (pathname === "/cart") {
     return arabic
       ? { title: "BOXY — الصندوق", subtitle: "اختياراتك محفوظة وجاهزة لإتمام الطلب." }
-      : { title: "BOXY — Your picks, packed.", subtitle: "Everything you chose, ready for secure checkout." };
+      : {
+          title: "BOXY — Your picks, packed.",
+          subtitle: "Everything you chose, ready for secure checkout.",
+        };
   }
   if (pathname.startsWith("/checkout")) {
     return arabic
       ? { title: "إتمام طلبك بأمان", subtitle: "راجع المنتجات والتوصيل والدفع قبل التأكيد." }
-      : { title: "Secure checkout", subtitle: "Review your items, delivery and payment before confirming." };
+      : {
+          title: "Secure checkout",
+          subtitle: "Review your items, delivery and payment before confirming.",
+        };
   }
   if (pathname.startsWith("/product/")) {
     return arabic
       ? { title: "اختيارك القادم يبدأ هنا", subtitle: "تفاصيل واضحة وتجربة شراء أكثر سهولة." }
-      : { title: "Your next pick starts here", subtitle: "Clear product details and a smoother buying experience." };
+      : {
+          title: "Your next pick starts here",
+          subtitle: "Clear product details and a smoother buying experience.",
+        };
   }
   if (pathname.startsWith("/catalog")) {
     return arabic
       ? { title: "اكتشف أقسام HΛW¥Λ", subtitle: "تقنية، إلكترونيات، منتجات مختارة وأكثر." }
-      : { title: "Explore HΛW¥Λ categories", subtitle: "Technology, electronics, selected products and more." };
+      : {
+          title: "Explore HΛW¥Λ categories",
+          subtitle: "Technology, electronics, selected products and more.",
+        };
   }
   if (pathname.startsWith("/search")) {
     return arabic
@@ -31,16 +43,26 @@ function bannerCopy(pathname: string, arabic: boolean) {
   if (pathname.startsWith("/account")) {
     return arabic
       ? { title: "حسابك في HΛW¥Λ", subtitle: "طلباتك وعناوينك وتفضيلاتك في مكان واحد." }
-      : { title: "Your HΛW¥Λ account", subtitle: "Orders, addresses and preferences in one place." };
+      : {
+          title: "Your HΛW¥Λ account",
+          subtitle: "Orders, addresses and preferences in one place.",
+        };
   }
-  if (pathname.startsWith("/auth") || pathname.startsWith("/otp") || pathname.includes("password")) {
+  if (
+    pathname.startsWith("/auth") ||
+    pathname.startsWith("/otp") ||
+    pathname.includes("password")
+  ) {
     return arabic
       ? { title: "مرحبًا بك في HΛW¥Λ", subtitle: "دخول آمن إلى تجربة تسوقك." }
       : { title: "Welcome to HΛW¥Λ", subtitle: "Secure access to your shopping experience." };
   }
   return arabic
     ? { title: "عالم HΛW¥Λ × GΛRH¥ TΞCH", subtitle: "اختياراتك، في تجربة واحدة متكاملة." }
-    : { title: "HΛW¥Λ × GΛRH¥ TΞCH", subtitle: "Your picks, packed into one connected experience." };
+    : {
+        title: "HΛW¥Λ × GΛRH¥ TΞCH",
+        subtitle: "Your picks, packed into one connected experience.",
+      };
 }
 
 export function StorefrontRouteBanner() {

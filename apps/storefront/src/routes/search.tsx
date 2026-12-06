@@ -57,7 +57,9 @@ function SearchPage() {
         return [...current, ...nextPage.products.filter((product) => !ids.has(product.id))];
       });
     } catch {
-      setLoadError(arabic ? "تعذر تحميل المزيد من النتائج." : "Could not load more search results.");
+      setLoadError(
+        arabic ? "تعذر تحميل المزيد من النتائج." : "Could not load more search results.",
+      );
     } finally {
       setLoadingMore(false);
     }
@@ -86,12 +88,17 @@ function SearchPage() {
             />
             <form onSubmit={submitSearch} role="search" className="flex flex-col gap-2 sm:flex-row">
               <div className="relative min-w-0 flex-1">
-                <SearchIcon className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <SearchIcon
+                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   className="h-12 ps-10"
-                  placeholder={arabic ? "ابحث عن منتج أو علامة تجارية" : "Search products or brands"}
+                  placeholder={
+                    arabic ? "ابحث عن منتج أو علامة تجارية" : "Search products or brands"
+                  }
                   aria-label={arabic ? "عبارة البحث" : "Search query"}
                   maxLength={120}
                 />
@@ -117,7 +124,9 @@ function SearchPage() {
                   <>
                     <ProductGrid products={loadedProducts} emptySlots={0} />
                     {loadError ? (
-                      <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{loadError}</p>
+                      <p role="alert" className="mt-4 text-sm font-semibold text-destructive">
+                        {loadError}
+                      </p>
                     ) : null}
                     {canLoadMore ? (
                       <div className="mt-7 flex justify-center">
@@ -129,8 +138,12 @@ function SearchPage() {
                           className="h-11 min-w-52 rounded-full border-brand/35 bg-brand-soft font-extrabold text-brand hover:border-brand disabled:opacity-60"
                         >
                           {loadingMore
-                            ? arabic ? "جارٍ تحميل النتائج…" : "Loading results…"
-                            : arabic ? "تحميل المزيد من النتائج" : "Load more results"}
+                            ? arabic
+                              ? "جارٍ تحميل النتائج…"
+                              : "Loading results…"
+                            : arabic
+                              ? "تحميل المزيد من النتائج"
+                              : "Load more results"}
                         </Button>
                       </div>
                     ) : null}
