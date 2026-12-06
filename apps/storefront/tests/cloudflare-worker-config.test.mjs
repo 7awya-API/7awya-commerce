@@ -33,7 +33,6 @@ test("Cloudflare Vite plugin replaces the Nitro adapter", () => {
   assert.equal("nitro" in packageJson.devDependencies, false);
 });
 
-
 test("pnpm 10 permits Cloudflare Worker build-time install scripts", () => {
   assert.match(pnpmWorkspace, /allowBuilds:\s*\n\s+esbuild:\s*true/);
   assert.match(pnpmWorkspace, /allowBuilds:[\s\S]*?workerd:\s*true/);
