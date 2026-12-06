@@ -89,6 +89,7 @@ type HeroSlide = {
   imageAltAr: string;
   imageAltEn: string;
   surface: string;
+  copySide?: "left" | "right";
 };
 
 type CampaignTile = {
@@ -105,35 +106,37 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    image: "/assets/banners/hawiya-3d-electronics.svg",
-    imageAltAr: "عرض ثلاثي الأبعاد لأجهزة وتقنيات على منصة مضاءة بالبرتقالي",
-    imageAltEn: "A 3D arrangement of technology products on an orange-lit stage",
+    image: "/assets/banners/hawiya-gaming-hero.svg",
+    imageAltAr: "منصة ألعاب تضم جهاز ألعاب منزليًا ووحدة تحكم وشاشة وسماعة رأس",
+    imageAltEn: "Gaming console, controller, display and headset on an illuminated stage",
     eyebrowAr: "HΛW¥Λ STORE",
     eyebrowEn: "HΛW¥Λ STORE",
-    titleAr: "تقنية وأجهزة في مكان واحد",
-    titleEn: "Technology and devices, in one place",
-    bodyAr: "اكتشف الأجهزة والملحقات المتاحة في المتجر.",
-    bodyEn: "Explore devices and accessories available in the store.",
-    ctaAr: "تسوق التقنية",
-    ctaEn: "Shop technology",
+    titleAr: "أحدث أجهزة الألعاب بأفضل الأسعار",
+    titleEn: "The latest gaming devices at better prices",
+    bodyAr: "PlayStation · Xbox · Nintendo",
+    bodyEn: "PlayStation · Xbox · Nintendo",
+    ctaAr: "تسوق الآن",
+    ctaEn: "Shop now",
     href: "/catalog",
     surface: "gt-hero-electric",
+    copySide: "left",
   },
   {
     key: "categories",
-    image: "/assets/banners/hawiya-3d-marketplace.svg",
-    imageAltAr: "مشهد ثلاثي الأبعاد لحقيبة تسوق وعطر وطرود وسماعات",
-    imageAltEn: "A 3D shopping scene with a bag, fragrance, parcel and headphones",
-    eyebrowAr: "كل الأقسام",
-    eyebrowEn: "ALL CATEGORIES",
-    titleAr: "اكتشف منتجات تناسب احتياجك",
-    titleEn: "Discover products for what you need",
-    bodyAr: "تنقّل بين الأقسام والمنتجات من واجهة واحدة.",
-    bodyEn: "Move through categories and products from one clear storefront.",
-    ctaAr: "عرض الأقسام",
-    ctaEn: "Browse categories",
+    image: "/assets/banners/hawiya-smart-electronics-hero.svg",
+    imageAltAr: "سماعات رأس وهاتف ذكي وسماعات أذن وساعة ذكية على منصة مضاءة",
+    imageAltEn: "Headphones, smartphone, earbuds and smartwatch on an illuminated stage",
+    eyebrowAr: "HΛW¥Λ STORE",
+    eyebrowEn: "HΛW¥Λ STORE",
+    titleAr: "إلكترونيات ذكية لحياة أسهل",
+    titleEn: "Smart electronics for easier living",
+    bodyAr: "هواتف · سماعات · ساعات ذكية · إكسسوارات",
+    bodyEn: "Phones · headphones · smartwatches · accessories",
+    ctaAr: "اكتشف الإلكترونيات",
+    ctaEn: "Explore electronics",
     href: "/catalog",
     surface: "gt-hero-engineered",
+    copySide: "right",
   },
   {
     key: "account",
@@ -150,6 +153,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaEn: "Start shopping",
     href: "/catalog",
     surface: "gt-hero-account",
+    copySide: "right",
   },
 ];
 
