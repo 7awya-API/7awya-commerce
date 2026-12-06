@@ -122,6 +122,12 @@ test("local currency conversion and formatting are correct for every canonical m
   }
 
   assert.equal(resolveMarketConversionRate("USD", "SAR", { SAR: 0 }), null);
+  assert.equal(resolveMarketConversionRate("USD", "SAR", { SAR: Number.NaN }), null);
+  assert.equal(resolveMarketConversionRate("USD", "SAR", { SAR: Number.POSITIVE_INFINITY }), null);
+  assert.equal(resolveMarketConversionRate("USD", "SAR", { SAR: -1 }), null);
+  assert.equal(resolveMarketConversionRate("USD", "SAR", { SAR: "1.25" }), null);
+  assert.equal(resolveMarketConversionRate("US", "SAR", { SAR: 1.25 }), null);
+  assert.equal(resolveMarketConversionRate("USD", "USD", {}), 1);
   assert.equal(
     formatMarketAmount({
       amount: 12.5,
