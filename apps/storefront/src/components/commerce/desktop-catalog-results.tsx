@@ -53,11 +53,13 @@ export function DesktopCatalogResults({
   const canLoadMore = loadedProducts.length < total;
   const brands = useMemo(
     () =>
-      [...new Set(
-        loadedProducts
-          .map((product) => product.brand_name)
-          .filter((brand): brand is string => Boolean(brand)),
-      )].sort((a, b) => a.localeCompare(b, arabic ? "ar" : "en")),
+      [
+        ...new Set(
+          loadedProducts
+            .map((product) => product.brand_name)
+            .filter((brand): brand is string => Boolean(brand)),
+        ),
+      ].sort((a, b) => a.localeCompare(b, arabic ? "ar" : "en")),
     [loadedProducts, arabic],
   );
 
@@ -117,7 +119,9 @@ export function DesktopCatalogResults({
       });
     } catch {
       setLoadError(
-        arabic ? "تعذر تحميل المزيد من المنتجات. حاول مرة أخرى." : "Could not load more products. Try again.",
+        arabic
+          ? "تعذر تحميل المزيد من المنتجات. حاول مرة أخرى."
+          : "Could not load more products. Try again.",
       );
     } finally {
       setLoadingMore(false);
@@ -167,13 +171,18 @@ export function DesktopCatalogResults({
         </div>
       </div>
 
-      <div className="mb-5 flex flex-wrap gap-2" aria-label={arabic ? "فلاتر سريعة" : "Quick filters"}>
-        {([
-          ["offers", arabic ? "عروض" : "Offers", filters.offers],
-          ["freeShipping", arabic ? "شحن مجاني" : "Free shipping", filters.freeShipping],
-          ["fastDelivery", arabic ? "توصيل سريع" : "Fast delivery", filters.fastDelivery],
-          ["topRated", arabic ? "الأعلى تقييمًا" : "Top rated", filters.topRated],
-        ] as const).map(([key, label, active]) => (
+      <div
+        className="mb-5 flex flex-wrap gap-2"
+        aria-label={arabic ? "فلاتر سريعة" : "Quick filters"}
+      >
+        {(
+          [
+            ["offers", arabic ? "عروض" : "Offers", filters.offers],
+            ["freeShipping", arabic ? "شحن مجاني" : "Free shipping", filters.freeShipping],
+            ["fastDelivery", arabic ? "توصيل سريع" : "Fast delivery", filters.fastDelivery],
+            ["topRated", arabic ? "الأعلى تقييمًا" : "Top rated", filters.topRated],
+          ] as const
+        ).map(([key, label, active]) => (
           <button
             key={key}
             type="button"
@@ -215,12 +224,14 @@ export function DesktopCatalogResults({
             <legend className="mb-3 text-xs font-extrabold text-foreground">
               {arabic ? "التوصيل والعروض" : "Delivery and offers"}
             </legend>
-            {([
-              ["offers", arabic ? "عروض وأسعار مخفضة" : "Offers and reduced prices"],
-              ["freeShipping", arabic ? "شحن مجاني" : "Free shipping"],
-              ["fastDelivery", arabic ? "توصيل سريع" : "Fast delivery"],
-              ["topRated", arabic ? "تقييم 4 نجوم فأعلى" : "Rated 4 stars and up"],
-            ] as const).map(([key, label]) => (
+            {(
+              [
+                ["offers", arabic ? "عروض وأسعار مخفضة" : "Offers and reduced prices"],
+                ["freeShipping", arabic ? "شحن مجاني" : "Free shipping"],
+                ["fastDelivery", arabic ? "توصيل سريع" : "Fast delivery"],
+                ["topRated", arabic ? "تقييم 4 نجوم فأعلى" : "Rated 4 stars and up"],
+              ] as const
+            ).map(([key, label]) => (
               <label
                 key={key}
                 className="flex min-h-11 cursor-pointer items-center gap-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -228,7 +239,9 @@ export function DesktopCatalogResults({
                 <input
                   type="checkbox"
                   checked={filters[key]}
-                  onChange={(event) => update({ [key]: event.target.checked } as Partial<CatalogFilters>)}
+                  onChange={(event) =>
+                    update({ [key]: event.target.checked } as Partial<CatalogFilters>)
+                  }
                   className="h-4 w-4 rounded border-input accent-[var(--brand)]"
                 />
                 {label}
