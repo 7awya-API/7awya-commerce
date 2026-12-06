@@ -74,7 +74,9 @@ function BrandsPage() {
                   to="/search"
                   search={{ q: brand.name }}
                   className="group flex min-h-36 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-card p-4 text-center shadow-[0_12px_30px_-28px_rgba(0,0,0,.8)] transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-brand/45 hover:shadow-[0_18px_35px_-28px_rgba(255,118,33,.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                  aria-label={arabic ? `تصفح منتجات ${brand.name}` : `Browse ${brand.name} products`}
+                  aria-label={
+                    arabic ? `تصفح منتجات ${brand.name}` : `Browse ${brand.name} products`
+                  }
                 >
                   <span className="grid h-16 w-24 place-items-center overflow-hidden rounded-xl border border-white/10 bg-[#111a27] p-2">
                     {brand.logo_url ? (
@@ -92,7 +94,10 @@ function BrandsPage() {
                   <span className="text-sm font-extrabold text-foreground">{brand.name}</span>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand">
                     {arabic ? "عرض المنتجات" : "View products"}
-                    <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                    <ArrowUpRight
+                      className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
                   </span>
                 </Link>
               ))}
