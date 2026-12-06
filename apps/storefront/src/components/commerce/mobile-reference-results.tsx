@@ -325,7 +325,9 @@ export function MobileReferenceResults({
         {loadedProducts.length === 0 && total === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-hairline p-6 text-center">
             <p className="text-sm font-black">
-              {arabic ? "لا توجد منتجات في هذا القسم حاليًا" : "No products are currently listed in this category"}
+              {arabic
+                ? "لا توجد منتجات في هذا القسم حاليًا"
+                : "No products are currently listed in this category"}
             </p>
           </div>
         ) : null}
