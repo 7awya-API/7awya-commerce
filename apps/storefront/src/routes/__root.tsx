@@ -299,12 +299,6 @@ function RootShell({ children }: { children: ReactNode }) {
               display: none !important;
             }
 
-            [data-reference-mobile-home] [data-home-banner-media-slot] > div {
-              background: rgb(242 106 33 / 18%) !important;
-              backdrop-filter: none !important;
-              -webkit-backdrop-filter: none !important;
-            }
-
             /* The mobile hero is navigation by swipe/dots. Remove the redundant
                CTA (including “ابدأ التسوق / Start shopping”) from rendering and
                the accessibility tree without altering the card geometry. */
