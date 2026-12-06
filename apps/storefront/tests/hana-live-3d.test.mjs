@@ -7,7 +7,7 @@ const read = (relativePath) => readFile(path.resolve(relativePath), "utf8");
 
 test("HANA live 3D avatar remains progressive, self-contained and accessible", async () => {
   const [element, wrapper, route, panel, mobileNav] = await Promise.all([
-    read("src/components/hana/hana-avatar-3d-element.ts"),
+    read("src/components/hana/hana-avatar-3d-element.js"),
     read("src/components/hana/hana-avatar-3d.tsx"),
     read("src/routes/_authenticated/hana.tsx"),
     read("src/components/common/gt-bot-float.tsx"),

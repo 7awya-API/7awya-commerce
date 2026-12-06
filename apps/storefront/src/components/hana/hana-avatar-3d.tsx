@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { HanaBadge, type HanaFaceState } from "@/components/hana/hana-face";
-import "./hana-avatar-3d-element";
+import "./hana-avatar-3d-element.js";
 
 export type HanaAvatarState = "idle" | "think" | "listen" | "speak";
 

@@ -39,6 +39,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/components/hana/hana-avatar-3d-element.js"],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+  {
     files: ["src/components/ui/**/*.{ts,tsx}", "src/contexts/**/*.{ts,tsx}"],
     rules: {
       "react-refresh/only-export-components": "off",

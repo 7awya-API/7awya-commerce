@@ -2,7 +2,7 @@
 
 ## Architecture
 
-- `src/components/hana/hana-avatar-3d-element.ts` registers the dependency-free `<hana-avatar-3d>` WebGL 1 custom element and renders the HANA mascot from procedural meshes.
+- `src/components/hana/hana-avatar-3d-element.js` registers the dependency-free `<hana-avatar-3d>` WebGL 1 custom element and renders the HANA mascot from procedural meshes. It stays JavaScript because it is a browser-native custom element rather than a typed React module.
 - `src/components/hana/hana-avatar-3d.tsx` is the React wrapper. It retains the approved `HanaBadge` until the custom element reports `data-ready`, then hides the fallback.
 - The authenticated `/hana` route uses the 3D character and continues to send messages through the existing `askHanaStore` server function.
 - The global assistant panel and mobile bottom navigation use compact static render mode. The main chat avatar is the only continuously animated store instance.
@@ -34,7 +34,7 @@ Then test responsive RTL/LTR views, WebGL fallback, reduced-motion and the exact
 
 ## Rollback
 
-Remove the `HanaAvatar3D` imports/usages from the route, mobile navigation and assistant panel; restore the previous `HanaBadge` imports; remove the wrapper and `hana-avatar-3d-element.ts`. The existing assistant backend remains unchanged.
+Remove the `HanaAvatar3D` imports/usages from the route, mobile navigation and assistant panel; restore the previous `HanaBadge` imports; remove the wrapper and `hana-avatar-3d-element.js`. The existing assistant backend remains unchanged.
 
 ## CI infrastructure note
 

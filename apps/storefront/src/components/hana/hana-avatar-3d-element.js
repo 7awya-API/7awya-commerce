@@ -1,4 +1,3 @@
-// @ts-nocheck
 /* HΛNΛ AI • standalone live 3D companion • WebGL 1 • no external runtime dependencies */
 (() => {
   const TAG = "hana-avatar-3d";
