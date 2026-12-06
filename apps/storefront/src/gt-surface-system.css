@@ -1196,9 +1196,6 @@ html[data-gt-appearance="night"] {
     radial-gradient(circle at 12% 88%, rgb(255 177 127 / 18%), transparent 38%),
     linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
 }
-[data-home-auto-hero] [data-home-banner-media-slot] > div {
-  background: rgb(242 106 33 / 20%) !important;
-}
 [data-home-auto-hero] [data-home-hero-card] a {
   color: #171310 !important;
 }
