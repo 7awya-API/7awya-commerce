@@ -8,12 +8,12 @@ test("brand directory is populated from the native commerce catalog", () => {
   const api = read("src/lib/api/catalog.functions.ts");
   const route = read("src/routes/brands.tsx");
 
-  assert.match(api, /getCatalogBrands = createServerFn/);
-  assert.match(api, /commerce\.listNativeBrands\(\)/);
-  assert.match(route, /loader: \(\) => getCatalogBrands\(\)/);
-  assert.match(route, /to="\/search"/);
-  assert.match(route, /search=\{\{ q: brand\.name \}\}/);
-  assert.match(route, /No brands are listed yet/);
+  assert.ok(api.includes("getCatalogBrands = createServerFn"));
+  assert.ok(api.includes("commerce.listNativeBrands()"));
+  assert.ok(route.includes("loader: () => getCatalogBrands()"));
+  assert.ok(route.includes('to="/search"'));
+  assert.ok(route.includes("search={{ q: brand.name, page: 1 }}"));
+  assert.ok(route.includes("No brands are listed yet"));
 });
 
 test("offers directory shows only real catalog discounts and advances across raw result pages", () => {
@@ -21,20 +21,24 @@ test("offers directory shows only real catalog discounts and advances across raw
   const service = read("src/lib/commerce/native-commerce.server.ts");
   const route = read("src/routes/offers.tsx");
 
-  assert.match(api, /getCatalogOffers = createServerFn/);
-  assert.match(api, /offersOnly: true/);
-  assert.match(api, /product\.compare_at_price > product\.price/);
-  assert.match(api, /nextOffset: data\.offset \+ catalog\.products\.length/);
-  assert.match(service, /offersOnly\?: boolean/);
-  assert.match(service, /row\.compare_at_price > row\.price/);
-  assert.match(service, /params\.compare_at_price = "not\.is\.null"/);
-  assert.match(route, /getCatalogOffers\(\{ data: \{ limit: 24, offset: 0 \} \}\)/);
-  assert.match(route, /nextOffset >= total/);
-  assert.match(route, /No current offers/);
+  assert.ok(api.includes("getCatalogOffers = createServerFn"));
+  assert.ok(api.includes("offersOnly: true"));
+  assert.ok(api.includes("product.compare_at_price > product.price"));
+  assert.ok(api.includes("nextOffset: data.offset + catalog.products.length"));
+  assert.ok(service.includes("offersOnly?: boolean"));
+  assert.ok(service.includes("row.compare_at_price > row.price"));
+  assert.ok(service.includes('params.compare_at_price = "not.is.null"'));
+  assert.ok(route.includes('getCatalogOffers({ data: { limit: 24, offset: 0 } })'));
+  assert.ok(route.includes("nextOffset >= total"));
+  assert.ok(route.includes("No current offers"));
 });
 
-test("footer navigation uses dedicated discovery destinations", () => {
+test("header and footer navigation use dedicated discovery destinations", () => {
+  const header = read("src/components/layout/site-header.tsx");
   const footer = read("src/components/layout/site-footer.tsx");
-  assert.match(footer, /FooterLink to="\/offers"/);
-  assert.match(footer, /FooterLink to="\/brands"/);
+
+  assert.ok(header.includes('to="/offers"'));
+  assert.ok(header.includes('to="/brands"'));
+  assert.ok(footer.includes('FooterLink to="/offers"'));
+  assert.ok(footer.includes('FooterLink to="/brands"'));
 });
