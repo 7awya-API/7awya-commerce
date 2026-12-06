@@ -293,12 +293,15 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
   assert.doesNotMatch(illustration, /\.(?:png|jpe?g|webp|gif|avif)/i);
 });
 
-test("appearance tokens keep sunset cool and avoid a default-day hydration token repaint", async () => {
+test("appearance is locked to the HΛW¥A dark-only storefront contract", async () => {
   const providers = await read("components/providers.tsx");
-  assert.match(providers, /sunset:/);
-  assert.match(providers, /oklch\(0\.95 0\.012 280\)/);
-  assert.doesNotMatch(providers, /oklch\(0\.955 0\.02 65\)/);
+  const toggle = await read("components/common/theme-toggle.tsx");
+  assert.match(providers, /defaultTheme="night"/);
+  assert.match(providers, /forcedTheme="night"/);
+  assert.match(providers, /themes=\{\["night"\]\}/);
+  assert.match(providers, /const mode = "night" as const/);
   assert.match(providers, /root\.style\.removeProperty\(property\)/);
-  assert.match(providers, /if \(mode === "day"\) return/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(toggle, /dark-only storefront/);
+  assert.match(toggle, /return null/);
+  assert.doesNotMatch(providers, /sunset:|defaultTheme="day"|themes=\{\["day"/);
 });
