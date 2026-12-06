@@ -136,7 +136,8 @@ test("HΛW¥A identity is orange, white and black across marks, hero and shared 
   assert.ok(css.includes("/assets/category-scenes/computers.svg"));
   assert.ok(css.includes("Normalize legacy hard-coded accent utilities"));
   assert.ok(css.includes("color: #f26a21 !important"));
-  assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-3d-electronics.svg"'));
+  assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-gaming-hero.svg"'));
+  assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-smart-electronics-hero.svg"'));
   assert.ok(mobileHome.includes("data-home-hero-image"));
   assert.ok(!mobileHome.includes("glow:"));
 });
