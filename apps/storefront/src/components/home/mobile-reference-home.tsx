@@ -295,7 +295,11 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
               return (
                 <div
                   key={slide.key}
-                  className={"relative min-h-[206px] overflow-hidden border border-white/10 " + slide.surface + " text-white shadow-[0_22px_52px_-28px_rgba(0,0,0,.92)]"}
+                  className={
+                    "relative min-h-[206px] overflow-hidden border border-white/10 " +
+                    slide.surface +
+                    " text-white shadow-[0_22px_52px_-28px_rgba(0,0,0,.92)]"
+                  }
                   data-home-hero-card
                   dir="ltr"
                 >
