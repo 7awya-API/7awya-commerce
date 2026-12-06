@@ -745,14 +745,18 @@ function Register({ idPrefix }: { idPrefix: string }) {
       return toast.error(arabic ? "أدخل اسمك الكامل." : "Enter your full name.");
     }
     if (!isValidEmail(normalizedEmail)) {
-      return toast.error(arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.");
+      return toast.error(
+        arabic ? "أدخل بريدًا إلكترونيًا صالحًا." : "Enter a valid email address.",
+      );
     }
     if (!isValidLocalPhone(country, localPhone) || !isValidInternationalPhone(phone)) {
       return toast.error(phoneLengthError(country, lang));
     }
     if (password.length < 8) {
       return toast.error(
-        arabic ? "كلمة المرور يجب ألا تقل عن 8 أحرف." : "The password must be at least 8 characters.",
+        arabic
+          ? "كلمة المرور يجب ألا تقل عن 8 أحرف."
+          : "The password must be at least 8 characters.",
       );
     }
 
@@ -805,9 +809,7 @@ function Register({ idPrefix }: { idPrefix: string }) {
 
       startVerification(normalizedEmail);
       toast.success(
-        arabic
-          ? "أرسلنا رسالة تأكيد إلى بريدك."
-          : "We sent a confirmation email to your inbox.",
+        arabic ? "أرسلنا رسالة تأكيد إلى بريدك." : "We sent a confirmation email to your inbox.",
       );
     } catch {
       toast.error(

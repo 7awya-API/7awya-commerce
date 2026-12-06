@@ -63,108 +63,95 @@
   --shadow-glass: 0 16px 48px -24px color-mix(in oklab, var(--foreground) 26%, transparent);
 }
 
-/* ============================================================
-   GARHY«GT»TECH — Premium design tokens
-   Palette: Premium Blue (primary/brand) · Luxury Purple (secondary)
-            · Elegant Cyan (accent) · Minimal Gold (highlight)
-   Both palettes are audited for WCAG AA on text and key UI.
-   ============================================================ */
-
-/* Light — soft-white surfaces, premium blue identity */
+/* HΛW¥A STORE — approved identity tokens: orange, white, black. */
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.974 0.005 250);
-  --foreground: oklch(0.23 0.03 264);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.23 0.03 264);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.23 0.03 264);
-  --primary: oklch(0.52 0.17 257);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.965 0.012 264);
-  --secondary-foreground: oklch(0.25 0.03 264);
-  --muted: oklch(0.97 0.01 264);
-  --muted-foreground: oklch(0.5 0.025 264);
-  --accent: oklch(0.95 0.03 264);
-  --accent-foreground: oklch(0.27 0.05 264);
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.012 264);
-  --input: oklch(0.92 0.012 264);
-  --ring: oklch(0.52 0.17 257);
-
-  --brand: oklch(0.52 0.17 257);
-  --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.965 0.03 264);
-  --luxury-purple: oklch(0.5 0.21 298);
-  --luxury-purple-foreground: oklch(0.99 0 0);
-  --luxury-purple-soft: oklch(0.965 0.035 298);
-  --cyan-accent: oklch(0.53 0.12 233);
-  --conversion: oklch(0.55 0.2 31);
-  --conversion-foreground: oklch(0.99 0 0);
-  --conversion-soft: oklch(0.965 0.04 40);
-  --gold: oklch(0.49 0.115 82);
-  --gold-foreground: oklch(0.99 0 0);
-  --hairline: oklch(0.92 0.012 264);
-  --surface: oklch(0.985 0.01 264);
-  --surface-elevated: oklch(1 0 0);
-
-  --sidebar: oklch(0.985 0.01 264);
-  --sidebar-foreground: oklch(0.23 0.03 264);
-  --sidebar-primary: oklch(0.52 0.17 257);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.95 0.03 264);
-  --sidebar-accent-foreground: oklch(0.25 0.03 264);
-  --sidebar-border: oklch(0.92 0.012 264);
-  --sidebar-ring: oklch(0.52 0.17 257);
+  --background: #fff;
+  --foreground: #171310;
+  --card: #fff;
+  --card-foreground: #171310;
+  --popover: #fff;
+  --popover-foreground: #171310;
+  --primary: #f26a21;
+  --primary-foreground: #fff;
+  --secondary: #f5f1ed;
+  --secondary-foreground: #241a14;
+  --muted: #f5f3f1;
+  --muted-foreground: #6c625b;
+  --accent: #fff0e5;
+  --accent-foreground: #9e3e0c;
+  --destructive: #b42318;
+  --destructive-foreground: #fff;
+  --border: #e9e2dc;
+  --input: #e9e2dc;
+  --ring: #f26a21;
+  --brand: #f26a21;
+  --brand-foreground: #fff;
+  --brand-soft: #fff0e5;
+  --luxury-purple: #29221e;
+  --luxury-purple-foreground: #fff;
+  --luxury-purple-soft: #f1ece8;
+  --cyan-accent: #f7a16e;
+  --conversion: #e85d16;
+  --conversion-foreground: #fff;
+  --conversion-soft: #fff0e5;
+  --gold: #f26a21;
+  --gold-foreground: #fff;
+  --hairline: #e9e2dc;
+  --surface: #faf8f6;
+  --surface-elevated: #fff;
+  --sidebar: #fff;
+  --sidebar-foreground: #171310;
+  --sidebar-primary: #f26a21;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #fff0e5;
+  --sidebar-accent-foreground: #241a14;
+  --sidebar-border: #e9e2dc;
+  --sidebar-ring: #f26a21;
 }
-
-/* Dark — deep premium blue-violet (never pure black), glass + electric rim */
 .dark {
-  --background: oklch(0.18 0.025 265);
-  --foreground: oklch(0.96 0.008 265);
-  --card: oklch(0.215 0.028 265);
-  --card-foreground: oklch(0.96 0.008 265);
-  --popover: oklch(0.215 0.028 265);
-  --popover-foreground: oklch(0.96 0.008 265);
-  --primary: oklch(0.7 0.15 255);
-  --primary-foreground: oklch(0.17 0.03 265);
-  --secondary: oklch(0.26 0.03 265);
-  --secondary-foreground: oklch(0.96 0.008 265);
-  --muted: oklch(0.26 0.03 265);
-  --muted-foreground: oklch(0.72 0.02 265);
-  --accent: oklch(0.3 0.06 280);
-  --accent-foreground: oklch(0.96 0.008 265);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.97 0.01 265);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.7 0.15 255);
-
-  --brand: oklch(0.7 0.15 255);
-  --brand-foreground: oklch(0.16 0.03 265);
-  --brand-soft: oklch(0.3 0.07 270);
-  --luxury-purple: oklch(0.68 0.17 298);
-  --luxury-purple-foreground: oklch(0.16 0.03 265);
-  --luxury-purple-soft: oklch(0.32 0.08 298);
-  --cyan-accent: oklch(0.74 0.14 232);
-  --conversion: oklch(0.72 0.18 38);
-  --conversion-foreground: oklch(0.16 0.03 265);
-  --conversion-soft: oklch(0.32 0.08 38);
-  --gold: oklch(0.8 0.11 85);
-  --gold-foreground: oklch(0.24 0.04 80);
-  --hairline: oklch(1 0 0 / 8%);
-  --surface: oklch(0.2 0.028 265);
-  --surface-elevated: oklch(0.235 0.03 265);
-
-  --sidebar: oklch(0.2 0.028 265);
-  --sidebar-foreground: oklch(0.96 0.008 265);
-  --sidebar-primary: oklch(0.7 0.15 255);
-  --sidebar-primary-foreground: oklch(0.16 0.03 265);
-  --sidebar-accent: oklch(0.3 0.06 280);
-  --sidebar-accent-foreground: oklch(0.96 0.008 265);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.7 0.15 255);
+  --background: #11100f;
+  --foreground: #fffaf6;
+  --card: #1b1816;
+  --card-foreground: #fffaf6;
+  --popover: #1b1816;
+  --popover-foreground: #fffaf6;
+  --primary: #ff8a45;
+  --primary-foreground: #1a100a;
+  --secondary: #29231f;
+  --secondary-foreground: #fffaf6;
+  --muted: #29231f;
+  --muted-foreground: #c2b5aa;
+  --accent: #38251a;
+  --accent-foreground: #fff0e5;
+  --destructive: #f87171;
+  --destructive-foreground: #1b1010;
+  --border: rgb(255 255 255 / 11%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: #ff8a45;
+  --brand: #ff8a45;
+  --brand-foreground: #1a100a;
+  --brand-soft: #38251a;
+  --luxury-purple: #d9c9bc;
+  --luxury-purple-foreground: #171310;
+  --luxury-purple-soft: #302822;
+  --cyan-accent: #ffb17f;
+  --conversion: #ff8a45;
+  --conversion-foreground: #1a100a;
+  --conversion-soft: #38251a;
+  --gold: #ffb17f;
+  --gold-foreground: #171310;
+  --hairline: rgb(255 255 255 / 10%);
+  --surface: #151210;
+  --surface-elevated: #211b17;
+  --sidebar: #151210;
+  --sidebar-foreground: #fffaf6;
+  --sidebar-primary: #ff8a45;
+  --sidebar-primary-foreground: #1a100a;
+  --sidebar-accent: #38251a;
+  --sidebar-accent-foreground: #fff0e5;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #ff8a45;
 }
 
 @layer base {

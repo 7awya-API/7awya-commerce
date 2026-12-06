@@ -15,25 +15,52 @@ import {
   Store,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";
 import { useLanguage } from "@/hooks/use-language";
 import type { HomePageData } from "@/lib/api/catalog.functions";
+import { CATEGORY_VISUAL_ASSETS } from "@/lib/commerce/category-visuals";
+import type { MarketCategoryKey } from "@/lib/commerce/market-experience";
 
 const QUICK_CATEGORIES: Array<{
   slug: string | null;
   ar: string;
   en: string;
   Icon: LucideIcon;
+  visual: MarketCategoryKey;
 }> = [
-  { slug: "mobiles-accessories", ar: "الجوالات", en: "Mobiles", Icon: Smartphone },
-  { slug: "electronics", ar: "الإلكترونيات", en: "Electronics", Icon: MonitorSmartphone },
-  { slug: "home-kitchen", ar: "البيت والمطبخ", en: "Home & kitchen", Icon: Home },
-  { slug: "women-fashion", ar: "الأزياء", en: "Fashion", Icon: Shirt },
-  { slug: "beauty", ar: "الجمال", en: "Beauty", Icon: Sparkles },
-  { slug: "personal-care", ar: "العناية", en: "Care", Icon: HeartPulse },
-  { slug: null, ar: "المدرسة", en: "School", Icon: GraduationCap },
-  { slug: null, ar: "كل الأقسام", en: "All categories", Icon: Grid3X3 },
+  {
+    slug: "mobiles-accessories",
+    ar: "الجوالات",
+    en: "Mobiles",
+    Icon: Smartphone,
+    visual: "phones",
+  },
+  {
+    slug: "electronics",
+    ar: "الإلكترونيات",
+    en: "Electronics",
+    Icon: MonitorSmartphone,
+    visual: "computers",
+  },
+  {
+    slug: "home-kitchen",
+    ar: "البيت والمطبخ",
+    en: "Home & kitchen",
+    Icon: Home,
+    visual: "kitchen",
+  },
+  { slug: "women-fashion", ar: "الأزياء", en: "Fashion", Icon: Shirt, visual: "fashion" },
+  { slug: "beauty", ar: "الجمال", en: "Beauty", Icon: Sparkles, visual: "beauty" },
+  { slug: "personal-care", ar: "العناية", en: "Care", Icon: HeartPulse, visual: "beauty" },
+  { slug: null, ar: "المدرسة", en: "School", Icon: GraduationCap, visual: "books" },
+  {
+    slug: null,
+    ar: "كل الأقسام",
+    en: "All categories",
+    Icon: Grid3X3,
+    visual: "internationalProducts",
+  },
 ];
 
 type HeroSlide = {
@@ -77,7 +104,7 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/catalog",
     Icon: ShoppingBag,
     surface: "gt-hero-electric",
-    glow: "bg-cyan-300/25",
+    glow: "bg-orange-300/25",
   },
   {
     key: "categories",
@@ -92,7 +119,7 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/catalog",
     Icon: Boxes,
     surface: "gt-hero-engineered",
-    glow: "bg-blue-300/25",
+    glow: "bg-orange-300/25",
   },
   {
     key: "account",
@@ -107,7 +134,7 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/auth",
     Icon: Store,
     surface: "gt-hero-account",
-    glow: "bg-pink-300/25",
+    glow: "bg-orange-300/25",
   },
 ];
 
@@ -151,7 +178,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           : "Browse the complete store structure",
         href: "/catalog",
         Icon: Grid3X3,
-        surface: "bg-[#eef5ff] text-[#1769e0]",
+        surface: "bg-[#fff0e5] text-[#f26a21]",
       },
     ];
 
@@ -164,7 +191,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.newArrivals.length} recently added products`,
         href: "/catalog",
         Icon: PackageOpen,
-        surface: "bg-[#f3f0ff] text-[#7254c5]",
+        surface: "bg-[#f5f1ed] text-[#332820]",
       });
     } else {
       tiles.push({
@@ -175,7 +202,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: "Browse products that are actually available",
         href: "/catalog",
         Icon: ShoppingBag,
-        surface: "bg-[#f4f7fb] text-[#334155]",
+        surface: "bg-[#f5f1ed] text-[#332820]",
       });
     }
 
@@ -188,7 +215,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.flashDeals.length} catalog-backed offers`,
         href: "/catalog",
         Icon: BadgePercent,
-        surface: "bg-[#fff0f6] text-[#d13f85]",
+        surface: "bg-[#fff0e5] text-[#e85d16]",
       });
     } else {
       tiles.push({
@@ -199,7 +226,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: "Sign in, orders and settings",
         href: "/auth",
         Icon: Store,
-        surface: "bg-[#effaf8] text-[#16806f]",
+        surface: "bg-[#f5f1ed] text-[#332820]",
       });
     }
 
@@ -219,7 +246,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   };
 
   return (
-    <div className="bg-[#f3f4f6] pb-3 md:hidden" data-reference-mobile-home>
+    <div className="bg-[#fffaf6] pb-3 md:hidden" data-reference-mobile-home>
       <section
         className="gt-mobile-masthead px-3 pb-3 pt-2"
         aria-label={arabic ? "عروض المتجر" : "Store highlights"}
@@ -323,11 +350,23 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           </Link>
         </div>
         <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-3 pb-1 touch-pan-x">
-          {QUICK_CATEGORIES.map(({ slug, ar, en, Icon }) => {
+          {QUICK_CATEGORIES.map(({ slug, ar, en, Icon, visual }) => {
             const content = (
               <>
-                <span className="relative mx-auto grid h-[58px] w-[58px] place-items-center rounded-full border border-[#dce8fb] bg-[linear-gradient(145deg,#ffffff,#edf4ff)] text-[#1769e0] shadow-[0_8px_22px_-20px_rgba(23,105,224,.9)]">
-                  <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
+                <span
+                  data-quick-category={visual}
+                  style={
+                    {
+                      "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")`,
+                    } as CSSProperties
+                  }
+                  className="quick-category-art relative mx-auto grid h-[68px] w-full min-h-[58px] place-items-end overflow-hidden rounded-[16px] border border-orange-100 shadow-[0_10px_24px_-18px_rgba(23,19,16,.8)]"
+                >
+                  <Icon
+                    className="relative z-10 mb-2 me-2 h-5 w-5 text-white drop-shadow"
+                    strokeWidth={1.8}
+                    aria-hidden
+                  />
                 </span>
                 <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-neutral-750">
                   {arabic ? ar : en}
@@ -339,12 +378,12 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 key={en}
                 to="/catalog/$category"
                 params={{ category: slug }}
-                className="w-[62px] shrink-0 snap-start text-center"
+                className="w-[82px] shrink-0 snap-start text-center"
               >
                 {content}
               </Link>
             ) : (
-              <Link key={en} to="/catalog" className="w-[62px] shrink-0 snap-start text-center">
+              <Link key={en} to="/catalog" className="w-[82px] shrink-0 snap-start text-center">
                 {content}
               </Link>
             );

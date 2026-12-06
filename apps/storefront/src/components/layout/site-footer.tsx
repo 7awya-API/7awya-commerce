@@ -55,7 +55,7 @@ export function SiteFooter() {
           <span suppressHydrationWarning>
             © {year} HΛW¥Λ STORE. {t("footer.rights")}.
           </span>
-          <span>HΛW¥Λ STORE · by GARHY TECH</span>
+          <span>HΛW¥Λ STORE · 34 Markets</span>
         </div>
       </div>
     </footer>
@@ -65,7 +65,7 @@ export function SiteFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-300">
+      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-orange-300">
         {title}
       </h4>
       <div className="flex flex-col gap-3">{children}</div>

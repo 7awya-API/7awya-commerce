@@ -30,6 +30,97 @@ test("GT Surface System exposes every reusable coded surface without raster back
   assert.doesNotMatch(css, /getContext|WebGLRenderingContext|<canvas/i);
 });
 
+test("all canonical marketplace categories resolve to branded SVG scenes across every category rail", async () => {
+  const [experience, visuals, discovery, mobileHome, zones, universe, mobileCategories, css] = await Promise.all([
+    read("lib/commerce/market-experience.ts"),
+    read("lib/commerce/category-visuals.ts"),
+    read("components/home/gt-premium-discovery.tsx"),
+    read("components/home/mobile-reference-home.tsx"),
+    read("components/commerce/gt-growth-category-zones.tsx"),
+    read("components/home/marketplace-universe.tsx"),
+    read("components/commerce/mobile-reference-categories.tsx"),
+    read("gt-surface-system.css"),
+  ]);
+  const keys = [...experience.matchAll(/^\s*\|\s*"([A-Za-z]+)"/gm)].map((match) => match[1]);
+  assert.equal(keys.length, 33);
+  for (const key of keys) {
+    assert.ok(visuals.includes(`${key}: "/assets/category-scenes/`), `missing visual mapping: ${key}`);
+  }
+
+  const sceneNames = [...visuals.matchAll(/category-scenes\/([a-z-]+)\.svg/g)].map((match) => match[1]);
+  const uniqueScenes = [...new Set(sceneNames)];
+  assert.equal(uniqueScenes.length, keys.length, "every marketplace category must have its own unique 3D background scene");
+  for (const scene of uniqueScenes) {
+    const svg = await readFile(path.resolve("public/assets/category-scenes", `${scene}.svg`), "utf8");
+    assert.match(svg, /<svg[\s\S]*<defs>[\s\S]*<g filter="url\(#shadow\)"/);
+    assert.match(svg, /#f26a21/);
+    assert.doesNotMatch(svg, /<text\b|(?:href|src)=["\']https?:\/\//i, "artwork contains no embedded copy or remote image dependencies");
+  }
+
+  assert.ok(discovery.includes("data-interest-key={key}"));
+  assert.ok(discovery.includes("CATEGORY_VISUAL_ASSETS[key]"));
+  assert.ok(mobileHome.includes("data-quick-category={visual}"));
+  assert.ok(mobileHome.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.ok(zones.includes("data-growth-category-card={slug}"));
+  assert.ok(zones.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.ok(universe.includes("CATEGORY_VISUAL_ASSETS[key]"));
+  assert.ok(mobileCategories.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.ok(css.includes(".gt-interest-card") && css.includes("var(--gt-category-scene"));
+  assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
+});
+
+test("HΛW¥A identity is orange, white and black across marks, hero and shared controls", async () => {
+  const [mark, hero, mobileHome, css] = await Promise.all([
+    read("components/common/brand-mark.tsx"),
+    read("components/home/hero.tsx"),
+    read("components/home/mobile-reference-home.tsx"),
+    read("gt-surface-system.css"),
+  ]);
+  assert.match(mark, /fill="#f26a21"/);
+  assert.match(mark, /fill="#171310"/);
+  assert.doesNotMatch(mark, /#1769E0|#0C447C/);
+  assert.match(hero, /data-brand-hero-stage/);
+  assert.ok(css.includes("data-brand-hero-stage"));
+  assert.ok(css.includes("/assets/category-scenes/world.svg"));
+  assert.ok(css.includes("data-brand-side-card]:first-child"));
+  assert.ok(css.includes("data-brand-side-card]:last-child"));
+  assert.ok(css.includes("/assets/category-scenes/phones.svg"));
+  assert.ok(css.includes("/assets/category-scenes/computers.svg"));
+  assert.ok(css.includes("Normalize legacy hard-coded accent utilities"));
+  assert.ok(css.includes("color: #f26a21 !important"));
+  assert.ok(mobileHome.includes('glow: "bg-orange-300/25"'));
+});
+
+test("category result pages render their own 3D scene on mobile and desktop", async () => {
+  const [visuals, mobileResults, categoryRoute, css] = await Promise.all([
+    read("lib/commerce/category-visuals.ts"),
+    read("components/commerce/mobile-reference-results.tsx"),
+    read("routes/catalog.$category.tsx"),
+    read("gt-surface-system.css"),
+  ]);
+  assert.match(visuals, /export function getCategoryVisualKeyFromSlug/);
+  assert.match(mobileResults, /data-mobile-category-results-hero=\{visualKey\}/);
+  assert.match(mobileResults, /CATEGORY_VISUAL_ASSETS\[visualKey\]/);
+  assert.match(categoryRoute, /data-category-page-hero=\{visualKey\}/);
+  assert.match(categoryRoute, /CATEGORY_VISUAL_ASSETS\[visualKey\]/);
+  assert.ok(css.includes(".mobile-category-results-hero,") && css.includes(".category-page-hero"));
+  assert.match(css, /var\(--gt-category-scene, none\)/);
+});
+
+test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-brand", async () => {
+  const [categories, footer, universe] = await Promise.all([
+    read("components/commerce/mobile-reference-categories.tsx"),
+    read("components/layout/site-footer.tsx"),
+    read("components/home/marketplace-universe.tsx"),
+  ]);
+  assert.match(categories, /HΛW¥Λ STORE/);
+  assert.doesNotMatch(categories, /GARHY TECH/);
+  assert.doesNotMatch(footer, /by GARHY TECH/);
+  assert.match(footer, /HΛW¥Λ STORE · 34 Markets/);
+  assert.ok(!universe.includes(">GT<"), "shopper category badges use HΛW¥Λ instead of GT");
+  assert.match(universe, /HΛW¥Λ/);
+});
+
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),

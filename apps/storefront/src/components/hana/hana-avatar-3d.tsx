@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { HanaBadge, type HanaFaceState } from "@/components/hana/hana-face";
-import "./hana-avatar-3d-element";
+import "./hana-avatar-3d-element.js";
 
 export type HanaAvatarState = "idle" | "think" | "listen" | "speak";
 
@@ -63,7 +63,9 @@ export function HanaAvatar3D({
       aria-label={title}
       data-hana-avatar-3d
     >
-      <span className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${webglReady ? "opacity-0" : "opacity-100"}`}>
+      <span
+        className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${webglReady ? "opacity-0" : "opacity-100"}`}
+      >
         <HanaBadge size={Math.round(size * 0.84)} state={fallbackState} joy={joy} />
       </span>
       <span ref={mountRef} className="absolute inset-0 z-10 block" aria-hidden="true" />

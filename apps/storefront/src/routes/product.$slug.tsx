@@ -120,9 +120,7 @@ function ProductView({ product }: { product: CatalogProduct }) {
   // A discount is only real when the compare-at price is strictly higher.
   const hasDiscount =
     typeof p.compareAt === "number" && Number.isFinite(p.compareAt) && p.compareAt > p.price;
-  const discount = hasDiscount
-    ? Math.round(((p.compareAt! - p.price) / p.compareAt!) * 100)
-    : 0;
+  const discount = hasDiscount ? Math.round(((p.compareAt! - p.price) / p.compareAt!) * 100) : 0;
 
   // Only promises backed by the product record (plus secure checkout, which is
   // always true) are shown. No unconditional returns/authenticity claims.

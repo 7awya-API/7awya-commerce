@@ -113,11 +113,7 @@ html[data-gt-appearance="night"] [data-reference-mobile-categories] > div:first-
   border-color: var(--border) !important;
 }
 
-html[data-gt-appearance="night"]
-  [data-reference-mobile-categories]
-  > div:first-child
-  > div
-  > span {
+html[data-gt-appearance="night"] [data-reference-mobile-categories] > div:first-child > div > span {
   background-color: var(--surface-elevated) !important;
   color: var(--brand) !important;
 }
@@ -243,7 +239,9 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
   html.sunset [data-reference-mobile-header] [data-global-smart-search-trigger],
   html.sunset [data-reference-mobile-header] [data-appearance-toggle],
   html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-delivery-location-trigger],
-  html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-global-smart-search-trigger],
+  html[data-gt-appearance="sunset"]
+    [data-reference-mobile-header]
+    [data-global-smart-search-trigger],
   html[data-gt-appearance="sunset"] [data-reference-mobile-header] [data-appearance-toggle] {
     border-color: rgb(255 255 255 / 52%) !important;
     background: rgb(255 250 246 / 89%) !important;
@@ -253,7 +251,9 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
   html.night [data-reference-mobile-header] [data-global-smart-search-trigger],
   html.night [data-reference-mobile-header] [data-appearance-toggle],
   html[data-gt-appearance="night"] [data-reference-mobile-header] [data-delivery-location-trigger],
-  html[data-gt-appearance="night"] [data-reference-mobile-header] [data-global-smart-search-trigger],
+  html[data-gt-appearance="night"]
+    [data-reference-mobile-header]
+    [data-global-smart-search-trigger],
   html[data-gt-appearance="night"] [data-reference-mobile-header] [data-appearance-toggle] {
     border-color: rgb(111 174 255 / 34%) !important;
     background: rgb(7 20 46 / 88%) !important;
@@ -261,7 +261,10 @@ html[data-gt-appearance="night"] [data-brand-side-card] {
   }
 
   html.night [data-reference-mobile-header] [data-global-smart-search-trigger] svg,
-  html[data-gt-appearance="night"] [data-reference-mobile-header] [data-global-smart-search-trigger] svg {
+  html[data-gt-appearance="night"]
+    [data-reference-mobile-header]
+    [data-global-smart-search-trigger]
+    svg {
     color: #f8fbff !important;
   }
 

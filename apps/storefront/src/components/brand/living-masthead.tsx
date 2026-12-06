@@ -93,7 +93,10 @@ export function LivingBackdrop({
   useEffect(() => {
     if (lines.length < 2 || !visible) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setIndex((value) => (value + 1) % lines.length), intervalMs);
+    const timer = window.setInterval(
+      () => setIndex((value) => (value + 1) % lines.length),
+      intervalMs,
+    );
     return () => window.clearInterval(timer);
   }, [lines.length, intervalMs, visible]);
 
@@ -116,7 +119,10 @@ export function LivingBackdrop({
       <span className="gt-live__sweep" aria-hidden />
       <span className="gt-live__dots" aria-hidden>
         {DOTS.map((left, i) => (
-          <i key={left} style={{ insetInlineStart: `${left}%`, animationDelay: `${(i * 0.97) % 6}s` }} />
+          <i
+            key={left}
+            style={{ insetInlineStart: `${left}%`, animationDelay: `${(i * 0.97) % 6}s` }}
+          />
         ))}
       </span>
       <span className="gt-live__halo" aria-hidden />

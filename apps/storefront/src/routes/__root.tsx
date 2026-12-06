@@ -158,7 +158,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "keywords", content: SITE_KEYWORDS },
         { name: "application-name", content: "HΛW¥Λ STORE" },
         { name: "apple-mobile-web-app-title", content: "HΛW¥Λ" },
-        { name: "robots", content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large" },
+        {
+          name: "robots",
+          content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
+        },
         { property: "og:title", content: "HΛW¥Λ STORE — تقنية تُلهم. جودة تُوثق." },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },

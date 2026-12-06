@@ -12,10 +12,11 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketExperience, type MarketCategoryKey } from "@/lib/commerce/market-experience";
+import { CATEGORY_VISUAL_ASSETS } from "@/lib/commerce/category-visuals";
 import "@/gt-surface-system.css";
 
 type InterestCard = {
@@ -269,9 +270,14 @@ function InterestRail({ locale }: { locale: string }) {
                 data-arrowless-card
                 data-interest-key={key}
                 data-zone={zone}
-                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-blue-100/70 px-2 text-center text-neutral-900 shadow-[0_14px_32px_-28px_rgba(23,105,224,.8)] transition-transform active:scale-[.975]"
+                style={
+                  {
+                    "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")`,
+                  } as CSSProperties
+                }
+                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-orange-100/70 px-2 text-center text-white shadow-[0_14px_32px_-28px_rgba(23,19,16,.8)] transition-transform active:scale-[.975]"
               >
-                <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#1769e0] shadow-sm">
+                <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#f26a21] shadow-sm">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
                 </span>
                 <strong className="mt-2 line-clamp-2 min-h-9 text-[10px] font-black leading-[1.125rem]">
@@ -291,6 +297,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
   const campaigns = [
     {
       key: "electric",
+      visual: "internationalProducts" as MarketCategoryKey,
       Icon: Globe2,
       titleAr: "اكتشف HΛW¥Λ STORE",
       titleEn: "Discover HΛW¥Λ STORE",
@@ -299,6 +306,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     },
     {
       key: "agro",
+      visual: "agriculturalMachinery" as MarketCategoryKey,
       Icon: Leaf,
       titleAr: "منطقة الزراعة والري",
       titleEn: "Agriculture & irrigation",
@@ -307,6 +315,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     },
     {
       key: "automotive",
+      visual: "automotive" as MarketCategoryKey,
       Icon: Car,
       titleAr: "السيارات وقطع الغيار",
       titleEn: "Cars & automotive parts",
@@ -341,7 +350,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
             inert={copy === 1 ? true : undefined}
           >
             {campaignSequence.map(
-              ({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
+              ({ key, visual, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
                 <Link
                   key={`${copy}-${campaignIndex}-${key}`}
                   to="/catalog"
@@ -350,6 +359,12 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
                   tabIndex={copy === 1 || campaignIndex >= campaigns.length ? -1 : undefined}
                   data-arrowless-card
                   data-campaign={key}
+                  data-campaign-visual={visual}
+                  style={
+                    {
+                      "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")`,
+                    } as CSSProperties
+                  }
                   className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
                 >
                   <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
@@ -401,7 +416,7 @@ export function GTPremiumDiscovery() {
         data-gt-campaign-zone
       >
         <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-[9px] font-black tracking-[.14em] text-cyan-200">
+          <span className="text-[9px] font-black tracking-[.14em] text-orange-200">
             SUPER CAMPAIGNS
           </span>
           <h2 className="mt-1 text-[16px] font-black leading-tight text-white sm:text-lg md:text-xl">

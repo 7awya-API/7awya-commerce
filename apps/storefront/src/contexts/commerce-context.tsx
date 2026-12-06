@@ -16,6 +16,8 @@ import {
   type StoreCartSnapshot,
 } from "@/lib/api/cart.functions";
 import { getDisplayFxRates } from "@/lib/api/fx.functions";
+import { getMarketFromEdge } from "@/lib/api/market-detection.functions";
+import { formatMarketAmount, resolveMarketConversionRate } from "@/lib/commerce/market-currency";
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
@@ -162,9 +164,8 @@ function validRate(value: unknown): value is number {
 export function CommerceProvider({ children }: { children: ReactNode }) {
   const [countryCode, setCountryCode] = useState("SA");
   const [countryReady, setCountryReady] = useState(false);
-  // Prices display in the settlement currency (USD) until the shopper
-  // explicitly chooses a market; auto-detected locales never convert prices.
-  const [explicitMarket, setExplicitMarket] = useState(false);
+  // Prices use the selected or browser-region market's local display currency.
+  // The server remains authoritative for settlement and checkout amounts.
   const [storeCurrencyCode, setStoreCurrencyCode] = useState("USD");
   const [storeCurrencySymbol, setStoreCurrencySymbol] = useState("$");
   const [fxRates, setFxRates] = useState<Record<string, number>>({});
@@ -172,23 +173,41 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
-    let resolvedCountry = "SA";
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
     if (saved && COUNTRIES.some((item) => item.code === saved)) {
-      resolvedCountry = saved;
-      setExplicitMarket(true);
-    } else {
-      try {
-        const locale = (navigator.language || "").toUpperCase();
-        const detected = COUNTRIES.find((item) => locale.endsWith(`-${item.code}`));
-        if (detected) resolvedCountry = detected.code;
-      } catch {
-        /* locale detection is optional */
-      }
+      // A shopper's saved choice takes priority over location detection.
+      setCountryCode(saved);
+      setCountryReady(true);
+      return;
     }
 
-    setCountryCode(resolvedCountry);
-    setCountryReady(true);
+    let active = true;
+    const resolveLocaleCountry = () => {
+      try {
+        const locale = (navigator.language || "").toUpperCase();
+        return COUNTRIES.find((item) => locale.endsWith(`-${item.code}`))?.code ?? "SA";
+      } catch {
+        return "SA";
+      }
+    };
+
+    // Cloudflare edge country gives a better market default than language alone.
+    // If unavailable (local dev, VPN/unknown region), fall back to browser locale.
+    void getMarketFromEdge()
+      .then((edgeCountry) => {
+        if (!active) return;
+        setCountryCode(edgeCountry ?? resolveLocaleCountry());
+        setCountryReady(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCountryCode(resolveLocaleCountry());
+        setCountryReady(true);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const country = useMemo(
@@ -199,7 +218,6 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const setCountry = useCallback((code: string) => {
     if (!COUNTRIES.some((item) => item.code === code)) return;
     setCountryCode(code);
-    setExplicitMarket(true);
     ls.set(COUNTRY_KEY, code);
   }, []);
 
@@ -262,14 +280,10 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     };
   }, [storeCurrencyCode]);
 
-  const conversionRate = useMemo(() => {
-    const baseCode = storeCurrencyCode.trim().toUpperCase();
-    if (!/^[A-Z]{3}$/.test(baseCode)) return null;
-    if (!explicitMarket) return null;
-    if (baseCode === country.currency) return 1;
-    const rate = fxRates[country.currency];
-    return validRate(rate) ? rate : null;
-  }, [country.currency, explicitMarket, fxRates, storeCurrencyCode]);
+  const conversionRate = useMemo(
+    () => resolveMarketConversionRate(storeCurrencyCode, country.currency, fxRates),
+    [country.currency, fxRates, storeCurrencyCode],
+  );
 
   const isConverted = Boolean(
     conversionRate && storeCurrencyCode && storeCurrencyCode !== country.currency,
@@ -278,32 +292,24 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const displayCurrencySymbol = conversionRate ? country.symbol : storeCurrencySymbol;
 
   const format = useCallback(
-    (amount: number) => {
-      const baseValue = Number.isFinite(amount) ? amount : 0;
-      const value = conversionRate ? baseValue * conversionRate : baseValue;
-      const currencyCode = conversionRate ? country.currency : storeCurrencyCode;
-      // Keep the initial server render and browser hydration deterministic.
-      // The market locale is explicit even before WooCommerce currency data
-      // arrives, rather than inheriting different host/browser defaults.
-      const locale = country.locale;
-      if (currencyCode && /^[A-Z]{3}$/.test(currencyCode)) {
-        try {
-          return new Intl.NumberFormat(locale, {
-            style: "currency",
-            currency: currencyCode,
-            currencyDisplay: "narrowSymbol",
-          }).format(value);
-        } catch {
-          /* fall through */
-        }
-      }
-      const number = value.toLocaleString(locale, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-      return displayCurrencySymbol ? `${displayCurrencySymbol} ${number}` : number;
-    },
-    [conversionRate, country.currency, country.locale, displayCurrencySymbol, storeCurrencyCode],
+    (amount: number) =>
+      formatMarketAmount({
+        amount,
+        locale: country.locale,
+        settlementCurrencyCode: storeCurrencyCode,
+        marketCurrencyCode: country.currency,
+        conversionRate,
+        marketSymbol: country.symbol,
+        settlementSymbol: storeCurrencySymbol,
+      }),
+    [
+      conversionRate,
+      country.currency,
+      country.locale,
+      country.symbol,
+      storeCurrencyCode,
+      storeCurrencySymbol,
+    ],
   );
 
   const [lines, setLines] = useState<CartLine[]>([]);

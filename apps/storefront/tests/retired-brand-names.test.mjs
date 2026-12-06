@@ -24,17 +24,18 @@ test("brand registry exposes the canonical HΛW¥Λ STORE identity", () => {
   assert.match(registry, /STORE_DISPLAY_NAME = "HΛW¥Λ STORE"/);
   assert.match(registry, /ASSISTANT_NAME = "HANA Market"/);
   assert.match(registry, /STORE_PUBLISHER = "GΛ₹H¥ TΞCH"/);
-  for (const name of RETIRED) assert.ok(registry.includes(`"${name}"`), `${name} must be registered`);
+  for (const name of RETIRED)
+    assert.ok(registry.includes(`"${name}"`), `${name} must be registered`);
 });
 
 test("retired storefront names never reach source, assets, tests or the manifest", () => {
-  const shippedFiles = [
-    ...collect("src"),
-    ...collect("public"),
-  ].filter((file) => file.split(sep).join("/") !== REGISTRY.split(sep).join("/"));
+  const shippedFiles = [...collect("src"), ...collect("public")].filter(
+    (file) => file.split(sep).join("/") !== REGISTRY.split(sep).join("/"),
+  );
   const testFiles = collect("tests").filter(
     (file) =>
-      file.split(sep).join("/") !== join("tests", "retired-brand-names.test.mjs").split(sep).join("/"),
+      file.split(sep).join("/") !==
+      join("tests", "retired-brand-names.test.mjs").split(sep).join("/"),
   );
   const shippedSet = new Set(shippedFiles);
   const offenders = [];
@@ -45,8 +46,10 @@ test("retired storefront names never reach source, assets, tests or the manifest
         if (source.includes(name)) offenders.push(`${relative(".", file)} -> ${name}`);
       }
     }
-    if (source.includes(RETIRED_VISIBLE_NAME)) offenders.push(`${relative(".", file)} -> retired storefront brand`);
-    if (source.includes(LEGACY_HAWIYA_NAME)) offenders.push(`${relative(".", file)} -> legacy Hawiya display name`);
+    if (source.includes(RETIRED_VISIBLE_NAME))
+      offenders.push(`${relative(".", file)} -> retired storefront brand`);
+    if (source.includes(LEGACY_HAWIYA_NAME))
+      offenders.push(`${relative(".", file)} -> legacy Hawiya display name`);
   }
   assert.deepEqual(offenders, []);
 });
