@@ -210,14 +210,18 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(markets, /United Kingdom \(England\)/);
   assert.match(markets, /South Korea/);
 
-  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
-  assert.match(themeToggle, /data-appearance-toggle/);
-  assert.match(themeToggle, /data-appearance-mode/);
-  assert.match(themeToggle, /Sunset/);
+  assert.match(themeToggle, /dark-only storefront/);
+  assert.match(themeToggle, /return null/);
+  assert.doesNotMatch(themeToggle, /data-appearance-toggle|data-appearance-mode|Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(providers, /defaultTheme="night"/);
+  assert.match(providers, /forcedTheme="night"/);
+  assert.match(providers, /themes=\{\["night"\]\}/);
+  assert.match(providers, /const mode = "night" as const/);
+  assert.match(providers, /root\.style\.removeProperty\(property\)/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+  assert.doesNotMatch(providers, /sunset:|defaultTheme="day"|themes=\{\["day"/);
 
   const arrowlessCardSources = [
     mobileHome,
