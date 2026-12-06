@@ -17,6 +17,7 @@ import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
+import { StorefrontRouteBanner } from "@/components/layout/storefront-route-banner";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
@@ -82,6 +83,7 @@ function canonicalForPath(pathname?: string) {
 function shouldNoIndex(pathname?: string) {
   const path = pathname?.startsWith("/") ? pathname : "/";
   return (
+    path === "/boxy" ||
     path === "/auth" ||
     path === "/cart" ||
     path === "/checkout" ||
@@ -355,6 +357,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
+        <StorefrontRouteBanner />
         <Outlet />
         <DeferredGlobalUI />
         <MobileBottomNav />
