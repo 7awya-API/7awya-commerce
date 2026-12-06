@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
 import { Car, Droplets, Leaf, Shield, Wrench, type LucideIcon } from "lucide-react";
 
 import { useLanguage } from "@/hooks/use-language";
 import { GROWTH_CATEGORIES } from "@/lib/commerce/growth-categories";
+import { CATEGORY_VISUAL_ASSETS } from "@/lib/commerce/category-visuals";
+import type { MarketCategoryKey } from "@/lib/commerce/market-experience";
 import "@/gt-surface-system.css";
 
 type ZoneCard = {
@@ -12,6 +15,7 @@ type ZoneCard = {
   descriptionAr: string;
   descriptionEn: string;
   Icon: LucideIcon;
+  visual: MarketCategoryKey;
 };
 
 const ICONS: Record<string, LucideIcon> = {
@@ -30,6 +34,7 @@ const AUTOMOTIVE_CARDS: readonly ZoneCard[] = [
     descriptionAr: "تصفح المركبات والمنتجات المرتبطة بها عندما تتوفر في الكتالوج.",
     descriptionEn: "Browse vehicles and related products when available in the catalog.",
     Icon: Car,
+    visual: "automotive",
   },
   {
     slug: "automotive-parts",
@@ -38,6 +43,7 @@ const AUTOMOTIVE_CARDS: readonly ZoneCard[] = [
     descriptionAr: "المصنع أو مصدر التوريد يظهر فقط عندما تكون بياناته موثقة في المنتج.",
     descriptionEn: "Manufacturer or source appears only when verified in product data.",
     Icon: Wrench,
+    visual: "automotiveParts",
   },
 ] as const;
 
@@ -60,20 +66,21 @@ function Zone({
   return (
     <section className={`gt-surface-section ${surfaceClass} px-3 py-4 md:rounded-[28px] md:px-5`}>
       <div className="mb-3">
-        <span className="text-[8px] font-black tracking-[.14em] text-[#1769e0]">{eyebrow}</span>
+        <span className="text-[8px] font-black tracking-[.14em] text-[#f26a21]">{eyebrow}</span>
         <h2 className="mt-1 text-[15px] font-black text-foreground md:text-xl">
           {arabic ? titleAr : titleEn}
         </h2>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-        {cards.map(({ slug, ar, en, descriptionAr, descriptionEn, Icon }) => (
+        {cards.map(({ slug, ar, en, descriptionAr, descriptionEn, Icon, visual }) => (
           <Link
             key={slug}
             to="/catalog/$category"
             params={{ category: slug }}
             data-arrowless-card
             data-growth-category-card={slug}
+            style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")` } as CSSProperties}
             className="gt-surface-glass group flex min-h-[132px] flex-col justify-between overflow-hidden rounded-[20px] border border-border bg-card/80 p-3 text-start shadow-[0_16px_34px_-30px_rgba(15,43,91,.75)] transition-transform active:scale-[.985]"
           >
             <span className="grid h-10 w-10 place-items-center rounded-[14px] border border-border bg-card text-brand shadow-sm">
@@ -104,6 +111,7 @@ export function GTGrowthCategoryZones() {
     descriptionAr: category.descriptionAr,
     descriptionEn: category.descriptionEn,
     Icon: ICONS[category.key] ?? Leaf,
+    visual: category.key,
   }));
 
   return (

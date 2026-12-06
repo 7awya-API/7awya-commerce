@@ -30,6 +30,35 @@ test("GT Surface System exposes every reusable coded surface without raster back
   assert.doesNotMatch(css, /getContext|WebGLRenderingContext|<canvas/i);
 });
 
+test("each canonical marketplace category has a dedicated HΛW¥A SVG scene and every category rail uses it", async () => {
+  const [experience, visuals, discovery, mobileHome, zones, css] = await Promise.all([
+    read("lib/commerce/market-experience.ts"),
+    read("lib/commerce/category-visuals.ts"),
+    read("components/home/gt-premium-discovery.tsx"),
+    read("components/home/mobile-reference-home.tsx"),
+    read("components/commerce/gt-growth-category-zones.tsx"),
+    read("gt-surface-system.css"),
+  ]);
+  const keys = [...experience.matchAll(/^  \\| "([A-Za-z]+)"/gm)].map((match) => match[1]);
+  assert.equal(keys.length, 33);
+  for (const key of keys) {
+    assert.match(visuals, new RegExp(`\\\\b${key}: "/assets/category-scenes/`), `missing visual mapping: ${key}`);
+  }
+  for (const file of Object.values(Object.fromEntries([...visuals.matchAll(/"(\\/assets\\/category-scenes\\/[^"]+\\.svg)"/g)].map((match) => [match[1], match[1]])))) {
+    const svg = await readFile(path.resolve("public", file.slice(1)), "utf8");
+    assert.match(svg, /<svg[\\s\\S]*<defs>[\\s\\S]*<g filter="url\\(#shadow\\)">/);
+    assert.match(svg, /#f26a21/);
+  }
+  assert.match(discovery, /data-interest-key=\\{key\\}/);
+  assert.match(discovery, /CATEGORY_VISUAL_ASSETS\\[key\\]/);
+  assert.match(mobileHome, /data-quick-category=\\{visual\\}/);
+  assert.match(mobileHome, /CATEGORY_VISUAL_ASSETS\\[visual\\]/);
+  assert.match(zones, /data-growth-category-card=\\{slug\\}/);
+  assert.match(zones, /CATEGORY_VISUAL_ASSETS\\[visual\\]/);
+  assert.match(css, /\\.gt-interest-card[\\s\\S]*var\\(--gt-category-scene/);
+  assert.match(css, /\\[data-growth-category-card\\][\\s\\S]*var\\(--gt-category-scene/);
+});
+
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),
