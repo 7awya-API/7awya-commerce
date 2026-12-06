@@ -10,65 +10,54 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/hooks/use-language";
-import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
+import { getCatalogProducts } from "@/lib/api/catalog.functions";
+
+const PAGE_SIZE = 24;
+const MAX_PAGE = 10_000;
 
 export const Route = createFileRoute("/search")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    q: typeof search.q === "string" ? search.q.trim().slice(0, 120) : "",
-  }),
-  loaderDeps: ({ search }) => ({ q: search.q }),
+  validateSearch: (search: Record<string, unknown>) => {
+    const requestedPage = Number(search.page ?? 1);
+    return {
+      q: typeof search.q === "string" ? search.q.trim().slice(0, 120) : "",
+      page: Number.isInteger(requestedPage)
+        ? Math.min(MAX_PAGE, Math.max(1, requestedPage))
+        : 1,
+    };
+  },
+  loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
   loader: ({ deps }) =>
     getCatalogProducts({
-      data: { search: deps.q || undefined, limit: 24, offset: 0 },
+      data: {
+        search: deps.q || undefined,
+        limit: PAGE_SIZE,
+        offset: (deps.page - 1) * PAGE_SIZE,
+      },
     }),
   head: () => ({ meta: [{ title: "Search — HΛW¥Λ STORE" }] }),
   component: SearchPage,
 });
 
 function SearchPage() {
-  const { q } = Route.useSearch();
-  const data = Route.useLoaderData();
-  const { products, total } = data;
+  const { q, page } = Route.useSearch();
+  const { products, total } = Route.useLoaderData();
   const { lang } = useLanguage();
   const navigate = useNavigate({ from: "/search" });
   const arabic = lang === "ar";
   const [query, setQuery] = useState(q);
-  const [loadedProducts, setLoadedProducts] = useState<CatalogProduct[]>(products);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [loadError, setLoadError] = useState("");
+  const canGoBack = page > 1;
+  const canGoForward = page * PAGE_SIZE < total;
 
   useEffect(() => setQuery(q), [q]);
-  useEffect(() => {
-    setLoadedProducts(products);
-    setLoadError("");
-  }, [products, q]);
-
-  const canLoadMore = loadedProducts.length < total;
-  const loadMore = async () => {
-    if (loadingMore || !canLoadMore) return;
-    setLoadingMore(true);
-    setLoadError("");
-    try {
-      const nextPage = await getCatalogProducts({
-        data: { search: q || undefined, limit: 24, offset: loadedProducts.length },
-      });
-      setLoadedProducts((current) => {
-        const ids = new Set(current.map((product) => product.id));
-        return [...current, ...nextPage.products.filter((product) => !ids.has(product.id))];
-      });
-    } catch {
-      setLoadError(
-        arabic ? "تعذر تحميل المزيد من النتائج." : "Could not load more search results.",
-      );
-    } finally {
-      setLoadingMore(false);
-    }
-  };
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextQuery = query.trim().slice(0, 120);
-    void navigate({ search: { q: nextQuery } });
+    void navigate({ search: { q: nextQuery, page: 1 } });
+  };
+
+  const goToPage = (nextPage: number) => {
+    void navigate({ search: { q, page: nextPage } });
   };
 
   return (
@@ -96,9 +85,7 @@ function SearchPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   className="h-12 ps-10"
-                  placeholder={
-                    arabic ? "ابحث عن منتج أو علامة تجارية" : "Search products or brands"
-                  }
+                  placeholder={arabic ? "ابحث عن منتج أو علامة تجارية" : "Search products or brands"}
                   aria-label={arabic ? "عبارة البحث" : "Search query"}
                   maxLength={120}
                 />
@@ -120,33 +107,35 @@ function SearchPage() {
                     {total} {arabic ? "منتج" : "products"}
                   </p>
                 </div>
-                {loadedProducts.length > 0 ? (
+                {products.length > 0 ? (
                   <>
-                    <ProductGrid products={loadedProducts} emptySlots={0} />
-                    {loadError ? (
-                      <p role="alert" className="mt-4 text-sm font-semibold text-destructive">
-                        {loadError}
-                      </p>
-                    ) : null}
-                    {canLoadMore ? (
-                      <div className="mt-7 flex justify-center">
-                        <Button
-                          type="button"
-                          onClick={() => void loadMore()}
-                          disabled={loadingMore}
-                          variant="outline"
-                          className="h-11 min-w-52 rounded-full border-brand/35 bg-brand-soft font-extrabold text-brand hover:border-brand disabled:opacity-60"
-                        >
-                          {loadingMore
-                            ? arabic
-                              ? "جارٍ تحميل النتائج…"
-                              : "Loading results…"
-                            : arabic
-                              ? "تحميل المزيد من النتائج"
-                              : "Load more results"}
-                        </Button>
-                      </div>
-                    ) : null}
+                    <ProductGrid products={products} emptySlots={0} />
+                    <nav
+                      aria-label={arabic ? "صفحات نتائج البحث" : "Search result pages"}
+                      className="mt-7 flex flex-wrap items-center justify-center gap-3"
+                    >
+                      <Button
+                        type="button"
+                        onClick={() => goToPage(page - 1)}
+                        disabled={!canGoBack}
+                        variant="outline"
+                        className="min-h-11 min-w-32"
+                      >
+                        {arabic ? "السابق" : "Previous"}
+                      </Button>
+                      <span className="text-sm font-semibold text-muted-foreground" aria-live="polite">
+                        {arabic ? `صفحة ${page}` : `Page ${page}`}
+                      </span>
+                      <Button
+                        type="button"
+                        onClick={() => goToPage(page + 1)}
+                        disabled={!canGoForward}
+                        variant="outline"
+                        className="min-h-11 min-w-32"
+                      >
+                        {arabic ? "التالي" : "Next"}
+                      </Button>
+                    </nav>
                   </>
                 ) : (
                   <EmptyState
