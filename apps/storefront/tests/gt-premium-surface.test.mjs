@@ -73,8 +73,8 @@ test("live masthead, theme metadata and mobile hero stay on the approved orange-
   const [masthead, root, symbol, wordmark, surfaces, night] = await Promise.all([
     read("components/brand/living-masthead.tsx"),
     read("routes/__root.tsx"),
-    read("public/brand/hawiya-symbol.svg"),
-    read("public/assets/hawiya-wordmark.svg"),
+    read("../public/brand/hawiya-symbol.svg"),
+    read("../public/assets/hawiya-wordmark.svg"),
     read("gt-surface-system.css"),
     read("night-surface-contract.css"),
   ]);
