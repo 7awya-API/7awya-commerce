@@ -16,6 +16,7 @@ import {
   type StoreCartSnapshot,
 } from "@/lib/api/cart.functions";
 import { getDisplayFxRates } from "@/lib/api/fx.functions";
+import { getMarketFromEdge } from "@/lib/api/market-detection.functions";
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
@@ -171,22 +172,41 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
-    let resolvedCountry = "SA";
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
     if (saved && COUNTRIES.some((item) => item.code === saved)) {
-      resolvedCountry = saved;
-    } else {
-      try {
-        const locale = (navigator.language || "").toUpperCase();
-        const detected = COUNTRIES.find((item) => locale.endsWith(`-${item.code}`));
-        if (detected) resolvedCountry = detected.code;
-      } catch {
-        /* locale detection is optional */
-      }
+      // A shopper's saved choice takes priority over location detection.
+      setCountryCode(saved);
+      setCountryReady(true);
+      return;
     }
 
-    setCountryCode(resolvedCountry);
-    setCountryReady(true);
+    let active = true;
+    const resolveLocaleCountry = () => {
+      try {
+        const locale = (navigator.language || "").toUpperCase();
+        return COUNTRIES.find((item) => locale.endsWith(`-${item.code}`))?.code ?? "SA";
+      } catch {
+        return "SA";
+      }
+    };
+
+    // Cloudflare edge country gives a better market default than language alone.
+    // If unavailable (local dev, VPN/unknown region), fall back to browser locale.
+    void getMarketFromEdge()
+      .then((edgeCountry) => {
+        if (!active) return;
+        setCountryCode(edgeCountry ?? resolveLocaleCountry());
+        setCountryReady(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCountryCode(resolveLocaleCountry());
+        setCountryReady(true);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const country = useMemo(

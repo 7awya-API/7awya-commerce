@@ -53,14 +53,19 @@ test("GARHY market selector contains all 24 canonical markets with their display
 });
 
 test("currency display conversion remains automatic, cached and fail-safe", async () => {
-  const [fx, context, switcher, header] = await Promise.all([
+  const [fx, marketDetection, context, switcher, header] = await Promise.all([
     read("lib/api/fx.functions.ts"),
+    read("lib/api/market-detection.functions.ts"),
     read("contexts/commerce-context.tsx"),
     read("components/commerce/country-switcher.tsx"),
     read("components/layout/site-header.tsx"),
   ]);
 
   assert.match(fx, /open\.er-api\.com\/v6/);
+  assert.match(marketDetection, /cf-ipcountry/);
+  assert.match(marketDetection, /COUNTRIES\.some/);
+  assert.match(context, /getMarketFromEdge/);
+  assert.match(context, /saved choice takes priority/);
   assert.match(fx, /DISPLAY_CURRENCIES/);
   assert.match(fx, /AbortSignal\.timeout/);
   assert.doesNotMatch(fx, /API[_-]?KEY/i);
