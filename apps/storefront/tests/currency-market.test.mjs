@@ -90,3 +90,46 @@ test("currency display conversion remains automatic, cached and fail-safe", asyn
   assert.doesNotMatch(switcher, /MARKET_GROUPS/);
   assert.match(header, /<CountrySwitcher compact \/>/);
 });
+
+test("local currency conversion and formatting are correct for every canonical market", async () => {
+  const { COUNTRIES, DISPLAY_CURRENCIES } = await import(path.resolve("src/lib/commerce/markets.ts"));
+  const { formatMarketAmount, resolveMarketConversionRate } = await import(
+    path.resolve("src/lib/commerce/market-currency.ts")
+  );
+  const rates = Object.fromEntries(DISPLAY_CURRENCIES.map((code) => [code, 1.25]));
+
+  for (const market of COUNTRIES) {
+    const rate = resolveMarketConversionRate("USD", market.currency, rates);
+    assert.equal(rate, market.currency === "USD" ? 1 : 1.25, market.code);
+
+    const formatted = formatMarketAmount({
+      amount: 100,
+      locale: market.locale,
+      settlementCurrencyCode: "USD",
+      marketCurrencyCode: market.currency,
+      conversionRate: rate,
+      marketSymbol: market.symbol,
+      settlementSymbol: "$",
+    });
+    const expected = new Intl.NumberFormat(market.locale, {
+      style: "currency",
+      currency: market.currency,
+      currencyDisplay: "narrowSymbol",
+    }).format(100 * rate);
+    assert.equal(formatted, expected, market.code);
+  }
+
+  assert.equal(resolveMarketConversionRate("USD", "SAR", { SAR: 0 }), null);
+  assert.equal(
+    formatMarketAmount({
+      amount: 12.5,
+      locale: "en-US",
+      settlementCurrencyCode: "USD",
+      marketCurrencyCode: "SAR",
+      conversionRate: null,
+      marketSymbol: "ر.س",
+      settlementSymbol: "$",
+    }),
+    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(12.5),
+  );
+});
