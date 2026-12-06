@@ -168,15 +168,15 @@ export function GTBotPanel() {
             onClick={() => setOpen(false)}
             className={tileClass}
           >
-            <Search className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            <Search className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "البحث" : "Search"}
           </Link>
           <Link to="/cart" onClick={() => setOpen(false)} className={tileClass}>
-            <ShoppingBag className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            <ShoppingBag className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "السلة" : "Cart"}
           </Link>
           <Link to="/account" onClick={() => setOpen(false)} className={tileClass}>
-            <UserRound className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            <UserRound className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "حسابي" : "Account"}
           </Link>
           <Link
@@ -185,7 +185,7 @@ export function GTBotPanel() {
             className={tileClass}
             data-gt-bot-contact
           >
-            <Mail className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            <Mail className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "تواصل معنا" : "Contact"}
           </Link>
         </div>
