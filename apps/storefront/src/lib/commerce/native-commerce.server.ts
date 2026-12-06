@@ -468,8 +468,8 @@ export async function listNativeProducts(
   const offset = Math.max(0, Math.floor(options.offset ?? 0));
   const searchTerm = options.searchTerm
     ?.trim()
-    .replace(/[^\\p{L}\\p{M}\\p{N}\\s-]/gu, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 120);
 
