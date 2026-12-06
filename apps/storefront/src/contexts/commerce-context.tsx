@@ -162,9 +162,8 @@ function validRate(value: unknown): value is number {
 export function CommerceProvider({ children }: { children: ReactNode }) {
   const [countryCode, setCountryCode] = useState("SA");
   const [countryReady, setCountryReady] = useState(false);
-  // Prices display in the settlement currency (USD) until the shopper
-  // explicitly chooses a market; auto-detected locales never convert prices.
-  const [explicitMarket, setExplicitMarket] = useState(false);
+  // Prices use the selected or browser-region market's local display currency.
+  // The server remains authoritative for settlement and checkout amounts.
   const [storeCurrencyCode, setStoreCurrencyCode] = useState("USD");
   const [storeCurrencySymbol, setStoreCurrencySymbol] = useState("$");
   const [fxRates, setFxRates] = useState<Record<string, number>>({});
@@ -176,7 +175,6 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
     if (saved && COUNTRIES.some((item) => item.code === saved)) {
       resolvedCountry = saved;
-      setExplicitMarket(true);
     } else {
       try {
         const locale = (navigator.language || "").toUpperCase();
@@ -199,7 +197,6 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const setCountry = useCallback((code: string) => {
     if (!COUNTRIES.some((item) => item.code === code)) return;
     setCountryCode(code);
-    setExplicitMarket(true);
     ls.set(COUNTRY_KEY, code);
   }, []);
 
@@ -265,11 +262,10 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const conversionRate = useMemo(() => {
     const baseCode = storeCurrencyCode.trim().toUpperCase();
     if (!/^[A-Z]{3}$/.test(baseCode)) return null;
-    if (!explicitMarket) return null;
     if (baseCode === country.currency) return 1;
     const rate = fxRates[country.currency];
     return validRate(rate) ? rate : null;
-  }, [country.currency, explicitMarket, fxRates, storeCurrencyCode]);
+  }, [country.currency, fxRates, storeCurrencyCode]);
 
   const isConverted = Boolean(
     conversionRate && storeCurrencyCode && storeCurrencyCode !== country.currency,
