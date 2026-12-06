@@ -1,16 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import {
   BadgePercent,
-  GraduationCap,
+  Gamepad2,
   Grid3X3,
-  HeartPulse,
-  Home,
+  Headphones,
+  Laptop,
   MonitorSmartphone,
   PackageOpen,
-  Shirt,
   ShoppingBag,
   Smartphone,
-  Sparkles,
   Store,
   type LucideIcon,
 } from "lucide-react";
@@ -23,42 +21,56 @@ import type { MarketCategoryKey } from "@/lib/commerce/market-experience";
 
 const QUICK_CATEGORIES: Array<{
   slug: string | null;
+  href?: "/offers";
+  image?: string;
   ar: string;
   en: string;
   Icon: LucideIcon;
   visual: MarketCategoryKey;
 }> = [
   {
+    slug: null,
+    href: "/offers",
+    image: "/assets/category-scenes/offers.svg",
+    ar: "العروض",
+    en: "Offers",
+    Icon: PackageOpen,
+    visual: "internationalProducts",
+  },
+  {
+    slug: "tv",
+    ar: "الشاشات",
+    en: "Screens",
+    Icon: MonitorSmartphone,
+    visual: "tv",
+  },
+  {
     slug: "mobiles-accessories",
-    ar: "الجوالات",
-    en: "Mobiles",
+    ar: "الهواتف",
+    en: "Phones",
     Icon: Smartphone,
     visual: "phones",
   },
   {
     slug: "electronics",
-    ar: "الإلكترونيات",
-    en: "Electronics",
-    Icon: MonitorSmartphone,
+    ar: "الحواسيب",
+    en: "Computers",
+    Icon: Laptop,
     visual: "computers",
   },
   {
-    slug: "home-kitchen",
-    ar: "البيت والمطبخ",
-    en: "Home & kitchen",
-    Icon: Home,
-    visual: "kitchen",
+    slug: "audio",
+    ar: "الصوتيات",
+    en: "Audio",
+    Icon: Headphones,
+    visual: "audio",
   },
-  { slug: "women-fashion", ar: "الأزياء", en: "Fashion", Icon: Shirt, visual: "fashion" },
-  { slug: "beauty", ar: "الجمال", en: "Beauty", Icon: Sparkles, visual: "beauty" },
-  { slug: "personal-care", ar: "العناية", en: "Care", Icon: HeartPulse, visual: "beauty" },
-  { slug: null, ar: "المدرسة", en: "School", Icon: GraduationCap, visual: "books" },
   {
-    slug: null,
-    ar: "كل الأقسام",
-    en: "All categories",
-    Icon: Grid3X3,
-    visual: "internationalProducts",
+    slug: "gaming",
+    ar: "الألعاب",
+    en: "Gaming",
+    Icon: Gamepad2,
+    visual: "gaming",
   },
 ];
 
