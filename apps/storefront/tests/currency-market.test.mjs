@@ -62,6 +62,7 @@ test("currency display conversion remains automatic, cached and fail-safe", asyn
   ]);
 
   assert.match(fx, /open\.er-api\.com\/v6/);
+  assert.match(marketDetection, /request\.cf\?\.country/);
   assert.match(marketDetection, /cf-ipcountry/);
   assert.match(marketDetection, /COUNTRIES\.some/);
   assert.match(context, /getMarketFromEdge/);
