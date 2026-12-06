@@ -195,6 +195,28 @@ test("dark-only orange styling is consistent across discovery, navigation, categ
   assert.doesNotMatch(hanaPanel, /bg-white\b|bg-neutral-50|bg-neutral-100/);
 });
 
+test("desktop category results provide accessible sorting, data-backed filters and pagination", async () => {
+  const [desktop, category, subcategory] = await Promise.all([
+    read("components/commerce/desktop-catalog-results.tsx"),
+    read("routes/catalog.$category.tsx"),
+    read("routes/catalog.$category.$subcategory.tsx"),
+  ]);
+
+  assert.match(desktop, /data-desktop-catalog-results/);
+  assert.match(desktop, /getCatalogProducts/);
+  assert.match(desktop, /offset: loadedProducts\.length/);
+  assert.match(desktop, /aria-pressed=\{active\}/);
+  assert.match(desktop, /free_shipping/);
+  assert.match(desktop, /fast_delivery/);
+  assert.match(desktop, /compare_at_price/);
+  assert.match(desktop, /rating/);
+  assert.match(desktop, /brand_name/);
+  assert.match(desktop, /role="alert"/);
+  assert.match(desktop, /min-h-11/);
+  assert.match(category, /DesktopCatalogResults/);
+  assert.match(subcategory, /DesktopCatalogResults/);
+});
+
 test("public brand and offers navigation resolves to catalog-backed pages", async () => {
   const [brands, offers, catalogApi, header] = await Promise.all([
     read("routes/brands.tsx"),

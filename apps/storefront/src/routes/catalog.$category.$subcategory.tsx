@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProductGrid } from "@/components/commerce/product-grid";
+import { DesktopCatalogResults } from "@/components/commerce/desktop-catalog-results";
 import { PageHeader } from "@/components/common/page-header";
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
@@ -28,7 +28,7 @@ function SubcategoryPage() {
           ? "تظهر هنا منتجات هذه الفئة الفرعية فور توفرها."
           : "Products in this subcategory appear here as soon as they are available."}
       </p>
-      <ProductGrid products={products} emptySlots={8} />
+      <DesktopCatalogResults\n        products={products}\n        total={data?.total ?? products.length}\n        category={subcategory}\n      />
     </div>
   );
 }

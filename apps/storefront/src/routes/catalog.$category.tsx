@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
-import { ProductGrid } from "@/components/commerce/product-grid";
+import { DesktopCatalogResults } from "@/components/commerce/desktop-catalog-results";
 import { MobileReferenceResults } from "@/components/commerce/mobile-reference-results";
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
@@ -54,7 +54,7 @@ function CategoryPage() {
               : "Products in this department appear here as soon as they are available. Check back soon for new arrivals."}
           </p>
         </section>
-        <ProductGrid products={products} emptySlots={8} />
+        <DesktopCatalogResults products={products} total={data?.total ?? products.length} category={category} />
       </div>
     </>
   );
