@@ -7,11 +7,12 @@ const root = path.resolve("src");
 const read = (file) => readFile(path.join(root, file), "utf8");
 
 test("USD is the settlement currency everywhere commerce defaults are defined", async () => {
-  const [native, studio, adminProducts, context] = await Promise.all([
+  const [native, studio, adminProducts, context, marketCurrency] = await Promise.all([
     read("lib/commerce/native-commerce.server.ts"),
     read("lib/api/commerce-studio.functions.ts"),
     read("routes/_authenticated/admin.products.tsx"),
     read("contexts/commerce-context.tsx"),
+    read("lib/commerce/market-currency.ts"),
   ]);
   assert.match(native, /process\.env\.GT_COMMERCE_CURRENCY \|\| "USD"/);
   assert.doesNotMatch(native, /GT_COMMERCE_CURRENCY \|\| "OMR"/);
@@ -21,7 +22,7 @@ test("USD is the settlement currency everywhere commerce defaults are defined", 
   // Settlement remains USD while the selected market controls display currency.
   assert.doesNotMatch(context, /explicitMarket/);
   assert.match(context, /getMarketFromEdge/);
-  assert.match(context, /if \(baseCode === country.currency\) return 1;/);
+  assert.match(marketCurrency, /if \(settlement === market\) return 1;/);
 });
 
 test("QA fixture mode fails closed on every host, not only Vercel", async () => {

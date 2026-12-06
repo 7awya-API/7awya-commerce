@@ -53,9 +53,10 @@ test("GARHY market selector contains all 24 canonical markets with their display
 });
 
 test("currency display conversion remains automatic, cached and fail-safe", async () => {
-  const [fx, marketDetection, context, switcher, header] = await Promise.all([
+  const [fx, marketDetection, marketCurrency, context, switcher, header] = await Promise.all([
     read("lib/api/fx.functions.ts"),
     read("lib/api/market-detection.functions.ts"),
+    read("lib/commerce/market-currency.ts"),
     read("contexts/commerce-context.tsx"),
     read("components/commerce/country-switcher.tsx"),
     read("components/layout/site-header.tsx"),
@@ -75,11 +76,12 @@ test("currency display conversion remains automatic, cached and fail-safe", asyn
   // Browser-region and shopper-selected markets both use local display currency.
   assert.doesNotMatch(context, /explicitMarket/);
   assert.match(context, /resolveLocaleCountry/);
-  assert.match(context, /if \(baseCode === country.currency\) return 1;/);
-  assert.match(context, /const rate = fxRates\[country.currency\]/);
+  assert.match(marketCurrency, /if \(settlement === market\) return 1;/);
+  assert.match(marketCurrency, /const rate = rates\[market\]/);
   assert.match(context, /const displayCurrencyCode = conversionRate \? country.currency : storeCurrencyCode;/);
-  assert.match(context, /baseValue \* conversionRate/);
-  assert.match(context, /currencyDisplay: "narrowSymbol"/);
+  assert.match(context, /formatMarketAmount/);
+  assert.match(marketCurrency, /baseAmount \* conversionRate/);
+  assert.match(marketCurrency, /currencyDisplay: "narrowSymbol"/);
   assert.match(context, /FX_CLIENT_CACHE_MAX_AGE_MS/);
   assert.match(context, /"unavailable"/);
 
