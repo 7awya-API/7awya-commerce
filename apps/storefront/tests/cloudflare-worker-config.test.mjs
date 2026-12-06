@@ -5,6 +5,7 @@ import test from "node:test";
 const worker = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
 const packageJson = JSON.parse(readFileSync("package.json", "utf8"));
 const viteConfig = readFileSync("vite.config.ts", "utf8");
+const pnpmWorkspace = readFileSync("pnpm-workspace.yaml", "utf8");
 
 test("Cloudflare Worker entry and production identity are canonical", () => {
   assert.equal(worker.name, "garhy-market-store");
@@ -30,4 +31,9 @@ test("Cloudflare Vite plugin replaces the Nitro adapter", () => {
   assert.equal("@cloudflare/vite-plugin" in packageJson.devDependencies, true);
   assert.equal("wrangler" in packageJson.devDependencies, true);
   assert.equal("nitro" in packageJson.devDependencies, false);
+});
+
+test("pnpm 10 permits Cloudflare Worker build-time install scripts", () => {
+  assert.match(pnpmWorkspace, /allowBuilds:\s*\n\s+esbuild:\s*true/);
+  assert.match(pnpmWorkspace, /allowBuilds:[\s\S]*?workerd:\s*true/);
 });
