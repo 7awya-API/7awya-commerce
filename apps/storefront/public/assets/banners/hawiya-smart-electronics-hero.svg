@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" role="img" aria-label="HΛW¥Λ STORE smart electronics hero artwork">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050505"/><stop offset=".48" stop-color="#11100f"/><stop offset="1" stop-color="#230e05"/></linearGradient>
+  <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd4ad"/><stop offset=".4" stop-color="#ff8734"/><stop offset=".78" stop-color="#f26a21"/><stop offset="1" stop-color="#702507"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".3" stop-color="#d9dce2"/><stop offset=".68" stop-color="#69717c"/><stop offset="1" stop-color="#f6f7fa"/></linearGradient>
+  <linearGradient id="blackMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#505862"/><stop offset=".4" stop-color="#1a1e25"/><stop offset=".85" stop-color="#07090d"/></linearGradient>
+  <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#293b55"/><stop offset=".55" stop-color="#101b2a"/><stop offset="1" stop-color="#f26a21"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#f26a21" stop-opacity=".5"/><stop offset="1" stop-color="#f26a21" stop-opacity="0"/></radialGradient>
+  <filter id="shine" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="17" result="b"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" stroke="#ffb17f" stroke-opacity=".07" fill="none"/></pattern>
+</defs>
+<rect width="1600" height="720" fill="url(#bg)"/>
+<rect width="1600" height="720" fill="url(#grid)"/>
+<ellipse cx="460" cy="390" rx="620" ry="430" fill="url(#glow)"/>
+<path d="M80 0H360L170 360H0Z" fill="#f26a21" opacity=".14" filter="url(#shine)"/>
+<path d="M220 0H290L95 360H28Z" fill="url(#orange)" opacity=".5" filter="url(#shine)"/>
+<path d="M460 0L520 0L270 450L220 450Z" fill="#ffb17f" opacity=".23"/>
+<ellipse cx="480" cy="630" rx="560" ry="55" fill="#000" opacity=".8" filter="url(#shadow)"/>
+<!-- over-ear headphones -->
+<g filter="url(#shadow)">
+  <path d="M188 402V300Q188 108 390 108Q592 108 592 300V402" fill="none" stroke="#090b0f" stroke-width="72" stroke-linecap="round"/>
+  <path d="M188 402V300Q188 108 390 108Q592 108 592 300V402" fill="none" stroke="url(#orange)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M197 220Q245 118 390 118Q528 118 580 220" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="5" stroke-linecap="round"/>
+  <rect x="143" y="359" width="126" height="227" rx="54" fill="url(#blackMetal)" stroke="#bd855b" stroke-width="6"/>
+  <rect x="166" y="383" width="80" height="180" rx="37" fill="#080a0e" stroke="#f26a21" stroke-opacity=".5" stroke-width="4"/>
+  <ellipse cx="205" cy="470" rx="27" ry="53" fill="#151a21"/>
+  <rect x="526" y="359" width="126" height="227" rx="54" fill="url(#blackMetal)" stroke="#bd855b" stroke-width="6"/>
+  <rect x="549" y="383" width="80" height="180" rx="37" fill="#080a0e" stroke="#f26a21" stroke-opacity=".5" stroke-width="4"/>
+  <ellipse cx="589" cy="470" rx="27" ry="53" fill="#151a21"/>
+</g>
+<!-- smartphone -->
+<g transform="translate(690 190) rotate(-7 110 215)" filter="url(#shadow)">
+  <rect x="0" y="0" width="220" height="430" rx="35" fill="url(#metal)" stroke="#fff" stroke-width="5"/>
+  <rect x="13" y="13" width="194" height="404" rx="27" fill="#07090d"/>
+  <rect x="22" y="25" width="176" height="380" rx="21" fill="url(#screen)"/>
+  <path d="M24 270Q105 150 196 178V400H24Z" fill="#f26a21" opacity=".26"/>
+  <circle cx="76" cy="74" r="25" fill="#10151c" stroke="#9ba3ad" stroke-width="5"/>
+  <circle cx="134" cy="74" r="25" fill="#10151c" stroke="#9ba3ad" stroke-width="5"/>
+  <circle cx="76" cy="132" r="25" fill="#10151c" stroke="#9ba3ad" stroke-width="5"/>
+  <circle cx="134" cy="132" r="25" fill="#10151c" stroke="#9ba3ad" stroke-width="5"/>
+  <circle cx="105" cy="213" r="7" fill="#f7ba8d"/>
+</g>
+<!-- wireless earbuds charging case -->
+<g filter="url(#shadow)">
+  <path d="M270 548Q270 488 330 488H525Q585 488 585 548V587Q585 617 554 617H301Q270 617 270 587Z" fill="url(#metal)" stroke="#fff" stroke-width="5"/>
+  <path d="M282 535Q282 506 315 506H540Q573 506 573 535" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="6"/>
+  <path d="M290 550H564V585Q564 604 544 604H310Q290 604 290 585Z" fill="url(#blackMetal)" opacity=".16"/>
+  <circle cx="428" cy="579" r="7" fill="#7ce8ff" filter="url(#shine)"/>
+  <path d="M350 498Q336 469 350 446Q367 429 381 450L392 488" fill="none" stroke="url(#metal)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M490 498Q506 468 489 446Q472 429 458 450L447 488" fill="none" stroke="url(#metal)" stroke-width="18" stroke-linecap="round"/>
+</g>
+<!-- smartwatch -->
+<g transform="translate(560 320) rotate(8 85 145)" filter="url(#shadow)">
+  <path d="M48 0H120L139 110H29Z" fill="url(#blackMetal)" stroke="#7d8792" stroke-width="4"/>
+  <path d="M29 252H139L120 365H48Z" fill="url(#blackMetal)" stroke="#7d8792" stroke-width="4"/>
+  <rect x="0" y="91" width="170" height="178" rx="43" fill="url(#metal)" stroke="#fff" stroke-width="5"/>
+  <rect x="15" y="106" width="140" height="148" rx="32" fill="#05090e" stroke="#ff9a55" stroke-width="3"/>
+  <rect x="25" y="118" width="120" height="126" rx="25" fill="url(#screen)"/>
+  <path d="M45 147H127M45 215H127" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>
+  <path d="M60 165L106 165M60 198L106 198" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M168 155L184 155V202L168 202Z" fill="#737d89"/>
+</g>
+<!-- orange illuminated product table -->
+<g>
+  <ellipse cx="480" cy="645" rx="545" ry="65" fill="#0b0b0c" stroke="#754022" stroke-width="5"/>
+  <ellipse cx="480" cy="626" rx="545" ry="58" fill="none" stroke="url(#orange)" stroke-width="12" filter="url(#shine)"/>
+  <ellipse cx="480" cy="621" rx="495" ry="39" fill="none" stroke="#ffd3ad" stroke-opacity=".55" stroke-width="3"/>
+  <path d="M0 658Q480 725 960 658" fill="none" stroke="#f26a21" stroke-width="9" filter="url(#shine)"/>
+</g>
+<!-- faint orange sweep toward the copy-safe right side -->
+<path d="M740 80Q1020 205 1240 105T1600 180" fill="none" stroke="#f26a21" stroke-opacity=".38" stroke-width="7" filter="url(#shine)"/>
+<path d="M820 0L1040 0L930 220" fill="none" stroke="#ffb17f" stroke-opacity=".15" stroke-width="3"/>
+</svg>
