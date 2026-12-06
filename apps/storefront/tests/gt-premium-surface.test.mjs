@@ -69,6 +69,24 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });
 
+test("late-loaded brand stylesheet and commerce controls use orange, not legacy electric blue", async () => {
+  const [brandCss, balance, delivery, searchHint, header] = await Promise.all([
+    read("../public/assets/gt-brand.css"),
+    read("components/commerce/gt-balance-chip.tsx"),
+    read("components/commerce/mobile-delivery-header.tsx"),
+    read("components/common/rotating-search-hint.tsx"),
+    read("components/layout/site-header.tsx"),
+  ]);
+  assert.ok(brandCss.includes("--brand: #f26a21;"));
+  assert.ok(brandCss.includes("--primary: #f26a21;"));
+  assert.ok(!brandCss.includes("--brand: #0b57b7;"));
+  assert.ok(balance.includes("from-[#171310] via-[#302018] to-[#f26a21]"));
+  assert.doesNotMatch(balance, /#1769e0|border-blue-200|text-blue-100|rgba\\(23,105,224/);
+  assert.doesNotMatch(delivery, /rgba\\(23,105,224/);
+  assert.doesNotMatch(searchHint, /#1769e0|sky-300/);
+  assert.doesNotMatch(header, /#07162d|#1769e0|border-blue-100|rgba\\(23,105,224/);
+});
+
 test("live masthead, theme metadata and mobile hero stay on the approved orange-white-black identity", async () => {
   const [masthead, root, symbol, wordmark, surfaces, night] = await Promise.all([
     read("components/brand/living-masthead.tsx"),

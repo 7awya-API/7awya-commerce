@@ -70,7 +70,7 @@ export function SiteHeader() {
               <RotatingSearchHint className="ms-3 min-w-0 flex-1" />
               <span
                 aria-hidden="true"
-                className="ms-3 hidden rounded-full bg-[#07162d] px-3 py-1.5 text-[10px] font-black tracking-[0.04em] text-white lg:inline-flex"
+                className="ms-3 hidden rounded-full bg-[#f26a21] px-3 py-1.5 text-[10px] font-black tracking-[0.04em] text-white lg:inline-flex"
               >
                 {locale.startsWith("ar") ? "بحث ذكي" : "SMART SEARCH"}
               </span>

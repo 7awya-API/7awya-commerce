@@ -49,7 +49,7 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
       to={snapshot.status === "guest" ? "/auth" : "/account/wallet"}
       data-gt-balance-chip
       data-gt-balance-market={country.code}
-      className={`group inline-flex shrink-0 items-center rounded-2xl border border-blue-200/70 bg-gradient-to-br from-[#07162d] via-[#0e2849] to-[#153f73] text-white shadow-[0_12px_26px_-18px_rgba(23,105,224,.75)] transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35 ${
+      className={`group inline-flex shrink-0 items-center rounded-2xl border border-orange-200/70 bg-gradient-to-br from-[#171310] via-[#302018] to-[#f26a21] text-white shadow-[0_12px_26px_-18px_rgba(242,106,33,.45)] transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/35 ${
         compact
           ? "relative h-9 w-9 justify-center p-0 min-[380px]:w-auto min-[380px]:gap-1.5 min-[380px]:px-2"
           : "h-11 gap-2.5 px-3"
@@ -57,7 +57,7 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
       aria-label={arabic ? "رصيد GARHY" : "GARHY Balance"}
     >
       <span
-        className={`grid place-items-center rounded-full bg-white/10 text-blue-100 ring-1 ring-white/10 ${
+        className={`grid place-items-center rounded-full bg-white/10 text-orange-100 ring-1 ring-white/10 ${
           compact ? "h-7 w-7" : "h-7 w-7"
         }`}
       >
@@ -67,7 +67,7 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
         className={`${compact ? "hidden min-[380px]:block" : "block"} min-w-0 text-start leading-tight`}
       >
         {!compact ? (
-          <span className="block text-[8px] font-bold uppercase tracking-[0.08em] text-blue-100/85">
+          <span className="block text-[8px] font-bold uppercase tracking-[0.08em] text-orange-100/85">
             {arabic ? "رصيد GARHY" : "GARHY Balance"}
           </span>
         ) : null}
@@ -79,7 +79,7 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
         </strong>
       </span>
       <span
-        className={`grid place-items-center rounded-full bg-[#1769e0] text-white shadow-sm transition-transform group-hover:scale-105 ${
+        className={`grid place-items-center rounded-full bg-[#f26a21] text-white shadow-sm transition-transform group-hover:scale-105 ${
           compact
             ? "absolute -end-0.5 -top-0.5 h-4 w-4 min-[380px]:static min-[380px]:h-6 min-[380px]:w-6"
             : "h-6 w-6"
