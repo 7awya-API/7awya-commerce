@@ -80,13 +80,20 @@ test("late-loaded brand stylesheet and commerce controls use orange, not legacy 
   assert.ok(brandCss.includes("--brand: #f26a21;"));
   assert.ok(brandCss.includes("--primary: #f26a21;"));
   assert.ok(!brandCss.includes("--brand: #0b57b7;"));
+  assert.ok(!brandCss.includes("--primary: oklch(0.55 0.205 257);"));
   assert.ok(balance.includes("from-[#171310] via-[#302018] to-[#f26a21]"));
-  assert.doesNotMatch(balance, /#1769e0|border-blue-200|text-blue-100|rgba\\(23,105,224/);
-  assert.doesNotMatch(delivery, /rgba\\(23,105,224/);
-  assert.doesNotMatch(searchHint, /#1769e0|sky-300/);
-  assert.doesNotMatch(header, /#07162d|#1769e0|border-blue-100|rgba\\(23,105,224/);
+  assert.ok(!balance.includes("#1769e0"));
+  assert.ok(!balance.includes("border-blue-200"));
+  assert.ok(!balance.includes("text-blue-100"));
+  assert.ok(!balance.includes("rgba(23,105,224"));
+  assert.ok(!delivery.includes("rgba(23,105,224"));
+  assert.ok(!searchHint.includes("#1769e0"));
+  assert.ok(!searchHint.includes("sky-300"));
+  assert.ok(!header.includes("#07162d"));
+  assert.ok(!header.includes("#1769e0"));
+  assert.ok(!header.includes("border-blue-100"));
+  assert.ok(!header.includes("rgba(23,105,224"));
 });
-
 test("live masthead, theme metadata and mobile hero stay on the approved orange-white-black identity", async () => {
   const [masthead, root, symbol, wordmark, surfaces, night] = await Promise.all([
     read("components/brand/living-masthead.tsx"),
