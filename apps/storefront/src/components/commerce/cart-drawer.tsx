@@ -1,14 +1,6 @@
 "use client";
 import { Link } from "@tanstack/react-router";
-import {
-  Minus,
-  Package,
-  Plus,
-  ShieldCheck,
-  Trash2,
-  Truck,
-  X,
-} from "lucide-react";
+import { Minus, Package, Plus, ShieldCheck, Trash2, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useCart, useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
@@ -107,9 +99,7 @@ export function CartDrawer() {
             key="backdrop"
             type="button"
             tabIndex={-1}
-            aria-label={
-              locale.toLowerCase().startsWith("ar") ? "إغلاق BOXY" : "Close BOXY"
-            }
+            aria-label={locale.toLowerCase().startsWith("ar") ? "إغلاق BOXY" : "Close BOXY"}
             className="fixed inset-0 z-[80] cursor-default bg-foreground/40"
             onClick={() => setOpen(false)}
           />
@@ -129,10 +119,7 @@ export function CartDrawer() {
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4" />
                 <div className="flex flex-col">
-                  <h2
-                    id="boxy-cart-title"
-                    className="font-display text-base font-extrabold"
-                  >
+                  <h2 id="boxy-cart-title" className="font-display text-base font-extrabold">
                     BOXY™
                   </h2>
                   <span className="text-[10px] font-medium text-muted-foreground">

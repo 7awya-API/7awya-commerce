@@ -74,7 +74,9 @@ function BrandsPage() {
                   to="/search"
                   search={{ q: brand.name, page: 1 }}
                   className="group flex min-h-36 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-card p-4 text-center shadow-[0_12px_30px_-28px_rgba(0,0,0,.8)] transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-brand/45 hover:shadow-[0_18px_35px_-28px_rgba(255,118,33,.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                  aria-label={arabic ? `تصفح منتجات ${brand.name}` : `Browse ${brand.name} products`}
+                  aria-label={
+                    arabic ? `تصفح منتجات ${brand.name}` : `Browse ${brand.name} products`
+                  }
                 >
                   <span className="relative grid h-16 w-24 place-items-center overflow-hidden rounded-xl border border-white/10 bg-[#111a27] p-2">
                     <Store className="h-7 w-7 text-brand" aria-hidden="true" />

@@ -113,7 +113,9 @@ function OffersPage() {
                 <ProductGrid products={loaded} emptySlots={0} priorityCount={4} />
               ) : (
                 <p className="rounded-2xl border border-hairline bg-card px-4 py-5 text-center text-sm text-muted-foreground">
-                  {arabic ? "جارٍ فحص المنتجات المسجلة بعروض…" : "Checking catalog products for offers…"}
+                  {arabic
+                    ? "جارٍ فحص المنتجات المسجلة بعروض…"
+                    : "Checking catalog products for offers…"}
                 </p>
               )}
 
