@@ -1155,6 +1155,53 @@ html[data-gt-appearance="night"] {
   fill: #171310;
 }
 
+/* FINAL palette is explicit at the actual document root for every appearance.
+   This overrides legacy day/sunset/night blue tokens without touching photos. */
+html[data-gt-appearance="day"],
+html[data-gt-appearance="sunset"],
+html[data-gt-appearance="night"] {
+  --gt-ink: #171310;
+  --gt-navy: #171310;
+  --gt-electric: #f26a21;
+  --gt-cyan: #ffb17f;
+  --gt-silver: #e9e2dc;
+  --gt-ice: #fffaf6;
+  --gt-violet: #332820;
+  --gt-rose: #f26a21;
+  --gt-emerald: #f26a21;
+  --gt-graphite: #332820;
+  --gt-aurora-start: #171310;
+  --gt-aurora-mid: #302018;
+  --gt-aurora-end: #f26a21;
+  --gt-aurora-glow: rgb(242 106 33 / 34%);
+  --gt-pattern-line: rgb(242 106 33 / 16%);
+  --gt-cart-cyan: #ffb17f;
+  --gt-cart-blue: #f26a21;
+  --gt-cart-deep: #171310;
+}
+[data-home-auto-hero],
+[data-home-auto-hero] .gt-surface-aurora {
+  background:
+    radial-gradient(ellipse at 82% 16%, rgb(242 106 33 / 38%), transparent 44%),
+    linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
+}
+[data-home-auto-hero] [data-home-hero-card].gt-hero-engineered {
+  background:
+    radial-gradient(circle at 84% 18%, rgb(242 106 33 / 28%), transparent 34%),
+    radial-gradient(circle at 12% 88%, rgb(255 177 127 / 18%), transparent 38%),
+    linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
+}
+[data-home-auto-hero] [data-home-banner-media-slot] > div {
+  background: rgb(242 106 33 / 20%) !important;
+}
+[data-home-auto-hero] [data-home-hero-card] a {
+  color: #171310 !important;
+}
+[data-reference-mobile-header] {
+  background-color: #171310 !important;
+  border-color: rgb(242 106 33 / 36%) !important;
+}
+
 /* Category result pages reuse the exact scene assigned to their canonical slug. */
 .mobile-category-results-hero,
 .category-page-hero {

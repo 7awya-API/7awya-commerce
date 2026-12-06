@@ -2,12 +2,12 @@
   <defs>
     <linearGradient id="hw" x1="0" x2="1" y1="0" y2="0">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".6" stop-color="#9fd2ff"/>
-      <stop offset="1" stop-color="#3df0ff"/>
+      <stop offset=".6" stop-color="#ffb17f"/>
+      <stop offset="1" stop-color="#f26a21"/>
     </linearGradient>
     <linearGradient id="hg" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="#ffe066"/>
-      <stop offset="1" stop-color="#ffd23f"/>
+      <stop offset="0" stop-color="#fffaf6"/>
+      <stop offset="1" stop-color="#f26a21"/>
     </linearGradient>
   </defs>
   <text x="0" y="92" font-family="Segoe UI, Tahoma, system-ui, sans-serif" font-size="92" font-weight="900" letter-spacing="4" fill="url(#hw)">HΛW¥Λ</text>
