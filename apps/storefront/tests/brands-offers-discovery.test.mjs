@@ -28,7 +28,7 @@ test("offers directory shows only real catalog discounts and advances across raw
   assert.ok(service.includes("offersOnly?: boolean"));
   assert.ok(service.includes("row.compare_at_price > row.price"));
   assert.ok(service.includes('params.compare_at_price = "not.is.null"'));
-  assert.ok(route.includes('getCatalogOffers({ data: { limit: 24, offset: 0 } })'));
+  assert.ok(route.includes("getCatalogOffers({ data: { limit: 24, offset: 0 } })"));
   assert.ok(route.includes("nextOffset >= total"));
   assert.ok(route.includes("No current offers"));
 });
