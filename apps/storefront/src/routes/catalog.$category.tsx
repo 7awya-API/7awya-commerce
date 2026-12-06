@@ -34,7 +34,11 @@ function CategoryPage() {
 
   return (
     <>
-      <MobileReferenceResults category={category} products={products} total={data?.total ?? products.length} />
+      <MobileReferenceResults
+        category={category}
+        products={products}
+        total={data?.total ?? products.length}
+      />
 
       <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
         <section
@@ -54,7 +58,11 @@ function CategoryPage() {
               : "Products in this department appear here as soon as they are available. Check back soon for new arrivals."}
           </p>
         </section>
-        <DesktopCatalogResults products={products} total={data?.total ?? products.length} category={category} />
+        <DesktopCatalogResults
+          products={products}
+          total={data?.total ?? products.length}
+          category={category}
+        />
       </div>
     </>
   );
