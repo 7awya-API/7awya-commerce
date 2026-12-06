@@ -165,6 +165,7 @@ export const getCatalogProducts = createServerFn({ method: "GET" })
   .validator(
     z.object({
       category: z.string().trim().max(200).optional(),
+      search: z.string().trim().max(120).optional(),
       limit: z.number().int().min(1).max(100).default(24),
       offset: z.number().int().min(0).default(0),
     }),
@@ -175,6 +176,7 @@ export const getCatalogProducts = createServerFn({ method: "GET" })
       return commerce.listNativeProducts({
         segment: "all",
         categorySlug: data.category,
+        searchTerm: data.search,
         limit: data.limit,
         offset: data.offset,
       });
