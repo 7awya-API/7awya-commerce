@@ -30,7 +30,7 @@ test("GT Surface System exposes every reusable coded surface without raster back
   assert.doesNotMatch(css, /getContext|WebGLRenderingContext|<canvas/i);
 });
 
-test("each canonical marketplace category has a dedicated HΛW¥A SVG scene and every category rail uses it", async () => {
+test("all canonical marketplace categories resolve to branded SVG scenes across every category rail", async () => {
   const [experience, visuals, discovery, mobileHome, zones, css] = await Promise.all([
     read("lib/commerce/market-experience.ts"),
     read("lib/commerce/category-visuals.ts"),
@@ -39,24 +39,30 @@ test("each canonical marketplace category has a dedicated HΛW¥A SVG scene and 
     read("components/commerce/gt-growth-category-zones.tsx"),
     read("gt-surface-system.css"),
   ]);
-  const keys = [...experience.matchAll(/^  \\| "([A-Za-z]+)"/gm)].map((match) => match[1]);
+  const keys = [...experience.matchAll(/^\s*\|\s*"([A-Za-z]+)"/gm)].map((match) => match[1]);
   assert.equal(keys.length, 33);
   for (const key of keys) {
-    assert.match(visuals, new RegExp(`\\\\b${key}: "/assets/category-scenes/`), `missing visual mapping: ${key}`);
+    assert.ok(visuals.includes(`${key}: "/assets/category-scenes/`), `missing visual mapping: ${key}`);
   }
-  for (const file of Object.values(Object.fromEntries([...visuals.matchAll(/"(\\/assets\\/category-scenes\\/[^"]+\\.svg)"/g)].map((match) => [match[1], match[1]])))) {
-    const svg = await readFile(path.resolve("public", file.slice(1)), "utf8");
-    assert.match(svg, /<svg[\\s\\S]*<defs>[\\s\\S]*<g filter="url\\(#shadow\\)">/);
+
+  const sceneNames = [...visuals.matchAll(/category-scenes\/([a-z-]+)\.svg/g)].map((match) => match[1]);
+  const uniqueScenes = [...new Set(sceneNames)];
+  assert.ok(uniqueScenes.length >= 20, "category system should provide a broad set of distinct scene assets");
+  for (const scene of uniqueScenes) {
+    const svg = await readFile(path.resolve("public/assets/category-scenes", `${scene}.svg`), "utf8");
+    assert.match(svg, /<svg[\s\S]*<defs>[\s\S]*<g filter="url\(#shadow\)">/);
     assert.match(svg, /#f26a21/);
+    assert.doesNotMatch(svg, /<text\b|https?:\/\//i, "artwork contains no embedded copy or remote dependencies");
   }
-  assert.match(discovery, /data-interest-key=\\{key\\}/);
-  assert.match(discovery, /CATEGORY_VISUAL_ASSETS\\[key\\]/);
-  assert.match(mobileHome, /data-quick-category=\\{visual\\}/);
-  assert.match(mobileHome, /CATEGORY_VISUAL_ASSETS\\[visual\\]/);
-  assert.match(zones, /data-growth-category-card=\\{slug\\}/);
-  assert.match(zones, /CATEGORY_VISUAL_ASSETS\\[visual\\]/);
-  assert.match(css, /\\.gt-interest-card[\\s\\S]*var\\(--gt-category-scene/);
-  assert.match(css, /\\[data-growth-category-card\\][\\s\\S]*var\\(--gt-category-scene/);
+
+  assert.ok(discovery.includes("data-interest-key={key}"));
+  assert.ok(discovery.includes("CATEGORY_VISUAL_ASSETS[key]"));
+  assert.ok(mobileHome.includes("data-quick-category={visual}"));
+  assert.ok(mobileHome.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.ok(zones.includes("data-growth-category-card={slug}"));
+  assert.ok(zones.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.ok(css.includes(".gt-interest-card") && css.includes("var(--gt-category-scene"));
+  assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });
 
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {

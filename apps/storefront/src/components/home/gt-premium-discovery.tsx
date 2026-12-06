@@ -346,7 +346,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
             inert={copy === 1 ? true : undefined}
           >
             {campaignSequence.map(
-              ({ key, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
+              ({ key, visual, Icon, titleAr, titleEn, bodyAr, bodyEn }, campaignIndex) => (
                 <Link
                   key={`${copy}-${campaignIndex}-${key}`}
                   to="/catalog"
