@@ -107,6 +107,20 @@ test("category result pages render their own 3D scene on mobile and desktop", as
   assert.match(css, /var\(--gt-category-scene, none\)/);
 });
 
+test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-brand", async () => {
+  const [categories, footer, universe] = await Promise.all([
+    read("components/commerce/mobile-reference-categories.tsx"),
+    read("components/layout/site-footer.tsx"),
+    read("components/home/marketplace-universe.tsx"),
+  ]);
+  assert.match(categories, /HΛW¥Λ STORE/);
+  assert.doesNotMatch(categories, /GARHY TECH/);
+  assert.doesNotMatch(footer, /by GARHY TECH/);
+  assert.match(footer, /HΛW¥Λ STORE · 34 Markets/);
+  assert.doesNotMatch(universe, />\\s*GT\\s*</);
+  assert.match(universe, /HΛW¥Λ/);
+});
+
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),

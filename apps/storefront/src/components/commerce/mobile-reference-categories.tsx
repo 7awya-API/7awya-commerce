@@ -42,7 +42,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الإلكترونيات",
     titleEn: "Electronics",
-    accent: "from-blue-50 to-cyan-50",
+    accent: "from-[#fff0e5] to-[#fffaf6]",
     tiles: [
       [
         "mobiles-accessories",
@@ -64,7 +64,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الجمال والعناية",
     titleEn: "Beauty & care",
-    accent: "from-pink-50 to-rose-50",
+    accent: "from-[#fff0e5] to-[#fffaf6]",
     tiles: [
       ["beauty", "الجمال", "Beauty", Sparkles, "beauty"],
       ["personal-care", "العناية الشخصية", "Personal care", HeartPulse, "beauty"],
@@ -80,7 +80,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الأزياء",
     titleEn: "Fashion",
-    accent: "from-violet-50 to-fuchsia-50",
+    accent: "from-[#f5f1ed] to-[#fffaf6]",
     tiles: [
       ["men-fashion", "الأزياء الرجالية", "Men fashion", Shirt, "fashion"],
       ["women-fashion", "الأزياء النسائية", "Women fashion", ShoppingBag, "fashion"],
@@ -96,7 +96,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "البيت والمطبخ",
     titleEn: "Home & kitchen",
-    accent: "from-emerald-50 to-cyan-50",
+    accent: "from-[#fff0e5] to-[#fffaf6]",
     tiles: [
       ["home-kitchen", "البيت والمطبخ", "Home & kitchen", Home, "home"],
       ["baby", "معدات البيبي", "Baby gear", Baby, "baby"],
@@ -112,7 +112,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الرياضة والألعاب",
     titleEn: "Sports & games",
-    accent: "from-amber-50 to-orange-50",
+    accent: "from-[#fff0e5] to-[#f5f1ed]",
     tiles: [
       ["sports", "الرياضة والأنشطة الخارجية", "Sports & outdoors", Dumbbell, "sports"],
       ["toys", "الألعاب", "Toys", Gamepad2, "toys"],
@@ -140,7 +140,7 @@ export function MobileReferenceCategories() {
         <div className="overflow-hidden rounded-[22px] border border-orange-100 bg-[linear-gradient(135deg,#171310_0%,#302018_58%,#f26a21_145%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(23,105,224,.8)]">
           <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-orange-200 shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden />
-            GARHY TECH
+            HΛW¥Λ STORE
           </span>
           <h1 className="mt-2 text-[20px] font-black leading-7 text-white">
             {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
@@ -180,7 +180,7 @@ export function MobileReferenceCategories() {
               </span>
             </div>
             <span className="rounded-full border border-orange-100 bg-[#fff0e5] px-2.5 py-1 text-[8px] font-black text-[#b64a11]">
-              GT
+              HΛW¥Λ
             </span>
           </div>
 
@@ -202,7 +202,7 @@ export function MobileReferenceCategories() {
                   to="/catalog/$category"
                   params={{ category: slug }}
                   data-arrowless-card
-                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/35"
                 >
                   <span
                     data-mobile-category-scene={visual}
@@ -243,7 +243,7 @@ export function MobileReferenceCategories() {
                   data-arrowless-card
                   className="group flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-[#fafbfc] px-2.5 text-start transition-all active:scale-[.985] active:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#1769e0] shadow-sm">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#f26a21] shadow-sm">
                     <RowIcon className="h-3.5 w-3.5" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-neutral-700">

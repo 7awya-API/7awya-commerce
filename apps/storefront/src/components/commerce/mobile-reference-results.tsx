@@ -86,7 +86,7 @@ function ToggleRow({
         aria-hidden
         className={cn(
           "relative h-6 w-11 rounded-full transition-colors",
-          checked ? "bg-[#1769e0]" : "bg-muted",
+          checked ? "bg-[#f26a21]" : "bg-muted",
         )}
       >
         <span
@@ -216,7 +216,7 @@ export function MobileReferenceResults({
             className={cn(
               "inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-bold",
               activeCount
-                ? "border-[#1769e0] bg-[#1769e0] text-white"
+                ? "border-[#f26a21] bg-[#f26a21] text-white"
                 : "border-hairline bg-background text-foreground/80",
             )}
           >
@@ -235,7 +235,7 @@ export function MobileReferenceResults({
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors",
                 chip.active
-                  ? "border-[#1769e0] bg-[#1769e0]/10 text-[#1769e0] dark:text-[#79b8ff]"
+                  ? "border-[#f26a21] bg-[#f26a21]/10 text-[#f26a21] dark:text-[#ffb17f]"
                   : "border-hairline bg-background text-foreground/80",
               )}
             >
@@ -287,7 +287,7 @@ export function MobileReferenceResults({
             <button
               type="button"
               onClick={() => setFilters(EMPTY_FILTERS)}
-              className="mt-3 inline-flex h-10 items-center rounded-full bg-[#1769e0] px-5 text-xs font-black text-white"
+              className="mt-3 inline-flex h-10 items-center rounded-full bg-[#f26a21] px-5 text-xs font-black text-white"
             >
               {arabic ? "مسح التصفية" : "Clear filters"}
             </button>
@@ -299,7 +299,7 @@ export function MobileReferenceResults({
         <button
           type="button"
           onClick={() => setSortOpen(true)}
-          className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#1769e0] text-xs font-black text-white shadow-lg active:scale-[.98]"
+          className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#f26a21] text-xs font-black text-white shadow-lg active:scale-[.98]"
         >
           <ArrowDownUp className="h-4 w-4" aria-hidden />
           {arabic ? "الترتيب" : "Sort"}
@@ -307,7 +307,7 @@ export function MobileReferenceResults({
         <button
           type="button"
           onClick={() => setFilterOpen(true)}
-          className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#1769e0] bg-background text-xs font-black text-[#1769e0] shadow-lg active:scale-[.98] dark:text-[#79b8ff]"
+          className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#f26a21] bg-background text-xs font-black text-[#f26a21] shadow-lg active:scale-[.98] dark:text-[#ffb17f]"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
           {arabic ? "التصفية" : "Filter"}
@@ -379,7 +379,7 @@ export function MobileReferenceResults({
                   className={cn(
                     "rounded-full border px-3 py-2 text-xs font-bold",
                     filters.priceMax === null
-                      ? "border-[#1769e0] bg-[#1769e0] text-white"
+                      ? "border-[#f26a21] bg-[#f26a21] text-white"
                       : "border-hairline",
                   )}
                 >
@@ -394,7 +394,7 @@ export function MobileReferenceResults({
                     className={cn(
                       "rounded-full border px-3 py-2 text-xs font-bold",
                       filters.priceMax === ceiling
-                        ? "border-[#1769e0] bg-[#1769e0] text-white"
+                        ? "border-[#f26a21] bg-[#f26a21] text-white"
                         : "border-hairline",
                     )}
                     dir="ltr"
@@ -420,7 +420,7 @@ export function MobileReferenceResults({
                         className={cn(
                           "inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-bold",
                           selected
-                            ? "border-[#1769e0] bg-[#1769e0]/10 text-[#1769e0] dark:text-[#79b8ff]"
+                            ? "border-[#f26a21] bg-[#f26a21]/10 text-[#f26a21] dark:text-[#ffb17f]"
                             : "border-hairline",
                         )}
                       >
@@ -439,14 +439,14 @@ export function MobileReferenceResults({
               type="button"
               onClick={() => setFilters(EMPTY_FILTERS)}
               disabled={!activeCount}
-              className="h-11 rounded-xl border border-[#1769e0] text-xs font-black text-[#1769e0] disabled:opacity-40 dark:text-[#79b8ff]"
+              className="h-11 rounded-xl border border-[#f26a21] text-xs font-black text-[#f26a21] disabled:opacity-40 dark:text-[#ffb17f]"
             >
               {arabic ? "إعادة تعيين" : "Reset"}
             </button>
             <button
               type="button"
               onClick={closeFilter}
-              className="h-11 rounded-xl bg-[#1769e0] text-xs font-black text-white"
+              className="h-11 rounded-xl bg-[#f26a21] text-xs font-black text-white"
             >
               {arabic
                 ? `عرض ${visibleProducts.length} منتجًا`
@@ -502,7 +502,7 @@ export function MobileReferenceResults({
                 >
                   <span>{arabic ? ar : en}</span>
                   <span className="grid h-5 w-5 place-items-center rounded-full border border-hairline">
-                    {sort === key ? <Check className="h-3.5 w-3.5 text-[#1769e0]" /> : null}
+                    {sort === key ? <Check className="h-3.5 w-3.5 text-[#f26a21]" /> : null}
                   </span>
                 </button>
               ))}
