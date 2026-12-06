@@ -27,7 +27,9 @@ test("catalog search carries the query from the overlay into a validated server 
 
 test("search query sanitization excludes PostgREST grammar and wildcard characters", () => {
   const service = read("src/lib/commerce/native-commerce.server.ts");
-  assert.match(service, /replace\(\/\[\^\\\\p\{L\}\\\\p\{M\}\\\\p\{N\}\\\\s-\]\/gu, " "\)/);
+  const slash = String.fromCharCode(92);
+  assert.ok(service.includes(`.replace(/[^${slash}p{L}${slash}p{M}${slash}p{N}${slash}s-]/gu, " ")`));
+  assert.ok(service.includes(`.replace(/${slash}s+/g, " ")`));
   assert.match(service, /\.slice\(0, 120\)/);
   assert.match(service, /\.includes\(needle\)/);
 });
