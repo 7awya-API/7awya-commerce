@@ -15,13 +15,13 @@ test("HANA live 3D avatar remains progressive, self-contained and accessible", a
   ]);
 
   assert.match(element, /getContext\("webgl"/);
-  assert.match(element, /customElements\.define\(TAG,HanaAvatar3D\)/);
+  assert.match(element, /customElements\.define\(TAG,\s*HanaAvatar3D\)/);
   assert.match(element, /IntersectionObserver/);
-  assert.match(element, /\["state","static"\]/);
+  assert.match(element, /\["state",\s*"static"\]/);
   assert.match(element, /staticMode/);
   assert.match(element, /ResizeObserver/);
   assert.match(element, /prefers-reduced-motion/);
-  assert.match(element, /"idle","think","listen","speak"/);
+  assert.match(element, /\["idle",\s*"think",\s*"listen",\s*"speak"\]/);
   assert.doesNotMatch(element, /https?:\/\/|fetch\(|XMLHttpRequest|eval\(/);
   assert.match(wrapper, /HanaBadge/);
   assert.match(wrapper, /data-ready|HanaBadge/);
