@@ -49,7 +49,7 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
 
   const sceneNames = [...visuals.matchAll(/category-scenes\/([a-z-]+)\.svg/g)].map((match) => match[1]);
   const uniqueScenes = [...new Set(sceneNames)];
-  assert.ok(uniqueScenes.length >= 20, "category system should provide a broad set of distinct scene assets");
+  assert.equal(uniqueScenes.length, keys.length, "every marketplace category must have its own unique 3D background scene");
   for (const scene of uniqueScenes) {
     const svg = await readFile(path.resolve("public/assets/category-scenes", `${scene}.svg`), "utf8");
     assert.match(svg, /<svg[\s\S]*<defs>[\s\S]*<g filter="url\(#shadow\)"/);
