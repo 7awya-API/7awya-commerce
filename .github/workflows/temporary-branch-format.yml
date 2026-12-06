@@ -1,0 +1,83 @@
+name: Temporary branch formatter
+
+on:
+  push:
+    branches:
+      - fix/cloudflare-ci-brand-regression-2026-12-06
+    paths:
+      - "apps/storefront/src/components/brand/living-masthead.tsx"
+      - "apps/storefront/src/components/commerce/cart-hero-artwork.tsx"
+      - "apps/storefront/src/components/commerce/mobile-reference-results.tsx"
+      - "apps/storefront/src/components/commerce/product-gallery.tsx"
+      - "apps/storefront/src/components/common/brand-mark.tsx"
+      - "apps/storefront/src/components/hana/hana-avatar-3d-element.ts"
+      - "apps/storefront/src/components/hana/hana-avatar-3d.tsx"
+      - "apps/storefront/src/components/hana/hana-face.tsx"
+      - "apps/storefront/src/components/layout/mobile-bottom-nav.tsx"
+      - "apps/storefront/src/lib/api/hana-store.functions.ts"
+      - "apps/storefront/src/lib/brand-taglines.ts"
+      - "apps/storefront/src/night-surface-contract.css"
+      - "apps/storefront/src/routes/__root.tsx"
+      - "apps/storefront/src/routes/_authenticated/hana.tsx"
+      - "apps/storefront/src/routes/auth.tsx"
+      - "apps/storefront/src/routes/checkout.tsx"
+      - "apps/storefront/src/routes/product.$slug.tsx"
+      - "apps/storefront/tests/retired-brand-names.test.mjs"
+
+permissions:
+  contents: write
+
+jobs:
+  format-and-verify:
+    if: github.ref_name == 'fix/cloudflare-ci-brand-regression-2026-12-06'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable pnpm from packageManager
+        working-directory: apps/storefront
+        run: |
+          corepack enable
+          corepack pnpm --version
+      - name: Install locked dependencies
+        working-directory: apps/storefront
+        run: corepack pnpm install --frozen-lockfile
+      - name: Format only the files reported by Workers
+        working-directory: apps/storefront
+        run: |
+          corepack pnpm exec prettier --write \
+            src/components/brand/living-masthead.tsx \
+            src/components/commerce/cart-hero-artwork.tsx \
+            src/components/commerce/mobile-reference-results.tsx \
+            src/components/commerce/product-gallery.tsx \
+            src/components/common/brand-mark.tsx \
+            src/components/hana/hana-avatar-3d-element.ts \
+            src/components/hana/hana-avatar-3d.tsx \
+            src/components/hana/hana-face.tsx \
+            src/components/layout/mobile-bottom-nav.tsx \
+            src/lib/api/hana-store.functions.ts \
+            src/lib/brand-taglines.ts \
+            src/night-surface-contract.css \
+            src/routes/__root.tsx \
+            src/routes/_authenticated/hana.tsx \
+            src/routes/auth.tsx \
+            src/routes/checkout.tsx \
+            'src/routes/product.$slug.tsx' \
+            tests/retired-brand-names.test.mjs
+      - name: Run test suite and complete CI
+        working-directory: apps/storefront
+        run: corepack pnpm test && corepack pnpm ci
+      - name: Commit formatting-only changes to this PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add apps/storefront/src apps/storefront/tests/retired-brand-names.test.mjs
+            git commit -m "chore(storefront): format Workers CI files"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
