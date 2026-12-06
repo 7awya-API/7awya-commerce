@@ -309,11 +309,24 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                     data-home-hero-image
                   />
                   <div
-                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(5,7,10,0)_0%,rgba(5,7,10,.08)_28%,rgba(5,7,10,.78)_61%,rgba(5,7,10,.97)_100%)]"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      backgroundImage:
+                        slide.copySide === "left"
+                          ? "linear-gradient(90deg,rgba(5,7,10,.97) 0%,rgba(5,7,10,.82) 38%,rgba(5,7,10,.18) 68%,rgba(5,7,10,0) 100%)"
+                          : "linear-gradient(90deg,rgba(5,7,10,0) 0%,rgba(5,7,10,.08) 28%,rgba(5,7,10,.78) 61%,rgba(5,7,10,.97) 100%)",
+                    }}
                     aria-hidden="true"
                   />
-                  <div className="relative z-10 flex min-h-[206px] items-center justify-end px-4 py-5 sm:px-6">
-                    <div className="w-[62%] min-w-0" dir={arabic ? "rtl" : "ltr"}>
+                  <div
+                    className={`relative z-10 flex min-h-[206px] items-center px-4 py-5 sm:px-6 ${
+                      slide.copySide === "left" ? "justify-start" : "justify-end"
+                    }`}
+                  >
+                    <div
+                      className={`min-w-0 ${slide.copySide === "left" ? "w-[58%]" : "w-[62%]"}`}
+                      dir={arabic ? "rtl" : "ltr"}
+                    >
                       <span className="inline-flex max-w-full items-center rounded-full border border-[#ff984f]/45 bg-black/55 px-2.5 py-1 text-[8px] font-black tracking-[.14em] text-[#ffd1ad] shadow-[0_5px_18px_-12px_rgba(242,106,33,.8)]">
                         {arabic ? slide.eyebrowAr : slide.eyebrowEn}
                       </span>
@@ -364,14 +377,14 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           </Link>
         </div>
         <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-3 pb-1 touch-pan-x">
-          {QUICK_CATEGORIES.map(({ slug, ar, en, Icon, visual }) => {
+          {QUICK_CATEGORIES.map(({ slug, href, image, ar, en, Icon, visual }) => {
             const content = (
               <>
                 <span
                   data-quick-category={visual}
                   style={
                     {
-                      "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")`,
+                      "--gt-category-scene": `url("${image ?? CATEGORY_VISUAL_ASSETS[visual]}")`,
                     } as CSSProperties
                   }
                   className="quick-category-art relative mx-auto grid h-[68px] w-full min-h-[58px] place-items-end overflow-hidden rounded-[16px] border border-orange-100 shadow-[0_10px_24px_-18px_rgba(23,19,16,.8)]"
@@ -387,7 +400,11 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 </span>
               </>
             );
-            return slug ? (
+            return href ? (
+              <Link key={en} to={href} className="w-[82px] shrink-0 snap-start text-center">
+                {content}
+              </Link>
+            ) : slug ? (
               <Link
                 key={en}
                 to="/catalog/$category"
