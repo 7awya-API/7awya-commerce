@@ -1027,3 +1027,130 @@ html[data-gt-appearance="night"] {
 [data-reference-mobile-categories] > div:first-child p {
   color: #fff !important;
 }
+
+/* FINAL HΛW¥A STORE identity system — all shared storefront UI. */
+:root {
+  --gt-violet: #332820;
+  --gt-rose: #f26a21;
+  --gt-emerald: #f26a21;
+  --gt-cyan: #ffb17f;
+  --gt-electric: #f26a21;
+  --gt-navy: #171310;
+  --gt-ink: #171310;
+}
+[data-brand-hero-stage] {
+  background-image:
+    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 55%) 57%, rgb(23 19 16 / 8%) 100%),
+    url("/assets/category-scenes/internationalProducts.svg") !important;
+  background-size: cover !important;
+  background-position: center right !important;
+}
+[data-brand-hero] [data-brand-side-card]:first-child {
+  background-image:
+    linear-gradient(135deg, rgb(23 19 16 / 90%), rgb(23 19 16 / 42%)),
+    url("/assets/category-scenes/world.svg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  border-color: rgb(242 106 33 / 52%) !important;
+  color: #fff !important;
+}
+[data-brand-hero] [data-brand-side-card]:last-child {
+  background-image:
+    linear-gradient(135deg, rgb(23 19 16 / 90%), rgb(23 19 16 / 42%)),
+    url("/assets/category-scenes/phones.svg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  border-color: rgb(242 106 33 / 52%) !important;
+  color: #fff !important;
+}
+[data-brand-hero] [data-brand-side-card] strong,
+[data-brand-hero] [data-brand-side-card] span:not(:first-child) {
+  color: #fff !important;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 72%);
+}
+[data-brand-hero] [data-brand-side-card] > span:first-child {
+  background: #f26a21 !important;
+  color: #fff !important;
+}
+.gt-hero-electric {
+  background-image:
+    linear-gradient(105deg, rgb(23 19 16 / 88%), rgb(23 19 16 / 30%)),
+    url("/assets/category-scenes/world.svg") !important;
+  background-position: center !important;
+  background-size: cover !important;
+}
+.gt-hero-engineered {
+  background-image:
+    linear-gradient(105deg, rgb(23 19 16 / 88%), rgb(23 19 16 / 30%)),
+    url("/assets/category-scenes/computers.svg") !important;
+  background-position: center !important;
+  background-size: cover !important;
+}
+.gt-hero-account {
+  background-image:
+    linear-gradient(105deg, rgb(23 19 16 / 88%), rgb(23 19 16 / 30%)),
+    url("/assets/category-scenes/phones.svg") !important;
+  background-position: center !important;
+  background-size: cover !important;
+}
+/* Normalize legacy hard-coded accent utilities to the approved orange palette.
+   Neutral backgrounds stay neutral; image assets and product imagery are not affected. */
+[class*="text-[#1769e0]"],
+[class*="text-[#0d2d68]"],
+[class*="text-[#c7357b]"],
+[class*="text-[#7254c5]"],
+[class*="text-[#d13f85]"],
+[class*="text-blue-"],
+[class*="text-sky-"],
+[class*="text-cyan-"],
+[class*="text-pink-"],
+[class*="text-purple-"] {
+  color: #f26a21 !important;
+}
+[class*="bg-[#1769e0]"],
+[class*="bg-[#c7357b]"],
+[class*="bg-blue-50"],
+[class*="bg-sky-50"],
+[class*="bg-cyan-50"],
+[class*="bg-pink-50"],
+[class*="bg-purple-50"] {
+  background-color: #fff0e5 !important;
+}
+[class*="border-blue-"],
+[class*="border-sky-"],
+[class*="border-cyan-"],
+[class*="border-pink-"],
+[class*="border-purple-"] {
+  border-color: #eadfd5 !important;
+}
+[class*="ring-[#1769e0]"],
+[class*="ring-blue-"],
+[class*="ring-sky-"],
+[class*="ring-cyan-"] {
+  --tw-ring-color: #f26a21 !important;
+}
+[class*="bg-blue-400/"],
+[class*="bg-cyan-"],
+[class*="bg-sky-"],
+[class*="bg-pink-"] {
+  background-color: rgb(242 106 33 / 18%) !important;
+}
+[data-global-commerce-header] {
+  border-color: #eadfd5 !important;
+  box-shadow: 0 10px 30px -26px rgb(23 19 16 / 60%) !important;
+}
+[data-global-commerce-header] [data-global-smart-search-trigger] {
+  border-color: #eadfd5 !important;
+  box-shadow: 0 10px 28px -22px rgb(23 19 16 / 60%) !important;
+}
+[data-global-commerce-header] [data-hana-desktop-trigger] {
+  border-color: rgb(242 106 33 / 35%) !important;
+  background: rgb(242 106 33 / 8%) !important;
+  color: #f26a21 !important;
+}
+[data-brand-hero] .hawiya-mark rect:first-child {
+  fill: #f26a21;
+}
+[data-brand-hero] .hawiya-mark path:first-of-type {
+  fill: #171310;
+}

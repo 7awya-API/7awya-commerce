@@ -22,8 +22,8 @@ export function BrandMark({ className = "", title }: { className?: string; title
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <rect width="120" height="120" rx="24" fill="#1769E0" />
-      <path d={BAND_PATH} fill="#0C447C" />
+      <rect width="120" height="120" rx="24" fill="#f26a21" />
+      <path d={BAND_PATH} fill="#171310" />
       <path d={H_PATH} fill="#FFFFFF" />
       <path d={G_PATH} fill="#FFFFFF" />
       <path d={T_PATH} fill="#FFFFFF" />

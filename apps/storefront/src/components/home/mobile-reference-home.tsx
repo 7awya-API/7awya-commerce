@@ -104,7 +104,7 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/catalog",
     Icon: ShoppingBag,
     surface: "gt-hero-electric",
-    glow: "bg-cyan-300/25",
+    glow: "bg-orange-300/25",
   },
   {
     key: "categories",
@@ -119,7 +119,7 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/catalog",
     Icon: Boxes,
     surface: "gt-hero-engineered",
-    glow: "bg-blue-300/25",
+    glow: "bg-orange-300/25",
   },
   {
     key: "account",
@@ -134,7 +134,7 @@ const HERO_SLIDES: HeroSlide[] = [
     href: "/auth",
     Icon: Store,
     surface: "gt-hero-account",
-    glow: "bg-pink-300/25",
+    glow: "bg-orange-300/25",
   },
 ];
 
@@ -178,7 +178,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           : "Browse the complete store structure",
         href: "/catalog",
         Icon: Grid3X3,
-        surface: "bg-[#eef5ff] text-[#1769e0]",
+        surface: "bg-[#fff0e5] text-[#f26a21]",
       },
     ];
 
@@ -191,7 +191,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.newArrivals.length} recently added products`,
         href: "/catalog",
         Icon: PackageOpen,
-        surface: "bg-[#f3f0ff] text-[#7254c5]",
+        surface: "bg-[#f5f1ed] text-[#332820]",
       });
     } else {
       tiles.push({
@@ -202,7 +202,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: "Browse products that are actually available",
         href: "/catalog",
         Icon: ShoppingBag,
-        surface: "bg-[#f4f7fb] text-[#334155]",
+        surface: "bg-[#f5f1ed] text-[#332820]",
       });
     }
 
@@ -215,7 +215,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.flashDeals.length} catalog-backed offers`,
         href: "/catalog",
         Icon: BadgePercent,
-        surface: "bg-[#fff0f6] text-[#d13f85]",
+        surface: "bg-[#fff0e5] text-[#e85d16]",
       });
     } else {
       tiles.push({
@@ -226,7 +226,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: "Sign in, orders and settings",
         href: "/auth",
         Icon: Store,
-        surface: "bg-[#effaf8] text-[#16806f]",
+        surface: "bg-[#f5f1ed] text-[#332820]",
       });
     }
 
@@ -246,7 +246,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   };
 
   return (
-    <div className="bg-[#f3f4f6] pb-3 md:hidden" data-reference-mobile-home>
+    <div className="bg-[#fffaf6] pb-3 md:hidden" data-reference-mobile-home>
       <section
         className="gt-mobile-masthead px-3 pb-3 pt-2"
         aria-label={arabic ? "عروض المتجر" : "Store highlights"}

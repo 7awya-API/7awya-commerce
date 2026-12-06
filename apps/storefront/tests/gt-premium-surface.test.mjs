@@ -69,6 +69,27 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });
 
+test("HΛW¥A identity is orange, white and black across marks, hero and shared controls", async () => {
+  const [mark, hero, mobileHome, css] = await Promise.all([
+    read("components/common/brand-mark.tsx"),
+    read("components/home/hero.tsx"),
+    read("components/home/mobile-reference-home.tsx"),
+    read("gt-surface-system.css"),
+  ]);
+  assert.match(mark, /fill="#f26a21"/);
+  assert.match(mark, /fill="#171310"/);
+  assert.doesNotMatch(mark, /#1769E0|#0C447C/);
+  assert.match(hero, /data-brand-hero-stage/);
+  assert.match(css, /data-brand-hero-stage[\\s\\S]*category-scenes\\/internationalProducts\\.svg/);
+  assert.match(css, /data-brand-side-card\\]:first-child[\\s\\S]*category-scenes\\/world\\.svg/);
+  assert.match(css, /data-brand-side-card\\]:last-child[\\s\\S]*category-scenes\\/phones\\.svg/);
+  assert.match(css, /\\.gt-hero-engineered[\\s\\S]*category-scenes\\/computers\\.svg/);
+  assert.match(css, /\\.gt-hero-account[\\s\\S]*category-scenes\\/phones\\.svg/);
+  assert.match(css, /Normalize legacy hard-coded accent utilities/);
+  assert.match(css, /color: #f26a21 !important/);
+  assert.match(mobileHome, /glow: "bg-orange-300\\/25"/);
+});
+
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),
