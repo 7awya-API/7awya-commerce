@@ -117,7 +117,7 @@ test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-bra
   assert.doesNotMatch(categories, /GARHY TECH/);
   assert.doesNotMatch(footer, /by GARHY TECH/);
   assert.match(footer, /HΛW¥Λ STORE · 34 Markets/);
-  assert.doesNotMatch(universe, />\\s*GT\\s*</);
+  assert.ok(!universe.includes(">GT<"), "shopper category badges use HΛW¥Λ instead of GT");
   assert.match(universe, /HΛW¥Λ/);
 });
 
