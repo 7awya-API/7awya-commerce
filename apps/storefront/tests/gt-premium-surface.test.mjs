@@ -203,12 +203,12 @@ test("public brand and offers navigation resolves to catalog-backed pages", asyn
     read("components/layout/site-header.tsx"),
   ]);
 
-  assert.match(header, /to="\\/brands"/);
-  assert.match(header, /to="\\/offers"/);
-  assert.match(brands, /getCatalogBrands\\(\\)/);
-  assert.match(brands, /brands\\.map/);
-  assert.match(brands, /brand\\.logo_url/);
-  assert.match(brands, /to="\\/search"/);
+  assert.ok(header.includes('to="/brands"'));
+  assert.ok(header.includes('to="/offers"'));
+  assert.ok(brands.includes("getCatalogBrands()"));
+  assert.ok(brands.includes("brands.map"));
+  assert.ok(brands.includes("brand.logo_url"));
+  assert.ok(brands.includes('to="/search"'));
   assert.match(offers, /getCatalogOffers/);
   assert.match(offers, /ProductGrid/);
   assert.match(catalogApi, /offersOnly: true/);
