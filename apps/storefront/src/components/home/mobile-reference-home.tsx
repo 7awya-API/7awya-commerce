@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
   BadgePercent,
-  Boxes,
   GraduationCap,
   Grid3X3,
   HeartPulse,
@@ -73,10 +72,11 @@ type HeroSlide = {
   bodyEn: string;
   ctaAr: string;
   ctaEn: string;
-  href: "/catalog" | "/auth";
-  Icon: LucideIcon;
+  href: "/catalog";
+  image: string;
+  imageAltAr: string;
+  imageAltEn: string;
   surface: string;
-  glow: string;
 };
 
 type CampaignTile = {
@@ -93,46 +93,51 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
+    image: "/assets/banners/hawiya-3d-electronics.svg",
+    imageAltAr: "عرض ثلاثي الأبعاد لأجهزة وتقنيات على منصة مضاءة بالبرتقالي",
+    imageAltEn: "A 3D arrangement of technology products on an orange-lit stage",
     eyebrowAr: "HΛW¥Λ STORE",
     eyebrowEn: "HΛW¥Λ STORE",
-    titleAr: "تسوّق من واجهة أسرع وأوضح",
-    titleEn: "Shop through a faster, clearer marketplace",
-    bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",
-    bodyEn: "Browse available categories and products in one place.",
-    ctaAr: "ابدأ التسوق",
-    ctaEn: "Start shopping",
+    titleAr: "تقنية وأجهزة في مكان واحد",
+    titleEn: "Technology and devices, in one place",
+    bodyAr: "اكتشف الأجهزة والملحقات المتاحة في المتجر.",
+    bodyEn: "Explore devices and accessories available in the store.",
+    ctaAr: "تسوق التقنية",
+    ctaEn: "Shop technology",
     href: "/catalog",
-    Icon: ShoppingBag,
     surface: "gt-hero-electric",
-    glow: "bg-orange-300/25",
   },
   {
     key: "categories",
+    image: "/assets/banners/hawiya-3d-marketplace.svg",
+    imageAltAr: "مشهد ثلاثي الأبعاد لحقيبة تسوق وعطر وطرود وسماعات",
+    imageAltEn: "A 3D shopping scene with a bag, fragrance, parcel and headphones",
     eyebrowAr: "كل الأقسام",
     eyebrowEn: "ALL CATEGORIES",
-    titleAr: "اختصر الطريق إلى القسم الذي تريده",
-    titleEn: "Jump straight to the category you need",
-    bodyAr: "هيكل متجر منظم للتصفح السريع على الهاتف.",
-    bodyEn: "A structured marketplace designed for fast mobile browsing.",
+    titleAr: "اكتشف منتجات تناسب احتياجك",
+    titleEn: "Discover products for what you need",
+    bodyAr: "تنقّل بين الأقسام والمنتجات من واجهة واحدة.",
+    bodyEn: "Move through categories and products from one clear storefront.",
     ctaAr: "عرض الأقسام",
     ctaEn: "Browse categories",
     href: "/catalog",
-    Icon: Boxes,
     surface: "gt-hero-engineered",
     glow: "bg-orange-300/25",
   },
   {
     key: "account",
-    eyebrowAr: "حساب HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE ACCOUNT",
-    titleAr: "ادخل إلى حسابك وأكمل تجربتك",
-    titleEn: "Sign in and continue your shopping experience",
-    bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
-    bodyEn: "Access your account, orders and settings from one place.",
-    ctaAr: "فتح الحساب",
-    ctaEn: "Open account",
-    href: "/auth",
-    Icon: Store,
+    image: "/assets/banners/hawiya-3d-logistics.svg",
+    imageAltAr: "مشهد ثلاثي الأبعاد لشاحنة توصيل وطرود أمام كرة أرضية",
+    imageAltEn: "A 3D delivery truck and parcel scene in front of a globe",
+    eyebrowAr: "HΛW¥Λ | 34 Markets",
+    eyebrowEn: "HΛW¥Λ | 34 Markets",
+    titleAr: "من اختيارك إلى متابعة طلبك",
+    titleEn: "From your selection to your order",
+    bodyAr: "اجمع اختياراتك وتابع تفاصيل طلبك من مكان واحد.",
+    bodyEn: "Keep your selections and order details together in one place.",
+    ctaAr: "ابدأ التسوق",
+    ctaEn: "Start shopping",
+    href: "/catalog",
     surface: "gt-hero-account",
     glow: "bg-orange-300/25",
   },
@@ -154,6 +159,15 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const preloaded = HERO_SLIDES.map(({ image }) => {
+      const preload = new window.Image();
+      preload.src = image;
+      return preload;
+    });
+    return () => preloaded.forEach((image) => image.removeAttribute("src"));
   }, []);
 
   useEffect(() => {
@@ -259,62 +273,48 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           onTouchEnd={handleTouchEnd}
           data-home-auto-hero
           data-auto-advance-ms="5000"
+          aria-roledescription="carousel"
         >
           <>
             {HERO_SLIDES.map((slide, index) => {
               if (index !== activeSlide) return null;
-              const { Icon } = slide;
               return (
                 <div
                   key={slide.key}
-                  className={`relative min-h-[166px] overflow-hidden ${slide.surface} px-4 py-4 text-white`}
+                  className={"relative min-h-[206px] overflow-hidden border border-white/10 " + slide.surface + " text-white shadow-[0_22px_52px_-28px_rgba(0,0,0,.92)]"}
                   data-home-hero-card
+                  dir="ltr"
                 >
-                  <span
-                    className={`pointer-events-none absolute -end-8 -top-12 h-40 w-40 rounded-full ${slide.glow} blur-3xl`}
-                    aria-hidden
+                  <img
+                    src={slide.image}
+                    alt={arabic ? slide.imageAltAr : slide.imageAltEn}
+                    className="absolute inset-0 h-full w-full object-cover object-left"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    decoding="async"
+                    data-home-hero-image
                   />
-                  <span
-                    className="pointer-events-none absolute -bottom-16 -start-10 h-36 w-36 rounded-full bg-white/10 blur-3xl"
-                    aria-hidden
+                  <div
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(5,7,10,0)_0%,rgba(5,7,10,.08)_28%,rgba(5,7,10,.78)_61%,rgba(5,7,10,.97)_100%)]"
+                    aria-hidden="true"
                   />
-                  <div className="relative z-10 grid min-h-[134px] grid-cols-[1fr_92px] items-center gap-3">
-                    <div className="min-w-0">
-                      <span className="text-[8px] font-black tracking-[.14em] text-white/70">
+                  <div className="relative z-10 flex min-h-[206px] items-center justify-end px-4 py-5 sm:px-6">
+                    <div className="w-[62%] min-w-0" dir={arabic ? "rtl" : "ltr"}>
+                      <span className="inline-flex max-w-full items-center rounded-full border border-[#ff984f]/45 bg-black/55 px-2.5 py-1 text-[8px] font-black tracking-[.14em] text-[#ffd1ad] shadow-[0_5px_18px_-12px_rgba(242,106,33,.8)]">
                         {arabic ? slide.eyebrowAr : slide.eyebrowEn}
                       </span>
-                      <h1 className="mt-2 max-w-[220px] text-[19px] font-black leading-[1.3] tracking-[-.02em]">
+                      <h1 className="mt-2 text-[18px] font-black leading-[1.28] tracking-[-.02em] text-white sm:text-[20px]">
                         {arabic ? slide.titleAr : slide.titleEn}
                       </h1>
-                      <p className="mt-1.5 max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72">
+                      <p className="mt-2 text-[10px] font-medium leading-[1.65] text-white/75 sm:text-[11px]">
                         {arabic ? slide.bodyAr : slide.bodyEn}
                       </p>
                       <Link
                         to={slide.href}
-                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#171310] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]"
+                        className="mt-3 inline-flex min-h-9 items-center justify-center rounded-full border border-white/15 bg-[#f26a21] px-4 text-[10px] font-black text-white shadow-[0_12px_28px_-17px_rgba(242,106,33,.95)] transition-transform active:scale-[.97]"
                       >
                         {arabic ? slide.ctaAr : slide.ctaEn}
                       </Link>
-                    </div>
-                    <div
-                      className="relative grid h-[96px] place-items-center"
-                      data-home-banner-media-slot
-                    >
-                      <div className="absolute h-[82px] w-[82px] rounded-full border border-white/20 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] backdrop-blur-sm" />
-                      <Icon
-                        className="relative z-10 h-10 w-10 text-white drop-shadow"
-                        strokeWidth={1.55}
-                        aria-hidden
-                      />
-                      <svg
-                        className="absolute bottom-1 h-3 w-3 text-white/55"
-                        viewBox="0 0 120 120"
-                        fill="currentColor"
-                        aria-hidden
-                        focusable="false"
-                      >
-                        <path d="M24 20H44V54H76V20H96V100H76V66H44V100H24Z" />
-                      </svg>
                     </div>
                   </div>
                 </div>
