@@ -1,7 +1,7 @@
 "use client";
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, Truck, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart, useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
@@ -12,15 +12,76 @@ export function CartDrawer() {
   const { format, country } = useCountry();
   const { locale, dir } = useLanguage();
   const ui = getMarketUi(locale);
+  const panelRef = useRef<HTMLElement>(null);
   const [coupon, setCoupon] = useState("");
   const [applied, setApplied] = useState<{ code: string; pct: number } | null>(null);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
+    if (!open) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const panel = panelRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    document.body.style.overflow = "hidden";
+
+    const getFocusableElements = () =>
+      Array.from(panel?.querySelectorAll<HTMLElement>(focusableSelector) ?? []).filter(
+        (element) =>
+          !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true",
+      );
+
+    const focusableElements = getFocusableElements();
+    (focusableElements[0] ?? panel)?.focus();
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const elements = getFocusableElements();
+      if (elements.length === 0) {
+        event.preventDefault();
+        panel?.focus();
+        return;
+      }
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+
+      if (!panel?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+        return;
+      }
+
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === panel)
+      ) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
-  }, [open]);
+
+    document.addEventListener("keydown", handleDialogKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.removeEventListener("keydown", handleDialogKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [open, setOpen]);
 
   const localizedCountryName = useMemo(() => {
     try {
@@ -52,11 +113,15 @@ export function CartDrawer() {
           />
           <aside
             key="panel"
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={ui.cart.title}
+            tabIndex={-1}
             className={cn(
               "fixed top-0 z-[81] flex h-full w-full max-w-md flex-col bg-background shadow-2xl",
               side,
             )}
-            aria-label={ui.cart.title}
           >
             <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
               <div className="flex items-center gap-2">
