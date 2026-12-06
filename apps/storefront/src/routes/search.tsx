@@ -20,9 +20,7 @@ export const Route = createFileRoute("/search")({
     const requestedPage = Number(search.page ?? 1);
     return {
       q: typeof search.q === "string" ? search.q.trim().slice(0, 120) : "",
-      page: Number.isInteger(requestedPage)
-        ? Math.min(MAX_PAGE, Math.max(1, requestedPage))
-        : 1,
+      page: Number.isInteger(requestedPage) ? Math.min(MAX_PAGE, Math.max(1, requestedPage)) : 1,
     };
   },
   loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
@@ -85,7 +83,9 @@ function SearchPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   className="h-12 ps-10"
-                  placeholder={arabic ? "ابحث عن منتج أو علامة تجارية" : "Search products or brands"}
+                  placeholder={
+                    arabic ? "ابحث عن منتج أو علامة تجارية" : "Search products or brands"
+                  }
                   aria-label={arabic ? "عبارة البحث" : "Search query"}
                   maxLength={120}
                 />
@@ -123,7 +123,10 @@ function SearchPage() {
                       >
                         {arabic ? "السابق" : "Previous"}
                       </Button>
-                      <span className="text-sm font-semibold text-muted-foreground" aria-live="polite">
+                      <span
+                        className="text-sm font-semibold text-muted-foreground"
+                        aria-live="polite"
+                      >
                         {arabic ? `صفحة ${page}` : `Page ${page}`}
                       </span>
                       <Button
