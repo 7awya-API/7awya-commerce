@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" role="img" aria-label="HΛW¥Λ STORE gaming devices hero artwork">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050505"/><stop offset=".58" stop-color="#100b08"/><stop offset="1" stop-color="#281006"/></linearGradient>
+  <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd2a6"/><stop offset=".35" stop-color="#ff8a36"/><stop offset=".72" stop-color="#f26a21"/><stop offset="1" stop-color="#7d2b08"/></linearGradient>
+  <linearGradient id="whiteShell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".34" stop-color="#eceef2"/><stop offset=".72" stop-color="#b9c0ca"/><stop offset="1" stop-color="#f7f8fb"/></linearGradient>
+  <linearGradient id="darkShell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#49515c"/><stop offset=".34" stop-color="#11151c"/><stop offset=".7" stop-color="#06080c"/><stop offset="1" stop-color="#303741"/></linearGradient>
+  <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111b31"/><stop offset=".46" stop-color="#153d7b"/><stop offset="1" stop-color="#03070d"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ff741e" stop-opacity=".45"/><stop offset="1" stop-color="#ff741e" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>
+  <filter id="shine" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="18" result="b"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#ffad71" stroke-opacity=".075"/></pattern>
+</defs>
+<rect width="1600" height="720" fill="url(#bg)"/>
+<rect width="1600" height="720" fill="url(#grid)"/>
+<ellipse cx="1140" cy="360" rx="590" ry="420" fill="url(#glow)"/>
+<path d="M700 0L1020 0L790 350L690 350Z" fill="#f26a21" opacity=".14" filter="url(#blur)"/>
+<path d="M850 0L1050 0L830 310L760 310Z" fill="url(#orange)" opacity=".58" filter="url(#shine)"/>
+<path d="M1150 0L1600 0L1600 42L1170 350L1090 350Z" fill="url(#orange)" opacity=".55" filter="url(#shine)"/>
+<path d="M1030 0L1070 0L900 300L865 300Z" fill="#fff1e5" opacity=".34"/>
+<ellipse cx="1160" cy="625" rx="520" ry="55" fill="#000" opacity=".78" filter="url(#blur)"/>
+<!-- luminous display -->
+<g filter="url(#shadow)">
+  <path d="M1192 125H1530Q1547 125 1547 144V425Q1547 440 1530 440H1192Z" fill="#080b11" stroke="#454b55" stroke-width="8"/>
+  <path d="M1208 142H1530V416H1208Z" fill="url(#screen)"/>
+  <path d="M1230 365Q1320 220 1410 270T1520 205" fill="none" stroke="#2d83ff" stroke-width="15" opacity=".72" filter="url(#shine)"/>
+  <path d="M1340 455H1430L1457 488H1314Z" fill="url(#darkShell)"/>
+</g>
+<!-- console body -->
+<g filter="url(#shadow)">
+  <path d="M966 115Q980 98 1003 100L1118 118Q1144 122 1144 152V546Q1144 567 1122 573L997 590Q973 593 962 571Z" fill="url(#whiteShell)" stroke="#fff" stroke-opacity=".8" stroke-width="5"/>
+  <path d="M1121 115Q1144 116 1158 138L1190 189V543Q1170 564 1145 573L1121 576Z" fill="url(#darkShell)" stroke="#59616e" stroke-width="4"/>
+  <path d="M1189 190L1215 170Q1234 160 1248 176L1269 197V547Q1255 565 1234 568L1189 573Z" fill="url(#whiteShell)" stroke="#bac2ce" stroke-width="4"/>
+  <path d="M991 142Q1045 130 1106 147" stroke="#fff" stroke-opacity=".8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M1150 205V500" stroke="#f26a21" stroke-width="4" opacity=".85" filter="url(#shine)"/>
+  <g fill="#727c89" opacity=".7"><rect x="1140" y="270" width="8" height="22" rx="3"/><rect x="1140" y="304" width="8" height="22" rx="3"/><rect x="1140" y="338" width="8" height="22" rx="3"/></g>
+</g>
+<!-- secondary console tower -->
+<g filter="url(#shadow)">
+  <path d="M835 263Q846 248 864 250L922 259Q936 262 936 280V524Q936 540 920 545L858 556Q838 560 835 540Z" fill="url(#darkShell)" stroke="#565e6a" stroke-width="4"/>
+  <path d="M859 276V508" stroke="#f26a21" stroke-opacity=".55" stroke-width="4"/>
+  <path d="M876 277V510" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+</g>
+<!-- controller -->
+<g filter="url(#shadow)">
+  <path d="M781 440Q790 402 832 393L878 385Q902 380 924 398L942 415L967 401Q987 390 1009 399L1067 418Q1094 426 1104 456L1124 517Q1133 544 1110 553Q1084 564 1060 543L1029 519H878L851 544Q829 563 804 551Q782 540 788 514Z" fill="url(#whiteShell)" stroke="#fff" stroke-width="5"/>
+  <path d="M833 438L875 431L875 472L833 472Z" fill="#303641"/>
+  <path d="M854 431V472M833 451H875" stroke="#c5ccd6" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="1028" cy="443" r="11" fill="#26354d"/><circle cx="1061" cy="466" r="11" fill="#f26a21"/><circle cx="1027" cy="490" r="11" fill="#4b638e"/><circle cx="995" cy="466" r="11" fill="#8d9aaa"/>
+  <ellipse cx="925" cy="468" rx="28" ry="21" fill="#161d28"/><ellipse cx="925" cy="468" rx="18" ry="14" fill="#06090e" stroke="#717d8c" stroke-width="3"/>
+  <ellipse cx="986" cy="489" rx="24" ry="18" fill="#161d28"/><ellipse cx="986" cy="489" rx="15" ry="12" fill="#06090e" stroke="#717d8c" stroke-width="3"/>
+  <path d="M905 418L927 409M977 414L995 422" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+</g>
+<!-- headset at far right -->
+<g opacity=".96" filter="url(#shadow)">
+  <path d="M1372 304Q1385 174 1482 174Q1578 174 1594 304" fill="none" stroke="#080a0e" stroke-width="34" stroke-linecap="round"/>
+  <path d="M1372 304Q1385 174 1482 174Q1578 174 1594 304" fill="none" stroke="url(#orange)" stroke-width="5" stroke-linecap="round"/>
+  <rect x="1350" y="286" width="74" height="154" rx="29" fill="url(#darkShell)" stroke="#a76b42" stroke-width="5"/>
+  <rect x="1540" y="286" width="74" height="154" rx="29" fill="url(#darkShell)" stroke="#a76b42" stroke-width="5"/>
+  <rect x="1368" y="309" width="38" height="108" rx="18" fill="#0b0e14" stroke="#f26a21" stroke-opacity=".48" stroke-width="4"/>
+  <rect x="1558" y="309" width="38" height="108" rx="18" fill="#0b0e14" stroke="#f26a21" stroke-opacity=".48" stroke-width="4"/>
+</g>
+<!-- glowing product stage -->
+<g>
+  <ellipse cx="1110" cy="611" rx="505" ry="74" fill="#090a0c" stroke="#74401f" stroke-width="5"/>
+  <ellipse cx="1110" cy="594" rx="505" ry="65" fill="none" stroke="url(#orange)" stroke-width="12" filter="url(#shine)"/>
+  <ellipse cx="1110" cy="590" rx="462" ry="48" fill="none" stroke="#ffd2aa" stroke-opacity=".52" stroke-width="3"/>
+  <path d="M610 620Q1110 704 1610 620" fill="none" stroke="#f26a21" stroke-width="9" filter="url(#shine)"/>
+</g>
+<path d="M30 670H650" stroke="#f26a21" stroke-opacity=".2" stroke-width="2"/>
+</svg>
