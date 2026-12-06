@@ -15,7 +15,7 @@ export const Route = createFileRoute("/brands")({
       { title: "Brands — HΛW¥Λ STORE" },
       {
         name: "description",
-        content: "Explore brands currently listed in the HΛW¥Λ marketplace catalog.",
+        content: "Explore brands currently listed in the HΛW¥Λ STORE catalog.",
       },
     ],
   }),
@@ -32,7 +32,7 @@ function BrandsPage() {
       <SiteHeader />
       <main className="flex-1">
         <section
-          className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] max-w-7xl overflow-hidden rounded-[26px] border border-orange-500/20 px-5 py-8 sm:px-8 sm:py-10"
+          className="relative isolate mx-auto mt-4 w-[calc(100%-2rem)] max-w-7xl overflow-hidden rounded-[26px] border border-brand/20 px-5 py-8 sm:px-8 sm:py-10"
           style={{
             backgroundImage:
               "linear-gradient(110deg,rgba(5,10,18,.92),rgba(8,13,21,.72),rgba(36,23,15,.82)),url(/assets/banners/hawiya-boxy-terminal.svg)",
@@ -41,8 +41,8 @@ function BrandsPage() {
           }}
         >
           <div className="relative z-10 max-w-2xl" dir={arabic ? "rtl" : "ltr"}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/25 bg-black/30 px-3 py-1.5 text-[10px] font-black tracking-[.18em] text-orange-200">
-              <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-black/30 px-3 py-1.5 text-[10px] font-black tracking-[.18em] text-orange-200">
+              <BadgeCheck className="h-3.5 w-3.5" />
               HΛW¥Λ • BRAND DIRECTORY
             </span>
             <h1 className="mt-4 text-2xl font-black leading-tight text-white sm:text-4xl">
@@ -50,8 +50,8 @@ function BrandsPage() {
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">
               {arabic
-                ? "علامات تجارية موجودة حاليًا في كتالوج HΛW¥Λ. اختر علامة لعرض منتجاتها."
-                : "Brands currently available in the HΛW¥Λ catalog. Choose a brand to find its products."}
+                ? "علامات تجارية موجودة حاليًا في كتالوج HΛW¥Λ STORE. اختر علامة لعرض منتجاتها."
+                : "Brands currently listed in HΛW¥Λ STORE. Choose a brand to find its products."}
             </p>
           </div>
         </section>
@@ -66,38 +66,37 @@ function BrandsPage() {
                 : "Only brands recorded in the store catalog are listed."
             }
           />
-          {brands.length ? (
+          {brands.length > 0 ? (
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {brands.map((brand) => (
                 <Link
                   key={brand.id}
                   to="/search"
-                  search={{ q: brand.name, page: 1 }}
+                  search={{ q: brand.name }}
                   className="group flex min-h-36 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-hairline bg-card p-4 text-center shadow-[0_12px_30px_-28px_rgba(0,0,0,.8)] transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-brand/45 hover:shadow-[0_18px_35px_-28px_rgba(255,118,33,.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                  aria-label={
-                    arabic ? `تصفح منتجات ${brand.name}` : `Browse ${brand.name} products`
-                  }
+                  aria-label={arabic ? `تصفح منتجات ${brand.name}` : `Browse ${brand.name} products`}
                 >
-                  <span className="grid h-16 w-24 place-items-center overflow-hidden rounded-xl border border-white/10 bg-[#111a27] p-2">
+                  <span className="relative grid h-16 w-24 place-items-center overflow-hidden rounded-xl border border-white/10 bg-[#111a27] p-2">
+                    <Store className="h-7 w-7 text-brand" aria-hidden="true" />
                     {brand.logo_url ? (
                       <img
                         src={brand.logo_url}
                         alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
                         loading="lazy"
                         decoding="async"
-                        className="max-h-full max-w-full object-contain"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true;
+                        }}
+                        className="absolute inset-0 h-full w-full bg-[#111a27] object-contain p-2"
                       />
-                    ) : (
-                      <Store className="h-7 w-7 text-brand" aria-hidden />
-                    )}
+                    ) : null}
                   </span>
                   <span className="text-sm font-extrabold text-foreground">{brand.name}</span>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand">
                     {arabic ? "عرض المنتجات" : "View products"}
-                    <ArrowUpRight
-                      className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
+                    <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               ))}

@@ -195,6 +195,28 @@ test("dark-only orange styling is consistent across discovery, navigation, categ
   assert.doesNotMatch(hanaPanel, /bg-white\b|bg-neutral-50|bg-neutral-100/);
 });
 
+test("public brand and offers navigation resolves to catalog-backed pages", async () => {
+  const [brands, offers, catalogApi, header] = await Promise.all([
+    read("routes/brands.tsx"),
+    read("routes/offers.tsx"),
+    read("lib/api/catalog.functions.ts"),
+    read("components/layout/site-header.tsx"),
+  ]);
+
+  assert.match(header, /to="\\/brands"/);
+  assert.match(header, /to="\\/offers"/);
+  assert.match(brands, /getCatalogBrands\\(\\)/);
+  assert.match(brands, /brands\\.map/);
+  assert.match(brands, /brand\\.logo_url/);
+  assert.match(brands, /to="\\/search"/);
+  assert.match(offers, /getCatalogOffers/);
+  assert.match(offers, /ProductGrid/);
+  assert.match(catalogApi, /offersOnly: true/);
+  assert.match(catalogApi, /compare_at_price !== null/);
+  assert.match(brands, /No brands are listed yet/);
+  assert.match(offers, /No current offers/);
+});
+
 test("cart avoids client-side coupon math and exposes accessible BOXY controls", async () => {
   const [cartPage, cartDrawer] = await Promise.all([
     read("routes/cart.tsx"),
