@@ -226,7 +226,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     }
     setRecent(next);
     onClose();
-    navigate({ to: "/search", search: { q } });
+    navigate({ to: "/search", search: { q, page: 1 } });
   };
 
   const startVoice = () => {
