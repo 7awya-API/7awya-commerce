@@ -164,7 +164,7 @@ export function GTBotPanel() {
         <div className="grid grid-cols-4 gap-1.5">
           <Link
             to="/search"
-            search={{ q: "" }}
+            search={{ q: "", page: 1 }}
             onClick={() => setOpen(false)}
             className={tileClass}
           >
