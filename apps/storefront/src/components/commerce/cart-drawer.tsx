@@ -107,7 +107,9 @@ export function CartDrawer() {
             key="backdrop"
             type="button"
             tabIndex={-1}
-            aria-label={locale.toLowerCase().startsWith("ar") ? "إغلاق BOXY" : "Close BOXY"}
+            aria-label={
+              locale.toLowerCase().startsWith("ar") ? "إغلاق BOXY" : "Close BOXY"
+            }
             className="fixed inset-0 z-[80] cursor-default bg-foreground/40"
             onClick={() => setOpen(false)}
           />
@@ -127,10 +129,15 @@ export function CartDrawer() {
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4" />
                 <div className="flex flex-col">
-                  <h2 id="boxy-cart-title" className="font-display text-base font-extrabold">
+                  <h2
+                    id="boxy-cart-title"
+                    className="font-display text-base font-extrabold"
+                  >
                     BOXY™
                   </h2>
-                  <span className="text-[10px] font-medium text-muted-foreground">{ui.cart.title}</span>
+                  <span className="text-[10px] font-medium text-muted-foreground">
+                    {ui.cart.title}
+                  </span>
                 </div>
                 <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-bold text-background">
                   {count}
@@ -140,7 +147,10 @@ export function CartDrawer() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={locale.toLowerCase().startsWith("ar") ? "إغلاق" : "Close"}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                className={cn(
+                  "inline-flex h-11 w-11 items-center justify-center rounded-full",
+                  "text-muted-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                )}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -203,7 +213,10 @@ export function CartDrawer() {
                             <button
                               type="button"
                               onClick={() => remove(line.id)}
-                              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                              className={cn(
+                                "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
+                                "text-muted-foreground transition-colors hover:bg-surface hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                              )}
                               aria-label={ui.cart.remove}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -220,7 +233,10 @@ export function CartDrawer() {
                                 type="button"
                                 onClick={() => setQty(line.id, line.qty - 1)}
                                 aria-label={ui.cart.decrease}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
+                                className={cn(
+                                  "inline-flex h-11 w-11 items-center justify-center rounded-full",
+                                  "text-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+                                )}
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
@@ -231,7 +247,10 @@ export function CartDrawer() {
                                 type="button"
                                 onClick={() => setQty(line.id, line.qty + 1)}
                                 aria-label={ui.cart.increase}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
+                                className={cn(
+                                  "inline-flex h-11 w-11 items-center justify-center rounded-full",
+                                  "text-foreground hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+                                )}
                               >
                                 <Plus className="h-3 w-3" />
                               </button>
