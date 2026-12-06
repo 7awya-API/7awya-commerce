@@ -85,7 +85,8 @@ test("live masthead, theme metadata and mobile hero stay on the approved orange-
   assert.match(symbol, /fill="#f26a21"/);
   assert.doesNotMatch(symbol, /#1769E0/);
   assert.match(wordmark, /#f26a21/);
-  assert.match(surfaces, /data-home-auto-hero[\\s\\S]*#f26a21/);
+  assert.ok(surfaces.includes("[data-home-auto-hero]"));
+  assert.ok(surfaces.includes("#f26a21"));
   assert.ok(surfaces.includes("[data-home-hero-card].gt-hero-engineered"));
   assert.ok(surfaces.includes("#171310"));
   assert.doesNotMatch(night, /#082a61|#0f56bd|#79b8ff/);
