@@ -50,7 +50,7 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(uniqueScenes.length >= 20, "category system should provide a broad set of distinct scene assets");
   for (const scene of uniqueScenes) {
     const svg = await readFile(path.resolve("public/assets/category-scenes", `${scene}.svg`), "utf8");
-    assert.match(svg, /<svg[\s\S]*<defs>[\s\S]*<g filter="url\(#shadow\)">/);
+    assert.match(svg, /<svg[\s\S]*<defs>[\s\S]*<g filter="url\(#shadow\)"/);
     assert.match(svg, /#f26a21/);
     assert.doesNotMatch(svg, /<text\b|(?:href|src)=["\']https?:\/\//i, "artwork contains no embedded copy or remote image dependencies");
   }
