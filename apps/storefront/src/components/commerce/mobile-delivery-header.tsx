@@ -331,7 +331,7 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
         <button
           type="button"
           onClick={onSearch}
-          className="mt-2 flex h-11 w-full items-center gap-2 rounded-2xl border border-border bg-card px-3 text-start shadow-[0_8px_22px_-18px_rgba(23,105,224,.72)] transition-[border-color,box-shadow,transform] active:scale-[.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
+          className="mt-2 flex h-11 w-full items-center gap-2 rounded-2xl border border-border bg-card px-3 text-start shadow-[0_8px_22px_-18px_rgba(242,106,33,.36)] transition-[border-color,box-shadow,transform] active:scale-[.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
           aria-label={arabic ? "فتح البحث الذكي" : "Open smart search"}
           data-global-smart-search-trigger
         >

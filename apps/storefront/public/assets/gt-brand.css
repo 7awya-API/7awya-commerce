@@ -1,79 +1,79 @@
-/* GARHY TECH / HΛW¥Λ STORE — canonical visual identity override.
-   Loaded after the application stylesheet so the full storefront shares the
-   approved silver-white / electric-blue system with restrained Hana AI pink. */
+/* HΛW¥Λ STORE — canonical orange, white and black identity override.
+   Loaded after the application stylesheet so every shopper-facing control
+   uses the approved warm-neutral palette; HANA-specific accents stay scoped. */
 
 :root {
-  --background: oklch(0.985 0.007 250);
-  --foreground: oklch(0.22 0.035 258);
-  --card: oklch(0.997 0.002 250);
-  --card-foreground: oklch(0.22 0.035 258);
+  --background: oklch(0.985 0.007 70);
+  --foreground: oklch(0.22 0.035 45);
+  --card: oklch(0.997 0.002 70);
+  --card-foreground: oklch(0.22 0.035 45);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.035 258);
-  --primary: oklch(0.55 0.205 257);
+  --popover-foreground: oklch(0.22 0.035 45);
+  --primary: #f26a21;
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.965 0.016 250);
-  --secondary-foreground: oklch(0.25 0.04 258);
-  --muted: oklch(0.962 0.012 250);
-  --muted-foreground: oklch(0.5 0.03 258);
-  --accent: oklch(0.95 0.035 248);
-  --accent-foreground: oklch(0.26 0.06 258);
+  --secondary: oklch(0.965 0.016 70);
+  --secondary-foreground: oklch(0.25 0.04 45);
+  --muted: oklch(0.962 0.012 70);
+  --muted-foreground: oklch(0.5 0.03 45);
+  --accent: oklch(0.95 0.03 55);
+  --accent-foreground: oklch(0.26 0.04 45);
   --destructive: oklch(0.58 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.018 250);
-  --input: oklch(0.91 0.018 250);
-  --ring: oklch(0.55 0.205 257);
+  --border: oklch(0.91 0.018 70);
+  --input: oklch(0.91 0.018 70);
+  --ring: #f26a21;
 
-  --brand: #0b57b7;
+  --brand: #f26a21;
   --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.955 0.035 250);
-  --luxury-purple: oklch(0.56 0.19 292);
+  --brand-soft: #fff0e5;
+  --luxury-purple: #332820;
   --luxury-purple-foreground: oklch(0.99 0 0);
-  --luxury-purple-soft: oklch(0.96 0.03 292);
-  --cyan-accent: oklch(0.66 0.145 226);
-  --conversion: #b51f74;
+  --luxury-purple-soft: #f5f1ed;
+  --cyan-accent: #ffb17f;
+  --conversion: #e85d16;
   --conversion-foreground: oklch(0.99 0 0);
-  --conversion-soft: oklch(0.965 0.035 350);
+  --conversion-soft: #fff0e5;
   /* Existing components historically call this token “gold”. Keep the API but
-     map it to GARHY electric blue so legacy surfaces no longer reintroduce gold. */
-  --gold: oklch(0.55 0.205 257);
+     map it to HΛW¥Λ orange so legacy surfaces no longer reintroduce gold. */
+  --gold: #f26a21;
   --gold-foreground: oklch(0.99 0 0);
-  --hairline: oklch(0.91 0.018 250);
+  --hairline: oklch(0.91 0.018 70);
   --surface: oklch(0.972 0.014 250);
   --surface-elevated: oklch(1 0 0);
 }
 
 .dark {
-  --background: oklch(0.17 0.035 260);
-  --foreground: oklch(0.97 0.008 250);
-  --card: oklch(0.205 0.038 260);
-  --card-foreground: oklch(0.97 0.008 250);
-  --popover: oklch(0.205 0.038 260);
-  --popover-foreground: oklch(0.97 0.008 250);
-  --primary: oklch(0.7 0.17 252);
+  --background: oklch(0.17 0.025 45);
+  --foreground: oklch(0.97 0.008 70);
+  --card: oklch(0.205 0.025 45);
+  --card-foreground: oklch(0.97 0.008 70);
+  --popover: oklch(0.205 0.025 45);
+  --popover-foreground: oklch(0.97 0.008 70);
+  --primary: #ff8a45;
   --primary-foreground: oklch(0.16 0.04 260);
-  --secondary: oklch(0.25 0.04 260);
-  --secondary-foreground: oklch(0.97 0.008 250);
+  --secondary: oklch(0.25 0.025 45);
+  --secondary-foreground: oklch(0.97 0.008 70);
   --muted: oklch(0.25 0.035 260);
-  --muted-foreground: oklch(0.73 0.025 252);
-  --accent: oklch(0.29 0.07 270);
-  --accent-foreground: oklch(0.97 0.008 250);
+  --muted-foreground: oklch(0.73 0.015 70);
+  --accent: oklch(0.29 0.035 45);
+  --accent-foreground: oklch(0.97 0.008 70);
   --destructive: oklch(0.58 0.2 25);
   --destructive-foreground: oklch(0.98 0.006 250);
   --border: oklch(1 0 0 / 11%);
   --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.7 0.17 252);
+  --ring: #ff8a45;
 
-  --brand: oklch(0.7 0.17 252);
+  --brand: #ff8a45;
   --brand-foreground: oklch(0.16 0.04 260);
   --brand-soft: oklch(0.29 0.075 264);
-  --luxury-purple: oklch(0.7 0.16 292);
+  --luxury-purple: #ff8a45;
   --luxury-purple-foreground: oklch(0.16 0.04 260);
-  --luxury-purple-soft: oklch(0.3 0.08 292);
-  --cyan-accent: oklch(0.74 0.14 226);
-  --conversion: oklch(0.73 0.18 350);
+  --luxury-purple-soft: #38251a;
+  --cyan-accent: #ffb17f;
+  --conversion: #ff8a45;
   --conversion-foreground: oklch(0.16 0.035 350);
-  --conversion-soft: oklch(0.3 0.075 350);
-  --gold: oklch(0.7 0.17 252);
+  --conversion-soft: #38251a;
+  --gold: #ff8a45;
   --gold-foreground: oklch(0.16 0.04 260);
   --hairline: oklch(1 0 0 / 9%);
   --surface: oklch(0.19 0.035 260);
@@ -151,11 +151,11 @@ html[dir="rtl"] .gt-product-ticker-track {
 }
 
 #gt-bot-storefront-dialog header > div > span:first-child {
-  border-color: rgba(23, 105, 224, 0.18);
+  border-color: rgba(242, 106, 33, 0.18);
   background: radial-gradient(circle at 36% 28%, #ffffff 0%, #fff7fb 58%, #eef5ff 100%);
   box-shadow:
     0 0 0 2px rgba(255, 255, 255, 0.96),
-    0 0 0 3px rgba(23, 105, 224, 0.09);
+    0 0 0 3px rgba(242, 106, 33, 0.09);
 }
 
 /* Hana AI — integrated mobile navigation focal action. */
@@ -175,12 +175,12 @@ html[dir="rtl"] .gt-product-ticker-track {
 [data-hana-nav-portrait] {
   isolation: isolate;
   overflow: visible;
-  border: 1px solid rgba(23, 105, 224, 0.18);
+  border: 1px solid rgba(242, 106, 33, 0.18);
   background:
     radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.98), rgba(245, 240, 255, 0.96) 62%, rgba(226, 235, 249, 0.95));
   box-shadow:
     0 0 0 3px rgba(255, 255, 255, 0.98),
-    0 0 0 5px rgba(23, 105, 224, 0.10),
+    0 0 0 5px rgba(242, 106, 33, 0.10),
     0 0 0 7px rgba(209, 63, 133, 0.055),
     0 12px 22px -13px rgba(91, 44, 131, 0.72);
   animation: gt-hana-nav-glow 3.4s ease-in-out infinite;
@@ -195,10 +195,10 @@ html[dir="rtl"] .gt-product-ticker-track {
   border-radius: inherit;
   background: conic-gradient(
     from 205deg,
-    rgba(23, 105, 224, 0.42),
+    rgba(242, 106, 33, 0.42),
     rgba(209, 63, 133, 0.56),
     rgba(122, 72, 183, 0.46),
-    rgba(23, 105, 224, 0.42)
+    rgba(242, 106, 33, 0.42)
   );
   opacity: 0.22;
   filter: blur(5px);
@@ -208,7 +208,7 @@ html[dir="rtl"] .gt-product-ticker-track {
   transform: translateY(1px) scale(0.95);
   box-shadow:
     0 0 0 3px rgba(255, 255, 255, 0.98),
-    0 0 0 5px rgba(23, 105, 224, 0.14),
+    0 0 0 5px rgba(242, 106, 33, 0.14),
     0 8px 18px -12px rgba(91, 44, 131, 0.62);
 }
 
