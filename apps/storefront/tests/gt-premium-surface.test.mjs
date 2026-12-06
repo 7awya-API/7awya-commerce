@@ -169,6 +169,32 @@ test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-bra
   assert.match(universe, /HΛW¥Λ/);
 });
 
+test("dark-only orange styling is consistent across discovery, navigation, categories and HANA", async () => {
+  const [universe, discovery, bottomNav, categories, hanaPanel] = await Promise.all([
+    read("components/home/marketplace-universe.tsx"),
+    read("components/home/gt-premium-discovery.tsx"),
+    read("components/layout/mobile-bottom-nav.tsx"),
+    read("components/commerce/mobile-reference-categories.tsx"),
+    read("components/common/gt-bot-float.tsx"),
+  ]);
+
+  const legacyBlue = /#1769e0|#1d3f8f|#79b8ff|#9fd0ff|rgba\(23,105,224|border-cyan-accent|text-cyan-accent|bg-blue-50|active:bg-blue-50/;
+  for (const source of [universe, discovery, bottomNav, categories, hanaPanel]) {
+    assert.doesNotMatch(source, legacyBlue);
+  }
+  assert.match(universe, /bg-\[#f26a21\]/);
+  assert.match(discovery, /text-\[#f26a21\]/);
+  assert.match(bottomNav, /Package/);
+  assert.match(bottomNav, /text-\[#f26a21\]/);
+  assert.match(categories, /bg-background/);
+  assert.match(categories, /bg-card/);
+  assert.doesNotMatch(categories, /bg-\[#fffaf6\]|text-neutral-950|text-neutral-800/);
+  assert.match(hanaPanel, /bg-card/);
+  assert.match(hanaPanel, /bg-brand-soft\/45/);
+  assert.match(hanaPanel, /text-brand/);
+  assert.doesNotMatch(hanaPanel, /bg-white\b|bg-neutral-50|bg-neutral-100/);
+});
+
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),

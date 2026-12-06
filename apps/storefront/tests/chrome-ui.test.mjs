@@ -138,7 +138,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(bottomNav, /to="\/hana"/);
   assert.doesNotMatch(bottomNav, /href="\/hana"/, "HANA must use client-side navigation");
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
-  assert.match(bottomNav, /ShoppingCart/);
+  assert.match(bottomNav, /Package/);
   assert.match(bottomNav, /badge: cart\.count/);
 
   assert.match(mobileHome, /data-reference-mobile-home/);

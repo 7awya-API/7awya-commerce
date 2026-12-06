@@ -397,7 +397,7 @@ export function GTPremiumDiscovery() {
       <section className="gt-surface-section gt-surface-ice py-4 sm:py-5" data-gt-interest-zone>
         <div className="mx-auto mb-3 flex w-full max-w-7xl items-start justify-between gap-3 px-4 sm:items-end sm:px-6 lg:px-8">
           <div className="min-w-0">
-            <span className="text-[9px] font-black tracking-[.14em] text-[#1769e0]">
+            <span className="text-[9px] font-black tracking-[.14em] text-[#f26a21]">
               SUPER DISCOVERY
             </span>
             <h2 className="mt-1 text-[16px] font-black leading-tight text-foreground sm:text-lg md:text-xl">

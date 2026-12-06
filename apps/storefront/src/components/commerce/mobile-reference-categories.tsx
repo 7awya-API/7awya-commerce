@@ -135,9 +135,9 @@ export function MobileReferenceCategories() {
   const reducedMotion = useReducedMotion();
 
   return (
-    <div className="bg-[#fffaf6] pb-24 md:hidden" data-reference-mobile-categories>
-      <div className="border-b border-orange-100 bg-white px-3 pb-3 pt-2">
-        <div className="overflow-hidden rounded-[22px] border border-orange-100 bg-[linear-gradient(135deg,#171310_0%,#302018_58%,#f26a21_145%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(23,105,224,.8)]">
+    <div className="bg-background pb-24 md:hidden" data-reference-mobile-categories>
+      <div className="border-b border-white/10 bg-background px-3 pb-3 pt-2">
+        <div className="overflow-hidden rounded-[22px] border border-orange-100 bg-[linear-gradient(135deg,#171310_0%,#302018_58%,#f26a21_145%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(255,118,33,.24)]">
           <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-orange-200 shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden />
             HΛW¥Λ STORE
@@ -168,18 +168,18 @@ export function MobileReferenceCategories() {
                   ease: [0.22, 1, 0.36, 1],
                 }
           }
-          className="border-b-[7px] border-[#fff0e5] bg-white px-3 py-3.5"
+          className="border-b border-white/10 bg-background px-3 py-3.5"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-black text-neutral-950">
+              <h2 className="text-[15px] font-black text-foreground">
                 {arabic ? group.titleAr : group.titleEn}
               </h2>
-              <span className="mt-0.5 block text-[9px] font-semibold text-neutral-600">
+              <span className="mt-0.5 block text-[9px] font-semibold text-muted-foreground">
                 {arabic ? "اختيارات سريعة" : "Quick access"}
               </span>
             </div>
-            <span className="rounded-full border border-orange-100 bg-[#fff0e5] px-2.5 py-1 text-[8px] font-black text-[#b64a11]">
+            <span className="rounded-full border border-brand/20 bg-brand-soft px-2.5 py-1 text-[8px] font-black text-brand">
               HΛW¥Λ
             </span>
           </div>
@@ -223,7 +223,7 @@ export function MobileReferenceCategories() {
                       aria-hidden
                     />
                   </span>
-                  <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-neutral-800">
+                  <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-foreground">
                     {arabic ? ar : en}
                   </span>
                 </Link>
@@ -241,12 +241,12 @@ export function MobileReferenceCategories() {
                   to="/catalog/$category"
                   params={{ category: target }}
                   data-arrowless-card
-                  className="group flex min-h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-[#fafbfc] px-2.5 text-start transition-all active:scale-[.985] active:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+                  className="group flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-card px-2.5 text-start transition-all active:scale-[.985] active:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#f26a21] shadow-sm">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand shadow-sm">
                     <RowIcon className="h-3.5 w-3.5" aria-hidden />
                   </span>
-                  <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-neutral-700">
+                  <span className="min-w-0 flex-1 text-[9px] font-bold leading-3 text-foreground">
                     {arabic ? ar : en}
                   </span>
                 </Link>
