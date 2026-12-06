@@ -126,7 +126,9 @@ export function MarketplaceUniverse() {
               )}
               aria-label={copy.universe.labels[key]}
               data-marketplace-category={key}
-              style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")` } as CSSProperties}
+              style={
+                { "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")` } as CSSProperties
+              }
             >
               <span
                 className={cn(

@@ -80,7 +80,9 @@ function Zone({
             params={{ category: slug }}
             data-arrowless-card
             data-growth-category-card={slug}
-            style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")` } as CSSProperties}
+            style={
+              { "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")` } as CSSProperties
+            }
             className="gt-surface-glass group flex min-h-[132px] flex-col justify-between overflow-hidden rounded-[20px] border border-border bg-card/80 p-3 text-start shadow-[0_16px_34px_-30px_rgba(15,43,91,.75)] transition-transform active:scale-[.985]"
           >
             <span className="grid h-10 w-10 place-items-center rounded-[14px] border border-border bg-card text-brand shadow-sm">

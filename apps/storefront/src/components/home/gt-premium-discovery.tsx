@@ -270,7 +270,11 @@ function InterestRail({ locale }: { locale: string }) {
                 data-arrowless-card
                 data-interest-key={key}
                 data-zone={zone}
-                style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")` } as CSSProperties}
+                style={
+                  {
+                    "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")`,
+                  } as CSSProperties
+                }
                 className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-orange-100/70 px-2 text-center text-white shadow-[0_14px_32px_-28px_rgba(23,19,16,.8)] transition-transform active:scale-[.975]"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#f26a21] shadow-sm">
@@ -356,7 +360,11 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
                   data-arrowless-card
                   data-campaign={key}
                   data-campaign-visual={visual}
-                  style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")` } as CSSProperties}
+                  style={
+                    {
+                      "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")`,
+                    } as CSSProperties
+                  }
                   className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
                 >
                   <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">

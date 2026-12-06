@@ -29,14 +29,38 @@ const QUICK_CATEGORIES: Array<{
   Icon: LucideIcon;
   visual: MarketCategoryKey;
 }> = [
-  { slug: "mobiles-accessories", ar: "الجوالات", en: "Mobiles", Icon: Smartphone, visual: "phones" },
-  { slug: "electronics", ar: "الإلكترونيات", en: "Electronics", Icon: MonitorSmartphone, visual: "computers" },
-  { slug: "home-kitchen", ar: "البيت والمطبخ", en: "Home & kitchen", Icon: Home, visual: "kitchen" },
+  {
+    slug: "mobiles-accessories",
+    ar: "الجوالات",
+    en: "Mobiles",
+    Icon: Smartphone,
+    visual: "phones",
+  },
+  {
+    slug: "electronics",
+    ar: "الإلكترونيات",
+    en: "Electronics",
+    Icon: MonitorSmartphone,
+    visual: "computers",
+  },
+  {
+    slug: "home-kitchen",
+    ar: "البيت والمطبخ",
+    en: "Home & kitchen",
+    Icon: Home,
+    visual: "kitchen",
+  },
   { slug: "women-fashion", ar: "الأزياء", en: "Fashion", Icon: Shirt, visual: "fashion" },
   { slug: "beauty", ar: "الجمال", en: "Beauty", Icon: Sparkles, visual: "beauty" },
   { slug: "personal-care", ar: "العناية", en: "Care", Icon: HeartPulse, visual: "beauty" },
   { slug: null, ar: "المدرسة", en: "School", Icon: GraduationCap, visual: "books" },
-  { slug: null, ar: "كل الأقسام", en: "All categories", Icon: Grid3X3, visual: "internationalProducts" },
+  {
+    slug: null,
+    ar: "كل الأقسام",
+    en: "All categories",
+    Icon: Grid3X3,
+    visual: "internationalProducts",
+  },
 ];
 
 type HeroSlide = {
@@ -331,10 +355,18 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
               <>
                 <span
                   data-quick-category={visual}
-                  style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")` } as CSSProperties}
+                  style={
+                    {
+                      "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")`,
+                    } as CSSProperties
+                  }
                   className="quick-category-art relative mx-auto grid h-[68px] w-full min-h-[58px] place-items-end overflow-hidden rounded-[16px] border border-orange-100 shadow-[0_10px_24px_-18px_rgba(23,19,16,.8)]"
                 >
-                  <Icon className="relative z-10 mb-2 me-2 h-5 w-5 text-white drop-shadow" strokeWidth={1.8} aria-hidden />
+                  <Icon
+                    className="relative z-10 mb-2 me-2 h-5 w-5 text-white drop-shadow"
+                    strokeWidth={1.8}
+                    aria-hidden
+                  />
                 </span>
                 <span className="mt-1.5 block line-clamp-2 text-[8px] font-bold leading-3 text-neutral-750">
                   {arabic ? ar : en}

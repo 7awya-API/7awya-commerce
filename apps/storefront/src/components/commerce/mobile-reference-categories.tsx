@@ -22,7 +22,13 @@ import { useLanguage } from "@/hooks/use-language";
 import { CATEGORY_VISUAL_ASSETS } from "@/lib/commerce/category-visuals";
 import type { MarketCategoryKey } from "@/lib/commerce/market-experience";
 
-type CategoryTile = readonly [slug: string, ar: string, en: string, Icon: LucideIcon, visual: MarketCategoryKey];
+type CategoryTile = readonly [
+  slug: string,
+  ar: string,
+  en: string,
+  Icon: LucideIcon,
+  visual: MarketCategoryKey,
+];
 type CategoryRow = readonly [ar: string, en: string, slug?: string];
 type CategoryGroup = {
   titleAr: string;
@@ -38,7 +44,13 @@ const GROUPS: readonly CategoryGroup[] = [
     titleEn: "Electronics",
     accent: "from-blue-50 to-cyan-50",
     tiles: [
-      ["mobiles-accessories", "الجوالات والإكسسوارات", "Mobiles & accessories", Smartphone, "phones"],
+      [
+        "mobiles-accessories",
+        "الجوالات والإكسسوارات",
+        "Mobiles & accessories",
+        Smartphone,
+        "phones",
+      ],
       ["electronics", "الإلكترونيات", "Electronics", MonitorSmartphone, "computers"],
       ["gaming", "أساسيات ألعاب الفيديو", "Gaming", Gamepad2, "gaming"],
     ],
@@ -194,14 +206,22 @@ export function MobileReferenceCategories() {
                 >
                   <span
                     data-mobile-category-scene={visual}
-                    style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual] ?? CATEGORY_VISUAL_ASSETS.phones}")` } as CSSProperties}
+                    style={
+                      {
+                        "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual] ?? CATEGORY_VISUAL_ASSETS.phones}")`,
+                      } as CSSProperties
+                    }
                     className={`mobile-category-scene relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-orange-100/80 text-white shadow-[0_12px_30px_-26px_rgba(23,19,16,.85)] transition-shadow group-active:shadow-none`}
                   >
                     <span
                       className="absolute inset-[7px] rounded-xl border border-white/45 bg-transparent"
                       aria-hidden
                     />
-                    <Icon className="relative z-10 h-7 w-7 drop-shadow-[0_2px_6px_rgba(0,0,0,.7)]" strokeWidth={1.8} aria-hidden />
+                    <Icon
+                      className="relative z-10 h-7 w-7 drop-shadow-[0_2px_6px_rgba(0,0,0,.7)]"
+                      strokeWidth={1.8}
+                      aria-hidden
+                    />
                   </span>
                   <span className="mt-1.5 block min-h-6 text-center text-[9px] font-bold leading-3 text-neutral-800">
                     {arabic ? ar : en}
