@@ -103,7 +103,7 @@ test("live masthead, theme metadata and mobile hero stay on the approved orange-
     read("gt-surface-system.css"),
     read("night-surface-contract.css"),
   ]);
-  assert.match(masthead, /#f26a21/);
+  assert.ok(masthead.includes("#f26a21") || masthead.includes("rgb(242 106 33"));
   assert.doesNotMatch(masthead, /#1769e0|#3df0ff|#ffd23f|#9fd2ff|#5aa2ff/);
   assert.match(root, /theme-color.*#f26a21/);
   assert.doesNotMatch(root, /#1769e0|#0d2d68|#082a61|#0f56bd/);
