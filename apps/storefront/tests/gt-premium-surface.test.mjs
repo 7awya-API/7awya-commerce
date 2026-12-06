@@ -136,7 +136,9 @@ test("HΛW¥A identity is orange, white and black across marks, hero and shared 
   assert.ok(css.includes("/assets/category-scenes/computers.svg"));
   assert.ok(css.includes("Normalize legacy hard-coded accent utilities"));
   assert.ok(css.includes("color: #f26a21 !important"));
-  assert.ok(mobileHome.includes('glow: "bg-orange-300/25"'));
+  assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-3d-electronics.svg"'));
+  assert.ok(mobileHome.includes("data-home-hero-image"));
+  assert.ok(!mobileHome.includes("glow:"));
 });
 
 test("category result pages render their own 3D scene on mobile and desktop", async () => {
