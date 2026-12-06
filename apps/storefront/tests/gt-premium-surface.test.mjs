@@ -80,7 +80,7 @@ test("HΛW¥A identity is orange, white and black across marks, hero and shared 
   assert.match(mark, /fill="#171310"/);
   assert.doesNotMatch(mark, /#1769E0|#0C447C/);
   assert.match(hero, /data-brand-hero-stage/);
-  assert.match(css, /data-brand-hero-stage[\\s\\S]*category-scenes\\/internationalProducts\\.svg/);
+  assert.match(css, /data-brand-hero-stage[\\s\\S]*category-scenes\\/world\\.svg/);
   assert.match(css, /data-brand-side-card\\]:first-child[\\s\\S]*category-scenes\\/world\\.svg/);
   assert.match(css, /data-brand-side-card\\]:last-child[\\s\\S]*category-scenes\\/phones\\.svg/);
   assert.match(css, /\\.gt-hero-engineered[\\s\\S]*category-scenes\\/computers\\.svg/);
