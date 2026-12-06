@@ -195,6 +195,29 @@ test("dark-only orange styling is consistent across discovery, navigation, categ
   assert.doesNotMatch(hanaPanel, /bg-white\b|bg-neutral-50|bg-neutral-100/);
 });
 
+test("cart avoids client-side coupon math and exposes accessible BOXY controls", async () => {
+  const [cartPage, cartDrawer] = await Promise.all([
+    read("routes/cart.tsx"),
+    read("components/commerce/cart-drawer.tsx"),
+  ]);
+
+  for (const source of [cartPage, cartDrawer]) {
+    assert.doesNotMatch(source, /couponCode|applyCoupon|setApplied|const discount|const total/);
+    assert.doesNotMatch(source, /ui\\.cart\\.total|\\bInvalid code\\b|كود غير صالح/);
+    assert.match(source, /atCheckout/);
+  }
+
+  assert.doesNotMatch(cartPage, /#1769e0|rgba\\(23,105,224/);
+  assert.match(cartPage, /bg-brand/);
+  assert.match(cartPage, /h-11 w-11/);
+  assert.match(cartDrawer, /BOXY™/);
+  assert.match(cartDrawer, /Package/);
+  assert.match(cartDrawer, /aria-labelledby="boxy-cart-title"/);
+  assert.match(cartDrawer, /aria-modal="true"/);
+  assert.match(cartDrawer, /h-11 w-11/);
+  assert.match(cartDrawer, /data-cart-product-image/);
+});
+
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),
