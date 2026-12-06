@@ -288,7 +288,7 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
               data-confirm-delivery-location
               onClick={confirm}
               disabled={!selected}
-              className="mt-4 h-12 w-full rounded-2xl bg-primary text-[12px] font-black text-primary-foreground shadow-[0_12px_30px_-20px_rgba(23,105,224,.9)] disabled:cursor-not-allowed disabled:opacity-35"
+              className="mt-4 h-12 w-full rounded-2xl bg-primary text-[12px] font-black text-primary-foreground shadow-[0_12px_30px_-20px_rgba(242,106,33,.9)] disabled:cursor-not-allowed disabled:opacity-35"
             >
               {arabic ? "تأكيد موقع التوصيل" : "Confirm location"}
             </button>
