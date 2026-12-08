@@ -86,6 +86,7 @@ type HeroSlide = {
   ctaEn: string;
   href: "/catalog";
   image: string;
+  imageSrcSet?: string;
   imageAltAr: string;
   imageAltEn: string;
   surface: string;
@@ -163,6 +164,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const preloadedHeroImages = useRef(new Map<string, HTMLImageElement>());
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
@@ -176,20 +178,42 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   }, []);
 
   useEffect(() => {
-    const preloaded = HERO_SLIDES.map(({ image }) => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const preloadNext = () => {
+      if (!media.matches) return;
+      const nextSlide = HERO_SLIDES[(activeSlide + 1) % HERO_SLIDES.length];
+      if (preloadedHeroImages.current.has(nextSlide.image)) return;
+
       const preload = new window.Image();
-      preload.src = image;
-      return preload;
-    });
-    return () => preloaded.forEach((image) => image.removeAttribute("src"));
-  }, []);
+      preload.decoding = "async";
+      preload.sizes = "calc(100vw - 24px)";
+      if (nextSlide.imageSrcSet) preload.srcset = nextSlide.imageSrcSet;
+      preload.src = nextSlide.image;
+      preloadedHeroImages.current.set(nextSlide.image, preload);
+    };
+
+    preloadNext();
+    media.addEventListener("change", preloadNext);
+    return () => media.removeEventListener("change", preloadNext);
+  }, [activeSlide]);
 
   useEffect(() => {
     if (reducedMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
+    let timer: number | undefined;
+    const syncTimer = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      if (document.visibilityState !== "visible") return;
+      timer = window.setInterval(() => {
+        setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
+      }, 5000);
+    };
+
+    syncTimer();
+    document.addEventListener("visibilitychange", syncTimer);
+    return () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", syncTimer);
+    };
   }, [reducedMotion]);
 
   const campaignTiles = useMemo<CampaignTile[]>(() => {
@@ -296,22 +320,29 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 <div
                   key={slide.key}
                   className={
-                    "relative min-h-[206px] overflow-hidden border border-white/10 " +
+                    "relative aspect-[1.95/1] min-h-[206px] max-h-[380px] overflow-hidden border border-white/10 " +
                     slide.surface +
                     " text-white shadow-[0_22px_52px_-28px_rgba(0,0,0,.92)]"
                   }
                   data-home-hero-card
                   dir="ltr"
                 >
-                  <img
-                    src={slide.image}
-                    alt={arabic ? slide.imageAltAr : slide.imageAltEn}
-                    className="absolute inset-0 h-full w-full object-cover object-left"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    decoding="async"
-                    data-home-hero-image
-                  />
+                  <picture className="absolute inset-0 block h-full w-full">
+                    <source
+                      media="(max-width: 767px)"
+                      srcSet={slide.imageSrcSet ?? slide.image}
+                      sizes="calc(100vw - 24px)"
+                    />
+                    <img
+                      src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+                      alt={arabic ? slide.imageAltAr : slide.imageAltEn}
+                      className="h-full w-full object-cover object-left"
+                      loading="eager"
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      decoding="async"
+                      data-home-hero-image
+                    />
+                  </picture>
                   <div
                     className="pointer-events-none absolute inset-0"
                     style={{
@@ -323,7 +354,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                     aria-hidden="true"
                   />
                   <div
-                    className={`relative z-10 flex min-h-[206px] items-center px-4 py-5 sm:px-6 ${
+                    className={`relative z-10 flex h-full min-h-[206px] items-center px-4 py-5 sm:px-6 ${
                       slide.copySide === "left" ? "justify-start" : "justify-end"
                     }`}
                   >
