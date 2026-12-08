@@ -40,6 +40,7 @@ import {
   writeCheckoutForm,
 } from "@/lib/commerce/checkout-form-storage";
 import { commerceErrorCode, commerceErrorMessage } from "@/lib/commerce/commerce-errors";
+import { isValidEmail, isValidPhone } from "@/lib/commerce/checkout-validation";
 import { getMarketUi, interpolate } from "@/lib/commerce/market-ui";
 import { cn } from "@/lib/utils";
 
@@ -87,19 +88,6 @@ const EMPTY_FORM: FormState = {
 };
 
 const REQUIRED_FIELDS = ["email", "name", "phone", "address", "city"] as const;
-
-/** Pragmatic, permissive email shape check (the server remains authoritative). */
-export function isValidEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
-}
-
-/** Accepts +, spaces, dashes, dots and parentheses; requires 7–15 digits (E.164 max). */
-export function isValidPhone(value: string): boolean {
-  const trimmed = value.trim();
-  if (!/^\+?[\d\s().-]+$/.test(trimmed)) return false;
-  const digits = trimmed.replace(/\D/g, "");
-  return digits.length >= 7 && digits.length <= 15;
-}
 
 function splitName(fullName: string): { firstName: string; lastName: string } {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
