@@ -14,12 +14,8 @@ export function AnnouncementMarquee() {
       aria-label={copy.marqueeMessages[0]}
       data-static-announcement
     >
-      <div
-        className="mx-auto flex min-h-10 max-w-7xl items-center gap-3 px-3 py-1.5 sm:px-6 lg:px-8"
-      >
-        <span
-          className="inline-flex h-6 shrink-0 items-center rounded-full border border-[#2b784d]/50 bg-[#2b784d]/20 px-2.5 text-[10px] font-extrabold tracking-wide text-[#d9eadc]"
-        >
+      <div className="mx-auto flex min-h-10 max-w-7xl items-center gap-3 px-3 py-1.5 sm:px-6 lg:px-8">
+        <span className="inline-flex h-6 shrink-0 items-center rounded-full border border-[#2b784d]/50 bg-[#2b784d]/20 px-2.5 text-[10px] font-extrabold tracking-wide text-[#d9eadc]">
           <span className="me-1.5 h-1.5 w-1.5 rounded-full bg-[#b84742]" aria-hidden />
           {copy.marqueeBadge}
         </span>

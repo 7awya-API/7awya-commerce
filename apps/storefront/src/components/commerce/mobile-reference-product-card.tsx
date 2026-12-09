@@ -83,7 +83,6 @@ export function MobileReferenceProductCard({
           ) : null}
         </Link>
 
-
         {mapped.badge && (
           <span className="absolute start-1.5 top-1.5 rounded-full bg-[#2b784d] px-2 py-0.5 text-[8px] font-extrabold text-white shadow-sm">
             {lang === "ar" ? "اختيار مميز" : "Featured"}
