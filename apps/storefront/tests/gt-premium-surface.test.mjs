@@ -103,7 +103,7 @@ test("live masthead, theme metadata and mobile hero stay on the approved Italian
     read("gt-surface-system.css"),
     read("night-surface-contract.css"),
   ]);
-  assert.ok(masthead.includes("#2b784d") || masthead.includes("rgb(242 106 33"));
+  assert.ok(masthead.includes("#2b784d") || masthead.includes("rgb(43 120 77"));
   assert.doesNotMatch(masthead, /#1769e0|#3df0ff|#ffd23f|#9fd2ff|#5aa2ff/);
   assert.match(root, /theme-color.*#2b784d/);
   assert.doesNotMatch(root, /#1769e0|#0d2d68|#082a61|#0f56bd/);

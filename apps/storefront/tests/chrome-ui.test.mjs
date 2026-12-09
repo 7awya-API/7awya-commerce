@@ -351,9 +351,10 @@ test("existing marketplace security and deterministic motion contracts remain in
       source("components/common/search-overlay.tsx"),
     ]);
 
-  assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
-  assert.match(announcement, /prefers-reduced-motion: reduce/);
-  assert.doesNotMatch(announcement, /Math\.random/);
+  assert.match(announcement, /data-static-announcement/);
+  assert.match(announcement, /copy\.marqueeMessages\.join/);
+  assert.match(announcement, /dir=\{direction\}/);
+  assert.doesNotMatch(announcement, /requestAnimationFrame|setInterval|translate3d|Math\.random/);
 
   assert.match(securityHeaders, /process\.env\.VERCEL_ENV === "preview"/);
   assert.match(securityHeaders, /X-Robots-Tag", "noindex, nofollow, noarchive"/);

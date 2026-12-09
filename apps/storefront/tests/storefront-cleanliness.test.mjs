@@ -8,7 +8,7 @@ async function read(relativePath) {
   return readFile(path.resolve(relativePath), "utf8");
 }
 
-test("storefront keeps one marquee engine with deterministic RTL isolation", async () => {
+test("storefront renders a static Italian Classic announcement ribbon with deterministic RTL direction", async () => {
   const [announcement, siteHeader, styles, providers] = await Promise.all([
     read("src/components/common/announcement-marquee.tsx"),
     read("src/components/layout/site-header.tsx"),
@@ -19,22 +19,21 @@ test("storefront keeps one marquee engine with deterministic RTL isolation", asy
   assert.equal(
     (siteHeader.match(/<AnnouncementMarquee \/>/g) ?? []).length,
     1,
-    "SiteHeader must mount exactly one announcement marquee",
+    "SiteHeader must mount exactly one announcement ribbon",
   );
-  assert.match(announcement, /data-garhy-marquee-viewport/);
-  assert.match(announcement, /data-garhy-marquee-viewport[\s\S]*dir="ltr"/);
-  assert.match(announcement, /\[direction:ltr\]/);
-  assert.match(announcement, /className="flex w-max items-center gap-0/);
-  assert.match(announcement, /MARQUEE_SEPARATOR/);
-  assert.match(announcement, /MARQUEE_BIDI_END/);
-  assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
+  assert.match(announcement, /data-static-announcement/);
+  assert.match(announcement, /dir=\{direction\}/);
+  assert.match(announcement, /copy\.marqueeMessages\.join/);
+  assert.doesNotMatch(
+    announcement,
+    /requestAnimationFrame|setInterval|translate3d|MARQUEE_SEPARATOR|MARQUEE_BIDI_END/,
+  );
   assert.doesNotMatch(styles, /@keyframes\s+marquee-scroll|\.marquee-track\b/);
 
   assert.doesNotMatch(providers, /resolveSupportedLocale/);
   assert.doesNotMatch(providers, /navigator\.languages|navigator\.language/);
   assert.doesNotMatch(providers, /localStorage\.getItem\(["']rw_lang["']\)/);
 });
-
 test("preview caching stays disabled from build through browser and CDN", async () => {
   const [securityHeaders, workflow, previewProxy, previewGuard, packageJson] = await Promise.all([
     read("src/lib/security-headers.ts"),
