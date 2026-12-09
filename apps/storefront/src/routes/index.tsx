@@ -49,7 +49,7 @@ function HomePage() {
   return (
     <>
       <StoreAnnouncementBars announcements={presentation.announcements} />
-      {/* The living masthead belongs to the home page only, so product,
+      {/* The static masthead belongs to the home page only, so product,
           catalog and checkout content stays at the top of the screen. */}
       <LivingMasthead />
       <SiteHeader />

@@ -65,6 +65,7 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(zones.includes("CATEGORY_VISUAL_ASSETS[visual]"));
   assert.ok(universe.includes("CATEGORY_VISUAL_ASSETS[key]"));
   assert.ok(mobileCategories.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.doesNotMatch(mobileCategories, /framer-motion|<motion\\.|whileInView|whileTap/);
   assert.ok(css.includes(".gt-interest-card") && css.includes("var(--gt-category-scene"));
   assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });
@@ -94,7 +95,7 @@ test("late-loaded brand stylesheet and commerce controls use Italian Classic gre
   assert.ok(!header.includes("border-blue-100"));
   assert.ok(!header.includes("rgba(23,105,224"));
 });
-test("live masthead, theme metadata and mobile hero stay on the approved Italian Classic identity", async () => {
+test("static masthead, theme metadata and mobile hero stay on the approved Italian Classic identity", async () => {
   const [masthead, root, symbol, wordmark, surfaces, night] = await Promise.all([
     read("components/brand/living-masthead.tsx"),
     read("routes/__root.tsx"),
@@ -105,6 +106,8 @@ test("live masthead, theme metadata and mobile hero stay on the approved Italian
   ]);
   assert.ok(masthead.includes("#2b784d") || masthead.includes("rgb(43 120 77"));
   assert.doesNotMatch(masthead, /#1769e0|#3df0ff|#ffd23f|#9fd2ff|#5aa2ff/);
+  assert.match(masthead, /data-static-masthead/);
+  assert.doesNotMatch(masthead, /@keyframes|animation:|setInterval|requestAnimationFrame|gt-live__sweep|gt-live__dots|gt-live__halo|gt-live__float/);
   assert.match(root, /theme-color.*#2b784d/);
   assert.doesNotMatch(root, /#1769e0|#0d2d68|#082a61|#0f56bd/);
   assert.match(symbol, /fill="#2b784d"/);
