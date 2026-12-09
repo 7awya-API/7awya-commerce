@@ -49,7 +49,7 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
       to={snapshot.status === "guest" ? "/auth" : "/account/wallet"}
       data-gt-balance-chip
       data-gt-balance-market={country.code}
-      className={`group inline-flex shrink-0 items-center rounded-2xl border border-orange-200/70 bg-gradient-to-br from-[#171310] via-[#302018] to-[#f26a21] text-white shadow-[0_12px_26px_-18px_rgba(242,106,33,.45)] transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/35 ${
+      className={`group inline-flex shrink-0 items-center rounded-2xl border border-orange-200/70 bg-gradient-to-br from-[#0d1911] via-[#173b26] to-[#2b784d] text-white shadow-[0_12px_26px_-18px_rgba(242,106,33,.45)] transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b784d]/35 ${
         compact
           ? "relative h-9 w-9 justify-center p-0 min-[380px]:w-auto min-[380px]:gap-1.5 min-[380px]:px-2"
           : "h-11 gap-2.5 px-3"
@@ -79,7 +79,7 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
         </strong>
       </span>
       <span
-        className={`grid place-items-center rounded-full bg-[#f26a21] text-white shadow-sm transition-transform group-hover:scale-105 ${
+        className={`grid place-items-center rounded-full bg-[#2b784d] text-white shadow-sm transition-transform group-hover:scale-105 ${
           compact
             ? "absolute -end-0.5 -top-0.5 h-4 w-4 min-[380px]:static min-[380px]:h-6 min-[380px]:w-6"
             : "h-6 w-6"

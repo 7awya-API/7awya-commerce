@@ -53,7 +53,7 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   for (const scene of uniqueScenes) {
     const svg = await readFile(path.resolve("public/assets/category-scenes", `${scene}.svg`), "utf8");
     assert.match(svg, /<svg[\s\S]*<defs>[\s\S]*<g filter="url\(#shadow\)"/);
-    assert.match(svg, /#f26a21/);
+    assert.match(svg, /#2b784d/);
     assert.doesNotMatch(svg, /<text\b|(?:href|src)=["\']https?:\/\//i, "artwork contains no embedded copy or remote image dependencies");
   }
 
@@ -69,7 +69,7 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });
 
-test("late-loaded brand stylesheet and commerce controls use orange, not legacy electric blue", async () => {
+test("late-loaded brand stylesheet and commerce controls use Italian Classic green, white and red", async () => {
   const [brandCss, balance, delivery, searchHint, header] = await Promise.all([
     read("../public/assets/gt-brand.css"),
     read("components/commerce/gt-balance-chip.tsx"),
@@ -77,11 +77,11 @@ test("late-loaded brand stylesheet and commerce controls use orange, not legacy 
     read("components/common/rotating-search-hint.tsx"),
     read("components/layout/site-header.tsx"),
   ]);
-  assert.ok(brandCss.includes("--brand: #f26a21;"));
-  assert.ok(brandCss.includes("--primary: #f26a21;"));
+  assert.ok(brandCss.includes("--brand: #2b784d;"));
+  assert.ok(brandCss.includes("--primary: #2b784d;"));
   assert.ok(!brandCss.includes("--brand: #0b57b7;"));
   assert.ok(!brandCss.includes("--primary: oklch(0.55 0.205 257);"));
-  assert.ok(balance.includes("from-[#171310] via-[#302018] to-[#f26a21]"));
+  assert.ok(balance.includes("from-[#0d1911] via-[#173b26] to-[#2b784d]"));
   assert.ok(!balance.includes("#1769e0"));
   assert.ok(!balance.includes("border-blue-200"));
   assert.ok(!balance.includes("text-blue-100"));
@@ -94,7 +94,7 @@ test("late-loaded brand stylesheet and commerce controls use orange, not legacy 
   assert.ok(!header.includes("border-blue-100"));
   assert.ok(!header.includes("rgba(23,105,224"));
 });
-test("live masthead, theme metadata and mobile hero stay on the approved orange-white-black identity", async () => {
+test("live masthead, theme metadata and mobile hero stay on the approved Italian Classic identity", async () => {
   const [masthead, root, symbol, wordmark, surfaces, night] = await Promise.all([
     read("components/brand/living-masthead.tsx"),
     read("routes/__root.tsx"),
@@ -103,29 +103,29 @@ test("live masthead, theme metadata and mobile hero stay on the approved orange-
     read("gt-surface-system.css"),
     read("night-surface-contract.css"),
   ]);
-  assert.ok(masthead.includes("#f26a21") || masthead.includes("rgb(242 106 33"));
+  assert.ok(masthead.includes("#2b784d") || masthead.includes("rgb(242 106 33"));
   assert.doesNotMatch(masthead, /#1769e0|#3df0ff|#ffd23f|#9fd2ff|#5aa2ff/);
-  assert.match(root, /theme-color.*#f26a21/);
+  assert.match(root, /theme-color.*#2b784d/);
   assert.doesNotMatch(root, /#1769e0|#0d2d68|#082a61|#0f56bd/);
-  assert.match(symbol, /fill="#f26a21"/);
+  assert.match(symbol, /fill="#2b784d"/);
   assert.doesNotMatch(symbol, /#1769E0/);
-  assert.match(wordmark, /#f26a21/);
+  assert.match(wordmark, /#2b784d/);
   assert.ok(surfaces.includes("[data-home-auto-hero]"));
-  assert.ok(surfaces.includes("#f26a21"));
+  assert.ok(surfaces.includes("#2b784d"));
   assert.ok(surfaces.includes("[data-home-hero-card].gt-hero-engineered"));
-  assert.ok(surfaces.includes("#171310"));
+  assert.ok(surfaces.includes("#0d1911"));
   assert.doesNotMatch(night, /#082a61|#0f56bd|#79b8ff/);
 });
 
-test("HΛW¥A identity is orange, white and black across marks, hero and shared controls", async () => {
+test("HΛW¥A identity uses Italian green, white and red across marks, hero and shared controls", async () => {
   const [mark, hero, mobileHome, css] = await Promise.all([
     read("components/common/brand-mark.tsx"),
     read("components/home/hero.tsx"),
     read("components/home/mobile-reference-home.tsx"),
     read("gt-surface-system.css"),
   ]);
-  assert.match(mark, /fill="#f26a21"/);
-  assert.match(mark, /fill="#171310"/);
+  assert.match(mark, /fill="#2b784d"/);
+  assert.match(mark, /fill="#b84742"/);
   assert.doesNotMatch(mark, /#1769E0|#0C447C/);
   assert.match(hero, /data-brand-hero-stage/);
   assert.ok(css.includes("data-brand-hero-stage"));
@@ -135,7 +135,7 @@ test("HΛW¥A identity is orange, white and black across marks, hero and shared 
   assert.ok(css.includes("/assets/category-scenes/phones.svg"));
   assert.ok(css.includes("/assets/category-scenes/computers.svg"));
   assert.ok(css.includes("Normalize legacy hard-coded accent utilities"));
-  assert.ok(css.includes("color: #f26a21 !important"));
+  assert.ok(css.includes("color: #2b784d !important"));
   assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-gaming-hero.svg"'));
   assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-smart-electronics-hero.svg"'));
   assert.ok(mobileHome.includes("data-home-hero-image"));
@@ -172,7 +172,7 @@ test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-bra
   assert.match(universe, /HΛW¥Λ/);
 });
 
-test("dark-only orange styling is consistent across discovery, navigation, categories and HANA", async () => {
+test("dark-only Italian Classic styling is consistent across discovery, navigation, categories and HANA", async () => {
   const [universe, discovery, bottomNav, categories, hanaPanel] = await Promise.all([
     read("components/home/marketplace-universe.tsx"),
     read("components/home/gt-premium-discovery.tsx"),
@@ -185,10 +185,10 @@ test("dark-only orange styling is consistent across discovery, navigation, categ
   for (const source of [universe, discovery, bottomNav, categories, hanaPanel]) {
     assert.doesNotMatch(source, legacyBlue);
   }
-  assert.match(universe, /bg-\[#f26a21\]/);
-  assert.match(discovery, /text-\[#f26a21\]/);
+  assert.match(universe, /bg-\[#2b784d\]/);
+  assert.match(discovery, /text-\[#2b784d\]/);
   assert.match(bottomNav, /Package/);
-  assert.match(bottomNav, /text-\[#f26a21\]/);
+  assert.match(bottomNav, /text-\[#2b784d\]/);
   assert.match(categories, /bg-background/);
   assert.match(categories, /bg-card/);
   assert.doesNotMatch(categories, /bg-\[#fffaf6\]|text-neutral-950|text-neutral-800/);

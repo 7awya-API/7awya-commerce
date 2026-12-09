@@ -63,95 +63,100 @@
   --shadow-glass: 0 16px 48px -24px color-mix(in oklab, var(--foreground) 26%, transparent);
 }
 
-/* HΛW¥A STORE — approved identity tokens: orange, white, black. */
+/* HΛW¥A STORE — Italian Classic identity tokens, dark-only storefront. */
 :root {
   --radius: 0.875rem;
-  --background: #fff;
-  --foreground: #171310;
-  --card: #fff;
-  --card-foreground: #171310;
-  --popover: #fff;
-  --popover-foreground: #171310;
-  --primary: #f26a21;
-  --primary-foreground: #fff;
-  --secondary: #f5f1ed;
-  --secondary-foreground: #241a14;
-  --muted: #f5f3f1;
-  --muted-foreground: #6c625b;
-  --accent: #fff0e5;
-  --accent-foreground: #9e3e0c;
-  --destructive: #b42318;
-  --destructive-foreground: #fff;
-  --border: #e9e2dc;
-  --input: #e9e2dc;
-  --ring: #f26a21;
-  --brand: #f26a21;
-  --brand-foreground: #fff;
-  --brand-soft: #fff0e5;
-  --luxury-purple: #29221e;
-  --luxury-purple-foreground: #fff;
-  --luxury-purple-soft: #f1ece8;
-  --cyan-accent: #f7a16e;
-  --conversion: #e85d16;
-  --conversion-foreground: #fff;
-  --conversion-soft: #fff0e5;
-  --gold: #f26a21;
-  --gold-foreground: #fff;
-  --hairline: #e9e2dc;
-  --surface: #faf8f6;
-  --surface-elevated: #fff;
-  --sidebar: #fff;
-  --sidebar-foreground: #171310;
-  --sidebar-primary: #f26a21;
-  --sidebar-primary-foreground: #fff;
-  --sidebar-accent: #fff0e5;
-  --sidebar-accent-foreground: #241a14;
-  --sidebar-border: #e9e2dc;
-  --sidebar-ring: #f26a21;
+  --background: #0d1911;
+  --foreground: #f4f8f4;
+  --card: #14251a;
+  --card-foreground: #f4f8f4;
+  --popover: #14251a;
+  --popover-foreground: #f4f8f4;
+  --primary: #2b784d;
+  --primary-foreground: #ffffff;
+  --secondary: #1c3022;
+  --secondary-foreground: #eff6ef;
+  --muted: #1b2b20;
+  --muted-foreground: #b6c5b9;
+  --accent: #203e2b;
+  --accent-foreground: #eef6ef;
+  --destructive: #c0443d;
+  --destructive-foreground: #ffffff;
+  --border: rgb(219 235 222 / 13%);
+  --input: rgb(219 235 222 / 18%);
+  --ring: #56a875;
+  --brand: #2b784d;
+  --italian-green: #2b784d;
+  --italian-red: #b84742;
+  --brand-foreground: #ffffff;
+  --brand-soft: #1b3826;
+  --luxury-purple: #b84742;
+  --luxury-purple-foreground: #ffffff;
+  --luxury-purple-soft: #3c2422;
+  --cyan-accent: #c9dfce;
+  --conversion: #bd403a;
+  --conversion-foreground: #ffffff;
+  --conversion-soft: #3b2220;
+  --gold: #d9e8dc;
+  --gold-foreground: #0d1911;
+  --hairline: rgb(219 235 222 / 13%);
+  --surface: #101e15;
+  --surface-elevated: #192d20;
+  --sidebar: #101e15;
+  --sidebar-foreground: #f4f8f4;
+  --sidebar-primary: #2b784d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #203e2b;
+  --sidebar-accent-foreground: #eef6ef;
+  --sidebar-border: rgb(219 235 222 / 13%);
+  --sidebar-ring: #56a875;
 }
 .dark {
-  --background: #11100f;
-  --foreground: #fffaf6;
-  --card: #1b1816;
-  --card-foreground: #fffaf6;
-  --popover: #1b1816;
-  --popover-foreground: #fffaf6;
-  --primary: #ff8a45;
-  --primary-foreground: #1a100a;
-  --secondary: #29231f;
-  --secondary-foreground: #fffaf6;
-  --muted: #29231f;
-  --muted-foreground: #c2b5aa;
-  --accent: #38251a;
-  --accent-foreground: #fff0e5;
-  --destructive: #f87171;
-  --destructive-foreground: #1b1010;
-  --border: rgb(255 255 255 / 11%);
-  --input: rgb(255 255 255 / 14%);
-  --ring: #ff8a45;
-  --brand: #ff8a45;
-  --brand-foreground: #1a100a;
-  --brand-soft: #38251a;
-  --luxury-purple: #d9c9bc;
-  --luxury-purple-foreground: #171310;
-  --luxury-purple-soft: #302822;
-  --cyan-accent: #ffb17f;
-  --conversion: #ff8a45;
-  --conversion-foreground: #1a100a;
-  --conversion-soft: #38251a;
-  --gold: #ffb17f;
-  --gold-foreground: #171310;
-  --hairline: rgb(255 255 255 / 10%);
-  --surface: #151210;
-  --surface-elevated: #211b17;
-  --sidebar: #151210;
-  --sidebar-foreground: #fffaf6;
-  --sidebar-primary: #ff8a45;
-  --sidebar-primary-foreground: #1a100a;
-  --sidebar-accent: #38251a;
-  --sidebar-accent-foreground: #fff0e5;
-  --sidebar-border: rgb(255 255 255 / 10%);
-  --sidebar-ring: #ff8a45;
+  color-scheme: dark;
+  --background: #0d1911;
+  --foreground: #f4f8f4;
+  --card: #14251a;
+  --card-foreground: #f4f8f4;
+  --popover: #14251a;
+  --popover-foreground: #f4f8f4;
+  --primary: #2b784d;
+  --primary-foreground: #ffffff;
+  --secondary: #1c3022;
+  --secondary-foreground: #eff6ef;
+  --muted: #1b2b20;
+  --muted-foreground: #b6c5b9;
+  --accent: #203e2b;
+  --accent-foreground: #eef6ef;
+  --destructive: #c0443d;
+  --destructive-foreground: #ffffff;
+  --border: rgb(219 235 222 / 13%);
+  --input: rgb(219 235 222 / 18%);
+  --ring: #56a875;
+  --brand: #2b784d;
+  --italian-green: #2b784d;
+  --italian-red: #b84742;
+  --brand-foreground: #ffffff;
+  --brand-soft: #1b3826;
+  --luxury-purple: #b84742;
+  --luxury-purple-foreground: #ffffff;
+  --luxury-purple-soft: #3c2422;
+  --cyan-accent: #c9dfce;
+  --conversion: #bd403a;
+  --conversion-foreground: #ffffff;
+  --conversion-soft: #3b2220;
+  --gold: #d9e8dc;
+  --gold-foreground: #0d1911;
+  --hairline: rgb(219 235 222 / 13%);
+  --surface: #101e15;
+  --surface-elevated: #192d20;
+  --sidebar: #101e15;
+  --sidebar-foreground: #f4f8f4;
+  --sidebar-primary: #2b784d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #203e2b;
+  --sidebar-accent-foreground: #eef6ef;
+  --sidebar-border: rgb(219 235 222 / 13%);
+  --sidebar-ring: #56a875;
 }
 
 @layer base {
@@ -213,12 +218,12 @@ body::before {
     ),
     radial-gradient(
       40rem 40rem at 100% -8%,
-      color-mix(in oklab, var(--luxury-purple) 13%, transparent) 0%,
+      color-mix(in oklab, var(--italian-red, var(--luxury-purple)) 10%, transparent) 0%,
       transparent 58%
     ),
     radial-gradient(
       38rem 38rem at 92% 106%,
-      color-mix(in oklab, var(--cyan-accent) 11%, transparent) 0%,
+      color-mix(in oklab, var(--cyan-accent) 8%, transparent) 0%,
       transparent 62%
     );
 }
@@ -231,12 +236,12 @@ body::before {
     ),
     radial-gradient(
       42rem 42rem at 100% -10%,
-      color-mix(in oklab, var(--luxury-purple) 24%, transparent) 0%,
+      color-mix(in oklab, var(--italian-red, var(--luxury-purple)) 16%, transparent) 0%,
       transparent 60%
     ),
     radial-gradient(
       40rem 40rem at 94% 108%,
-      color-mix(in oklab, var(--cyan-accent) 18%, transparent) 0%,
+      color-mix(in oklab, var(--cyan-accent) 12%, transparent) 0%,
       transparent 64%
     );
 }
@@ -246,9 +251,9 @@ body::before {
   }
 }
 
-/* ---- Brand gradients (token-driven, no ad-hoc colors) ---- */
+/* ---- Italian Classic brand gradients (token-driven) ---- */
 @utility gradient-brand {
-  background-image: linear-gradient(135deg, var(--brand) 0%, var(--luxury-purple) 100%);
+  background-image: linear-gradient(135deg, var(--brand) 0%, var(--italian-red, var(--luxury-purple)) 100%);
 }
 
 @utility gradient-conversion {
@@ -260,7 +265,7 @@ body::before {
 }
 
 @utility text-gradient-brand {
-  background-image: linear-gradient(135deg, var(--brand) 0%, var(--luxury-purple) 100%);
+  background-image: linear-gradient(135deg, var(--brand) 0%, var(--italian-red, var(--luxury-purple)) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

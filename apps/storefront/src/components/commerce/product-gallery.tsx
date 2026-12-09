@@ -15,7 +15,6 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
   const { dir, lang } = useLanguage();
   const ar = lang === "ar";
   const [idx, setIdx] = useState(0);
-  const [changed, setChanged] = useState(false);
   const [full, setFull] = useState(false);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -24,7 +23,6 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
 
   const go = (next: number) => {
     if (total < 2) return;
-    setChanged(true);
     setIdx(((next % total) + total) % total);
   };
   const next = () => go(idx + 1);
@@ -69,13 +67,12 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
     (delta < 0 ? next : prev)();
   };
 
-  const fadeClass = changed ? "animate-in fade-in duration-300" : "";
 
   return (
     <>
       <div className="space-y-3">
         <div
-          className="group relative aspect-square touch-pan-y overflow-hidden rounded-2xl bg-surface"
+          className="group relative aspect-square touch-pan-y overflow-hidden rounded-2xl bg-[#f2f6f2]"
           onMouseMove={onZoomMove}
           onMouseLeave={() => setZoom(null)}
           onTouchStart={onTouchStart}
@@ -97,8 +94,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
             }}
             onClick={() => setFull(true)}
             className={cn(
-              "absolute inset-0 h-full w-full cursor-zoom-in select-none object-cover transition-transform duration-200 motion-reduce:transition-none",
-              fadeClass,
+              "absolute inset-0 h-full w-full cursor-zoom-in select-none object-contain bg-[#f2f6f2] p-3",
             )}
             style={
               zoom
@@ -169,7 +165,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
                 aria-label={ar ? `الصورة ${i + 1}` : `Image ${i + 1}`}
                 aria-current={i === idx ? "true" : undefined}
                 className={cn(
-                  "h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                  "h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-[#f2f6f2] transition-[border-color,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                   i === idx ? "border-brand" : "border-hairline opacity-70 hover:opacity-100",
                 )}
               >
@@ -183,7 +179,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
                   onError={(event) => {
                     event.currentTarget.style.visibility = "hidden";
                   }}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               </button>
             ))}
@@ -218,7 +214,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
             onError={(event) => {
               event.currentTarget.style.visibility = "hidden";
             }}
-            className="max-h-full max-w-full object-contain animate-in zoom-in-95 fade-in duration-200"
+            className="max-h-full max-w-full object-contain "
             onClick={(event) => event.stopPropagation()}
           />
         </div>

@@ -42,7 +42,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الإلكترونيات",
     titleEn: "Electronics",
-    accent: "from-[#fff0e5] to-[#fffaf6]",
+    accent: "from-[#e2eee4] to-[#0d1911]",
     tiles: [
       [
         "mobiles-accessories",
@@ -64,7 +64,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الجمال والعناية",
     titleEn: "Beauty & care",
-    accent: "from-[#fff0e5] to-[#fffaf6]",
+    accent: "from-[#e2eee4] to-[#0d1911]",
     tiles: [
       ["beauty", "الجمال", "Beauty", Sparkles, "beauty"],
       ["personal-care", "العناية الشخصية", "Personal care", HeartPulse, "beauty"],
@@ -80,7 +80,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الأزياء",
     titleEn: "Fashion",
-    accent: "from-[#f5f1ed] to-[#fffaf6]",
+    accent: "from-[#f5f1ed] to-[#0d1911]",
     tiles: [
       ["men-fashion", "الأزياء الرجالية", "Men fashion", Shirt, "fashion"],
       ["women-fashion", "الأزياء النسائية", "Women fashion", ShoppingBag, "fashion"],
@@ -96,7 +96,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "البيت والمطبخ",
     titleEn: "Home & kitchen",
-    accent: "from-[#fff0e5] to-[#fffaf6]",
+    accent: "from-[#e2eee4] to-[#0d1911]",
     tiles: [
       ["home-kitchen", "البيت والمطبخ", "Home & kitchen", Home, "home"],
       ["baby", "معدات البيبي", "Baby gear", Baby, "baby"],
@@ -112,7 +112,7 @@ const GROUPS: readonly CategoryGroup[] = [
   {
     titleAr: "الرياضة والألعاب",
     titleEn: "Sports & games",
-    accent: "from-[#fff0e5] to-[#f5f1ed]",
+    accent: "from-[#e2eee4] to-[#f5f1ed]",
     tiles: [
       ["sports", "الرياضة والأنشطة الخارجية", "Sports & outdoors", Dumbbell, "sports"],
       ["toys", "الألعاب", "Toys", Gamepad2, "toys"],
@@ -137,15 +137,15 @@ export function MobileReferenceCategories() {
   return (
     <div className="bg-background pb-24 md:hidden" data-reference-mobile-categories>
       <div className="border-b border-white/10 bg-background px-3 pb-3 pt-2">
-        <div className="overflow-hidden rounded-[22px] border border-orange-100 bg-[linear-gradient(135deg,#171310_0%,#302018_58%,#f26a21_145%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(255,118,33,.24)]">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-orange-200 shadow-sm">
+        <div className="overflow-hidden rounded-[22px] border border-green-100 bg-[linear-gradient(135deg,#171310_0%,#302018_58%,#2b784d_145%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(255,118,33,.24)]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-green-100 shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden />
             HΛW¥Λ STORE
           </span>
           <h1 className="mt-2 text-[20px] font-black leading-7 text-white">
             {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
           </h1>
-          <p className="mt-1 max-w-[300px] text-[10px] font-medium leading-5 text-orange-100/80">
+          <p className="mt-1 max-w-[300px] text-[10px] font-medium leading-5 text-green-100/80">
             {arabic
               ? "تصفح أقسام المتجر بسرعة، ثم انتقل مباشرة إلى المنتجات المتاحة داخل كل قسم."
               : "Browse the store quickly, then jump straight into the products available in each category."}
@@ -202,7 +202,7 @@ export function MobileReferenceCategories() {
                   to="/catalog/$category"
                   params={{ category: slug }}
                   data-arrowless-card
-                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/35"
+                  className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b784d]/35"
                 >
                   <span
                     data-mobile-category-scene={visual}
@@ -211,7 +211,7 @@ export function MobileReferenceCategories() {
                         "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual] ?? CATEGORY_VISUAL_ASSETS.phones}")`,
                       } as CSSProperties
                     }
-                    className={`mobile-category-scene relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-orange-100/80 text-white shadow-[0_12px_30px_-26px_rgba(23,19,16,.85)] transition-shadow group-active:shadow-none`}
+                    className={`mobile-category-scene relative grid aspect-[.96] place-items-center overflow-hidden rounded-2xl border border-green-100/80 text-white shadow-[0_12px_30px_-26px_rgba(23,19,16,.85)] transition-shadow group-active:shadow-none`}
                   >
                     <span
                       className="absolute inset-[7px] rounded-xl border border-white/45 bg-transparent"

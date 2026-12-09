@@ -20,12 +20,13 @@ test("mobile hero uses distinct local campaign scenes and mobile-only image load
   assert.match(mobileHome, /srcSet=\{slide\.imageSrcSet \?\? slide\.image\}/);
   assert.match(mobileHome, /src="data:image\/gif;base64,/);
   assert.match(mobileHome, /data-home-hero-image/);
-  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
-  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
+  assert.match(mobileHome, /data-home-static-hero/);
+  assert.doesNotMatch(mobileHome, /setInterval|data-auto-advance-ms/);
+  assert.doesNotMatch(mobileHome, /setInterval|data-auto-advance-ms/);
   assert.match(mobileHome, /preloadedHeroImages\.current\.has\(nextSlide\.image\)/);
   assert.match(mobileHome, /media\.addEventListener\("change", preloadNext\)/);
-  assert.match(mobileHome, /document\.visibilityState !== "visible"/);
-  assert.match(mobileHome, /document\.addEventListener\("visibilitychange", syncTimer\)/);
+  
+  
   assert.doesNotMatch(mobileHome, /HERO_SLIDES\.map\(\(\{ image \}\) =>/);
   assert.doesNotMatch(mobileHome, /data-home-banner-media-slot/);
 });

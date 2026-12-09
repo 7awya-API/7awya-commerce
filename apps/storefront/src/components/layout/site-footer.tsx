@@ -65,7 +65,7 @@ export function SiteFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-orange-300">
+      <h4 className="mb-4 text-xs font-extrabold uppercase tracking-[0.18em] text-[#c9dfce]">
         {title}
       </h4>
       <div className="flex flex-col gap-3">{children}</div>

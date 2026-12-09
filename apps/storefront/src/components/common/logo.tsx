@@ -9,7 +9,7 @@ export function Logo({ className = "" }: { className?: string }) {
       className={`inline-flex min-w-0 shrink-0 items-center gap-2.5 text-foreground ${className}`}
       aria-label="HΛW¥Λ STORE"
     >
-      <BrandMark className="h-10 w-10 shrink-0 drop-shadow-[0_8px_18px_rgba(27,60,255,0.35)] sm:h-11 sm:w-11" />
+      <BrandMark className="h-10 w-10 shrink-0 drop-shadow-[0_8px_18px_rgba(43,120,77,0.24)] sm:h-11 sm:w-11" />
       <BrandWordmark className="hidden h-8 w-auto min-[430px]:block sm:h-9" />
     </Link>
   );

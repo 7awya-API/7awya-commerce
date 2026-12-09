@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="HΛW¥Λ STORE offers and parcels category artwork">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#090807"/><stop offset=".55" stop-color="#20130c"/><stop offset="1" stop-color="#080706"/></linearGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080f0a"/><stop offset=".55" stop-color="#20130c"/><stop offset="1" stop-color="#080706"/></linearGradient>
   <linearGradient id="box" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc18e"/><stop offset=".38" stop-color="#f28a3c"/><stop offset=".72" stop-color="#a94716"/><stop offset="1" stop-color="#5c260d"/></linearGradient>
   <linearGradient id="boxLight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0bc"/><stop offset=".55" stop-color="#d98744"/><stop offset="1" stop-color="#8f4418"/></linearGradient>
   <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#524037"/><stop offset=".5" stop-color="#211711"/><stop offset="1" stop-color="#080706"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#f26a21" stop-opacity=".62"/><stop offset="1" stop-color="#f26a21" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glow"><stop stop-color="#2b784d" stop-opacity=".62"/><stop offset="1" stop-color="#2b784d" stop-opacity="0"/></radialGradient>
   <filter id="shadow" x="-35%" y="-35%" width="170%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="16" result="b"/><feOffset dy="15"/><feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="shine" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#ffb17f" stroke-opacity=".085"/></pattern>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#c9dfce" stroke-opacity=".085"/></pattern>
 </defs>
 <rect width="960" height="620" fill="url(#bg)"/>
 <rect width="960" height="620" fill="url(#grid)"/>
@@ -24,16 +24,16 @@
 <path d="M683 331L868 226V381L683 486Z" fill="url(#box)" stroke="#ffc18e" stroke-width="4"/>
 <path d="M601 190L652 218V436L601 407Z" fill="#fff1de" opacity=".45"/>
 <path d="M519 235L572 207L756 104L704 135Z" fill="#ffe0bf" opacity=".35"/>
-<path d="M357 355L488 285L620 358L489 431Z" fill="url(#dark)" stroke="#f26a21" stroke-width="4" filter="url(#shadow)"/>
+<path d="M357 355L488 285L620 358L489 431Z" fill="url(#dark)" stroke="#2b784d" stroke-width="4" filter="url(#shadow)"/>
 <path d="M357 355L489 431V551L357 475Z" fill="#17100c" stroke="#c8773d" stroke-width="3"/>
 <path d="M489 431L620 358V478L489 551Z" fill="#2c1a10" stroke="#e28b4c" stroke-width="3"/>
-<path d="M472 345V524" stroke="#f26a21" stroke-width="5" opacity=".7"/>
-<path d="M250 98L364 35M620 80L820 0M770 520L954 426" stroke="#f26a21" stroke-opacity=".42" stroke-width="6" filter="url(#shine)"/>
+<path d="M472 345V524" stroke="#2b784d" stroke-width="5" opacity=".7"/>
+<path d="M250 98L364 35M620 80L820 0M770 520L954 426" stroke="#2b784d" stroke-opacity=".42" stroke-width="6" filter="url(#shine)"/>
 <g fill="none" stroke="#ffe1c6" stroke-width="3" opacity=".65">
   <path d="M205 164L294 206L384 157"/><path d="M296 254L296 453"/>
   <path d="M621 287L682 323L745 287"/>
 </g>
 <g fill="#fff3e7" opacity=".78"><path d="M309 265L322 268L322 280L309 277Z"/><path d="M697 343L710 349L710 361L697 355Z"/></g>
 <ellipse cx="478" cy="533" rx="405" ry="38" fill="#000" opacity=".72"/>
-<path d="M96 540Q480 608 868 540" fill="none" stroke="#f26a21" stroke-width="8" stroke-linecap="round" filter="url(#shine)"/>
+<path d="M96 540Q480 608 868 540" fill="none" stroke="#2b784d" stroke-width="8" stroke-linecap="round" filter="url(#shine)"/>
 </svg>

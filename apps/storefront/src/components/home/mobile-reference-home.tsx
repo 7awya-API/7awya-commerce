@@ -110,8 +110,8 @@ const HERO_SLIDES: HeroSlide[] = [
     image: "/assets/banners/hawiya-gaming-hero.svg",
     imageAltAr: "منصة ألعاب تضم جهاز ألعاب منزليًا ووحدة تحكم وشاشة وسماعة رأس",
     imageAltEn: "Gaming console, controller, display and headset on an illuminated stage",
-    eyebrowAr: "HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE",
+    eyebrowAr: "HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE",
     titleAr: "أحدث أجهزة الألعاب بأفضل الأسعار",
     titleEn: "The latest gaming devices at better prices",
     bodyAr: "PlayStation · Xbox · Nintendo",
@@ -127,8 +127,8 @@ const HERO_SLIDES: HeroSlide[] = [
     image: "/assets/banners/hawiya-smart-electronics-hero.svg",
     imageAltAr: "سماعات رأس وهاتف ذكي وسماعات أذن وساعة ذكية على منصة مضاءة",
     imageAltEn: "Headphones, smartphone, earbuds and smartwatch on an illuminated stage",
-    eyebrowAr: "HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE",
+    eyebrowAr: "HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE",
     titleAr: "إلكترونيات ذكية لحياة أسهل",
     titleEn: "Smart electronics for easier living",
     bodyAr: "هواتف · سماعات · ساعات ذكية · إكسسوارات",
@@ -144,8 +144,8 @@ const HERO_SLIDES: HeroSlide[] = [
     image: "/assets/banners/hawiya-3d-logistics.svg",
     imageAltAr: "مشهد ثلاثي الأبعاد لشاحنة توصيل وطرود أمام كرة أرضية",
     imageAltEn: "A 3D delivery truck and parcel scene in front of a globe",
-    eyebrowAr: "HΛW¥Λ | 34 Markets",
-    eyebrowEn: "HΛW¥Λ | 34 Markets",
+    eyebrowAr: "HΛW¥A | 34 Markets",
+    eyebrowEn: "HΛW¥A | 34 Markets",
     titleAr: "من اختيارك إلى متابعة طلبك",
     titleEn: "From your selection to your order",
     bodyAr: "اجمع اختياراتك وتابع تفاصيل طلبك من مكان واحد.",
@@ -161,21 +161,12 @@ const HERO_SLIDES: HeroSlide[] = [
 export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const preloadedHeroImages = useRef(new Map<string, HTMLImageElement>());
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -197,25 +188,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
     return () => media.removeEventListener("change", preloadNext);
   }, [activeSlide]);
 
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    let timer: number | undefined;
-    const syncTimer = () => {
-      if (timer !== undefined) window.clearInterval(timer);
-      if (document.visibilityState !== "visible") return;
-      timer = window.setInterval(() => {
-        setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-      }, 5000);
-    };
-
-    syncTimer();
-    document.addEventListener("visibilitychange", syncTimer);
-    return () => {
-      if (timer !== undefined) window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", syncTimer);
-    };
-  }, [reducedMotion]);
-
   const campaignTiles = useMemo<CampaignTile[]>(() => {
     const tiles: CampaignTile[] = [
       {
@@ -230,7 +202,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           : "Browse the complete store structure",
         href: "/catalog",
         Icon: Grid3X3,
-        surface: "bg-[#fff0e5] text-[#f26a21]",
+        surface: "bg-[#e2eee4] text-[#2b784d]",
       },
     ];
 
@@ -267,7 +239,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.flashDeals.length} catalog-backed offers`,
         href: "/catalog",
         Icon: BadgePercent,
-        surface: "bg-[#fff0e5] text-[#e85d16]",
+        surface: "bg-[#e2eee4] text-[#b84742]",
       });
     } else {
       tiles.push({
@@ -298,19 +270,19 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   };
 
   return (
-    <div className="bg-[#fffaf6] pb-3 md:hidden" data-reference-mobile-home>
+    <div className="bg-[#0d1911] pb-3 md:hidden" data-reference-mobile-home>
       <section
         className="gt-mobile-masthead px-3 pb-3 pt-2"
         aria-label={arabic ? "عروض المتجر" : "Store highlights"}
       >
         <div
-          className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_-24px_rgba(15,43,91,.85)]"
+          className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_-24px_rgba(14,46,28,.62)]"
           onTouchStart={(event) => {
             touchStartX.current = event.touches[0]?.clientX ?? null;
           }}
           onTouchEnd={handleTouchEnd}
+          data-home-static-hero
           data-home-auto-hero
-          data-auto-advance-ms="5000"
           aria-roledescription="carousel"
         >
           <>
@@ -362,7 +334,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                       className={`min-w-0 ${slide.copySide === "left" ? "w-[58%]" : "w-[62%]"}`}
                       dir={arabic ? "rtl" : "ltr"}
                     >
-                      <span className="inline-flex max-w-full items-center rounded-full border border-[#ff984f]/45 bg-black/55 px-2.5 py-1 text-[8px] font-black tracking-[.14em] text-[#ffd1ad] shadow-[0_5px_18px_-12px_rgba(242,106,33,.8)]">
+                      <span className="inline-flex max-w-full items-center rounded-full border border-[#b84742]/45 bg-black/55 px-2.5 py-1 text-[8px] font-black tracking-[.14em] text-[#eaf4ec] shadow-[0_5px_18px_-12px_rgba(43,120,77,.8)]">
                         {arabic ? slide.eyebrowAr : slide.eyebrowEn}
                       </span>
                       <h1 className="mt-2 text-[18px] font-black leading-[1.28] tracking-[-.02em] text-white sm:text-[20px]">
@@ -373,7 +345,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                       </p>
                       <Link
                         to={slide.href}
-                        className="mt-3 inline-flex min-h-9 items-center justify-center rounded-full border border-white/15 bg-[#f26a21] px-4 text-[10px] font-black text-white shadow-[0_12px_28px_-17px_rgba(242,106,33,.95)] transition-transform active:scale-[.97]"
+                        className="mt-3 inline-flex min-h-9 items-center justify-center rounded-full border border-white/15 bg-[#2b784d] px-4 text-[10px] font-black text-white shadow-[0_12px_28px_-17px_rgba(43,120,77,.35)] transition-transform active:scale-[.97]"
                       >
                         {arabic ? slide.ctaAr : slide.ctaEn}
                       </Link>
@@ -407,7 +379,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           <h2 className="text-[14px] font-black text-neutral-950">
             {arabic ? "تسوق حسب القسم" : "Shop by category"}
           </h2>
-          <Link to="/catalog" className="text-[10px] font-black text-[#f26a21]">
+          <Link to="/catalog" className="text-[10px] font-black text-[#2b784d]">
             {arabic ? "الكل" : "All"}
           </Link>
         </div>
@@ -521,9 +493,9 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           <Link
             to="/catalog"
             data-arrowless-card
-            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#fffaf6] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
+            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#0d1911] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fff0e5] text-[#f26a21]">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#e2eee4] text-[#2b784d]">
               <PackageOpen className="h-4.5 w-4.5" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">

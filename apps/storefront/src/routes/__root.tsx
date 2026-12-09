@@ -154,7 +154,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#f26a21" },
+        { name: "theme-color", content: "#2b784d" },
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
@@ -286,7 +286,7 @@ function RootShell({ children }: { children: ReactNode }) {
               background:
                 radial-gradient(circle at 84% 18%, rgb(242 106 33 / 30%), transparent 34%),
                 radial-gradient(circle at 12% 88%, rgb(255 177 127 / 22%), transparent 38%),
-                linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
+                linear-gradient(132deg, #171310 0%, #302018 58%, #2b784d 145%) !important;
             }
 
             [data-reference-mobile-home] [data-home-hero-card] h1,
@@ -326,7 +326,7 @@ function RootShell({ children }: { children: ReactNode }) {
             html[data-gt-appearance="sunset"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #f26a21 !important;
+              color: #2b784d !important;
             }
 
             html.night [data-reference-mobile-header] [data-language-active="true"],
