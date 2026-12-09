@@ -7,9 +7,8 @@ const SWIPE_THRESHOLD_PX = 48;
 
 /**
  * Product gallery tuned for Largest Contentful Paint: the first image is
- * server-rendered visible with high fetch priority. Fades run only after a
- * shopper-initiated change, and swipe uses native touch events (no animation
- * library on the critical product route).
+ * server-rendered visible with high fetch priority. Product media remains
+ * static; swipe and keyboard navigation use native events.
  */
 export function ProductGallery({ images, title }: { images: string[]; title: string }) {
   const { dir, lang } = useLanguage();
@@ -67,7 +66,6 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
     (delta < 0 ? next : prev)();
   };
 
-
   return (
     <>
       <div className="space-y-3">
@@ -93,9 +91,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
               event.currentTarget.style.visibility = "hidden";
             }}
             onClick={() => setFull(true)}
-            className={cn(
-              "absolute inset-0 h-full w-full cursor-zoom-in select-none object-contain bg-[#f2f6f2] p-3",
-            )}
+            className="absolute inset-0 h-full w-full cursor-zoom-in select-none object-contain bg-[#f2f6f2] p-3"
             style={
               zoom
                 ? { transformOrigin: `${zoom.x}% ${zoom.y}%`, transform: "scale(1.8)" }
@@ -214,7 +210,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
             onError={(event) => {
               event.currentTarget.style.visibility = "hidden";
             }}
-            className="max-h-full max-w-full object-contain "
+            className="max-h-full max-w-full object-contain"
             onClick={(event) => event.stopPropagation()}
           />
         </div>

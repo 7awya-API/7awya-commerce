@@ -83,7 +83,6 @@ export function MobileReferenceProductCard({
           ) : null}
         </Link>
 
-        
 
         {mapped.badge && (
           <span className="absolute start-1.5 top-1.5 rounded-full bg-[#2b784d] px-2 py-0.5 text-[8px] font-extrabold text-white shadow-sm">
@@ -141,7 +140,7 @@ export function MobileReferenceProductCard({
             className="line-clamp-2 text-[10px] font-semibold leading-4 text-neutral-800"
             data-product-title-slot
           >
-            {mapped.title || (lang === "ar" ? "منتج GARHY TECH" : "GARHY TECH product")}
+            {mapped.title || (lang === "ar" ? "منتج HΛW¥A STORE" : "HΛW¥A STORE product")}
           </h3>
         </Link>
 
@@ -156,7 +155,7 @@ export function MobileReferenceProductCard({
             </span>
           ) : null}
           {discount > 0 ? (
-            <span className="rounded-full bg-blue-50 px-1.5 py-0.5 text-[8px] font-extrabold text-[#2b784d]">
+            <span className="rounded-full bg-[#e2eee4] px-1.5 py-0.5 text-[8px] font-extrabold text-[#2b784d]">
               -{discount}%
             </span>
           ) : null}
@@ -185,7 +184,7 @@ export function MobileReferenceProductCard({
         >
           {automotiveClaim ? (
             <span
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#2b784d]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e2eee4] px-1.5 py-0.5 text-[8px] font-extrabold text-[#2b784d]"
               title={automotiveClaim.detail}
               data-automotive-verification={mapped.automotiveVerification?.claim}
             >
@@ -196,13 +195,13 @@ export function MobileReferenceProductCard({
           {mapped.fastDelivery || mapped.freeShipping ? (
             <>
               {mapped.fastDelivery ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#edf3ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#2b784d]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e2eee4] px-1.5 py-0.5 text-[8px] font-extrabold text-[#2b784d]">
                   <Zap className="h-2.5 w-2.5" aria-hidden />
                   {lang === "ar" ? "توصيل سريع" : "Fast delivery"}
                 </span>
               ) : null}
               {mapped.freeShipping ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eef9ff] px-1.5 py-0.5 text-[8px] font-extrabold text-[#0b6c9e]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eaf1eb] px-1.5 py-0.5 text-[8px] font-extrabold text-[#2b784d]">
                   <Truck className="h-2.5 w-2.5" aria-hidden />
                   {lang === "ar" ? "شحن مجاني" : "Free shipping"}
                 </span>
