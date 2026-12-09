@@ -62,7 +62,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={openSearch}
-              className="group relative flex h-12 w-full items-center rounded-2xl border border-[#2b784d]/25 bg-card px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(242,106,33,.72)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#2b784d]/35 hover:shadow-[0_14px_30px_-20px_rgba(242,106,33,.68)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b784d]/30 dark:border-white/10"
+              className="group relative flex h-12 w-full items-center rounded-2xl border border-[#2b784d]/25 bg-card px-4 text-start text-sm shadow-[0_10px_28px_-22px_rgba(43,120,77,.22)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#2b784d]/35 hover:shadow-[0_14px_30px_-20px_rgba(43,120,77,.20)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b784d]/30 dark:border-white/10"
               aria-label={t("nav.search")}
               data-global-smart-search-trigger
             >

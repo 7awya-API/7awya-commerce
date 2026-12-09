@@ -275,7 +275,7 @@ function InterestRail({ locale }: { locale: string }) {
                     "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")`,
                   } as CSSProperties
                 }
-                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-orange-100/70 px-2 text-center text-white shadow-[0_14px_32px_-28px_rgba(23,19,16,.8)] transition-transform active:scale-[.975]"
+                className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-[#2b784d]/35 px-2 text-center text-white shadow-[0_14px_32px_-28px_rgba(23,19,16,.8)] transition-transform active:scale-[.975]"
               >
                 <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#2b784d] shadow-sm">
                   <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
@@ -416,7 +416,7 @@ export function GTPremiumDiscovery() {
         data-gt-campaign-zone
       >
         <div className="mx-auto mb-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <span className="text-[9px] font-black tracking-[.14em] text-orange-200">
+          <span className="text-[9px] font-black tracking-[.14em] text-[#c9dfce]">
             SUPER CAMPAIGNS
           </span>
           <h2 className="mt-1 text-[16px] font-black leading-tight text-white sm:text-lg md:text-xl">

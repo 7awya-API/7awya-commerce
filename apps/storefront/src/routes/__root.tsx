@@ -270,9 +270,9 @@ function RootShell({ children }: { children: ReactNode }) {
               border: 1px solid rgb(255 255 255 / 24%) !important;
               background: linear-gradient(
                 132deg,
-                rgb(23 19 16 / 58%) 0%,
-                rgb(48 32 24 / 45%) 58%,
-                rgb(242 106 33 / 28%) 100%
+                rgb(13 25 17 / 58%) 0%,
+                rgb(23 59 38 / 45%) 58%,
+                rgb(43 120 77 / 28%) 100%
               ) !important;
               box-shadow:
                 inset 0 1px 0 rgb(255 255 255 / 16%),
@@ -284,9 +284,9 @@ function RootShell({ children }: { children: ReactNode }) {
             /* Intentional premium background for the engineered shortcut card. */
             [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
               background:
-                radial-gradient(circle at 84% 18%, rgb(242 106 33 / 30%), transparent 34%),
-                radial-gradient(circle at 12% 88%, rgb(255 177 127 / 22%), transparent 38%),
-                linear-gradient(132deg, #171310 0%, #302018 58%, #2b784d 145%) !important;
+                radial-gradient(circle at 84% 18%, rgb(43 120 77 / 30%), transparent 34%),
+                radial-gradient(circle at 12% 88%, rgb(201 223 206 / 22%), transparent 38%),
+                linear-gradient(132deg, #0d1911 0%, #173b26 58%, #2b784d 145%) !important;
             }
 
             [data-reference-mobile-home] [data-home-hero-card] h1,
@@ -333,7 +333,7 @@ function RootShell({ children }: { children: ReactNode }) {
             html[data-gt-appearance="night"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #ffb17f !important;
+              color: #c9dfce !important;
             }
           }
         `}</style>

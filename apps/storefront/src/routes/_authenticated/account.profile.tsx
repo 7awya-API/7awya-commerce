@@ -82,13 +82,13 @@ function ProfilePage() {
       <FadeIn>
         <div className="max-w-3xl space-y-7 rounded-3xl border border-hairline bg-surface-elevated p-5 shadow-soft sm:p-8">
           <section
-            className="overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-[#07162d] via-[#102f56] to-[#174d87] p-5 text-white"
+            className="overflow-hidden rounded-2xl border border-[#2b784d]/30 bg-gradient-to-br from-[#0d1911] via-[#173b26] to-[#2b784d] p-5 text-white"
             aria-labelledby="avatar-picker-title"
           >
             <div className="flex items-center gap-4">
               <CustomerAvatar avatarId={avatarId} size="xl" className="ring-4 ring-white/10" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-blue-100">
+                <div className="flex items-center gap-2 text-[#e2eee4]">
                   <Sparkles className="h-4 w-4" aria-hidden />
                   <span className="text-[10px] font-black uppercase tracking-[0.14em]">
                     HΛW¥Λ STORE ID
@@ -97,7 +97,7 @@ function ProfilePage() {
                 <h2 id="avatar-picker-title" className="mt-1 text-lg font-black">
                   {arabic ? "اختر صورتك الشخصية" : "Choose your profile image"}
                 </h2>
-                <p className="mt-1 text-[11px] leading-5 text-blue-100/85">
+                <p className="mt-1 text-[11px] leading-5 text-[#e2eee4]/85">
                   {arabic
                     ? "صور ثابتة وآمنة من HΛW¥Λ STORE. لا نحتاج إلى رفع ملفات شخصية من جهازك."
                     : "Curated HΛW¥Λ STORE avatars with no personal image uploads required."}
@@ -128,7 +128,7 @@ function ProfilePage() {
                       {arabic ? avatar.labelAr : avatar.labelEn}
                     </span>
                     {selected ? (
-                      <span className="absolute end-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#1769e0] text-white shadow">
+                      <span className="absolute end-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-[#2b784d] text-white shadow">
                         <Check className="h-3 w-3" aria-hidden />
                       </span>
                     ) : null}

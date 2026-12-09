@@ -76,7 +76,8 @@ test("brand manifest declares the HΛW¥Λ STORE standalone app identity", () =>
   assert.equal(manifest.name, "HΛW¥Λ STORE");
   assert.equal(manifest.short_name, "HΛW¥Λ");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.theme_color, "#1769e0");
+  assert.equal(manifest.theme_color, "#2b784d");
+  assert.equal(manifest.background_color, "#0d1911");
   assert.ok(manifest.icons.length >= 1);
   assert.equal(manifest.icons[0].src, "/brand/hawiya-symbol.svg");
   assert.equal(manifest.icons[0].sizes, "any");

@@ -56,7 +56,7 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             />
           ) : null}
           <span
-            className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-orange-300/18 blur-3xl"
+            className="pointer-events-none absolute -end-20 -top-28 h-80 w-80 rounded-full bg-[#2b784d]/12 blur-3xl"
             aria-hidden
           />
           <span
@@ -114,7 +114,7 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
               className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
             >
               <span className="absolute inset-5 rounded-[32px] border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
-              <span className="absolute inset-12 rounded-full bg-orange-200/10 blur-2xl" />
+              <span className="absolute inset-12 rounded-full bg-[#b84742]/10 blur-2xl" />
               <BrandMark className="relative z-10 h-[200px] w-[200px] drop-shadow-[0_24px_34px_rgba(0,0,0,.38)]" />
             </div>
           </div>
@@ -125,15 +125,15 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             to="/catalog"
             data-arrowless-card
             data-brand-side-card
-            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(242,106,33,.38)]"
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(43,120,77,.20)]"
           >
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#f26a21] text-white shadow-sm">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#2b784d] text-white shadow-sm">
               <Grid3X3 className="h-5 w-5" aria-hidden />
             </span>
             <strong className="mt-5 block text-xl font-black text-card-foreground">
               {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
             </strong>
-            <span className="mt-2 flex items-center text-xs font-bold text-[#f26a21]">
+            <span className="mt-2 flex items-center text-xs font-bold text-[#2b784d]">
               {arabic ? "استكشف الأقسام" : "Explore categories"}
             </span>
           </Link>
@@ -142,9 +142,9 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             to="/auth"
             data-arrowless-card
             data-brand-side-card
-            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(242,106,33,.35)]"
+            className="group relative min-h-[168px] overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground shadow-[0_18px_45px_-38px_rgba(43,120,77,.18)]"
           >
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#c7357b] text-white shadow-sm">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#b84742] text-white shadow-sm">
               <Store className="h-5 w-5" aria-hidden />
             </span>
             <strong className="mt-5 block text-xl font-black text-card-foreground">

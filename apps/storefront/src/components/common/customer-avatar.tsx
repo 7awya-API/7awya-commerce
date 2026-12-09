@@ -67,7 +67,7 @@ export function CustomerAvatar({
   return (
     <span
       data-customer-avatar={avatar?.id ?? "default"}
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-blue-200/70 bg-gradient-to-br from-white via-blue-50 to-violet-50 shadow-[0_8px_24px_-14px_rgba(23,105,224,.72)] ${sizing} ${className}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-[#2b784d]/20 bg-gradient-to-br from-white via-[#eaf1eb] to-[#dce9de] shadow-[0_8px_24px_-14px_rgba(43,120,77,.24)] ${sizing} ${className}`}
     >
       {avatar ? (
         <img
@@ -80,7 +80,7 @@ export function CustomerAvatar({
           className="h-full w-full object-cover"
         />
       ) : (
-        <UserRound className="h-[48%] w-[48%] text-[#1769e0]" aria-hidden />
+        <UserRound className="h-[48%] w-[48%] text-[#2b784d]" aria-hidden />
       )}
     </span>
   );

@@ -158,6 +158,57 @@ test("category result pages render their own 3D scene on mobile and desktop", as
   assert.match(css, /var\(--gt-category-scene, none\)/);
 });
 
+test("remaining storefront chrome and PWA metadata follow Italian Classic identity", async () => {
+  const [hero, avatar, profile, rootRoute, manifestRaw, balance, discovery, header, delivery] =
+    await Promise.all([
+      read("components/home/hero.tsx"),
+      read("components/common/customer-avatar.tsx"),
+      read("routes/_authenticated/account.profile.tsx"),
+      read("routes/__root.tsx"),
+      read("../public/manifest.webmanifest"),
+      read("components/commerce/gt-balance-chip.tsx"),
+      read("components/home/gt-premium-discovery.tsx"),
+      read("components/layout/site-header.tsx"),
+      read("components/commerce/mobile-delivery-header.tsx"),
+    ]);
+  const manifest = JSON.parse(manifestRaw);
+  const legacyPaletteTokens = [
+    "#f26a21",
+    "#ff8a45",
+    "#ffb17f",
+    "#1769e0",
+    "#07162d",
+    "rgba(242,106,33",
+    "rgba(23,105,224",
+    "bg-orange-",
+    "text-orange-",
+    "border-orange-",
+    "bg-blue-",
+    "text-blue-",
+    "border-blue-",
+  ];
+  for (const source of [
+    hero,
+    avatar,
+    profile,
+    rootRoute,
+    balance,
+    discovery,
+    header,
+    delivery,
+  ]) {
+    for (const token of legacyPaletteTokens) {
+      assert.equal(source.includes(token), false, `legacy palette token remains: ${token}`);
+    }
+  }
+  assert.match(hero, /#2b784d/);
+  assert.match(avatar, /#2b784d/);
+  assert.match(profile, /#2b784d/);
+  assert.match(rootRoute, /#c9dfce/);
+  assert.equal(manifest.theme_color, "#2b784d");
+  assert.equal(manifest.background_color, "#0d1911");
+});
+
 test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-brand", async () => {
   const [categories, footer, universe] = await Promise.all([
     read("components/commerce/mobile-reference-categories.tsx"),
