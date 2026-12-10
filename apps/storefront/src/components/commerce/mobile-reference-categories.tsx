@@ -138,7 +138,7 @@ export function MobileReferenceCategories() {
         <div className="overflow-hidden rounded-[22px] border border-green-100 bg-[linear-gradient(135deg,#171310_0%,#302018_58%,#2b784d_145%)] px-4 py-4 shadow-[0_16px_40px_-34px_rgba(255,118,33,.24)]">
           <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-black tracking-[.08em] text-green-100 shadow-sm">
             <Sparkles className="h-3 w-3" aria-hidden />
-            HΛW¥Λ STORE
+            HΛW¥A STORE
           </span>
           <h1 className="mt-2 text-[20px] font-black leading-7 text-white">
             {arabic ? "كل الأقسام في مكان واحد" : "Every category in one place"}
@@ -152,10 +152,7 @@ export function MobileReferenceCategories() {
       </div>
 
       {GROUPS.map((group) => (
-        <section
-          key={group.titleEn}
-          className="border-b border-white/10 bg-background px-3 py-3.5"
-        >
+        <section key={group.titleEn} className="border-b border-white/10 bg-background px-3 py-3.5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-black text-foreground">
@@ -166,15 +163,13 @@ export function MobileReferenceCategories() {
               </span>
             </div>
             <span className="rounded-full border border-brand/20 bg-brand-soft px-2.5 py-1 text-[8px] font-black text-brand">
-              HΛW¥Λ
+              HΛW¥A
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
             {group.tiles.map(([slug, ar, en, Icon, visual]) => (
-              <div
-                key={slug}
-              >
+              <div key={slug}>
                 <Link
                   to="/catalog/$category"
                   params={{ category: slug }}

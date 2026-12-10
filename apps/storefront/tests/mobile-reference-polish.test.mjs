@@ -23,7 +23,7 @@ test("mobile account, categories and empty catalog use intentional HΛW¥Λ STOR
   assert.match(categories, /data-reference-mobile-categories/);
   assert.match(categories, /Every category in one place/);
   assert.doesNotMatch(categories, /ImageIcon/);
-  assert.match(categories, /useReducedMotion/);
+  assert.doesNotMatch(categories, /useReducedMotion|framer-motion|requestAnimationFrame|setInterval/);
 
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);

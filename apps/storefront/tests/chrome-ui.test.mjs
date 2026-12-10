@@ -149,7 +149,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(mobileHome, /setInterval/);
   assert.match(mobileHome, /data-home-static-hero/);
   assert.doesNotMatch(mobileHome, /data-auto-advance-ms/);
-  assert.match(mobileHome, /data-home-auto-hero/);
+  assert.doesNotMatch(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
   assert.match(mobileHome, /data-home-hero-image/);

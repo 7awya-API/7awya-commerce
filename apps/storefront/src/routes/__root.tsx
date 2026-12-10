@@ -23,13 +23,13 @@ const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
 const socialImage = `${canonicalOrigin}/og.png?v=2`;
 
-const SITE_TITLE = "HΛW¥Λ STORE | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
+const SITE_TITLE = "HΛW¥A STORE | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
 const SITE_DESCRIPTION =
-  "HΛW¥Λ STORE من GΛ₹H¥ TΞCH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
+  "HΛW¥A STORE: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
 const SITE_KEYWORDS = [
-  "HΛW¥Λ STORE",
-  "HΛW¥Λ",
-  "GΛ₹H¥ TΞCH",
+  "HΛW¥A STORE",
+  "HΛW¥A",
+
   "متجر إلكتروني",
   "تسوق أونلاين",
   "شراء اونلاين",
@@ -54,19 +54,18 @@ const STRUCTURED_DATA = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${canonicalOrigin}/#organization`,
-    name: "HΛW¥Λ STORE",
-    alternateName: ["HΛW¥Λ STORE by GΛ₹H¥ TΞCH", "HΛW¥Λ"],
+    name: "HΛW¥A STORE",
+    alternateName: ["HΛW¥A STORE", "HΛW¥A"],
     url: canonicalOrigin,
     logo: `${canonicalOrigin}/favicon-96.png`,
     image: socialImage,
-    parentOrganization: { "@type": "Organization", name: "GΛ₹H¥ TΞCH", url: "https://garhy.tech" },
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${canonicalOrigin}/#website`,
-    name: "HΛW¥Λ STORE",
-    alternateName: "HΛW¥Λ",
+    name: "HΛW¥A STORE",
+    alternateName: "HΛW¥A",
     url: canonicalOrigin,
     inLanguage: ["ar", "en"],
     publisher: { "@id": `${canonicalOrigin}/#organization` },
@@ -158,16 +157,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "application-name", content: "HΛW¥Λ STORE" },
-        { name: "apple-mobile-web-app-title", content: "HΛW¥Λ" },
+        { name: "application-name", content: "HΛW¥A STORE" },
+        { name: "apple-mobile-web-app-title", content: "HΛW¥A" },
         {
           name: "robots",
           content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
         },
-        { property: "og:title", content: "HΛW¥Λ STORE — تقنية تُلهم. جودة تُوثق." },
+        { property: "og:title", content: "HΛW¥A STORE — تقنية تُلهم. جودة تُوثق." },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "HΛW¥Λ STORE" },
+        { property: "og:site_name", content: "HΛW¥A STORE" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:locale:alternate", content: "en_US" },
         { property: "og:url", content: canonicalHref },
@@ -176,12 +175,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "HΛW¥Λ STORE by GΛ₹H¥ TΞCH" },
+        { property: "og:image:alt", content: "HΛW¥A STORE" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "HΛW¥Λ STORE — تقنية تُلهم. جودة تُوثق." },
+        { name: "twitter:title", content: "HΛW¥A STORE — تقنية تُلهم. جودة تُوثق." },
         { name: "twitter:description", content: SITE_DESCRIPTION },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "HΛW¥Λ STORE by GΛ₹H¥ TΞCH" },
+        { name: "twitter:image:alt", content: "HΛW¥A STORE" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -227,7 +226,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the HΛW¥Λ STORE brand mark.
+          /* Keep account/auth identity coherent using the HΛW¥A STORE brand mark.
              The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;

@@ -22,7 +22,7 @@ const MASTHEAD_CSS = `
 .gt-live__line b{background:linear-gradient(90deg,#f4f8f4,#c9dfce 52%,#2b784d);-webkit-background-clip:text;background-clip:text;color:transparent}
 `;
 
-const BRAND_NAME = "HΛW¥Λ STORE";
+const BRAND_NAME = "HΛW¥A STORE";
 
 function emphasize(text: string) {
   // Highlight the final clause (after the ellipsis or full stop) for rhythm.
@@ -53,12 +53,7 @@ export function LivingBackdrop({
   const style = { "--gt-live-dir": arabic ? "270deg" : "90deg" } as CSSProperties;
 
   return (
-    <div
-      className={`gt-live ${className}`}
-      style={style}
-      {...dataAttrs}
-      data-static-masthead
-    >
+    <div className={`gt-live ${className}`} style={style} {...dataAttrs} data-static-masthead>
       <style>{MASTHEAD_CSS}</style>
       <span className="gt-live__scene" aria-hidden />
       <span className="gt-live__grid" aria-hidden />
