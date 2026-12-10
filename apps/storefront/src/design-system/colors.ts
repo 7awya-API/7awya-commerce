@@ -1,26 +1,14 @@
 /**
- * ============================================================
- * GARHY«-//-»TECH Design System
- * Colors
- * ============================================================
- *
- * This file is the single source of truth for every color
- * used across the entire application.
- *
- * Never hardcode HEX values inside components.
- * Always import colors from this file.
+ * HΛW¥A STORE — Italian Classic design tokens.
+ * Keep product photography untouched; these colors belong to the interface.
  */
-
 export const brand = {
-  midnightBlue: "#07111F",
-  royalPurple: "#5C39FF",
-  premiumGold: "#D4AF37",
-  pureWhite: "#FFFFFF",
+  italianGreen: "#2b784d",
+  classicWhite: "#f4f8f4",
+  italianRed: "#b84742",
+  forestInk: "#0d1911",
 } as const;
 
-export const colors = {
-  brand,
-} as const;
-
+export const colors = { brand } as const;
 export type BrandColors = typeof brand;
 export type Colors = typeof colors;

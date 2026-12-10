@@ -11,7 +11,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/common/page-header";
@@ -117,7 +117,7 @@ function StoreStudioPage() {
     priority: 0,
   });
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setLoading(true);
     try {
       const snapshot = await getCommerceStudioSnapshot();
@@ -142,11 +142,10 @@ function StoreStudioPage() {
     } finally {
       setLoading(false);
     }
-  };
-
+  }, [arabic, selectedSlotKey]);
   useEffect(() => {
     void refresh();
-  }, []);
+  }, [refresh]);
 
   const selectedSlot = useMemo(
     () => visualSlots.find((slot) => slot.slot_key === selectedSlotKey) ?? null,

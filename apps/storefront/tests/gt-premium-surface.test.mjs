@@ -53,7 +53,7 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   for (const scene of uniqueScenes) {
     const svg = await readFile(path.resolve("public/assets/category-scenes", `${scene}.svg`), "utf8");
     assert.match(svg, /<svg[\s\S]*<defs>[\s\S]*<g filter="url\(#shadow\)"/);
-    assert.match(svg, /#f26a21/);
+    assert.match(svg, /#2b784d/);
     assert.doesNotMatch(svg, /<text\b|(?:href|src)=["\']https?:\/\//i, "artwork contains no embedded copy or remote image dependencies");
   }
 
@@ -65,11 +65,12 @@ test("all canonical marketplace categories resolve to branded SVG scenes across 
   assert.ok(zones.includes("CATEGORY_VISUAL_ASSETS[visual]"));
   assert.ok(universe.includes("CATEGORY_VISUAL_ASSETS[key]"));
   assert.ok(mobileCategories.includes("CATEGORY_VISUAL_ASSETS[visual]"));
+  assert.doesNotMatch(mobileCategories, /framer-motion|<motion\\.|whileInView|whileTap/);
   assert.ok(css.includes(".gt-interest-card") && css.includes("var(--gt-category-scene"));
   assert.ok(css.includes("[data-growth-category-card]") && css.includes("var(--gt-category-scene"));
 });
 
-test("late-loaded brand stylesheet and commerce controls use orange, not legacy electric blue", async () => {
+test("late-loaded brand stylesheet and commerce controls use Italian Classic green, white and red", async () => {
   const [brandCss, balance, delivery, searchHint, header] = await Promise.all([
     read("../public/assets/gt-brand.css"),
     read("components/commerce/gt-balance-chip.tsx"),
@@ -77,11 +78,11 @@ test("late-loaded brand stylesheet and commerce controls use orange, not legacy 
     read("components/common/rotating-search-hint.tsx"),
     read("components/layout/site-header.tsx"),
   ]);
-  assert.ok(brandCss.includes("--brand: #f26a21;"));
-  assert.ok(brandCss.includes("--primary: #f26a21;"));
+  assert.ok(brandCss.includes("--brand: #2b784d;"));
+  assert.ok(brandCss.includes("--primary: #2b784d;"));
   assert.ok(!brandCss.includes("--brand: #0b57b7;"));
   assert.ok(!brandCss.includes("--primary: oklch(0.55 0.205 257);"));
-  assert.ok(balance.includes("from-[#171310] via-[#302018] to-[#f26a21]"));
+  assert.ok(balance.includes("from-[#0d1911] via-[#173b26] to-[#2b784d]"));
   assert.ok(!balance.includes("#1769e0"));
   assert.ok(!balance.includes("border-blue-200"));
   assert.ok(!balance.includes("text-blue-100"));
@@ -94,7 +95,7 @@ test("late-loaded brand stylesheet and commerce controls use orange, not legacy 
   assert.ok(!header.includes("border-blue-100"));
   assert.ok(!header.includes("rgba(23,105,224"));
 });
-test("live masthead, theme metadata and mobile hero stay on the approved orange-white-black identity", async () => {
+test("static masthead, theme metadata and mobile hero stay on the approved Italian Classic identity", async () => {
   const [masthead, root, symbol, wordmark, surfaces, night] = await Promise.all([
     read("components/brand/living-masthead.tsx"),
     read("routes/__root.tsx"),
@@ -103,29 +104,31 @@ test("live masthead, theme metadata and mobile hero stay on the approved orange-
     read("gt-surface-system.css"),
     read("night-surface-contract.css"),
   ]);
-  assert.ok(masthead.includes("#f26a21") || masthead.includes("rgb(242 106 33"));
+  assert.ok(masthead.includes("#2b784d") || masthead.includes("rgb(43 120 77"));
   assert.doesNotMatch(masthead, /#1769e0|#3df0ff|#ffd23f|#9fd2ff|#5aa2ff/);
-  assert.match(root, /theme-color.*#f26a21/);
+  assert.match(masthead, /data-static-masthead/);
+  assert.doesNotMatch(masthead, /@keyframes|animation:|setInterval|requestAnimationFrame|gt-live__sweep|gt-live__dots|gt-live__halo|gt-live__float/);
+  assert.match(root, /theme-color.*#2b784d/);
   assert.doesNotMatch(root, /#1769e0|#0d2d68|#082a61|#0f56bd/);
-  assert.match(symbol, /fill="#f26a21"/);
+  assert.match(symbol, /fill="#2b784d"/);
   assert.doesNotMatch(symbol, /#1769E0/);
-  assert.match(wordmark, /#f26a21/);
+  assert.match(wordmark, /#2b784d/);
   assert.ok(surfaces.includes("[data-home-auto-hero]"));
-  assert.ok(surfaces.includes("#f26a21"));
+  assert.ok(surfaces.includes("#2b784d"));
   assert.ok(surfaces.includes("[data-home-hero-card].gt-hero-engineered"));
-  assert.ok(surfaces.includes("#171310"));
+  assert.ok(surfaces.includes("#0d1911"));
   assert.doesNotMatch(night, /#082a61|#0f56bd|#79b8ff/);
 });
 
-test("HΛW¥A identity is orange, white and black across marks, hero and shared controls", async () => {
+test("HΛW¥A identity uses Italian green, white and red across marks, hero and shared controls", async () => {
   const [mark, hero, mobileHome, css] = await Promise.all([
     read("components/common/brand-mark.tsx"),
     read("components/home/hero.tsx"),
     read("components/home/mobile-reference-home.tsx"),
     read("gt-surface-system.css"),
   ]);
-  assert.match(mark, /fill="#f26a21"/);
-  assert.match(mark, /fill="#171310"/);
+  assert.match(mark, /fill="#2b784d"/);
+  assert.match(mark, /fill="#b84742"/);
   assert.doesNotMatch(mark, /#1769E0|#0C447C/);
   assert.match(hero, /data-brand-hero-stage/);
   assert.ok(css.includes("data-brand-hero-stage"));
@@ -135,8 +138,11 @@ test("HΛW¥A identity is orange, white and black across marks, hero and shared 
   assert.ok(css.includes("/assets/category-scenes/phones.svg"));
   assert.ok(css.includes("/assets/category-scenes/computers.svg"));
   assert.ok(css.includes("Normalize legacy hard-coded accent utilities"));
-  assert.ok(css.includes("color: #f26a21 !important"));
-  assert.ok(mobileHome.includes('glow: "bg-orange-300/25"'));
+  assert.ok(css.includes("color: #2b784d !important"));
+  assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-gaming-hero.svg"'));
+  assert.ok(mobileHome.includes('image: "/assets/banners/hawiya-smart-electronics-hero.svg"'));
+  assert.ok(mobileHome.includes("data-home-hero-image"));
+  assert.ok(!mobileHome.includes("glow:"));
 });
 
 test("category result pages render their own 3D scene on mobile and desktop", async () => {
@@ -155,18 +161,181 @@ test("category result pages render their own 3D scene on mobile and desktop", as
   assert.match(css, /var\(--gt-category-scene, none\)/);
 });
 
+test("remaining storefront chrome and PWA metadata follow Italian Classic identity", async () => {
+  const [hero, avatar, profile, rootRoute, manifestRaw, balance, discovery, header, delivery] =
+    await Promise.all([
+      read("components/home/hero.tsx"),
+      read("components/common/customer-avatar.tsx"),
+      read("routes/_authenticated/account.profile.tsx"),
+      read("routes/__root.tsx"),
+      read("../public/manifest.webmanifest"),
+      read("components/commerce/gt-balance-chip.tsx"),
+      read("components/home/gt-premium-discovery.tsx"),
+      read("components/layout/site-header.tsx"),
+      read("components/commerce/mobile-delivery-header.tsx"),
+    ]);
+  const manifest = JSON.parse(manifestRaw);
+  const legacyPaletteTokens = [
+    "#f26a21",
+    "#ff8a45",
+    "#ffb17f",
+    "#1769e0",
+    "#07162d",
+    "rgba(242,106,33",
+    "rgba(23,105,224",
+    "bg-orange-",
+    "text-orange-",
+    "border-orange-",
+    "bg-blue-",
+    "text-blue-",
+    "border-blue-",
+  ];
+  for (const source of [
+    hero,
+    avatar,
+    profile,
+    rootRoute,
+    balance,
+    discovery,
+    header,
+    delivery,
+  ]) {
+    for (const token of legacyPaletteTokens) {
+      assert.equal(source.includes(token), false, `legacy palette token remains: ${token}`);
+    }
+  }
+  assert.match(hero, /#2b784d/);
+  assert.match(avatar, /#2b784d/);
+  assert.match(profile, /#2b784d/);
+  assert.match(rootRoute, /#c9dfce/);
+  assert.equal(manifest.theme_color, "#2b784d");
+  assert.equal(manifest.background_color, "#0d1911");
+});
+
 test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-brand", async () => {
   const [categories, footer, universe] = await Promise.all([
     read("components/commerce/mobile-reference-categories.tsx"),
     read("components/layout/site-footer.tsx"),
     read("components/home/marketplace-universe.tsx"),
   ]);
-  assert.match(categories, /HΛW¥Λ STORE/);
+  assert.match(categories, /HΛW¥A STORE/);
   assert.doesNotMatch(categories, /GARHY TECH/);
   assert.doesNotMatch(footer, /by GARHY TECH/);
-  assert.match(footer, /HΛW¥Λ STORE · 34 Markets/);
-  assert.ok(!universe.includes(">GT<"), "shopper category badges use HΛW¥Λ instead of GT");
-  assert.match(universe, /HΛW¥Λ/);
+  assert.match(footer, /HΛW¥A STORE · 34 Markets/);
+  assert.ok(!universe.includes(">GT<"), "shopper category badges use HΛW¥A instead of GT");
+  assert.match(universe, /HΛW¥A/);
+});
+
+test("dark-only Italian Classic styling is consistent across discovery, navigation, categories and HANA", async () => {
+  const [universe, discovery, bottomNav, categories, hanaPanel] = await Promise.all([
+    read("components/home/marketplace-universe.tsx"),
+    read("components/home/gt-premium-discovery.tsx"),
+    read("components/layout/mobile-bottom-nav.tsx"),
+    read("components/commerce/mobile-reference-categories.tsx"),
+    read("components/common/gt-bot-float.tsx"),
+  ]);
+
+  const legacyBlue = /#1769e0|#1d3f8f|#79b8ff|#9fd0ff|rgba\(23,105,224|border-cyan-accent|text-cyan-accent|bg-blue-50|active:bg-blue-50/;
+  for (const source of [universe, discovery, bottomNav, categories, hanaPanel]) {
+    assert.doesNotMatch(source, legacyBlue);
+  }
+  assert.match(universe, /bg-\[#2b784d\]/);
+  assert.match(discovery, /text-\[#2b784d\]/);
+  assert.match(bottomNav, /Package/);
+  assert.match(bottomNav, /text-\[#2b784d\]/);
+  assert.match(categories, /bg-background/);
+  assert.match(categories, /bg-card/);
+  assert.doesNotMatch(categories, /bg-\[#fffaf6\]|text-neutral-950|text-neutral-800/);
+  assert.match(hanaPanel, /bg-card/);
+  assert.match(hanaPanel, /bg-brand-soft\/45/);
+  assert.match(hanaPanel, /text-brand/);
+  assert.doesNotMatch(hanaPanel, /bg-white\b|bg-neutral-50|bg-neutral-100/);
+});
+
+test("mobile category and subcategory results page through the server catalog", async () => {
+  const [mobile, category, subcategory] = await Promise.all([
+    read("components/commerce/mobile-reference-results.tsx"),
+    read("routes/catalog.$category.tsx"),
+    read("routes/catalog.$category.$subcategory.tsx"),
+  ]);
+
+  assert.match(mobile, /getCatalogProducts/);
+  assert.match(mobile, /offset: loadedProducts\.length/);
+  assert.match(mobile, /loadedProducts\.length < total/);
+  assert.match(mobile, /Load more/);
+  assert.match(mobile, /role="alert"/);
+  assert.match(mobile, /No products are currently listed/);
+  assert.match(category, /total=\{data\?\.total/);
+  assert.match(subcategory, /MobileReferenceResults/);
+  assert.match(subcategory, /total=\{data\?\.total/);
+});
+
+test("desktop category results provide accessible sorting, data-backed filters and pagination", async () => {
+  const [desktop, category, subcategory] = await Promise.all([
+    read("components/commerce/desktop-catalog-results.tsx"),
+    read("routes/catalog.$category.tsx"),
+    read("routes/catalog.$category.$subcategory.tsx"),
+  ]);
+
+  assert.match(desktop, /data-desktop-catalog-results/);
+  assert.match(desktop, /getCatalogProducts/);
+  assert.match(desktop, /offset: loadedProducts\.length/);
+  assert.match(desktop, /aria-pressed=\{active\}/);
+  assert.match(desktop, /free_shipping/);
+  assert.match(desktop, /fast_delivery/);
+  assert.match(desktop, /compare_at_price/);
+  assert.match(desktop, /rating/);
+  assert.match(desktop, /brand_name/);
+  assert.match(desktop, /role="alert"/);
+  assert.match(desktop, /min-h-11/);
+  assert.match(category, /DesktopCatalogResults/);
+  assert.match(subcategory, /DesktopCatalogResults/);
+});
+
+test("public brand and offers navigation resolves to catalog-backed pages", async () => {
+  const [brands, offers, catalogApi, header] = await Promise.all([
+    read("routes/brands.tsx"),
+    read("routes/offers.tsx"),
+    read("lib/api/catalog.functions.ts"),
+    read("components/layout/site-header.tsx"),
+  ]);
+
+  assert.ok(header.includes('to="/brands"'));
+  assert.ok(header.includes('to="/offers"'));
+  assert.ok(brands.includes("getCatalogBrands()"));
+  assert.ok(brands.includes("brands.map"));
+  assert.ok(brands.includes("brand.logo_url"));
+  assert.ok(brands.includes('to="/search"'));
+  assert.match(offers, /getCatalogOffers/);
+  assert.match(offers, /ProductGrid/);
+  assert.match(catalogApi, /offersOnly: true/);
+  assert.match(catalogApi, /compare_at_price !== null/);
+  assert.match(brands, /No brands are listed yet/);
+  assert.match(offers, /No current offers/);
+});
+
+test("cart avoids client-side coupon math and exposes accessible BOXY controls", async () => {
+  const [cartPage, cartDrawer] = await Promise.all([
+    read("routes/cart.tsx"),
+    read("components/commerce/cart-drawer.tsx"),
+  ]);
+
+  for (const source of [cartPage, cartDrawer]) {
+    assert.doesNotMatch(source, /couponCode|applyCoupon|setApplied|const discount|const total/);
+    assert.doesNotMatch(source, /ui\.cart\.total|\bInvalid code\b|كود غير صالح/);
+  }
+
+  assert.match(cartPage, /يُحسب عند الدفع|At checkout/);
+  assert.match(cartDrawer, /atCheckout/);
+  assert.doesNotMatch(cartPage, /#1769e0|rgba\(23,105,224/);
+  assert.match(cartPage, /bg-brand/);
+  assert.match(cartPage, /h-11 w-11/);
+  assert.match(cartDrawer, /BOXY™/);
+  assert.match(cartDrawer, /Package/);
+  assert.match(cartDrawer, /aria-labelledby="boxy-cart-title"/);
+  assert.match(cartDrawer, /aria-modal="true"/);
+  assert.match(cartDrawer, /h-11 w-11/);
+  assert.match(cartDrawer, /data-cart-product-image/);
 });
 
 test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
@@ -293,12 +462,15 @@ test("empty cart is responsive, theme-aware coded SVG on mobile and desktop", as
   assert.doesNotMatch(illustration, /\.(?:png|jpe?g|webp|gif|avif)/i);
 });
 
-test("appearance tokens keep sunset cool and avoid a default-day hydration token repaint", async () => {
+test("appearance is locked to the HΛW¥A dark-only storefront contract", async () => {
   const providers = await read("components/providers.tsx");
-  assert.match(providers, /sunset:/);
-  assert.match(providers, /oklch\(0\.95 0\.012 280\)/);
-  assert.doesNotMatch(providers, /oklch\(0\.955 0\.02 65\)/);
+  const toggle = await read("components/common/theme-toggle.tsx");
+  assert.match(providers, /defaultTheme="night"/);
+  assert.match(providers, /forcedTheme="night"/);
+  assert.match(providers, /themes=\{\["night"\]\}/);
+  assert.match(providers, /const mode = "night" as const/);
   assert.match(providers, /root\.style\.removeProperty\(property\)/);
-  assert.match(providers, /if \(mode === "day"\) return/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(toggle, /dark-only storefront/);
+  assert.match(toggle, /return null/);
+  assert.doesNotMatch(providers, /sunset:|defaultTheme="day"|themes=\{\["day"/);
 });

@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
-test("HΛW¥Λ STORE social, favicon and app identity use the canonical marks", () => {
+test("HΛW¥A STORE social, favicon and app identity use the canonical marks", () => {
   const route = read("src/routes/__root.tsx");
   assert.match(route, /\/brand\/hawiya-symbol\.svg/);
   assert.match(route, /image\/svg\+xml/);
@@ -14,7 +14,7 @@ test("HΛW¥Λ STORE social, favicon and app identity use the canonical marks", 
   assert.match(route, /og:image:type.*image\/png/);
   assert.match(route, /og:image:width.*1200/);
   assert.match(route, /og:image:height.*630/);
-  assert.match(route, /og:site_name.*HΛW¥Λ STORE/);
+  assert.match(route, /og:site_name.*HΛW¥A STORE/);
   assert.match(route, /twitter:card.*summary_large_image/);
   assert.match(route, /\/favicon-96\.png/);
   assert.match(route, /\/favicon\.ico/);
@@ -27,7 +27,8 @@ test("HΛW¥Λ STORE social, favicon and app identity use the canonical marks", 
 
   // Retired artwork and names must never come back through this route.
   assert.doesNotMatch(route, /garhy-social-preview\.jpg|garhy-link-preview\.jpg/);
-  assert.match(route, /application-name.*HΛW¥Λ STORE/);
+  assert.match(route, /application-name.*HΛW¥A STORE/);
+  assert.doesNotMatch(route, /GΛ₹H¥ TΞCH|GARHY TECH/);
 
   for (const asset of [
     "public/brand/hawiya-symbol.svg",
@@ -71,12 +72,14 @@ test("embedded raster routes carry valid PNG / ICO signatures and declared sizes
   assert.ok(ico.readUInt16LE(4) >= 3, "favicon.ico must hold 16/32/48 sizes");
 });
 
-test("brand manifest declares the HΛW¥Λ STORE standalone app identity", () => {
+test("brand manifest declares the HΛW¥A STORE standalone app identity", () => {
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
-  assert.equal(manifest.name, "HΛW¥Λ STORE");
-  assert.equal(manifest.short_name, "HΛW¥Λ");
+  assert.equal(manifest.name, "HΛW¥A STORE");
+  assert.equal(manifest.short_name, "HΛW¥A");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.theme_color, "#1769e0");
+  assert.doesNotMatch(manifest.description, /GΛ₹H¥ TΞCH|GARHY TECH/);
+  assert.equal(manifest.theme_color, "#2b784d");
+  assert.equal(manifest.background_color, "#0d1911");
   assert.ok(manifest.icons.length >= 1);
   assert.equal(manifest.icons[0].src, "/brand/hawiya-symbol.svg");
   assert.equal(manifest.icons[0].sizes, "any");

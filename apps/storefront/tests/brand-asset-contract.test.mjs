@@ -25,7 +25,7 @@ function collectTextFiles(root) {
   return results;
 }
 
-test("the HΛW¥Λ STORE vector emblem replaces every legacy storefront brand asset", () => {
+test("the HΛW¥A STORE vector emblem replaces every legacy storefront brand asset", () => {
   assert.equal(existsSync(HAWIYA_MARK), true, `${HAWIYA_MARK} must exist`);
   const mark = readFileSync(HAWIYA_MARK, "utf8");
   assert.match(mark, /<svg[\s>]/);
@@ -56,7 +56,7 @@ test("the HΛW¥Λ STORE vector emblem replaces every legacy storefront brand as
   assert.match(rootSource, /night-surface-contract\.css/);
   assert.match(logoSource, /BrandMark/);
   assert.match(logoSource, /BrandWordmark/);
-  assert.match(logoSource, /aria-label="HΛW¥Λ STORE"/);
+  assert.match(logoSource, /aria-label="HΛW¥A STORE"/);
   assert.match(heroSource, /BrandMark/);
   assert.match(brandMarkSource, /export function BrandMark/);
   assert.match(brandMarkSource, /export function BrandWordmark/);

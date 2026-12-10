@@ -1,16 +1,5 @@
-/**
- * Hawiya HGT monogram: H over a GT band, drawn inline so it costs no
- * network request and does not depend on a webfont.
- *
- * Letterforms are Inter Black outlines baked to paths. The browser-tab
- * sizes deliberately use the H on its own — GT is unreadable at 16px —
- * and are served by the favicon routes rather than this component.
- */
-const BAND_PATH = "M0 78h120v18a24 24 0 0 1-24 24H24A24 24 0 0 1 0 96z";
-const H_PATH = "M37.4 64H51V43.9H69V64H82.6V14H69V33H51V14H37.4Z";
-const G_PATH =
-  "M47.7 106.3C54.5 106.3 59.4 102.2 59.4 95.1V91.5H47.9V96.5H52.6C52.5 98.8 50.9 100.2 47.8 100.2C44.1 100.2 42.3 97.5 42.3 92.9C42.3 88.4 44.3 85.8 47.8 85.8C50.1 85.8 51.6 86.8 52 88.6H59.1C58.6 83.4 53.8 79.7 47.7 79.7C40.7 79.7 35 84.5 35 93.1C35 101.3 40.1 106.3 47.7 106.3Z";
-const T_PATH = "M62.4 85.7H70.2V106H77.2V85.7H85V80H62.4Z";
+/** HΛW¥A STORE symbol: a clean H monogram with restrained Italian tricolour detail. */
+const H_PATH = "M27 20H43V51H77V20H93V100H77V66H43V100H27Z";
 
 export function BrandMark({ className = "", title }: { className?: string; title?: string }) {
   return (
@@ -22,16 +11,14 @@ export function BrandMark({ className = "", title }: { className?: string; title
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <rect width="120" height="120" rx="24" fill="#f26a21" />
-      <path d={BAND_PATH} fill="#171310" />
+      <rect width="120" height="120" rx="24" fill="#2b784d" />
       <path d={H_PATH} fill="#FFFFFF" />
-      <path d={G_PATH} fill="#FFFFFF" />
-      <path d={T_PATH} fill="#FFFFFF" />
+      <rect x="0" y="111" width="120" height="9" rx="0" fill="#b84742" />
     </svg>
   );
 }
 
-/** "HΛW¥Λ STORE" wordmark. Colour follows currentColor. */
+/** "HΛW¥A STORE" wordmark. Colour follows currentColor. */
 export function BrandWordmark({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -49,7 +36,7 @@ export function BrandWordmark({ className = "" }: { className?: string }) {
         fontWeight="800"
         letterSpacing="-0.5"
       >
-        HΛW¥Λ STORE
+        HΛW¥A STORE
       </text>
     </svg>
   );

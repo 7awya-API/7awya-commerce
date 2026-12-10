@@ -33,7 +33,6 @@ export function HanaAvatar3D({
     const mount = mountRef.current;
     if (!mount) return;
     const avatar = document.createElement("hana-avatar-3d");
-    avatar.setAttribute("state", state);
     if (staticMode) avatar.setAttribute("static", "");
     avatar.setAttribute("aria-hidden", "true");
     const observer = new MutationObserver(() => setWebglReady(avatar.hasAttribute("data-ready")));

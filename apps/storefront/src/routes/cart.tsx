@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { Minus, Plus, ShieldCheck, Tag, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Minus, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { CartHeroArtwork } from "@/components/commerce/cart-hero-artwork";
 import { GTEmptyCartIllustration } from "@/components/commerce/gt-empty-cart-illustration";
 import { MobileReferenceEmptyCart } from "@/components/commerce/mobile-reference-empty-cart";
@@ -23,11 +22,6 @@ function CartPage() {
   const { lang, dir } = useLanguage();
   const { lines, subtotal, setQty, remove, count } = useCart();
   const { format } = useCountry();
-  const [coupon, setCoupon] = useState("");
-  const [applied, setApplied] = useState<{ code: string; pct: number } | null>(null);
-
-  const discount = applied ? subtotal * (applied.pct / 100) : 0;
-  const total = Math.max(0, subtotal - discount);
   const referenceProducts = homeData.bestSellers.length
     ? homeData.bestSellers
     : homeData.recommended.length
@@ -44,7 +38,7 @@ function CartPage() {
             <MobileReferenceEmptyCart products={referenceProducts} />
             <div className="mx-auto hidden max-w-7xl px-4 py-10 sm:px-6 md:block lg:px-8">
               <section
-                className="gt-surface-empty gt-cart-stage flex min-h-[520px] flex-col items-center justify-center rounded-[32px] border border-border px-8 py-12 text-center shadow-[0_26px_70px_-52px_rgba(23,105,224,.7)]"
+                className="gt-surface-empty gt-cart-stage flex min-h-[520px] flex-col items-center justify-center rounded-[32px] border border-border px-8 py-12 text-center shadow-[0_26px_70px_-52px_rgba(255,118,33,.22)]"
                 data-desktop-empty-cart
               >
                 <div className="relative z-10">
@@ -68,7 +62,7 @@ function CartPage() {
                 </p>
                 <Link
                   to="/catalog"
-                  className="relative z-10 mt-6 inline-flex h-12 min-w-[190px] items-center justify-center rounded-full bg-brand px-6 text-sm font-black text-brand-foreground shadow-[0_14px_30px_-22px_rgba(23,105,224,.9)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2 motion-reduce:transform-none"
+                  className="relative z-10 mt-6 inline-flex h-12 min-w-[190px] items-center justify-center rounded-full bg-brand px-6 text-sm font-black text-brand-foreground shadow-[0_14px_30px_-22px_rgba(255,118,33,.24)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/45 focus-visible:ring-offset-2 motion-reduce:transform-none"
                 >
                   {lang === "ar" ? "ابدأ التسوق" : "Start shopping"}
                 </Link>
@@ -129,7 +123,7 @@ function CartPage() {
                           <button
                             type="button"
                             onClick={() => remove(l.id)}
-                            className="rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                             aria-label={lang === "ar" ? "إزالة المنتج" : "Remove item"}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -141,7 +135,7 @@ function CartPage() {
                               type="button"
                               onClick={() => setQty(l.id, l.qty - 1)}
                               aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
-                              className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
+                              className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
@@ -158,7 +152,7 @@ function CartPage() {
                               type="button"
                               onClick={() => setQty(l.id, l.qty + 1)}
                               aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
-                              className="grid h-8 w-8 place-items-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
+                              className="grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
                             >
                               <Plus className="h-3.5 w-3.5" />
                             </button>
@@ -183,69 +177,20 @@ function CartPage() {
                   <h2 className="font-display text-base font-bold md:text-lg">
                     {lang === "ar" ? "ملخص الطلب" : "Order summary"}
                   </h2>
-
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <Tag className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                      <input
-                        value={coupon}
-                        onChange={(event) => setCoupon(event.target.value)}
-                        placeholder={lang === "ar" ? "كود الخصم" : "Coupon code"}
-                        aria-label={lang === "ar" ? "كود الخصم" : "Coupon code"}
-                        className="h-10 w-full rounded-md border border-hairline bg-background ps-9 pe-3 text-sm outline-none transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/50 md:rounded-full"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const code = coupon.trim().toUpperCase();
-                        if (!code) return;
-                        setApplied({ code, pct: 0 });
-                      }}
-                      className="h-10 rounded-md bg-foreground px-4 text-xs font-bold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 md:rounded-full"
-                    >
-                      {lang === "ar" ? "تطبيق" : "Apply"}
-                    </button>
-                  </div>
-                  {applied && applied.pct === 0 ? (
-                    <p className="text-[11px] font-semibold text-destructive">
-                      {lang === "ar" ? "كود غير صالح" : "Invalid code"}
-                    </p>
-                  ) : null}
-
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between text-muted-foreground">
                       <span>{lang === "ar" ? "المجموع الفرعي" : "Subtotal"}</span>
                       <span className="font-semibold text-foreground">{format(subtotal)}</span>
                     </div>
-                    {discount > 0 ? (
-                      <div className="flex justify-between text-conversion">
-                        <span>{lang === "ar" ? "الخصم" : "Discount"}</span>
-                        <span>-{format(discount)}</span>
-                      </div>
-                    ) : null}
                     <div className="flex justify-between text-muted-foreground">
                       <span>{lang === "ar" ? "الشحن" : "Shipping"}</span>
                       <span>{lang === "ar" ? "يُحسب عند الدفع" : "At checkout"}</span>
-                    </div>
-                    <div className="mt-1 flex items-baseline justify-between border-t border-hairline pt-2">
-                      <span className="font-display text-sm font-bold">
-                        {lang === "ar" ? "الإجمالي" : "Total"}
-                      </span>
-                      <motion.span
-                        key={total}
-                        initial={{ y: -3, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        className="font-display text-xl font-extrabold"
-                      >
-                        {format(total)}
-                      </motion.span>
                     </div>
                   </div>
 
                   <Link
                     to="/checkout"
-                    className="inline-flex h-12 w-full items-center justify-center rounded-md bg-[#1769e0] font-semibold text-white transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 md:rounded-full md:bg-foreground md:text-background"
+                    className="inline-flex h-12 w-full items-center justify-center rounded-full bg-brand font-semibold text-brand-foreground shadow-[0_12px_28px_-20px_rgba(255,118,33,.5)] transition-transform hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
                   >
                     {lang === "ar" ? "إتمام الطلب" : "Proceed to checkout"}
                   </Link>

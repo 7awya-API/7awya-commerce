@@ -99,10 +99,10 @@ export function ProductCard({
       <article
         data-arrowless-card
         data-commerce-product-card
-        className="gt-commerce-product-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(22,84,210,.42)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(22,84,210,.38)] focus-within:border-brand/30 focus-within:shadow-elevated"
+        className="gt-commerce-product-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-hairline bg-card shadow-[0_12px_36px_-30px_rgba(43,120,77,.10)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_55px_-30px_rgba(43,120,77,.10)] focus-within:border-brand/30 focus-within:shadow-elevated"
       >
         <div
-          className="relative aspect-square overflow-hidden border-b border-hairline bg-[linear-gradient(145deg,rgba(248,251,255,.98),rgba(238,245,255,.9))] dark:bg-surface"
+          className="relative aspect-square overflow-hidden border-b border-hairline bg-[#f2f6f2]"
           data-product-media-slot
         >
           <Link
@@ -122,9 +122,13 @@ export function ProductCard({
               <img
                 src={image}
                 alt={product.imageAlt || product.title}
+                width={480}
+                height={480}
+                sizes="(max-width: 767px) 50vw, (max-width: 1279px) 25vw, 260px"
                 loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : "auto"}
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-500 ease-out motion-reduce:transition-none group-hover:scale-[1.035]"
+                className="absolute inset-0 h-full w-full object-contain bg-[#f2f6f2] p-3"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
                 }}

@@ -27,7 +27,7 @@ test("GARHY TECH corporate WebP stays compressed and legacy brand media is absen
   await assert.rejects(access(path.join(assetsRoot, "intro")));
 });
 
-test("HΛW¥Λ STORE home renders the inline emblem and never preloads the retired raster masthead", async () => {
+test("HΛW¥A STORE home renders the inline emblem and never preloads the retired raster masthead", async () => {
   const [mark, header, homeRoute, themeContract] = await Promise.all([
     readFile(path.join(brandRoot, "hawiya-symbol.svg"), "utf8"),
     readFile(path.resolve("src/components/layout/site-header.tsx"), "utf8"),
@@ -36,7 +36,7 @@ test("HΛW¥Λ STORE home renders the inline emblem and never preloads the retir
   ]);
 
   assert.match(mark, /^<svg/);
-  assert.ok(Buffer.byteLength(mark) < 4_000, "HΛW¥Λ symbol must stay lightweight");
+  assert.ok(Buffer.byteLength(mark) < 4_000, "HΛW¥A symbol must stay lightweight");
   await assert.rejects(access(path.join(assetsRoot, "super-mark.svg")));
 
   for (const source of [header, homeRoute]) {

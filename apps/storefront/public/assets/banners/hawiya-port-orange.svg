@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" role="img" aria-label="HΛW¥A STORE Italian Classic logistics banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1911"/><stop offset=".55" stop-color="#14251a"/><stop offset="1" stop-color="#1c3022"/></linearGradient>
+    <linearGradient id="container" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b2b20"/><stop offset=".55" stop-color="#14251a"/><stop offset="1" stop-color="#203e2b"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#eaf2eb"/><stop offset=".5" stop-color="#2b784d"/><stop offset="1" stop-color="#b84742"/></linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1c3022"/><stop offset="1" stop-color="#0d1911"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+    <pattern id="ribs" width="42" height="8" patternUnits="userSpaceOnUse"><path d="M20 0V500" stroke="#c9dfce" stroke-opacity=".18" stroke-width="3"/></pattern>
+  </defs>
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <path d="M0 330L260 260 480 310 720 225 1000 285 1260 210 1600 270V500H0Z" fill="#101e15"/>
+  <g stroke="#203e2b" stroke-width="18" fill="none" opacity=".85">
+    <path d="M820 0V300M790 50H1440M880 50L1030 0M950 50L1100 0M1120 50L1270 0M1290 50L1440 0"/>
+    <path d="M1080 50V230M1380 50V210M810 80H1540"/>
+  </g>
+  <g stroke="url(#orange)" stroke-width="8" fill="none" opacity=".95">
+    <path d="M800 82H1530M840 92L1010 18M1010 92L1180 18M1180 92L1350 18M1350 92L1520 18"/>
+    <path d="M1040 82V180M1310 82V190M1510 82V150"/>
+  </g>
+  <g opacity=".9">
+    <rect x="1040" y="183" width="500" height="206" rx="12" fill="url(#container)" stroke="#314b38" stroke-width="7"/>
+    <rect x="1050" y="193" width="480" height="186" fill="url(#ribs)" opacity=".9"/>
+    <path d="M1060 210H1520M1060 360H1520" stroke="url(#orange)" stroke-width="10"/>
+    <path d="M1085 196V380M1495 196V380" stroke="#aebfb0" stroke-width="8"/>
+    <path d="M1400 214L1515 214 1515 280 1400 366Z" fill="url(#orange)" opacity=".9"/>
+    <g fill="url(#orange)" stroke="#eaf2eb" stroke-width="3">
+      <rect x="1027" y="170" width="35" height="34" rx="5"/><rect x="1517" y="170" width="35" height="34" rx="5"/>
+      <rect x="1027" y="368" width="35" height="34" rx="5"/><rect x="1517" y="368" width="35" height="34" rx="5"/>
+    </g>
+    <g stroke="#eaf2eb" stroke-width="7" fill="none">
+      <path d="M1110 210V365M1155 210V365M1110 245H1155M1110 330H1155"/>
+      <path d="M1110 210l-13 12m58-12 13 12m-58 131-13 12m58-12 13 12"/>
+    </g>
+  </g>
+  <g opacity=".55" fill="#1c3022" stroke="#314b38" stroke-width="8">
+    <rect x="150" y="220" width="330" height="150"/><rect x="480" y="260" width="260" height="110"/>
+    <path d="M190 220V170H430V220M510 260V220H700V260"/>
+  </g>
+  <g fill="#2b784d" opacity=".8" filter="url(#glow)"><circle cx="300" cy="370" r="28"/><circle cx="880" cy="290" r="20"/><circle cx="1260" cy="410" r="38"/></g>
+  <path d="M0 396L1600 396V500H0Z" fill="url(#ground)"/>
+  <path d="M0 424H1600M0 465H1600" stroke="#b84742" stroke-opacity=".45" stroke-width="3"/>
+  <path d="M150 500L650 396M880 500L1080 396M1240 500L1470 396" stroke="#b84742" stroke-opacity=".23" stroke-width="5"/>
+  <path d="M0 0H1600V500H0Z" fill="none" stroke="#b84742" stroke-opacity=".18" stroke-width="4"/>
+</svg>

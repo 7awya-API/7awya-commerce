@@ -1,17 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import {
   BadgePercent,
-  Boxes,
-  GraduationCap,
+  Gamepad2,
   Grid3X3,
-  HeartPulse,
-  Home,
+  Headphones,
+  Laptop,
   MonitorSmartphone,
   PackageOpen,
-  Shirt,
   ShoppingBag,
   Smartphone,
-  Sparkles,
   Store,
   type LucideIcon,
 } from "lucide-react";
@@ -24,42 +21,56 @@ import type { MarketCategoryKey } from "@/lib/commerce/market-experience";
 
 const QUICK_CATEGORIES: Array<{
   slug: string | null;
+  href?: "/offers";
+  image?: string;
   ar: string;
   en: string;
   Icon: LucideIcon;
   visual: MarketCategoryKey;
 }> = [
   {
+    slug: null,
+    href: "/offers",
+    image: "/assets/category-scenes/offers.svg",
+    ar: "العروض",
+    en: "Offers",
+    Icon: PackageOpen,
+    visual: "internationalProducts",
+  },
+  {
+    slug: "tv",
+    ar: "الشاشات",
+    en: "Screens",
+    Icon: MonitorSmartphone,
+    visual: "tv",
+  },
+  {
     slug: "mobiles-accessories",
-    ar: "الجوالات",
-    en: "Mobiles",
+    ar: "الهواتف",
+    en: "Phones",
     Icon: Smartphone,
     visual: "phones",
   },
   {
     slug: "electronics",
-    ar: "الإلكترونيات",
-    en: "Electronics",
-    Icon: MonitorSmartphone,
+    ar: "الحواسيب",
+    en: "Computers",
+    Icon: Laptop,
     visual: "computers",
   },
   {
-    slug: "home-kitchen",
-    ar: "البيت والمطبخ",
-    en: "Home & kitchen",
-    Icon: Home,
-    visual: "kitchen",
+    slug: "audio",
+    ar: "الصوتيات",
+    en: "Audio",
+    Icon: Headphones,
+    visual: "audio",
   },
-  { slug: "women-fashion", ar: "الأزياء", en: "Fashion", Icon: Shirt, visual: "fashion" },
-  { slug: "beauty", ar: "الجمال", en: "Beauty", Icon: Sparkles, visual: "beauty" },
-  { slug: "personal-care", ar: "العناية", en: "Care", Icon: HeartPulse, visual: "beauty" },
-  { slug: null, ar: "المدرسة", en: "School", Icon: GraduationCap, visual: "books" },
   {
-    slug: null,
-    ar: "كل الأقسام",
-    en: "All categories",
-    Icon: Grid3X3,
-    visual: "internationalProducts",
+    slug: "gaming",
+    ar: "الألعاب",
+    en: "Gaming",
+    Icon: Gamepad2,
+    visual: "gaming",
   },
 ];
 
@@ -73,10 +84,13 @@ type HeroSlide = {
   bodyEn: string;
   ctaAr: string;
   ctaEn: string;
-  href: "/catalog" | "/auth";
-  Icon: LucideIcon;
+  href: "/catalog";
+  image: string;
+  imageSrcSet?: string;
+  imageAltAr: string;
+  imageAltEn: string;
   surface: string;
-  glow: string;
+  copySide?: "left" | "right";
 };
 
 type CampaignTile = {
@@ -93,76 +107,86 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    eyebrowAr: "HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE",
-    titleAr: "تسوّق من واجهة أسرع وأوضح",
-    titleEn: "Shop through a faster, clearer marketplace",
-    bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",
-    bodyEn: "Browse available categories and products in one place.",
-    ctaAr: "ابدأ التسوق",
-    ctaEn: "Start shopping",
+    image: "/assets/banners/hawiya-gaming-hero.svg",
+    imageAltAr: "منصة ألعاب تضم جهاز ألعاب منزليًا ووحدة تحكم وشاشة وسماعة رأس",
+    imageAltEn: "Gaming console, controller, display and headset on an illuminated stage",
+    eyebrowAr: "HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE",
+    titleAr: "أحدث أجهزة الألعاب بأفضل الأسعار",
+    titleEn: "The latest gaming devices at better prices",
+    bodyAr: "PlayStation · Xbox · Nintendo",
+    bodyEn: "PlayStation · Xbox · Nintendo",
+    ctaAr: "تسوق الآن",
+    ctaEn: "Shop now",
     href: "/catalog",
-    Icon: ShoppingBag,
     surface: "gt-hero-electric",
-    glow: "bg-orange-300/25",
+    copySide: "left",
   },
   {
     key: "categories",
-    eyebrowAr: "كل الأقسام",
-    eyebrowEn: "ALL CATEGORIES",
-    titleAr: "اختصر الطريق إلى القسم الذي تريده",
-    titleEn: "Jump straight to the category you need",
-    bodyAr: "هيكل متجر منظم للتصفح السريع على الهاتف.",
-    bodyEn: "A structured marketplace designed for fast mobile browsing.",
-    ctaAr: "عرض الأقسام",
-    ctaEn: "Browse categories",
+    image: "/assets/banners/hawiya-smart-electronics-hero.svg",
+    imageAltAr: "سماعات رأس وهاتف ذكي وسماعات أذن وساعة ذكية على منصة مضاءة",
+    imageAltEn: "Headphones, smartphone, earbuds and smartwatch on an illuminated stage",
+    eyebrowAr: "HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE",
+    titleAr: "إلكترونيات ذكية لحياة أسهل",
+    titleEn: "Smart electronics for easier living",
+    bodyAr: "هواتف · سماعات · ساعات ذكية · إكسسوارات",
+    bodyEn: "Phones · headphones · smartwatches · accessories",
+    ctaAr: "اكتشف الإلكترونيات",
+    ctaEn: "Explore electronics",
     href: "/catalog",
-    Icon: Boxes,
     surface: "gt-hero-engineered",
-    glow: "bg-orange-300/25",
+    copySide: "right",
   },
   {
     key: "account",
-    eyebrowAr: "حساب HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE ACCOUNT",
-    titleAr: "ادخل إلى حسابك وأكمل تجربتك",
-    titleEn: "Sign in and continue your shopping experience",
-    bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
-    bodyEn: "Access your account, orders and settings from one place.",
-    ctaAr: "فتح الحساب",
-    ctaEn: "Open account",
-    href: "/auth",
-    Icon: Store,
+    image: "/assets/banners/hawiya-3d-logistics.svg",
+    imageAltAr: "مشهد ثلاثي الأبعاد لشاحنة توصيل وطرود أمام كرة أرضية",
+    imageAltEn: "A 3D delivery truck and parcel scene in front of a globe",
+    eyebrowAr: "HΛW¥A | 34 Markets",
+    eyebrowEn: "HΛW¥A | 34 Markets",
+    titleAr: "من اختيارك إلى متابعة طلبك",
+    titleEn: "From your selection to your order",
+    bodyAr: "اجمع اختياراتك وتابع تفاصيل طلبك من مكان واحد.",
+    bodyEn: "Keep your selections and order details together in one place.",
+    ctaAr: "ابدأ التسوق",
+    ctaEn: "Start shopping",
+    href: "/catalog",
     surface: "gt-hero-account",
-    glow: "bg-orange-300/25",
+    copySide: "right",
   },
 ];
 
 export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const preloadedHeroImages = useRef(new Map<string, HTMLImageElement>());
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
+    const media = window.matchMedia("(max-width: 767px)");
+    const preloadNext = () => {
+      if (!media.matches) return;
+      const nextSlide = HERO_SLIDES[(activeSlide + 1) % HERO_SLIDES.length];
+      if (preloadedHeroImages.current.has(nextSlide.image)) return;
 
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
+      const preload = new window.Image();
+      preload.decoding = "async";
+      preload.sizes = "calc(100vw - 24px)";
+      if (nextSlide.imageSrcSet) preload.srcset = nextSlide.imageSrcSet;
+      preload.src = nextSlide.image;
+      preloadedHeroImages.current.set(nextSlide.image, preload);
+    };
+
+    preloadNext();
+    media.addEventListener("change", preloadNext);
+    return () => media.removeEventListener("change", preloadNext);
+  }, [activeSlide]);
 
   const campaignTiles = useMemo<CampaignTile[]>(() => {
     const tiles: CampaignTile[] = [
@@ -178,7 +202,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           : "Browse the complete store structure",
         href: "/catalog",
         Icon: Grid3X3,
-        surface: "bg-[#fff0e5] text-[#f26a21]",
+        surface: "bg-[#e2eee4] text-[#2b784d]",
       },
     ];
 
@@ -215,7 +239,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
         hintEn: `${data.flashDeals.length} catalog-backed offers`,
         href: "/catalog",
         Icon: BadgePercent,
-        surface: "bg-[#fff0e5] text-[#e85d16]",
+        surface: "bg-[#e2eee4] text-[#b84742]",
       });
     } else {
       tiles.push({
@@ -246,75 +270,84 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
   };
 
   return (
-    <div className="bg-[#fffaf6] pb-3 md:hidden" data-reference-mobile-home>
+    <div className="bg-[#0d1911] pb-3 md:hidden" data-reference-mobile-home>
       <section
         className="gt-mobile-masthead px-3 pb-3 pt-2"
         aria-label={arabic ? "عروض المتجر" : "Store highlights"}
       >
         <div
-          className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_-24px_rgba(15,43,91,.85)]"
+          className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_-24px_rgba(14,46,28,.62)]"
           onTouchStart={(event) => {
             touchStartX.current = event.touches[0]?.clientX ?? null;
           }}
           onTouchEnd={handleTouchEnd}
-          data-home-auto-hero
-          data-auto-advance-ms="5000"
+          data-home-static-hero
+          aria-roledescription="carousel"
         >
           <>
             {HERO_SLIDES.map((slide, index) => {
               if (index !== activeSlide) return null;
-              const { Icon } = slide;
               return (
                 <div
                   key={slide.key}
-                  className={`relative min-h-[166px] overflow-hidden ${slide.surface} px-4 py-4 text-white`}
+                  className={
+                    "relative aspect-[1.95/1] min-h-[206px] max-h-[380px] overflow-hidden border border-white/10 " +
+                    slide.surface +
+                    " text-white shadow-[0_22px_52px_-28px_rgba(0,0,0,.92)]"
+                  }
                   data-home-hero-card
+                  dir="ltr"
                 >
-                  <span
-                    className={`pointer-events-none absolute -end-8 -top-12 h-40 w-40 rounded-full ${slide.glow} blur-3xl`}
-                    aria-hidden
+                  <picture className="absolute inset-0 block h-full w-full">
+                    <source
+                      media="(max-width: 767px)"
+                      srcSet={slide.imageSrcSet ?? slide.image}
+                      sizes="calc(100vw - 24px)"
+                    />
+                    <img
+                      src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+                      alt={arabic ? slide.imageAltAr : slide.imageAltEn}
+                      className="h-full w-full object-cover object-left"
+                      loading="eager"
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                      decoding="async"
+                      data-home-hero-image
+                    />
+                  </picture>
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      backgroundImage:
+                        slide.copySide === "left"
+                          ? "linear-gradient(90deg,rgba(5,7,10,.97) 0%,rgba(5,7,10,.82) 38%,rgba(5,7,10,.18) 68%,rgba(5,7,10,0) 100%)"
+                          : "linear-gradient(90deg,rgba(5,7,10,0) 0%,rgba(5,7,10,.08) 28%,rgba(5,7,10,.78) 61%,rgba(5,7,10,.97) 100%)",
+                    }}
+                    aria-hidden="true"
                   />
-                  <span
-                    className="pointer-events-none absolute -bottom-16 -start-10 h-36 w-36 rounded-full bg-white/10 blur-3xl"
-                    aria-hidden
-                  />
-                  <div className="relative z-10 grid min-h-[134px] grid-cols-[1fr_92px] items-center gap-3">
-                    <div className="min-w-0">
-                      <span className="text-[8px] font-black tracking-[.14em] text-white/70">
+                  <div
+                    className={`relative z-10 flex h-full min-h-[206px] items-center px-4 py-5 sm:px-6 ${
+                      slide.copySide === "left" ? "justify-start" : "justify-end"
+                    }`}
+                  >
+                    <div
+                      className={`min-w-0 ${slide.copySide === "left" ? "w-[58%]" : "w-[62%]"}`}
+                      dir={arabic ? "rtl" : "ltr"}
+                    >
+                      <span className="inline-flex max-w-full items-center rounded-full border border-[#b84742]/45 bg-black/55 px-2.5 py-1 text-[8px] font-black tracking-[.14em] text-[#eaf4ec] shadow-[0_5px_18px_-12px_rgba(43,120,77,.8)]">
                         {arabic ? slide.eyebrowAr : slide.eyebrowEn}
                       </span>
-                      <h1 className="mt-2 max-w-[220px] text-[19px] font-black leading-[1.3] tracking-[-.02em]">
+                      <h1 className="mt-2 text-[18px] font-black leading-[1.28] tracking-[-.02em] text-white sm:text-[20px]">
                         {arabic ? slide.titleAr : slide.titleEn}
                       </h1>
-                      <p className="mt-1.5 max-w-[220px] text-[9px] font-medium leading-[1.65] text-white/72">
+                      <p className="mt-2 text-[10px] font-medium leading-[1.65] text-white/75 sm:text-[11px]">
                         {arabic ? slide.bodyAr : slide.bodyEn}
                       </p>
                       <Link
                         to={slide.href}
-                        className="mt-3 inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3.5 text-[9px] font-black text-[#171310] shadow-[0_8px_18px_-12px_rgba(0,0,0,.55)] transition-transform active:scale-[.97]"
+                        className="mt-3 inline-flex min-h-9 items-center justify-center rounded-full border border-white/15 bg-[#2b784d] px-4 text-[10px] font-black text-white shadow-[0_12px_28px_-17px_rgba(43,120,77,.35)] transition-transform active:scale-[.97]"
                       >
                         {arabic ? slide.ctaAr : slide.ctaEn}
                       </Link>
-                    </div>
-                    <div
-                      className="relative grid h-[96px] place-items-center"
-                      data-home-banner-media-slot
-                    >
-                      <div className="absolute h-[82px] w-[82px] rounded-full border border-white/20 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,.25)] backdrop-blur-sm" />
-                      <Icon
-                        className="relative z-10 h-10 w-10 text-white drop-shadow"
-                        strokeWidth={1.55}
-                        aria-hidden
-                      />
-                      <svg
-                        className="absolute bottom-1 h-3 w-3 text-white/55"
-                        viewBox="0 0 120 120"
-                        fill="currentColor"
-                        aria-hidden
-                        focusable="false"
-                      >
-                        <path d="M24 20H44V54H76V20H96V100H76V66H44V100H24Z" />
-                      </svg>
                     </div>
                   </div>
                 </div>
@@ -345,22 +378,22 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           <h2 className="text-[14px] font-black text-neutral-950">
             {arabic ? "تسوق حسب القسم" : "Shop by category"}
           </h2>
-          <Link to="/catalog" className="text-[10px] font-black text-[#f26a21]">
+          <Link to="/catalog" className="text-[10px] font-black text-[#2b784d]">
             {arabic ? "الكل" : "All"}
           </Link>
         </div>
         <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-3 pb-1 touch-pan-x">
-          {QUICK_CATEGORIES.map(({ slug, ar, en, Icon, visual }) => {
+          {QUICK_CATEGORIES.map(({ slug, href, image, ar, en, Icon, visual }) => {
             const content = (
               <>
                 <span
                   data-quick-category={visual}
                   style={
                     {
-                      "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")`,
+                      "--gt-category-scene": `url("${image ?? CATEGORY_VISUAL_ASSETS[visual]}")`,
                     } as CSSProperties
                   }
-                  className="quick-category-art relative mx-auto grid h-[68px] w-full min-h-[58px] place-items-end overflow-hidden rounded-[16px] border border-orange-100 shadow-[0_10px_24px_-18px_rgba(23,19,16,.8)]"
+                  className="quick-category-art relative mx-auto grid h-[68px] w-full min-h-[58px] place-items-end overflow-hidden rounded-[16px] border border-[#c9dfce] shadow-[0_10px_24px_-18px_rgba(23,19,16,.8)]"
                 >
                   <Icon
                     className="relative z-10 mb-2 me-2 h-5 w-5 text-white drop-shadow"
@@ -373,7 +406,11 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                 </span>
               </>
             );
-            return slug ? (
+            return href ? (
+              <Link key={en} to={href} className="w-[82px] shrink-0 snap-start text-center">
+                {content}
+              </Link>
+            ) : slug ? (
               <Link
                 key={en}
                 to="/catalog/$category"
@@ -455,9 +492,9 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           <Link
             to="/catalog"
             data-arrowless-card
-            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#fffaf6] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
+            className="flex min-h-[58px] items-center gap-3 rounded-[16px] border border-neutral-100 bg-[#0d1911] px-3 shadow-[0_8px_22px_-22px_rgba(15,23,42,.45)]"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fff0e5] text-[#f26a21]">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#e2eee4] text-[#2b784d]">
               <PackageOpen className="h-4.5 w-4.5" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">

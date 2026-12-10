@@ -1,110 +1,110 @@
 /*
- * GT Surface System
+ * HΛW¥A STORE — Italian Classic surface system
  * Code-generated marketplace surfaces only: gradients, geometry and tokens.
  * No raster background dependency and no layout-based motion.
  */
 :root {
-  --gt-ink: #07162d;
-  --gt-navy: #0a2f70;
-  --gt-electric: #1769e0;
-  --gt-cyan: #67d5ff;
-  --gt-silver: #dfe8f3;
-  --gt-ice: #f5f9ff;
-  --gt-violet: #6653aa;
-  --gt-rose: #a64a78;
-  --gt-emerald: #147b68;
-  --gt-graphite: #26364b;
+  --gt-ink: #0d1911;
+  --gt-navy: #173b26;
+  --gt-electric: #2b784d;
+  --gt-cyan: #c9dfce;
+  --gt-silver: #e2eee4;
+  --gt-ice: #f4f8f4;
+  --gt-violet: #b84742;
+  --gt-rose: #9f3b36;
+  --gt-emerald: #2b784d;
+  --gt-graphite: #26392d;
 
-  --gt-canvas-start: #f8fbff;
-  --gt-canvas-end: #edf4fc;
+  --gt-canvas-start: #f4f8f4;
+  --gt-canvas-end: #eaf1eb;
   --gt-commerce-start: #ffffff;
-  --gt-commerce-end: #f5f8fc;
-  --gt-glass-fill: rgb(255 255 255 / 72%);
+  --gt-commerce-end: #f3f7f3;
+  --gt-glass-fill: rgb(244 248 244 / 72%);
   --gt-glass-line: rgb(255 255 255 / 82%);
-  --gt-aurora-start: #07162d;
-  --gt-aurora-mid: #0a347d;
-  --gt-aurora-end: #1769e0;
-  --gt-aurora-glow: rgb(103 213 255 / 31%);
-  --gt-pattern-line: rgb(122 179 241 / 11%);
-  --gt-pattern-metal: rgb(226 237 249 / 14%);
-  --gt-agro-start: #f7fbff;
-  --gt-agro-end: #e8f5f1;
-  --gt-agro-line: rgb(20 123 104 / 11%);
-  --gt-auto-start: #f8fafc;
-  --gt-auto-end: #e7eef7;
-  --gt-auto-line: rgb(52 75 107 / 13%);
-  --gt-empty-start: #f4f9ff;
-  --gt-empty-end: #eaf1f9;
-  --gt-cart-cyan: #67d5ff;
-  --gt-cart-blue: #1769e0;
-  --gt-cart-deep: #0b3479;
+  --gt-aurora-start: #0d1911;
+  --gt-aurora-mid: #1f5c3a;
+  --gt-aurora-end: #2b784d;
+  --gt-aurora-glow: rgb(201 223 206 / 31%);
+  --gt-pattern-line: rgb(201 223 206 / 11%);
+  --gt-pattern-metal: rgb(214 229 216 / 14%);
+  --gt-agro-start: #f4f8f4;
+  --gt-agro-end: #e0eee2;
+  --gt-agro-line: rgb(43 120 77 / 11%);
+  --gt-auto-start: #f4f8f4;
+  --gt-auto-end: #e3ece4;
+  --gt-auto-line: rgb(28 64 39 / 13%);
+  --gt-empty-start: #f4f8f4;
+  --gt-empty-end: #e6eee7;
+  --gt-cart-cyan: #c9dfce;
+  --gt-cart-blue: #2b784d;
+  --gt-cart-deep: #17492d;
   --gt-cart-metal-light: #ffffff;
-  --gt-cart-metal-mid: #c9d7e8;
-  --gt-cart-metal-deep: #75869b;
-  --gt-cart-wheel: #172235;
+  --gt-cart-metal-mid: #d6e3d8;
+  --gt-cart-metal-deep: #809287;
+  --gt-cart-wheel: #0d1911;
   --gt-card-height-mobile: 286px;
   --gt-card-media-height-mobile: 170px;
   --gt-hero-height-mobile: 174px;
 }
 
 html[data-gt-appearance="sunset"] {
-  --gt-canvas-start: #f4f3fa;
-  --gt-canvas-end: #e8e9f4;
-  --gt-commerce-start: #fbfaff;
-  --gt-commerce-end: #f0eff8;
+  --gt-canvas-start: #f4f8f4;
+  --gt-canvas-end: #eaf1eb;
+  --gt-commerce-start: #f3f7f3;
+  --gt-commerce-end: #e9f1ea;
   --gt-glass-fill: rgb(248 247 255 / 74%);
   --gt-glass-line: rgb(226 225 240 / 88%);
-  --gt-aurora-start: #071733;
-  --gt-aurora-mid: #292659;
-  --gt-aurora-end: #594684;
-  --gt-aurora-glow: rgb(166 74 120 / 24%);
-  --gt-pattern-line: rgb(183 181 215 / 12%);
-  --gt-pattern-metal: rgb(231 232 243 / 17%);
-  --gt-agro-start: #f4f5fb;
-  --gt-agro-end: #e5efed;
-  --gt-agro-line: rgb(20 123 104 / 10%);
-  --gt-auto-start: #f2f3f9;
-  --gt-auto-end: #e1e5ef;
-  --gt-auto-line: rgb(73 73 116 / 14%);
-  --gt-empty-start: #f1f0f8;
-  --gt-empty-end: #e3e5f0;
-  --gt-cart-cyan: #94c9ff;
-  --gt-cart-blue: #6554a6;
-  --gt-cart-deep: #2b2f62;
-  --gt-cart-metal-light: #f9f9ff;
-  --gt-cart-metal-mid: #c8cadc;
-  --gt-cart-metal-deep: #777c98;
-  --gt-cart-wheel: #242842;
+  --gt-aurora-start: #0d1911;
+  --gt-aurora-mid: #173b26;
+  --gt-aurora-end: #2b784d;
+  --gt-aurora-glow: rgb(184 71 66 / 24%);
+  --gt-pattern-line: rgb(201 223 206 / 12%);
+  --gt-pattern-metal: rgb(214 229 216 / 17%);
+  --gt-agro-start: #f4f8f4;
+  --gt-agro-end: #e0eee2;
+  --gt-agro-line: rgb(43 120 77 / 10%);
+  --gt-auto-start: #f4f8f4;
+  --gt-auto-end: #e3ece4;
+  --gt-auto-line: rgb(43 120 77 / 14%);
+  --gt-empty-start: #f4f8f4;
+  --gt-empty-end: #e6eee7;
+  --gt-cart-cyan: #c9dfce;
+  --gt-cart-blue: #b84742;
+  --gt-cart-deep: #173b26;
+  --gt-cart-metal-light: #f4f8f4;
+  --gt-cart-metal-mid: #b7c8ba;
+  --gt-cart-metal-deep: #657b69;
+  --gt-cart-wheel: #0d1911;
 }
 
 html[data-gt-appearance="night"] {
-  --gt-canvas-start: #070d18;
-  --gt-canvas-end: #091425;
-  --gt-commerce-start: #101b2d;
-  --gt-commerce-end: #0b1422;
-  --gt-glass-fill: rgb(15 27 46 / 76%);
-  --gt-glass-line: rgb(152 183 222 / 14%);
-  --gt-aurora-start: #040a14;
-  --gt-aurora-mid: #071a36;
-  --gt-aurora-end: #0a3479;
-  --gt-aurora-glow: rgb(48 150 255 / 24%);
-  --gt-pattern-line: rgb(84 151 229 / 11%);
-  --gt-pattern-metal: rgb(205 221 241 / 10%);
-  --gt-agro-start: #0c1c23;
-  --gt-agro-end: #0a171f;
-  --gt-agro-line: rgb(81 195 160 / 11%);
-  --gt-auto-start: #111a27;
-  --gt-auto-end: #0b121e;
-  --gt-auto-line: rgb(124 166 218 / 12%);
-  --gt-empty-start: #0b1628;
-  --gt-empty-end: #070d18;
-  --gt-cart-cyan: #71dcff;
-  --gt-cart-blue: #2380ff;
-  --gt-cart-deep: #0a2f70;
-  --gt-cart-metal-light: #edf5ff;
-  --gt-cart-metal-mid: #9fb2ca;
-  --gt-cart-metal-deep: #5f7188;
-  --gt-cart-wheel: #050910;
+  --gt-canvas-start: #0d1911;
+  --gt-canvas-end: #101f15;
+  --gt-commerce-start: #14251a;
+  --gt-commerce-end: #101f15;
+  --gt-glass-fill: rgb(15 32 20 / 76%);
+  --gt-glass-line: rgb(201 223 206 / 14%);
+  --gt-aurora-start: #0a130d;
+  --gt-aurora-mid: #153522;
+  --gt-aurora-end: #1c5a37;
+  --gt-aurora-glow: rgb(43 120 77 / 24%);
+  --gt-pattern-line: rgb(201 223 206 / 11%);
+  --gt-pattern-metal: rgb(201 223 206 / 10%);
+  --gt-agro-start: #10251a;
+  --gt-agro-end: #0d1911;
+  --gt-agro-line: rgb(43 120 77 / 11%);
+  --gt-auto-start: #16271b;
+  --gt-auto-end: #0d1911;
+  --gt-auto-line: rgb(201 223 206 / 12%);
+  --gt-empty-start: #101f15;
+  --gt-empty-end: #0d1911;
+  --gt-cart-cyan: #c9dfce;
+  --gt-cart-blue: #2b784d;
+  --gt-cart-deep: #173b26;
+  --gt-cart-metal-light: #f4f8f4;
+  --gt-cart-metal-mid: #b7c8ba;
+  --gt-cart-metal-deep: #657b69;
+  --gt-cart-wheel: #08120b;
 }
 
 /* The header gets an ice-to-aurora hint while preserving every search control metric. */
@@ -116,7 +116,7 @@ html[data-gt-appearance="night"] {
 
 [data-reference-mobile-home] {
   background:
-    radial-gradient(circle at 82% 2%, rgb(103 213 255 / 10%), transparent 26rem),
+    radial-gradient(circle at 82% 2%, rgb(201 223 206 / 10%), transparent 26rem),
     linear-gradient(180deg, var(--gt-canvas-start), var(--gt-canvas-end) 32rem, var(--background)) !important;
 }
 
@@ -239,13 +239,13 @@ html[data-gt-appearance="night"] {
 
 .gt-surface-ice {
   background:
-    radial-gradient(circle at 12% 0%, rgb(103 213 255 / 14%), transparent 18rem),
+    radial-gradient(circle at 12% 0%, rgb(201 223 206 / 14%), transparent 18rem),
     linear-gradient(145deg, var(--gt-canvas-start), var(--gt-canvas-end));
 }
 
 .gt-surface-electric {
   background:
-    radial-gradient(circle at 88% 8%, rgb(103 213 255 / 24%), transparent 20rem),
+    radial-gradient(circle at 88% 8%, rgb(201 223 206 / 24%), transparent 20rem),
     linear-gradient(135deg, var(--gt-aurora-start), var(--gt-aurora-mid) 54%, var(--gt-aurora-end));
   color: #fff;
 }
@@ -259,34 +259,34 @@ html[data-gt-appearance="night"] {
 
 .gt-surface-commerce {
   background:
-    radial-gradient(circle at 92% -10%, rgb(103 213 255 / 9%), transparent 20rem),
+    radial-gradient(circle at 92% -10%, rgb(201 223 206 / 9%), transparent 20rem),
     linear-gradient(150deg, var(--gt-commerce-start), var(--gt-commerce-end));
 }
 
 .gt-rail-shell {
   background:
-    radial-gradient(circle at 88% 0%, rgb(166 74 120 / 9%), transparent 18rem),
+    radial-gradient(circle at 88% 0%, rgb(184 71 66 / 9%), transparent 18rem),
     linear-gradient(145deg, var(--gt-commerce-start), var(--gt-commerce-end));
 }
 
 .gt-surface-sunset {
   background:
-    radial-gradient(circle at 86% 2%, rgb(166 74 120 / 16%), transparent 18rem),
-    linear-gradient(140deg, #10234b, #3d376d 63%, #6c4b71);
+    radial-gradient(circle at 86% 2%, rgb(184 71 66 / 16%), transparent 18rem),
+    linear-gradient(140deg, #10251a, #1c3a27 63%, #b84742);
   color: #fff;
 }
 
 .gt-surface-midnight {
   background:
-    radial-gradient(circle at 12% 0%, rgb(72 157 255 / 18%), transparent 18rem),
-    linear-gradient(145deg, #050a13, #0b1b32 64%, #102b55);
+    radial-gradient(circle at 12% 0%, rgb(43 120 77 / 18%), transparent 18rem),
+    linear-gradient(145deg, #080f0a, #102116 64%, #173b26);
   color: #fff;
 }
 
 .gt-surface-agro {
   overflow: hidden;
   background:
-    radial-gradient(circle at 88% 0%, rgb(78 183 151 / 14%), transparent 19rem),
+    radial-gradient(circle at 88% 0%, rgb(43 120 77 / 14%), transparent 19rem),
     linear-gradient(145deg, var(--gt-agro-start), var(--gt-agro-end));
 }
 
@@ -316,7 +316,7 @@ html[data-gt-appearance="night"] {
 .gt-surface-automotive {
   overflow: hidden;
   background:
-    radial-gradient(circle at 8% 0%, rgb(103 213 255 / 13%), transparent 20rem),
+    radial-gradient(circle at 8% 0%, rgb(201 223 206 / 13%), transparent 20rem),
     linear-gradient(145deg, var(--gt-auto-start), var(--gt-auto-end));
 }
 
@@ -341,7 +341,7 @@ html[data-gt-appearance="night"] {
 .gt-cart-stage {
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 18%, rgb(103 213 255 / 18%), transparent 16rem),
+    radial-gradient(circle at 50% 18%, rgb(201 223 206 / 18%), transparent 16rem),
     linear-gradient(180deg, var(--gt-empty-start), var(--gt-empty-end));
 }
 
@@ -389,15 +389,15 @@ html[data-gt-appearance="night"] {
 }
 
 .gt-hero-engineered {
-  background: linear-gradient(132deg, #101827, #253957 58%, #48627f);
+  background: linear-gradient(132deg, #0d1911, #1c3022 58%, #506653);
 }
 
 .gt-hero-account {
-  background: linear-gradient(132deg, #111c3a, #40366b 64%, #76516f);
+  background: linear-gradient(132deg, #102116, #1d3f2b 64%, #b84742);
 }
 
 html[data-gt-appearance="night"] :is(.gt-hero-engineered, .gt-hero-account) {
-  background: linear-gradient(132deg, #050a13, #101d35 64%, #173c71);
+  background: linear-gradient(132deg, #080f0a, #0d1911 64%, #1b4b30);
 }
 
 /* Seamless duplicated rail: JS changes scrollLeft every frame, never layout. */
@@ -488,27 +488,27 @@ html[data-gt-appearance="night"] :is(.gt-hero-engineered, .gt-hero-account) {
 }
 
 .gt-campaign-card[data-campaign="electric"] {
-  background: linear-gradient(135deg, #08265a, #1769e0);
+  background: linear-gradient(135deg, #122b1c, #2b784d);
 }
 
 .gt-campaign-card[data-campaign="agro"] {
-  background: linear-gradient(135deg, #0b3a34, #176f65);
+  background: linear-gradient(135deg, #17492d, #2b784d);
 }
 
 .gt-campaign-card[data-campaign="automotive"] {
-  background: linear-gradient(135deg, #111c2d, #3e5877);
+  background: linear-gradient(135deg, #102116, #3e5542);
 }
 
 html[data-gt-appearance="sunset"] .gt-campaign-card[data-campaign="electric"] {
-  background: linear-gradient(135deg, #0b244d, #4b4a83);
+  background: linear-gradient(135deg, #122b1c, #b84742);
 }
 
 html[data-gt-appearance="sunset"] .gt-campaign-card[data-campaign="agro"] {
-  background: linear-gradient(135deg, #173d42, #4d5f78);
+  background: linear-gradient(135deg, #173b26, #506653);
 }
 
 html[data-gt-appearance="sunset"] .gt-campaign-card[data-campaign="automotive"] {
-  background: linear-gradient(135deg, #172039, #5a486d);
+  background: linear-gradient(135deg, #102116, #b84742);
 }
 
 html[data-gt-appearance="night"] .gt-campaign-card {
@@ -685,48 +685,48 @@ html[data-gt-appearance="night"] .gt-interest-card {
 
 /* HΛW¥A STORE identity correction: orange / white / black across all themes. */
 :root {
-  --gt-ink: #171310;
-  --gt-navy: #171310;
-  --gt-electric: #f26a21;
-  --gt-cyan: #ffb17f;
-  --gt-silver: #e9e2dc;
-  --gt-ice: #fffaf6;
-  --gt-violet: #29221e;
-  --gt-rose: #f26a21;
-  --gt-emerald: #f26a21;
-  --gt-graphite: #332820;
+  --gt-ink: #0d1911;
+  --gt-navy: #0d1911;
+  --gt-electric: #2b784d;
+  --gt-cyan: #c9dfce;
+  --gt-silver: #dce9de;
+  --gt-ice: #f4f8f4;
+  --gt-violet: #173b26;
+  --gt-rose: #2b784d;
+  --gt-emerald: #2b784d;
+  --gt-graphite: #21432d;
   --gt-canvas-start: #fff;
-  --gt-canvas-end: #f8f4f0;
+  --gt-canvas-end: #f4f8f4;
   --gt-commerce-start: #fff;
-  --gt-commerce-end: #faf6f2;
-  --gt-aurora-start: #171310;
-  --gt-aurora-mid: #302018;
-  --gt-aurora-end: #f26a21;
-  --gt-aurora-glow: rgb(242 106 33 / 34%);
-  --gt-pattern-line: rgb(242 106 33 / 16%);
+  --gt-commerce-end: #eaf1eb;
+  --gt-aurora-start: #0d1911;
+  --gt-aurora-mid: #173b26;
+  --gt-aurora-end: #2b784d;
+  --gt-aurora-glow: rgb(43 120 77 / 34%);
+  --gt-pattern-line: rgb(43 120 77 / 16%);
   --gt-pattern-metal: rgb(255 255 255 / 14%);
   --gt-agro-start: #fff;
-  --gt-agro-end: #f8f1eb;
-  --gt-agro-line: rgb(242 106 33 / 14%);
+  --gt-agro-end: #e2eee4;
+  --gt-agro-line: rgb(43 120 77 / 14%);
   --gt-auto-start: #fff;
-  --gt-auto-end: #f5eee8;
-  --gt-auto-line: rgb(242 106 33 / 16%);
-  --gt-empty-start: #fffaf6;
-  --gt-empty-end: #f4e8df;
-  --gt-cart-cyan: #ffb17f;
-  --gt-cart-blue: #f26a21;
-  --gt-cart-deep: #171310;
+  --gt-auto-end: #e2eee4;
+  --gt-auto-line: rgb(43 120 77 / 16%);
+  --gt-empty-start: #f4f8f4;
+  --gt-empty-end: #eaf1eb;
+  --gt-cart-cyan: #c9dfce;
+  --gt-cart-blue: #2b784d;
+  --gt-cart-deep: #0d1911;
 }
 html[data-gt-appearance="sunset"],
 html[data-gt-appearance="night"] {
-  --gt-aurora-start: #171310;
-  --gt-aurora-mid: #302018;
-  --gt-aurora-end: #f26a21;
-  --gt-aurora-glow: rgb(242 106 33 / 30%);
-  --gt-pattern-line: rgb(242 106 33 / 17%);
-  --gt-cart-cyan: #ffb17f;
-  --gt-cart-blue: #f26a21;
-  --gt-cart-deep: #171310;
+  --gt-aurora-start: #0d1911;
+  --gt-aurora-mid: #173b26;
+  --gt-aurora-end: #2b784d;
+  --gt-aurora-glow: rgb(43 120 77 / 30%);
+  --gt-pattern-line: rgb(43 120 77 / 17%);
+  --gt-cart-cyan: #c9dfce;
+  --gt-cart-blue: #2b784d;
+  --gt-cart-deep: #0d1911;
 }
 [data-home-auto-hero],
 .gt-hero-electric,
@@ -736,45 +736,45 @@ html[data-gt-appearance="night"] {
 .gt-surface-sunset,
 .gt-surface-midnight {
   background:
-    radial-gradient(ellipse at 82% 16%, rgb(242 106 33 / 38%), transparent 44%),
-    linear-gradient(135deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
+    radial-gradient(ellipse at 82% 16%, rgb(43 120 77 / 38%), transparent 44%),
+    linear-gradient(135deg, #0d1911 0%, #173b26 58%, #2b784d 145%) !important;
 }
 [data-home-auto-hero] [class*="bg-cyan-"],
 [data-home-auto-hero] [class*="bg-blue-"],
 [data-home-auto-hero] [class*="bg-pink-"] {
-  background-color: rgb(242 106 33 / 25%) !important;
+  background-color: rgb(43 120 77 / 25%) !important;
 }
 [data-reference-mobile-home],
 [data-reference-mobile-categories] {
-  background: linear-gradient(180deg, #fff 0%, #faf6f2 100%) !important;
+  background: linear-gradient(180deg, #fff 0%, #eaf1eb 100%) !important;
 }
 [data-reference-mobile-home] [data-reference-commerce-rail],
 [data-reference-mobile-home] [data-arrowless-card],
 [data-reference-mobile-categories] [data-arrowless-card] {
-  border-color: #eee2d8 !important;
+  border-color: #dce9de !important;
   box-shadow:
-    0 8px 22px -16px rgb(23 19 16 / 28%),
+    0 8px 22px -16px rgb(13 25 17 / 28%),
     0 1px 0 #fff inset !important;
 }
 [data-reference-mobile-home] [data-arrowless-card] > span:first-child,
 [data-reference-mobile-categories] [data-arrowless-card] > span:first-child {
-  background: linear-gradient(145deg, #fff 0%, #fff0e5 100%) !important;
-  color: #e85d16 !important;
+  background: linear-gradient(145deg, #fff 0%, #e2eee4 100%) !important;
+  color: #b84742 !important;
 }
 /* Product image stage: layered light, perspective grid and orange 3D halo.
    Actual product photos stay untouched and remain above this decorative layer. */
 [data-commerce-product-card] {
-  border-color: #eadfd5 !important;
+  border-color: #dce9de !important;
   box-shadow:
-    0 14px 30px -22px rgb(23 19 16 / 42%),
+    0 14px 30px -22px rgb(13 25 17 / 42%),
     0 1px 0 #fff inset !important;
 }
 [data-product-media-slot] {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 50% 42%, rgb(242 106 33 / 18%) 0%, transparent 57%),
-    linear-gradient(145deg, #fff 0%, #fff7f0 54%, #f4e6da 100%) !important;
+    radial-gradient(ellipse at 50% 42%, rgb(43 120 77 / 18%) 0%, transparent 57%),
+    linear-gradient(145deg, #fff 0%, #f4f8f4 54%, #e2eee4 100%) !important;
 }
 [data-product-media-slot]::before {
   content: "";
@@ -784,9 +784,9 @@ html[data-gt-appearance="night"] {
   pointer-events: none;
   border-radius: 24px;
   background:
-    radial-gradient(ellipse at 50% 72%, rgb(242 106 33 / 26%), transparent 48%),
-    repeating-linear-gradient(0deg, rgb(242 106 33 / 10%) 0 1px, transparent 1px 18px),
-    repeating-linear-gradient(90deg, rgb(242 106 33 / 10%) 0 1px, transparent 1px 18px);
+    radial-gradient(ellipse at 50% 72%, rgb(43 120 77 / 26%), transparent 48%),
+    repeating-linear-gradient(0deg, rgb(43 120 77 / 10%) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(90deg, rgb(43 120 77 / 10%) 0 1px, transparent 1px 18px);
   transform: perspective(520px) rotateX(58deg) translateY(13%);
   transform-origin: center bottom;
   mask-image: linear-gradient(to bottom, transparent 0%, #000 38%, #000 75%, transparent 100%);
@@ -800,12 +800,12 @@ html[data-gt-appearance="night"] {
   top: 13%;
   z-index: 0;
   pointer-events: none;
-  border: 1px solid rgb(242 106 33 / 32%);
+  border: 1px solid rgb(43 120 77 / 32%);
   border-radius: 50%;
   box-shadow:
-    0 0 0 12px rgb(242 106 33 / 5%),
-    0 0 0 28px rgb(242 106 33 / 4%),
-    inset 0 0 28px rgb(242 106 33 / 9%);
+    0 0 0 12px rgb(43 120 77 / 5%),
+    0 0 0 28px rgb(43 120 77 / 4%),
+    inset 0 0 28px rgb(43 120 77 / 9%);
   transform: rotateX(18deg) rotateZ(-18deg);
 }
 [data-product-media-slot] > a {
@@ -816,34 +816,34 @@ html[data-gt-appearance="night"] {
   filter: drop-shadow(0 14px 12px rgb(32 20 12 / 18%));
 }
 [data-commerce-product-card] [data-product-title-slot] {
-  color: #201812;
+  color: #0d1911;
 }
 [data-commerce-product-card] [data-product-media-slot] button[aria-label*="Add"],
 [data-commerce-product-card] [data-product-media-slot] button[aria-label*="أضف"] {
-  box-shadow: 0 8px 22px -8px rgb(242 106 33 / 65%) !important;
+  box-shadow: 0 8px 22px -8px rgb(43 120 77 / 65%) !important;
 }
 .gt-live .gt-live__scene {
   background:
-    radial-gradient(60% 70% at 20% 10%, rgb(242 106 33 / 36%), transparent 60%),
-    radial-gradient(50% 60% at 90% 90%, rgb(255 177 127 / 18%), transparent 60%),
-    linear-gradient(160deg, #302018, #171310 70%) !important;
+    radial-gradient(60% 70% at 20% 10%, rgb(43 120 77 / 36%), transparent 60%),
+    radial-gradient(50% 60% at 90% 90%, rgb(201 223 206 / 18%), transparent 60%),
+    linear-gradient(160deg, #173b26, #0d1911 70%) !important;
 }
 .gt-live .gt-live__grid {
   background-image:
-    linear-gradient(rgb(255 177 127 / 13%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 177 127 / 13%) 1px, transparent 1px) !important;
+    linear-gradient(rgb(201 223 206 / 13%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(201 223 206 / 13%) 1px, transparent 1px) !important;
 }
 .gt-live .gt-live__dots i,
 .gt-live .gt-live__eyebrow::before {
-  background: #f26a21 !important;
-  box-shadow: 0 0 8px #f26a21 !important;
+  background: #2b784d !important;
+  box-shadow: 0 0 8px #2b784d !important;
 }
 .gt-live .gt-live__eyebrow {
-  color: #fff0e5 !important;
-  border-color: rgb(242 106 33 / 48%) !important;
+  color: #e2eee4 !important;
+  border-color: rgb(43 120 77 / 48%) !important;
 }
 .gt-live .gt-live__line b {
-  background: linear-gradient(90deg, #ffb17f, #f26a21) !important;
+  background: linear-gradient(90deg, #c9dfce, #2b784d) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
 }
@@ -859,9 +859,9 @@ html[data-gt-appearance="night"] {
   background-image:
     linear-gradient(
       180deg,
-      rgb(23 19 16 / 8%) 0%,
-      rgb(23 19 16 / 10%) 40%,
-      rgb(23 19 16 / 66%) 100%
+      rgb(13 25 17 / 8%) 0%,
+      rgb(13 25 17 / 10%) 40%,
+      rgb(13 25 17 / 66%) 100%
     ),
     var(--gt-category-scene, none);
   background-position: center;
@@ -877,7 +877,7 @@ html[data-gt-appearance="night"] {
   pointer-events: none;
 }
 [data-reference-mobile-home] .quick-category-art + span {
-  color: #332820 !important;
+  color: #21432d !important;
 }
 .gt-interest-card {
   position: relative;
@@ -886,24 +886,24 @@ html[data-gt-appearance="night"] {
   background-image:
     linear-gradient(
       180deg,
-      rgb(23 19 16 / 5%) 0%,
-      rgb(23 19 16 / 30%) 48%,
-      rgb(23 19 16 / 88%) 100%
+      rgb(13 25 17 / 5%) 0%,
+      rgb(13 25 17 / 30%) 48%,
+      rgb(13 25 17 / 88%) 100%
     ),
     var(--gt-category-scene, none) !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
-  border-color: rgb(242 106 33 / 48%) !important;
+  border-color: rgb(43 120 77 / 48%) !important;
   color: #fff !important;
 }
 .gt-interest-card > span:first-child {
   position: relative;
   z-index: 1;
-  background: rgb(242 106 33 / 88%) !important;
+  background: rgb(43 120 77 / 88%) !important;
   color: #fff !important;
   border-color: rgb(255 255 255 / 35%) !important;
-  box-shadow: 0 8px 24px -12px rgb(242 106 33 / 75%);
+  box-shadow: 0 8px 24px -12px rgb(43 120 77 / 75%);
 }
 .gt-interest-card > strong,
 .gt-interest-card strong {
@@ -916,9 +916,9 @@ html[data-gt-appearance="night"] {
   background-image:
     linear-gradient(
       110deg,
-      rgb(23 19 16 / 92%) 0%,
-      rgb(23 19 16 / 55%) 64%,
-      rgb(242 106 33 / 12%) 100%
+      rgb(13 25 17 / 92%) 0%,
+      rgb(13 25 17 / 55%) 64%,
+      rgb(43 120 77 / 12%) 100%
     ),
     var(--gt-category-scene, none) !important;
   background-size: cover !important;
@@ -928,16 +928,16 @@ html[data-gt-appearance="night"] {
   position: relative;
   isolation: isolate;
   background-image:
-    linear-gradient(180deg, rgb(23 19 16 / 32%) 0%, rgb(23 19 16 / 76%) 100%),
+    linear-gradient(180deg, rgb(13 25 17 / 32%) 0%, rgb(13 25 17 / 76%) 100%),
     var(--gt-category-scene, none) !important;
   background-position: center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;
-  border-color: rgb(242 106 33 / 48%) !important;
+  border-color: rgb(43 120 77 / 48%) !important;
   color: #fff !important;
 }
 [data-growth-category-card] > span:first-child {
-  background: #f26a21 !important;
+  background: #2b784d !important;
   color: #fff !important;
   border-color: rgb(255 255 255 / 42%) !important;
 }
@@ -951,25 +951,25 @@ html[data-gt-appearance="night"] {
 }
 [data-reference-mobile-home] > section:nth-of-type(2) {
   background: #fff !important;
-  border-color: #eadfd5 !important;
+  border-color: #dce9de !important;
 }
 [data-reference-mobile-home] > section:nth-of-type(3) {
-  background: linear-gradient(180deg, #fffaf6, #f5ebe2) !important;
+  background: linear-gradient(180deg, #f4f8f4, #eaf1eb) !important;
 }
 [data-home-auto-hero] {
   background:
-    radial-gradient(ellipse at 82% 16%, rgb(242 106 33 / 42%), transparent 46%),
-    linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
+    radial-gradient(ellipse at 82% 16%, rgb(43 120 77 / 42%), transparent 46%),
+    linear-gradient(132deg, #0d1911 0%, #173b26 58%, #2b784d 145%) !important;
 }
 [data-home-auto-hero] [class*="bg-cyan-"],
 [data-home-auto-hero] [class*="bg-blue-"],
 [data-home-auto-hero] [class*="bg-pink-"] {
-  background-color: rgb(242 106 33 / 25%) !important;
+  background-color: rgb(43 120 77 / 25%) !important;
 }
 .gt-interest-card:hover,
 [data-growth-category-card]:hover {
-  border-color: #ffb17f !important;
-  box-shadow: 0 18px 32px -18px rgb(242 106 33 / 55%) !important;
+  border-color: #c9dfce !important;
+  box-shadow: 0 18px 32px -18px rgb(43 120 77 / 55%) !important;
 }
 
 /* Category imagery also covers the desktop marketplace universe and the full
@@ -978,19 +978,19 @@ html[data-gt-appearance="night"] {
   background-image:
     linear-gradient(
       105deg,
-      rgb(23 19 16 / 88%) 0%,
-      rgb(23 19 16 / 54%) 65%,
-      rgb(242 106 33 / 10%) 100%
+      rgb(13 25 17 / 88%) 0%,
+      rgb(13 25 17 / 54%) 65%,
+      rgb(43 120 77 / 10%) 100%
     ),
     var(--gt-category-scene, none) !important;
   background-position: center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;
-  border-color: rgb(242 106 33 / 42%) !important;
+  border-color: rgb(43 120 77 / 42%) !important;
   color: #fff !important;
 }
 [data-marketplace-category] > span:first-child {
-  background: rgb(242 106 33 / 90%) !important;
+  background: rgb(43 120 77 / 90%) !important;
   color: #fff !important;
   border-color: rgb(255 255 255 / 40%) !important;
 }
@@ -1003,25 +1003,25 @@ html[data-gt-appearance="night"] {
   background-image:
     linear-gradient(
       180deg,
-      rgb(23 19 16 / 12%) 0%,
-      rgb(23 19 16 / 32%) 55%,
-      rgb(23 19 16 / 82%) 100%
+      rgb(13 25 17 / 12%) 0%,
+      rgb(13 25 17 / 32%) 55%,
+      rgb(13 25 17 / 82%) 100%
     ),
     var(--gt-category-scene, none) !important;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  border-color: rgb(242 106 33 / 42%) !important;
+  border-color: rgb(43 120 77 / 42%) !important;
 }
 [data-reference-mobile-categories] > div:first-child {
-  background: #171310 !important;
-  border-color: #f26a21 !important;
+  background: #0d1911 !important;
+  border-color: #2b784d !important;
 }
 [data-reference-mobile-categories] > div:first-child > div {
   background:
-    radial-gradient(ellipse at 85% 15%, rgb(242 106 33 / 35%), transparent 52%),
-    linear-gradient(135deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
-  border-color: rgb(242 106 33 / 55%) !important;
+    radial-gradient(ellipse at 85% 15%, rgb(43 120 77 / 35%), transparent 52%),
+    linear-gradient(135deg, #0d1911 0%, #173b26 58%, #2b784d 145%) !important;
+  border-color: rgb(43 120 77 / 55%) !important;
 }
 [data-reference-mobile-categories] > div:first-child h1,
 [data-reference-mobile-categories] > div:first-child p {
@@ -1030,37 +1030,42 @@ html[data-gt-appearance="night"] {
 
 /* FINAL HΛW¥A STORE identity system — all shared storefront UI. */
 :root {
-  --gt-violet: #332820;
-  --gt-rose: #f26a21;
-  --gt-emerald: #f26a21;
-  --gt-cyan: #ffb17f;
-  --gt-electric: #f26a21;
-  --gt-navy: #171310;
-  --gt-ink: #171310;
+  --gt-violet: #21432d;
+  --gt-rose: #2b784d;
+  --gt-emerald: #2b784d;
+  --gt-cyan: #c9dfce;
+  --gt-electric: #2b784d;
+  --gt-navy: #0d1911;
+  --gt-ink: #0d1911;
 }
 [data-brand-hero-stage] {
   background-image:
-    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 55%) 57%, rgb(23 19 16 / 8%) 100%),
+    linear-gradient(
+      100deg,
+      rgb(13 25 17 / 92%) 0%,
+      rgb(13 25 17 / 55%) 57%,
+      rgb(13 25 17 / 8%) 100%
+    ),
     url("/assets/category-scenes/world.svg");
   background-size: cover;
   background-position: center right;
 }
 [data-brand-hero] [data-brand-side-card]:first-child {
   background-image:
-    linear-gradient(135deg, rgb(23 19 16 / 90%), rgb(23 19 16 / 42%)),
+    linear-gradient(135deg, rgb(13 25 17 / 90%), rgb(13 25 17 / 42%)),
     url("/assets/category-scenes/world.svg") !important;
   background-size: cover !important;
   background-position: center !important;
-  border-color: rgb(242 106 33 / 52%) !important;
+  border-color: rgb(43 120 77 / 52%) !important;
   color: #fff !important;
 }
 [data-brand-hero] [data-brand-side-card]:last-child {
   background-image:
-    linear-gradient(135deg, rgb(23 19 16 / 90%), rgb(23 19 16 / 42%)),
+    linear-gradient(135deg, rgb(13 25 17 / 90%), rgb(13 25 17 / 42%)),
     url("/assets/category-scenes/phones.svg") !important;
   background-size: cover !important;
   background-position: center !important;
-  border-color: rgb(242 106 33 / 52%) !important;
+  border-color: rgb(43 120 77 / 52%) !important;
   color: #fff !important;
 }
 [data-brand-hero] [data-brand-side-card] strong,
@@ -1069,90 +1074,90 @@ html[data-gt-appearance="night"] {
   text-shadow: 0 1px 8px rgb(0 0 0 / 72%);
 }
 [data-brand-hero] [data-brand-side-card] > span:first-child {
-  background: #f26a21 !important;
+  background: #2b784d !important;
   color: #fff !important;
 }
 .gt-hero-electric {
   background-image:
-    linear-gradient(105deg, rgb(23 19 16 / 88%), rgb(23 19 16 / 30%)),
+    linear-gradient(105deg, rgb(13 25 17 / 88%), rgb(13 25 17 / 30%)),
     url("/assets/category-scenes/world.svg") !important;
   background-position: center !important;
   background-size: cover !important;
 }
 .gt-hero-engineered {
   background-image:
-    linear-gradient(105deg, rgb(23 19 16 / 88%), rgb(23 19 16 / 30%)),
+    linear-gradient(105deg, rgb(13 25 17 / 88%), rgb(13 25 17 / 30%)),
     url("/assets/category-scenes/computers.svg") !important;
   background-position: center !important;
   background-size: cover !important;
 }
 .gt-hero-account {
   background-image:
-    linear-gradient(105deg, rgb(23 19 16 / 88%), rgb(23 19 16 / 30%)),
+    linear-gradient(105deg, rgb(13 25 17 / 88%), rgb(13 25 17 / 30%)),
     url("/assets/category-scenes/phones.svg") !important;
   background-position: center !important;
   background-size: cover !important;
 }
 /* Normalize legacy hard-coded accent utilities to the approved orange palette.
    Neutral backgrounds stay neutral; image assets and product imagery are not affected. */
-[class*="text-[#1769e0]"],
-[class*="text-[#0d2d68]"],
-[class*="text-[#c7357b]"],
-[class*="text-[#7254c5]"],
-[class*="text-[#d13f85]"],
+[class*="text-[#2b784d]"],
+[class*="text-[#173b26]"],
+[class*="text-[#b84742]"],
+[class*="text-[#b84742]"],
+[class*="text-[#b84742]"],
 [class*="text-blue-"],
 [class*="text-sky-"],
 [class*="text-cyan-"],
 [class*="text-pink-"],
 [class*="text-purple-"] {
-  color: #f26a21 !important;
+  color: #2b784d !important;
 }
-[class*="bg-[#1769e0]"],
-[class*="bg-[#c7357b]"],
+[class*="bg-[#2b784d]"],
+[class*="bg-[#b84742]"],
 [class*="bg-blue-50"],
 [class*="bg-sky-50"],
 [class*="bg-cyan-50"],
 [class*="bg-pink-50"],
 [class*="bg-purple-50"] {
-  background-color: #fff0e5 !important;
+  background-color: #e2eee4 !important;
 }
 [class*="border-blue-"],
 [class*="border-sky-"],
 [class*="border-cyan-"],
 [class*="border-pink-"],
 [class*="border-purple-"] {
-  border-color: #eadfd5 !important;
+  border-color: #dce9de !important;
 }
-[class*="ring-[#1769e0]"],
+[class*="ring-[#2b784d]"],
 [class*="ring-blue-"],
 [class*="ring-sky-"],
 [class*="ring-cyan-"] {
-  --tw-ring-color: #f26a21 !important;
+  --tw-ring-color: #2b784d !important;
 }
 [class*="bg-blue-400/"],
 [class*="bg-cyan-"],
 [class*="bg-sky-"],
 [class*="bg-pink-"] {
-  background-color: rgb(242 106 33 / 18%) !important;
+  background-color: rgb(43 120 77 / 18%) !important;
 }
 [data-global-commerce-header] {
-  border-color: #eadfd5 !important;
-  box-shadow: 0 10px 30px -26px rgb(23 19 16 / 60%) !important;
+  border-color: #dce9de !important;
+  box-shadow: 0 10px 30px -26px rgb(13 25 17 / 60%) !important;
 }
 [data-global-commerce-header] [data-global-smart-search-trigger] {
-  border-color: #eadfd5 !important;
-  box-shadow: 0 10px 28px -22px rgb(23 19 16 / 60%) !important;
+  border-color: #dce9de !important;
+  box-shadow: 0 10px 28px -22px rgb(13 25 17 / 60%) !important;
 }
 [data-global-commerce-header] [data-hana-desktop-trigger] {
-  border-color: rgb(242 106 33 / 35%) !important;
-  background: rgb(242 106 33 / 8%) !important;
-  color: #f26a21 !important;
+  border-color: rgb(43 120 77 / 35%) !important;
+  background: rgb(43 120 77 / 8%) !important;
+  color: #2b784d !important;
 }
 [data-brand-hero] .hawiya-mark rect:first-child {
-  fill: #f26a21;
+  fill: #2b784d;
 }
 [data-brand-hero] .hawiya-mark path:first-of-type {
-  fill: #171310;
+  fill: #0d1911;
 }
 
 /* FINAL palette is explicit at the actual document root for every appearance.
@@ -1160,46 +1165,43 @@ html[data-gt-appearance="night"] {
 html[data-gt-appearance="day"],
 html[data-gt-appearance="sunset"],
 html[data-gt-appearance="night"] {
-  --gt-ink: #171310;
-  --gt-navy: #171310;
-  --gt-electric: #f26a21;
-  --gt-cyan: #ffb17f;
-  --gt-silver: #e9e2dc;
-  --gt-ice: #fffaf6;
-  --gt-violet: #332820;
-  --gt-rose: #f26a21;
-  --gt-emerald: #f26a21;
-  --gt-graphite: #332820;
-  --gt-aurora-start: #171310;
-  --gt-aurora-mid: #302018;
-  --gt-aurora-end: #f26a21;
-  --gt-aurora-glow: rgb(242 106 33 / 34%);
-  --gt-pattern-line: rgb(242 106 33 / 16%);
-  --gt-cart-cyan: #ffb17f;
-  --gt-cart-blue: #f26a21;
-  --gt-cart-deep: #171310;
+  --gt-ink: #0d1911;
+  --gt-navy: #0d1911;
+  --gt-electric: #2b784d;
+  --gt-cyan: #c9dfce;
+  --gt-silver: #dce9de;
+  --gt-ice: #f4f8f4;
+  --gt-violet: #21432d;
+  --gt-rose: #2b784d;
+  --gt-emerald: #2b784d;
+  --gt-graphite: #21432d;
+  --gt-aurora-start: #0d1911;
+  --gt-aurora-mid: #173b26;
+  --gt-aurora-end: #2b784d;
+  --gt-aurora-glow: rgb(43 120 77 / 34%);
+  --gt-pattern-line: rgb(43 120 77 / 16%);
+  --gt-cart-cyan: #c9dfce;
+  --gt-cart-blue: #2b784d;
+  --gt-cart-deep: #0d1911;
 }
 [data-home-auto-hero],
 [data-home-auto-hero] .gt-surface-aurora {
   background:
-    radial-gradient(ellipse at 82% 16%, rgb(242 106 33 / 38%), transparent 44%),
-    linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
+    radial-gradient(ellipse at 82% 16%, rgb(43 120 77 / 38%), transparent 44%),
+    linear-gradient(132deg, #0d1911 0%, #173b26 58%, #2b784d 145%) !important;
 }
 [data-home-auto-hero] [data-home-hero-card].gt-hero-engineered {
   background:
-    radial-gradient(circle at 84% 18%, rgb(242 106 33 / 28%), transparent 34%),
-    radial-gradient(circle at 12% 88%, rgb(255 177 127 / 18%), transparent 38%),
-    linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
-}
-[data-home-auto-hero] [data-home-banner-media-slot] > div {
-  background: rgb(242 106 33 / 20%) !important;
+    radial-gradient(circle at 84% 18%, rgb(43 120 77 / 28%), transparent 34%),
+    radial-gradient(circle at 12% 88%, rgb(201 223 206 / 18%), transparent 38%),
+    linear-gradient(132deg, #0d1911 0%, #173b26 58%, #2b784d 145%) !important;
 }
 [data-home-auto-hero] [data-home-hero-card] a {
-  color: #171310 !important;
+  color: #0d1911 !important;
 }
 [data-reference-mobile-header] {
-  background-color: #171310 !important;
-  border-color: rgb(242 106 33 / 36%) !important;
+  background-color: #0d1911 !important;
+  border-color: rgb(43 120 77 / 36%) !important;
 }
 
 /* Category result pages reuse the exact scene assigned to their canonical slug. */
@@ -1213,13 +1215,18 @@ html[data-gt-appearance="night"] {
   overflow: hidden;
   color: #fff;
   background-image:
-    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 62%) 62%, rgb(23 19 16 / 36%) 100%),
+    linear-gradient(
+      100deg,
+      rgb(13 25 17 / 92%) 0%,
+      rgb(13 25 17 / 62%) 62%,
+      rgb(13 25 17 / 36%) 100%
+    ),
     var(--gt-category-scene, none);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  border: 1px solid rgb(242 106 33 / 42%);
-  box-shadow: 0 20px 45px -34px rgb(23 19 16 / 85%);
+  border: 1px solid rgb(43 120 77 / 42%);
+  box-shadow: 0 20px 45px -34px rgb(13 25 17 / 85%);
 }
 .mobile-category-results-hero {
   min-height: 132px;

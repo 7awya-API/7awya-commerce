@@ -96,7 +96,7 @@ export function GTBotPanel() {
   if (!open) return null;
 
   const tileClass =
-    "flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1 text-center text-[9px] font-bold transition-[transform,background-color] hover:bg-blue-50 active:scale-95";
+    "flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-card px-1 text-center text-[9px] font-bold text-foreground transition-[transform,background-color] hover:bg-surface active:scale-95";
 
   return (
     <section
@@ -105,16 +105,16 @@ export function GTBotPanel() {
       aria-modal="false"
       aria-labelledby="gt-bot-storefront-title"
       data-gt-bot-panel
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+82px)] z-[70] max-h-[min(620px,calc(100dvh-110px))] overflow-y-auto rounded-2xl border border-neutral-200 bg-white text-neutral-950 shadow-[0_24px_70px_-24px_rgba(0,0,0,.35)] md:inset-x-auto md:bottom-6 md:end-6 md:w-[360px]"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+82px)] z-[70] max-h-[min(620px,calc(100dvh-110px))] overflow-y-auto rounded-2xl border border-white/10 bg-card text-foreground shadow-[0_24px_70px_-24px_rgba(0,0,0,.35)] md:inset-x-auto md:bottom-6 md:end-6 md:w-[360px]"
     >
-      <header className="flex items-center justify-between gap-3 border-b border-neutral-100 px-3.5 py-3">
+      <header className="flex items-center justify-between gap-3 border-b border-white/10 px-3.5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <HanaAvatar3D size={52} state="idle" staticMode />
           <div className="min-w-0">
             <strong id="gt-bot-storefront-title" className="block text-sm font-black">
               {HANA_MARKET.name}
             </strong>
-            <span className="block truncate text-[10px] font-semibold text-neutral-500">
+            <span className="block truncate text-[10px] font-semibold text-muted-foreground">
               {arabic ? HANA_MARKET.tagline.ar : HANA_MARKET.tagline.en}
             </span>
           </div>
@@ -124,16 +124,16 @@ export function GTBotPanel() {
           type="button"
           onClick={() => setOpen(false)}
           aria-label={arabic ? `إغلاق ${HANA_MARKET.name}` : `Close ${HANA_MARKET.name}`}
-          className="grid h-10 w-10 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/35"
+          className="grid h-10 w-10 place-items-center rounded-full bg-surface text-muted-foreground transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
       </header>
 
       <div className="space-y-3 p-3.5" dir={arabic ? "rtl" : "ltr"}>
-        <div className="rounded-xl bg-blue-50 p-3">
+        <div className="rounded-xl border border-brand/20 bg-brand-soft/45 p-3">
           <div className="flex items-start gap-2.5">
-            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-[#1769e0]" aria-hidden />
+            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
             <div>
               <p className="text-[12px] font-black">
                 {!authReady
@@ -148,7 +148,7 @@ export function GTBotPanel() {
                       ? "الدردشة الذكية للأعضاء"
                       : "Smart chat is for members"}
               </p>
-              <p className="mt-1 text-[10px] leading-5 text-neutral-600">
+              <p className="mt-1 text-[10px] leading-5 text-muted-foreground">
                 {authenticated
                   ? arabic
                     ? "نطاق المساعدة يقتصر على المنتجات والأسعار والتوفر والسلة والطلبات والحساب وسياسات المتجر."
@@ -162,16 +162,21 @@ export function GTBotPanel() {
         </div>
 
         <div className="grid grid-cols-4 gap-1.5">
-          <Link to="/search" onClick={() => setOpen(false)} className={tileClass}>
-            <Search className="h-4 w-4 text-[#1769e0]" aria-hidden />
+          <Link
+            to="/search"
+            search={{ q: "", page: 1 }}
+            onClick={() => setOpen(false)}
+            className={tileClass}
+          >
+            <Search className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "البحث" : "Search"}
           </Link>
           <Link to="/cart" onClick={() => setOpen(false)} className={tileClass}>
-            <ShoppingBag className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            <ShoppingBag className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "السلة" : "Cart"}
           </Link>
           <Link to="/account" onClick={() => setOpen(false)} className={tileClass}>
-            <UserRound className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            <UserRound className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "حسابي" : "Account"}
           </Link>
           <Link
@@ -180,7 +185,7 @@ export function GTBotPanel() {
             className={tileClass}
             data-gt-bot-contact
           >
-            <Mail className="h-4 w-4 text-[#1769e0]" aria-hidden />
+            <Mail className="h-4 w-4 text-brand" aria-hidden />
             {arabic ? "تواصل معنا" : "Contact"}
           </Link>
         </div>
@@ -189,7 +194,7 @@ export function GTBotPanel() {
           <Link
             to="/auth"
             onClick={() => setOpen(false)}
-            className="flex min-h-10 w-full items-center justify-center rounded-lg bg-[#1769e0] px-4 text-[11px] font-black text-white transition-transform active:scale-[.985]"
+            className="flex min-h-10 w-full items-center justify-center rounded-lg bg-brand px-4 text-[11px] font-black text-brand-foreground transition-transform active:scale-[.985]"
           >
             {arabic ? "تسجيل الدخول / إنشاء حساب" : "Sign in / Create account"}
           </Link>

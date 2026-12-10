@@ -165,6 +165,7 @@ export const getCatalogProducts = createServerFn({ method: "GET" })
   .validator(
     z.object({
       category: z.string().trim().max(200).optional(),
+      search: z.string().trim().max(120).optional(),
       limit: z.number().int().min(1).max(100).default(24),
       offset: z.number().int().min(0).default(0),
     }),
@@ -175,6 +176,7 @@ export const getCatalogProducts = createServerFn({ method: "GET" })
       return commerce.listNativeProducts({
         segment: "all",
         categorySlug: data.category,
+        searchTerm: data.search,
         limit: data.limit,
         offset: data.offset,
       });
@@ -188,3 +190,44 @@ export const getNavCategories = createServerFn({ method: "GET" }).handler(
       return commerce.listNativeCategories();
     }),
 );
+
+export const getCatalogBrands = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogBrand[]> =>
+    safePublicCatalogRead("brands", [], async () => {
+      const commerce = await service();
+      return commerce.listNativeBrands();
+    }),
+);
+
+export const getCatalogOffers = createServerFn({ method: "GET" })
+  .validator(
+    z.object({
+      limit: z.number().int().min(1).max(100).default(24),
+      offset: z.number().int().min(0).default(0),
+    }),
+  )
+  .handler(
+    async ({ data }): Promise<{ products: CatalogProduct[]; total: number; nextOffset: number }> =>
+      safePublicCatalogRead(
+        "offers",
+        { products: [], total: 0, nextOffset: data.offset },
+        async () => {
+          const commerce = await service();
+          const catalog = await commerce.listNativeProducts({
+            segment: "all",
+            offersOnly: true,
+            limit: data.limit,
+            offset: data.offset,
+          });
+          const products = catalog.products.filter(
+            (product) =>
+              product.compare_at_price !== null && product.compare_at_price > product.price,
+          );
+          return {
+            products,
+            total: catalog.total,
+            nextOffset: data.offset + catalog.products.length,
+          };
+        },
+      ),
+  );

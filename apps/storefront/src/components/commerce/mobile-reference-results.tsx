@@ -3,9 +3,12 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { MobileReferenceProductCard } from "@/components/commerce/mobile-reference-product-card";
 import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
-import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
+import { getCatalogProducts, toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
 import { cn } from "@/lib/utils";
-import { CATEGORY_VISUAL_ASSETS, getCategoryVisualKeyFromSlug } from "@/lib/commerce/category-visuals";
+import {
+  CATEGORY_VISUAL_ASSETS,
+  getCategoryVisualKeyFromSlug,
+} from "@/lib/commerce/category-visuals";
 
 type SortKey = "featured" | "rating" | "price-asc" | "price-desc" | "popular";
 
@@ -86,7 +89,7 @@ function ToggleRow({
         aria-hidden
         className={cn(
           "relative h-6 w-11 rounded-full transition-colors",
-          checked ? "bg-[#f26a21]" : "bg-muted",
+          checked ? "bg-[#2b784d]" : "bg-muted",
         )}
       >
         <span
@@ -103,9 +106,11 @@ function ToggleRow({
 export function MobileReferenceResults({
   category,
   products,
+  total,
 }: {
   category: string;
   products: CatalogProduct[];
+  total: number;
 }) {
   const { lang } = useLanguage();
   const { format } = useCountry();
@@ -119,15 +124,25 @@ export function MobileReferenceResults({
   const [sortOpen, setSortOpen] = useState(false);
   const [sort, setSort] = useState<SortKey>("featured");
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [loadedProducts, setLoadedProducts] = useState(products);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const closeFilter = useMemo(() => () => setFilterOpen(false), []);
   const closeSort = useMemo(() => () => setSortOpen(false), []);
   useSheetBehaviour(filterOpen, closeFilter);
   useSheetBehaviour(sortOpen, closeSort);
 
+  useEffect(() => {
+    setLoadedProducts(products);
+    setFilters(EMPTY_FILTERS);
+    setSort("featured");
+    setLoadError("");
+  }, [products, category]);
+
   const mapped = useMemo(
-    () => products.map((product) => ({ product, view: toProduct(product, lang) })),
-    [products, lang],
+    () => loadedProducts.map((product) => ({ product, view: toProduct(product, lang) })),
+    [loadedProducts, lang],
   );
 
   const brands = useMemo(() => {
@@ -156,6 +171,31 @@ export function MobileReferenceResults({
     if (sort === "popular") return filtered.sort((a, b) => b.review_count - a.review_count);
     return filtered;
   }, [mapped, filters, sort]);
+
+  const canLoadMore = loadedProducts.length < total;
+
+  const loadMore = async () => {
+    if (loadingMore || !canLoadMore) return;
+    setLoadingMore(true);
+    setLoadError("");
+    try {
+      const next = await getCatalogProducts({
+        data: { category, limit: 24, offset: loadedProducts.length },
+      });
+      setLoadedProducts((current) => {
+        const ids = new Set(current.map((product) => product.id));
+        return [...current, ...next.products.filter((product) => !ids.has(product.id))];
+      });
+    } catch {
+      setLoadError(
+        arabic
+          ? "تعذر تحميل المزيد من المنتجات. حاول مرة أخرى."
+          : "Could not load more products. Try again.",
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const activeCount = activeFilterCount(filters);
   const update = (patch: Partial<Filters>) => setFilters((current) => ({ ...current, ...patch }));
@@ -216,7 +256,7 @@ export function MobileReferenceResults({
             className={cn(
               "inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-bold",
               activeCount
-                ? "border-[#f26a21] bg-[#f26a21] text-white"
+                ? "border-[#2b784d] bg-[#2b784d] text-white"
                 : "border-hairline bg-background text-foreground/80",
             )}
           >
@@ -235,7 +275,7 @@ export function MobileReferenceResults({
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors",
                 chip.active
-                  ? "border-[#f26a21] bg-[#f26a21]/10 text-[#f26a21] dark:text-[#ffb17f]"
+                  ? "border-[#2b784d] bg-[#2b784d]/10 text-[#2b784d] dark:text-[#c9dfce]"
                   : "border-hairline bg-background text-foreground/80",
               )}
             >
@@ -251,21 +291,24 @@ export function MobileReferenceResults({
           data-mobile-category-results-hero={visualKey}
           style={categorySceneStyle}
         >
-          <span className="relative z-10 text-[9px] font-black uppercase tracking-[.14em] text-orange-100">
+          <span className="relative z-10 text-[9px] font-black uppercase tracking-[.14em] text-green-100">
             {arabic ? "HΛW¥Λ STORE · القسم" : "HΛW¥Λ STORE · CATEGORY"}
           </span>
           <h1 className="relative z-10 mt-2 text-[20px] font-black capitalize leading-7 text-white">
             {category.replace(/-/g, " ")}
           </h1>
-          <p className="relative z-10 mt-1 text-[11px] font-semibold text-white/85" aria-live="polite">
+          <p
+            className="relative z-10 mt-1 text-[11px] font-semibold text-white/85"
+            aria-live="polite"
+          >
             {arabic
-              ? `${visibleProducts.length} من ${products.length} منتج`
-              : `${visibleProducts.length} of ${products.length} products`}
+              ? `${visibleProducts.length} من ${loadedProducts.length} محمّل · الإجمالي ${total}`
+              : `${visibleProducts.length} of ${loadedProducts.length} loaded · ${total} total`}
           </p>
         </section>
 
         <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-4">
-          {products.length === 0
+          {loadedProducts.length === 0 && total > 0
             ? Array.from({ length: 9 }, (_, index) => (
                 <div key={index} className="w-full" aria-hidden>
                   <div className="aspect-[.9] animate-pulse rounded-xl bg-muted" />
@@ -279,7 +322,17 @@ export function MobileReferenceResults({
               ))}
         </div>
 
-        {products.length > 0 && visibleProducts.length === 0 ? (
+        {loadedProducts.length === 0 && total === 0 ? (
+          <div className="mt-8 rounded-2xl border border-dashed border-hairline p-6 text-center">
+            <p className="text-sm font-black">
+              {arabic
+                ? "لا توجد منتجات في هذا القسم حاليًا"
+                : "No products are currently listed in this category"}
+            </p>
+          </div>
+        ) : null}
+
+        {loadedProducts.length > 0 && visibleProducts.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-hairline p-6 text-center">
             <p className="text-sm font-black">
               {arabic ? "لا توجد منتجات تطابق هذه التصفية" : "No products match these filters"}
@@ -287,9 +340,34 @@ export function MobileReferenceResults({
             <button
               type="button"
               onClick={() => setFilters(EMPTY_FILTERS)}
-              className="mt-3 inline-flex h-10 items-center rounded-full bg-[#f26a21] px-5 text-xs font-black text-white"
+              className="mt-3 inline-flex h-11 items-center rounded-full bg-[#2b784d] px-5 text-xs font-black text-white"
             >
               {arabic ? "مسح التصفية" : "Clear filters"}
+            </button>
+          </div>
+        ) : null}
+
+        {loadError ? (
+          <p role="alert" className="mt-4 text-center text-xs font-semibold text-destructive">
+            {loadError}
+          </p>
+        ) : null}
+
+        {canLoadMore ? (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => void loadMore()}
+              disabled={loadingMore}
+              className="inline-flex h-11 min-w-48 items-center justify-center rounded-full border border-[#2b784d]/40 bg-background px-5 text-xs font-black text-[#2b784d] disabled:cursor-wait disabled:opacity-60 dark:text-[#c9dfce]"
+            >
+              {loadingMore
+                ? arabic
+                  ? "جارٍ تحميل المنتجات…"
+                  : "Loading products…"
+                : arabic
+                  ? `تحميل المزيد (${loadedProducts.length} من ${total})`
+                  : `Load more (${loadedProducts.length} of ${total})`}
             </button>
           </div>
         ) : null}
@@ -299,7 +377,7 @@ export function MobileReferenceResults({
         <button
           type="button"
           onClick={() => setSortOpen(true)}
-          className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#f26a21] text-xs font-black text-white shadow-lg active:scale-[.98]"
+          className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#2b784d] text-xs font-black text-white shadow-lg active:scale-[.98]"
         >
           <ArrowDownUp className="h-4 w-4" aria-hidden />
           {arabic ? "الترتيب" : "Sort"}
@@ -307,7 +385,7 @@ export function MobileReferenceResults({
         <button
           type="button"
           onClick={() => setFilterOpen(true)}
-          className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#f26a21] bg-background text-xs font-black text-[#f26a21] shadow-lg active:scale-[.98] dark:text-[#ffb17f]"
+          className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#2b784d] bg-background text-xs font-black text-[#2b784d] shadow-lg active:scale-[.98] dark:text-[#c9dfce]"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
           {arabic ? "التصفية" : "Filter"}
@@ -379,7 +457,7 @@ export function MobileReferenceResults({
                   className={cn(
                     "rounded-full border px-3 py-2 text-xs font-bold",
                     filters.priceMax === null
-                      ? "border-[#f26a21] bg-[#f26a21] text-white"
+                      ? "border-[#2b784d] bg-[#2b784d] text-white"
                       : "border-hairline",
                   )}
                 >
@@ -394,7 +472,7 @@ export function MobileReferenceResults({
                     className={cn(
                       "rounded-full border px-3 py-2 text-xs font-bold",
                       filters.priceMax === ceiling
-                        ? "border-[#f26a21] bg-[#f26a21] text-white"
+                        ? "border-[#2b784d] bg-[#2b784d] text-white"
                         : "border-hairline",
                     )}
                     dir="ltr"
@@ -420,7 +498,7 @@ export function MobileReferenceResults({
                         className={cn(
                           "inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-bold",
                           selected
-                            ? "border-[#f26a21] bg-[#f26a21]/10 text-[#f26a21] dark:text-[#ffb17f]"
+                            ? "border-[#2b784d] bg-[#2b784d]/10 text-[#2b784d] dark:text-[#c9dfce]"
                             : "border-hairline",
                         )}
                       >
@@ -439,14 +517,14 @@ export function MobileReferenceResults({
               type="button"
               onClick={() => setFilters(EMPTY_FILTERS)}
               disabled={!activeCount}
-              className="h-11 rounded-xl border border-[#f26a21] text-xs font-black text-[#f26a21] disabled:opacity-40 dark:text-[#ffb17f]"
+              className="h-11 rounded-xl border border-[#2b784d] text-xs font-black text-[#2b784d] disabled:opacity-40 dark:text-[#c9dfce]"
             >
               {arabic ? "إعادة تعيين" : "Reset"}
             </button>
             <button
               type="button"
               onClick={closeFilter}
-              className="h-11 rounded-xl bg-[#f26a21] text-xs font-black text-white"
+              className="h-11 rounded-xl bg-[#2b784d] text-xs font-black text-white"
             >
               {arabic
                 ? `عرض ${visibleProducts.length} منتجًا`
@@ -502,7 +580,7 @@ export function MobileReferenceResults({
                 >
                   <span>{arabic ? ar : en}</span>
                   <span className="grid h-5 w-5 place-items-center rounded-full border border-hairline">
-                    {sort === key ? <Check className="h-3.5 w-3.5 text-[#f26a21]" /> : null}
+                    {sort === key ? <Check className="h-3.5 w-3.5 text-[#2b784d]" /> : null}
                   </span>
                 </button>
               ))}

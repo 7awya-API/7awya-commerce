@@ -288,7 +288,7 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
               data-confirm-delivery-location
               onClick={confirm}
               disabled={!selected}
-              className="mt-4 h-12 w-full rounded-2xl bg-primary text-[12px] font-black text-primary-foreground shadow-[0_12px_30px_-20px_rgba(242,106,33,.9)] disabled:cursor-not-allowed disabled:opacity-35"
+              className="mt-4 h-12 w-full rounded-2xl bg-primary text-[12px] font-black text-primary-foreground shadow-[0_12px_30px_-20px_rgba(43,120,77,.25)] disabled:cursor-not-allowed disabled:opacity-35"
             >
               {arabic ? "تأكيد موقع التوصيل" : "Confirm location"}
             </button>
@@ -331,7 +331,7 @@ export function MobileDeliveryHeader({ onSearch }: { onSearch: () => void }) {
         <button
           type="button"
           onClick={onSearch}
-          className="mt-2 flex h-11 w-full items-center gap-2 rounded-2xl border border-border bg-card px-3 text-start shadow-[0_8px_22px_-18px_rgba(242,106,33,.36)] transition-[border-color,box-shadow,transform] active:scale-[.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
+          className="mt-2 flex h-11 w-full items-center gap-2 rounded-2xl border border-border bg-card px-3 text-start shadow-[0_8px_22px_-18px_rgba(43,120,77,.16)] transition-[border-color,box-shadow,transform] active:scale-[.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25"
           aria-label={arabic ? "فتح البحث الذكي" : "Open smart search"}
           data-global-smart-search-trigger
         >

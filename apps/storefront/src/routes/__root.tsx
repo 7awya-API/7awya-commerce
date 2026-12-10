@@ -17,18 +17,19 @@ import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
+import { StorefrontRouteBanner } from "@/components/layout/storefront-route-banner";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
 const socialImage = `${canonicalOrigin}/og.png?v=2`;
 
-const SITE_TITLE = "HΛW¥Λ STORE | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
+const SITE_TITLE = "HΛW¥A STORE | متجر إلكتروني للتقنية والمنتجات المحلية والدولية";
 const SITE_DESCRIPTION =
-  "HΛW¥Λ STORE من GΛ₹H¥ TΞCH: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
+  "HΛW¥A STORE: تسوّق الهواتف واللابتوبات والأجهزة المنزلية والأزياء والعطور بأسعار موثّقة، مع شحن محلي ودولي ودفع آمن في الخليج ومصر.";
 const SITE_KEYWORDS = [
-  "HΛW¥Λ STORE",
-  "HΛW¥Λ",
-  "GΛ₹H¥ TΞCH",
+  "HΛW¥A STORE",
+  "HΛW¥A",
+
   "متجر إلكتروني",
   "تسوق أونلاين",
   "شراء اونلاين",
@@ -53,19 +54,18 @@ const STRUCTURED_DATA = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${canonicalOrigin}/#organization`,
-    name: "HΛW¥Λ STORE",
-    alternateName: ["HΛW¥Λ STORE by GΛ₹H¥ TΞCH", "HΛW¥Λ"],
+    name: "HΛW¥A STORE",
+    alternateName: ["HΛW¥A STORE", "HΛW¥A"],
     url: canonicalOrigin,
     logo: `${canonicalOrigin}/favicon-96.png`,
     image: socialImage,
-    parentOrganization: { "@type": "Organization", name: "GΛ₹H¥ TΞCH", url: "https://garhy.tech" },
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${canonicalOrigin}/#website`,
-    name: "HΛW¥Λ STORE",
-    alternateName: "HΛW¥Λ",
+    name: "HΛW¥A STORE",
+    alternateName: "HΛW¥A",
     url: canonicalOrigin,
     inLanguage: ["ar", "en"],
     publisher: { "@id": `${canonicalOrigin}/#organization` },
@@ -82,6 +82,7 @@ function canonicalForPath(pathname?: string) {
 function shouldNoIndex(pathname?: string) {
   const path = pathname?.startsWith("/") ? pathname : "/";
   return (
+    path === "/boxy" ||
     path === "/auth" ||
     path === "/cart" ||
     path === "/checkout" ||
@@ -152,20 +153,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#f26a21" },
+        { name: "theme-color", content: "#2b784d" },
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
         { name: "keywords", content: SITE_KEYWORDS },
-        { name: "application-name", content: "HΛW¥Λ STORE" },
-        { name: "apple-mobile-web-app-title", content: "HΛW¥Λ" },
+        { name: "application-name", content: "HΛW¥A STORE" },
+        { name: "apple-mobile-web-app-title", content: "HΛW¥A" },
         {
           name: "robots",
           content: noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
         },
-        { property: "og:title", content: "HΛW¥Λ STORE — تقنية تُلهم. جودة تُوثق." },
+        { property: "og:title", content: "HΛW¥A STORE — تقنية تُلهم. جودة تُوثق." },
         { property: "og:description", content: SITE_DESCRIPTION },
         { property: "og:type", content: "website" },
-        { property: "og:site_name", content: "HΛW¥Λ STORE" },
+        { property: "og:site_name", content: "HΛW¥A STORE" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:locale:alternate", content: "en_US" },
         { property: "og:url", content: canonicalHref },
@@ -174,12 +175,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "HΛW¥Λ STORE by GΛ₹H¥ TΞCH" },
+        { property: "og:image:alt", content: "HΛW¥A STORE" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "HΛW¥Λ STORE — تقنية تُلهم. جودة تُوثق." },
+        { name: "twitter:title", content: "HΛW¥A STORE — تقنية تُلهم. جودة تُوثق." },
         { name: "twitter:description", content: SITE_DESCRIPTION },
         { name: "twitter:image", content: socialImage },
-        { name: "twitter:image:alt", content: "HΛW¥Λ STORE by GΛ₹H¥ TΞCH" },
+        { name: "twitter:image:alt", content: "HΛW¥A STORE" },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
@@ -225,7 +226,7 @@ function RootShell({ children }: { children: ReactNode }) {
             -webkit-backdrop-filter: none !important;
           }
 
-          /* Keep account/auth identity coherent using the HΛW¥Λ STORE brand mark.
+          /* Keep account/auth identity coherent using the HΛW¥A STORE brand mark.
              The artwork itself is never blurred. */
           [data-reference-account-guest] {
             position: relative;
@@ -268,9 +269,9 @@ function RootShell({ children }: { children: ReactNode }) {
               border: 1px solid rgb(255 255 255 / 24%) !important;
               background: linear-gradient(
                 132deg,
-                rgb(23 19 16 / 58%) 0%,
-                rgb(48 32 24 / 45%) 58%,
-                rgb(242 106 33 / 28%) 100%
+                rgb(13 25 17 / 58%) 0%,
+                rgb(23 59 38 / 45%) 58%,
+                rgb(43 120 77 / 28%) 100%
               ) !important;
               box-shadow:
                 inset 0 1px 0 rgb(255 255 255 / 16%),
@@ -282,9 +283,9 @@ function RootShell({ children }: { children: ReactNode }) {
             /* Intentional premium background for the engineered shortcut card. */
             [data-reference-mobile-home] [data-home-hero-card].gt-hero-engineered {
               background:
-                radial-gradient(circle at 84% 18%, rgb(242 106 33 / 30%), transparent 34%),
-                radial-gradient(circle at 12% 88%, rgb(255 177 127 / 22%), transparent 38%),
-                linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
+                radial-gradient(circle at 84% 18%, rgb(43 120 77 / 30%), transparent 34%),
+                radial-gradient(circle at 12% 88%, rgb(201 223 206 / 22%), transparent 38%),
+                linear-gradient(132deg, #0d1911 0%, #173b26 58%, #2b784d 145%) !important;
             }
 
             [data-reference-mobile-home] [data-home-hero-card] h1,
@@ -295,12 +296,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
             [data-reference-mobile-home] [data-home-hero-card] > span[aria-hidden] {
               display: none !important;
-            }
-
-            [data-reference-mobile-home] [data-home-banner-media-slot] > div {
-              background: rgb(242 106 33 / 18%) !important;
-              backdrop-filter: none !important;
-              -webkit-backdrop-filter: none !important;
             }
 
             /* The mobile hero is navigation by swipe/dots. Remove the redundant
@@ -330,14 +325,14 @@ function RootShell({ children }: { children: ReactNode }) {
             html[data-gt-appearance="sunset"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #f26a21 !important;
+              color: #2b784d !important;
             }
 
             html.night [data-reference-mobile-header] [data-language-active="true"],
             html[data-gt-appearance="night"]
               [data-reference-mobile-header]
               [data-language-active="true"] {
-              color: #ffb17f !important;
+              color: #c9dfce !important;
             }
           }
         `}</style>
@@ -355,6 +350,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppProviders>
+        <StorefrontRouteBanner />
         <Outlet />
         <DeferredGlobalUI />
         <MobileBottomNav />

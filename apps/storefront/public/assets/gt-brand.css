@@ -9,7 +9,7 @@
   --card-foreground: oklch(0.22 0.035 45);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.035 45);
-  --primary: #f26a21;
+  --primary: #2b784d;
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.965 0.016 70);
   --secondary-foreground: oklch(0.25 0.04 45);
@@ -21,21 +21,21 @@
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.91 0.018 70);
   --input: oklch(0.91 0.018 70);
-  --ring: #f26a21;
+  --ring: #2b784d;
 
-  --brand: #f26a21;
+  --brand: #2b784d;
   --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: #fff0e5;
+  --brand-soft: #e2eee4;
   --luxury-purple: #332820;
   --luxury-purple-foreground: oklch(0.99 0 0);
   --luxury-purple-soft: #f5f1ed;
-  --cyan-accent: #ffb17f;
+  --cyan-accent: #c9dfce;
   --conversion: #e85d16;
   --conversion-foreground: oklch(0.99 0 0);
-  --conversion-soft: #fff0e5;
+  --conversion-soft: #e2eee4;
   /* Existing components historically call this token “gold”. Keep the API but
      map it to HΛW¥Λ orange so legacy surfaces no longer reintroduce gold. */
-  --gold: #f26a21;
+  --gold: #2b784d;
   --gold-foreground: oklch(0.99 0 0);
   --hairline: oklch(0.91 0.018 70);
   --surface: oklch(0.972 0.014 250);
@@ -49,7 +49,7 @@
   --card-foreground: oklch(0.97 0.008 70);
   --popover: oklch(0.205 0.025 45);
   --popover-foreground: oklch(0.97 0.008 70);
-  --primary: #ff8a45;
+  --primary: #3a8a5b;
   --primary-foreground: oklch(0.16 0.04 260);
   --secondary: oklch(0.25 0.025 45);
   --secondary-foreground: oklch(0.97 0.008 70);
@@ -61,19 +61,19 @@
   --destructive-foreground: oklch(0.98 0.006 250);
   --border: oklch(1 0 0 / 11%);
   --input: oklch(1 0 0 / 13%);
-  --ring: #ff8a45;
+  --ring: #3a8a5b;
 
-  --brand: #ff8a45;
+  --brand: #3a8a5b;
   --brand-foreground: oklch(0.16 0.04 260);
   --brand-soft: oklch(0.29 0.075 264);
-  --luxury-purple: #ff8a45;
+  --luxury-purple: #3a8a5b;
   --luxury-purple-foreground: oklch(0.16 0.04 260);
   --luxury-purple-soft: #38251a;
-  --cyan-accent: #ffb17f;
-  --conversion: #ff8a45;
+  --cyan-accent: #c9dfce;
+  --conversion: #3a8a5b;
   --conversion-foreground: oklch(0.16 0.035 350);
   --conversion-soft: #38251a;
-  --gold: #ff8a45;
+  --gold: #3a8a5b;
   --gold-foreground: oklch(0.16 0.04 260);
   --hairline: oklch(1 0 0 / 9%);
   --surface: oklch(0.19 0.035 260);

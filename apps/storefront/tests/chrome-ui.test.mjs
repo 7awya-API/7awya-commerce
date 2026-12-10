@@ -138,7 +138,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(bottomNav, /to="\/hana"/);
   assert.doesNotMatch(bottomNav, /href="\/hana"/, "HANA must use client-side navigation");
   assert.doesNotMatch(bottomNav, /data-gt-bot-float/);
-  assert.match(bottomNav, /ShoppingCart/);
+  assert.match(bottomNav, /Package/);
   assert.match(bottomNav, /badge: cart\.count/);
 
   assert.match(mobileHome, /data-reference-mobile-home/);
@@ -146,19 +146,20 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
   assert.doesNotMatch(mobileHome, /framer-motion/);
-  assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /5000/);
-  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
-  assert.match(mobileHome, /data-home-auto-hero/);
+  assert.doesNotMatch(mobileHome, /setInterval/);
+  assert.match(mobileHome, /data-home-static-hero/);
+  assert.doesNotMatch(mobileHome, /data-auto-advance-ms/);
+  assert.doesNotMatch(mobileHome, /data-home-auto-hero/);
   assert.match(mobileHome, /onTouchStart/);
   assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
-  assert.match(mobileHome, /data-home-banner-media-slot/);
+  assert.match(mobileHome, /data-home-hero-image/);
+  assert.doesNotMatch(mobileHome, /data-home-banner-media-slot/);
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
-  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(mobileHome, /setInterval|data-auto-advance-ms/);
   assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
@@ -210,14 +211,18 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(markets, /United Kingdom \(England\)/);
   assert.match(markets, /South Korea/);
 
-  assert.match(themeToggle, /type AppearanceMode = "day" \| "sunset" \| "night"/);
-  assert.match(themeToggle, /data-appearance-toggle/);
-  assert.match(themeToggle, /data-appearance-mode/);
-  assert.match(themeToggle, /Sunset/);
+  assert.match(themeToggle, /dark-only storefront/);
+  assert.match(themeToggle, /return null/);
+  assert.doesNotMatch(themeToggle, /data-appearance-toggle|data-appearance-mode|Sunset/);
   assert.match(providers, /APPEARANCE_TOKENS/);
-  assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
+  assert.match(providers, /defaultTheme="night"/);
+  assert.match(providers, /forcedTheme="night"/);
+  assert.match(providers, /themes=\{\["night"\]\}/);
+  assert.match(providers, /const mode = "night" as const/);
+  assert.match(providers, /root\.style\.removeProperty\(property\)/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+  assert.doesNotMatch(providers, /sunset:|defaultTheme="day"|themes=\{\["day"/);
 
   const arrowlessCardSources = [
     mobileHome,
@@ -346,9 +351,10 @@ test("existing marketplace security and deterministic motion contracts remain in
       source("components/common/search-overlay.tsx"),
     ]);
 
-  assert.match(announcement, /window\.requestAnimationFrame\(animate\)/);
-  assert.match(announcement, /prefers-reduced-motion: reduce/);
-  assert.doesNotMatch(announcement, /Math\.random/);
+  assert.match(announcement, /data-static-announcement/);
+  assert.match(announcement, /copy\.marqueeMessages\.join/);
+  assert.match(announcement, /dir=\{direction\}/);
+  assert.doesNotMatch(announcement, /requestAnimationFrame|setInterval|translate3d|Math\.random/);
 
   assert.match(securityHeaders, /process\.env\.VERCEL_ENV === "preview"/);
   assert.match(securityHeaders, /X-Robots-Tag", "noindex, nofollow, noarchive"/);

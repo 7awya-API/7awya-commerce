@@ -66,7 +66,7 @@ function Zone({
   return (
     <section className={`gt-surface-section ${surfaceClass} px-3 py-4 md:rounded-[28px] md:px-5`}>
       <div className="mb-3">
-        <span className="text-[8px] font-black tracking-[.14em] text-[#f26a21]">{eyebrow}</span>
+        <span className="text-[8px] font-black tracking-[.14em] text-[#2b784d]">{eyebrow}</span>
         <h2 className="mt-1 text-[15px] font-black text-foreground md:text-xl">
           {arabic ? titleAr : titleEn}
         </h2>
