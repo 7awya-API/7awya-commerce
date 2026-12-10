@@ -151,7 +151,7 @@ export function MarketplaceUniverse() {
 
               {manufacturing ? (
                 <span className="absolute end-2 top-2 rounded-full bg-[#2b784d] px-1.5 py-0.5 text-[6px] font-black text-white">
-                  HΛW¥Λ
+                  HΛW¥A
                 </span>
               ) : null}
             </Link>

@@ -218,12 +218,12 @@ test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-bra
     read("components/layout/site-footer.tsx"),
     read("components/home/marketplace-universe.tsx"),
   ]);
-  assert.match(categories, /HΛW¥Λ STORE/);
+  assert.match(categories, /HΛW¥A STORE/);
   assert.doesNotMatch(categories, /GARHY TECH/);
   assert.doesNotMatch(footer, /by GARHY TECH/);
-  assert.match(footer, /HΛW¥Λ STORE · 34 Markets/);
-  assert.ok(!universe.includes(">GT<"), "shopper category badges use HΛW¥Λ instead of GT");
-  assert.match(universe, /HΛW¥Λ/);
+  assert.match(footer, /HΛW¥A STORE · 34 Markets/);
+  assert.ok(!universe.includes(">GT<"), "shopper category badges use HΛW¥A instead of GT");
+  assert.match(universe, /HΛW¥A/);
 });
 
 test("dark-only Italian Classic styling is consistent across discovery, navigation, categories and HANA", async () => {

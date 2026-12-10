@@ -1,7 +1,7 @@
 {
-  "name": "HΛW¥Λ STORE",
-  "short_name": "HΛW¥Λ",
-  "description": "HΛW¥Λ STORE من GΛ₹H¥ TΞCH: تسوّق التقنية والمنتجات المحلية والدولية مع شحن محلي ودولي ودفع آمن.",
+  "name": "HΛW¥A STORE",
+  "short_name": "HΛW¥A",
+  "description": "HΛW¥A STORE: تسوّق التقنية والمنتجات المحلية والدولية مع شحن محلي ودولي ودفع آمن.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,8 +11,23 @@
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    {"src": "/brand/hawiya-symbol.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "/favicon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any"},
-    {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
+    {
+      "src": "/brand/hawiya-symbol.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

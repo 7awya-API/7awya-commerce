@@ -14,7 +14,7 @@ export function SiteFooter() {
     <footer className="relative mt-16 overflow-hidden bg-neutral-950 text-white" data-site-footer>
       <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_.8fr_.8fr_.8fr] lg:px-8 lg:py-14">
         <div>
-          <Link to="/" className="inline-flex items-center gap-3" aria-label="HΛW¥Λ STORE">
+          <Link to="/" className="inline-flex items-center gap-3" aria-label="HΛW¥A STORE">
             <BrandMark className="h-12 w-12" />
             <BrandWordmark className="h-10 w-auto text-white" />
           </Link>
@@ -53,9 +53,9 @@ export function SiteFooter() {
       <div className="relative z-10 border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-[11px] font-medium text-white/65 sm:flex-row sm:px-6 lg:px-8">
           <span suppressHydrationWarning>
-            © {year} HΛW¥Λ STORE. {t("footer.rights")}.
+            © {year} HΛW¥A STORE. {t("footer.rights")}.
           </span>
-          <span>HΛW¥Λ STORE · 34 Markets</span>
+          <span>HΛW¥A STORE · 34 Markets</span>
         </div>
       </div>
     </footer>
