@@ -214,7 +214,7 @@ export function MobileReferenceCategories() {
               const target = slug || group.tiles[0][0];
               return (
                 <Link
-                  key={`${groupIndex}-${rowIndex}-${en}`}
+                  key={`${group.titleEn}-${rowIndex}-${en}`}
                   to="/catalog/$category"
                   params={{ category: target }}
                   data-arrowless-card
