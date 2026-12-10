@@ -282,7 +282,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           }}
           onTouchEnd={handleTouchEnd}
           data-home-static-hero
-          data-home-auto-hero
           aria-roledescription="carousel"
         >
           <>
@@ -394,7 +393,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                       "--gt-category-scene": `url("${image ?? CATEGORY_VISUAL_ASSETS[visual]}")`,
                     } as CSSProperties
                   }
-                  className="quick-category-art relative mx-auto grid h-[68px] w-full min-h-[58px] place-items-end overflow-hidden rounded-[16px] border border-orange-100 shadow-[0_10px_24px_-18px_rgba(23,19,16,.8)]"
+                  className="quick-category-art relative mx-auto grid h-[68px] w-full min-h-[58px] place-items-end overflow-hidden rounded-[16px] border border-[#c9dfce] shadow-[0_10px_24px_-18px_rgba(23,19,16,.8)]"
                 >
                   <Icon
                     className="relative z-10 mb-2 me-2 h-5 w-5 text-white drop-shadow"
