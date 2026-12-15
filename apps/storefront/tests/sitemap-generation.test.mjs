@@ -45,6 +45,10 @@ test("rejects invalid priorities and change frequencies", () => {
     RangeError,
   );
   assert.throws(
+    () => buildSitemapXml([{ loc: "https://store.garhy.tech/", priority: "0.5" }]),
+    RangeError,
+  );
+  assert.throws(
     () => buildSitemapXml([{ loc: "https://store.garhy.tech/", changefreq: "sometimes" }]),
     TypeError,
   );
