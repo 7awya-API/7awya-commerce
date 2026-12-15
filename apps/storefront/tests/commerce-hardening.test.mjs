@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
@@ -160,16 +159,16 @@ test("Arabic storefront copy is Simplified MSA with no regional dialect", async 
   }
 });
 
-test("store policies exist in both languages and are linked from the footer and sitemap", async () => {
-  const [policies, route, footer, sitemap] = await Promise.all([
+test("store policies exist in both languages and are linked from the footer and dynamic sitemap route", async () => {
+  const [policies, route, footer, sitemapRoute] = await Promise.all([
     read("lib/content/store-policies.ts"),
     read("routes/policies.$page.tsx"),
     read("components/layout/site-footer.tsx"),
-    readFile(path.resolve("public/sitemap.xml"), "utf8"),
+    read("routes/sitemap[.]xml.ts"),
   ]);
   for (const slug of ["privacy", "terms", "returns", "shipping", "faq"]) {
     assert.match(policies, new RegExp(`\\b${slug}: \\{`));
-    assert.match(sitemap, new RegExp(`/policies/${slug}<`));
+    assert.match(sitemapRoute, new RegExp(`/policies/${slug}`));
   }
   assert.match(route, /throw notFound\(\)/);
   assert.match(footer, /policyLinks\(/);
