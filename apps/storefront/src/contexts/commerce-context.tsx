@@ -275,7 +275,7 @@ export function CommerceProvider({
     if (!hasExplicitLanguagePreference() && (i18n.resolvedLanguage || i18n.language) !== target) {
       void i18n.changeLanguage(target);
     }
-  }, [country.uiLocale, countryReady]);
+  }, [country.uiLocale, countryReady, i18n]);
 
   useEffect(() => {
     const baseCode = storeCurrencyCode.trim().toUpperCase();
