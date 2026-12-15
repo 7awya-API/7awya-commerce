@@ -13,6 +13,7 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
+import gtSurfaceCss from "../gt-surface-system.css?url";
 import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
@@ -184,6 +185,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
+        { rel: "stylesheet", href: gtSurfaceCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
         { rel: "icon", type: "image/svg+xml", href: "/brand/hawiya-symbol.svg" },
