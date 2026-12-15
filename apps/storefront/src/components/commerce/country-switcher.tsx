@@ -218,7 +218,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         data-garhy-market-trigger
         className={cn(
           "group inline-flex items-center rounded-full border border-neutral-200 bg-white font-semibold shadow-[0_8px_20px_-18px_rgba(15,23,42,.75)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/25",
-          compact ? "h-9 min-w-0 gap-1.5 px-2" : "h-10 gap-2 px-3",
+          compact ? "h-11 min-w-0 gap-1.5 px-2" : "h-10 gap-2 px-3",
         )}
       >
         <span

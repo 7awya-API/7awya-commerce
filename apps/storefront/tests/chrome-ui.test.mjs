@@ -378,3 +378,21 @@ test("critical geometry is eager while decorative discovery CSS remains deferred
   assert.match(criticalCss, /\.category-page-hero[\s\S]*min-height: 230px/);
   assert.doesNotMatch(brandCss, /animation: gt-hana-nav-glow/);
 });
+
+ 
+test("primary mobile controls expose accessible 44px touch targets", async () => {
+  const [language, country, theme, balance, mobileHome] = await Promise.all([
+    source("components/common/language-toggle.tsx"),
+    source("components/commerce/country-switcher.tsx"),
+    source("components/common/theme-toggle.tsx"),
+    source("components/commerce/gt-balance-chip.tsx"),
+    source("components/home/mobile-reference-home.tsx"),
+  ]);
+
+  assert.match(language, /inline-flex h-11 shrink-0/);
+  assert.match(country, /compact \? "h-11 min-w-0 gap-1\.5 px-2"/);
+  assert.match(theme, /inline-flex h-11 items-center/);
+  assert.match(theme, /compact \? "w-11 px-0"/);
+  assert.match(balance, /relative h-11 w-11 justify-center p-0/);
+  assert.match(mobileHome, /inline-flex min-h-11 min-w-11 items-center justify-center/);
+});

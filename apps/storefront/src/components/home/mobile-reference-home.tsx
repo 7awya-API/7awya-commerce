@@ -345,7 +345,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
           <h2 className="text-[14px] font-black text-neutral-950">
             {arabic ? "تسوق حسب القسم" : "Shop by category"}
           </h2>
-          <Link to="/catalog" className="text-[10px] font-black text-[#f26a21]">
+          <Link to="/catalog" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-[10px] font-black text-[#f26a21] transition-colors hover:bg-[#fff0e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/40">
             {arabic ? "الكل" : "All"}
           </Link>
         </div>

@@ -14,7 +14,7 @@ export function LanguageToggle({ compact = false }: { compact?: boolean }) {
       aria-label={ariaLabel}
       title={ariaLabel}
       data-global-language-toggle
-      className={`group inline-flex h-9 shrink-0 items-center rounded-full border border-hairline bg-background/95 font-black shadow-sm backdrop-blur transition-all hover:-translate-y-px hover:border-brand/40 hover:bg-surface hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 ${
+      className={`group inline-flex h-11 shrink-0 items-center rounded-full border border-hairline bg-background/95 font-black shadow-sm backdrop-blur transition-all hover:-translate-y-px hover:border-brand/40 hover:bg-surface hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 ${
         compact ? "gap-1 px-2" : "gap-2 px-3"
       }`}
     >

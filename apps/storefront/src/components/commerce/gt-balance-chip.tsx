@@ -51,7 +51,7 @@ export function GtBalanceChip({ compact = false }: { compact?: boolean }) {
       data-gt-balance-market={country.code}
       className={`group inline-flex shrink-0 items-center rounded-2xl border border-orange-200/70 bg-gradient-to-br from-[#171310] via-[#302018] to-[#f26a21] text-white shadow-[0_12px_26px_-18px_rgba(242,106,33,.45)] transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/35 ${
         compact
-          ? "relative h-9 w-9 justify-center p-0 min-[380px]:w-auto min-[380px]:gap-1.5 min-[380px]:px-2"
+          ? "relative h-11 w-11 justify-center p-0 min-[380px]:w-auto min-[380px]:gap-1.5 min-[380px]:px-2"
           : "h-11 gap-2.5 px-3"
       }`}
       aria-label={arabic ? "رصيد GARHY" : "GARHY Balance"}
