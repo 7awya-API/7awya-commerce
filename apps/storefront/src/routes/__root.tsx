@@ -18,7 +18,7 @@ import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
-import { getInitialStorefrontLocale } from "@/lib/api/market-detection.functions";
+import { getInitialStorefrontPreferences } from "@/lib/api/market-detection.functions";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
@@ -201,7 +201,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       scripts: [{ type: "application/ld+json", children: STRUCTURED_DATA }],
     };
   },
-  loader: () => getInitialStorefrontLocale(),
+  loader: () => getInitialStorefrontPreferences(),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -209,7 +209,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const initialLocale = Route.useLoaderData();
+  const initialPreferences = Route.useLoaderData();
+  const initialLocale = initialPreferences.locale;
   const initialDirection = initialLocale.toLowerCase().startsWith("ar") ? "rtl" : "ltr";
 
   return (
@@ -219,15 +220,31 @@ function RootShell({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{
             __html: `(() => {
               try {
+                const hasCookie = (name) =>
+                  document.cookie.split(";").some((part) => part.trim().startsWith(name + "="));
+                const secure = location.protocol === "https:" ? "; Secure" : "";
+                const writeMissingCookie = (name, value) => {
+                  if (!value || hasCookie(name)) return false;
+                  document.cookie = name + "=" + encodeURIComponent(value) +
+                    "; Max-Age=31536000; Path=/; SameSite=Lax" + secure;
+                  return hasCookie(name);
+                };
+
+                // Migrate legacy localStorage preferences before the app paints.
+                // Reload only after the browser confirms the cookie was stored,
+                // so the server and hydrated app resolve identical first-paint state.
                 const explicit = localStorage.getItem("gt.ui-language.v1");
-                const market = localStorage.getItem("rw_lang");
-                const preferred = explicit === "ar" || explicit === "en" ? explicit : market;
-                if (!preferred || !/^(ar|en)(-|$)/i.test(preferred)) return;
-                const root = document.documentElement;
-                root.lang = preferred;
-                root.dir = preferred.toLowerCase().startsWith("ar") ? "rtl" : "ltr";
+                const country = localStorage.getItem("rwgh.country.v1");
+                const languageMigrated =
+                  (explicit === "ar" || explicit === "en") &&
+                  writeMissingCookie("gt_ui_language", explicit);
+                const marketMigrated =
+                  /^[A-Z]{2}$/.test(country || "") &&
+                  writeMissingCookie("gt_market_country", country);
+
+                if (languageMigrated || marketMigrated) location.reload();
               } catch {
-                // Keep the server-resolved locale if browser storage is unavailable.
+                // Storage and preference cookies are optional; use server defaults.
               }
             })();`,
           }}
@@ -378,7 +395,10 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <AppProviders>
+      <AppProviders
+        initialLocale={Route.useLoaderData().locale}
+        initialCountryCode={Route.useLoaderData().countryCode}
+      >
         <Outlet />
         <DeferredGlobalUI />
         <MobileBottomNav />

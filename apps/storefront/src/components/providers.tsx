@@ -1,7 +1,9 @@
 import { ThemeProvider, useTheme } from "next-themes";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { I18nextProvider } from "react-i18next";
 
 import { DeferredCommerceEffects } from "@/components/commerce/deferred-commerce-effects";
+import { createStorefrontI18n } from "@/lib/i18n";
 import { CommerceProvider } from "@/contexts/commerce-context";
 import "@/gt-surface-system.css";
 import { useLanguage } from "@/hooks/use-language";
@@ -135,22 +137,36 @@ function AppearanceSync() {
   return null;
 }
 
-export function AppProviders({ children }: { children: ReactNode }) {
+export function AppProviders({
+  children,
+  initialLocale,
+  initialCountryCode,
+}: {
+  children: ReactNode;
+  initialLocale: string;
+  initialCountryCode: string;
+}) {
+  // A request-scoped instance makes SSR and hydration use the exact same
+  // locale. It avoids mutating a process-wide i18next singleton between users.
+  const i18n = useMemo(() => createStorefrontI18n(initialLocale), [initialLocale]);
+
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="day"
-      themes={["day", "sunset", "night"]}
-      enableSystem={false}
-      disableTransitionOnChange={false}
-    >
-      <AppearanceSync />
-      <LangSync>
-        <CommerceProvider>
-          {children}
-          <DeferredCommerceEffects />
-        </CommerceProvider>
-      </LangSync>
-    </ThemeProvider>
+    <I18nextProvider i18n={i18n}>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="day"
+        themes={["day", "sunset", "night"]}
+        enableSystem={false}
+        disableTransitionOnChange={false}
+      >
+        <AppearanceSync />
+        <LangSync>
+          <CommerceProvider initialCountryCode={initialCountryCode}>
+            {children}
+            <DeferredCommerceEffects />
+          </CommerceProvider>
+        </LangSync>
+      </ThemeProvider>
+    </I18nextProvider>
   );
 }

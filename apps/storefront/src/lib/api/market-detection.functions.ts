@@ -46,32 +46,42 @@ export const getMarketFromEdge = createServerFn({ method: "GET" }).handler(() =>
   return countryFromRequest(request);
 });
 
-/** Resolve the initial HTML locale on the server so lang/dir match the first paint.
- * Explicit language preference wins, then saved market, then Cloudflare country,
- * then Accept-Language. This only controls presentation, never checkout authority.
+/** Resolve the first HTML locale and market together from the same request.
+ * The result seeds both the request-scoped i18n instance and CommerceProvider,
+ * preventing language and market reflow after the first paint.
  */
-export const getInitialStorefrontLocale = createServerFn({
+export type InitialStorefrontPreferences = {
+  locale: string;
+  countryCode: string;
+};
+
+function countryFromAcceptLanguage(request: Request): string | null {
+  const acceptedLanguages = (request.headers.get("accept-language") ?? "")
+    .split(",")
+    .map((item) => item.split(";")[0]?.trim())
+    .filter((item): item is string => Boolean(item));
+
+  for (const acceptedLanguage of acceptedLanguages) {
+    const suffix = acceptedLanguage.toUpperCase().split("-").at(-1) ?? "";
+    const country = COUNTRIES.find((item) => item.code === suffix);
+    if (country) return country.code;
+  }
+
+  return null;
+}
+
+export const getInitialStorefrontPreferences = createServerFn({
   method: "GET",
 }).handler(() => {
   const request = getRequest() as Request & {
     cf?: { country?: string | null };
   };
   const explicitLanguage = readCookie(request, LANGUAGE_PREFERENCE_COOKIE)?.trim().toLowerCase();
-  if (explicitLanguage === "ar" || explicitLanguage === "en") return explicitLanguage;
+  const countryCode = countryFromRequest(request) ?? countryFromAcceptLanguage(request) ?? "SA";
+  const locale =
+    explicitLanguage === "ar" || explicitLanguage === "en"
+      ? explicitLanguage
+      : (COUNTRIES.find((country) => country.code === countryCode)?.uiLocale ?? "ar-SA");
 
-  const countryCode = countryFromRequest(request);
-  if (countryCode)
-    return COUNTRIES.find((country) => country.code === countryCode)?.uiLocale ?? "ar-SA";
-
-  const acceptedLanguages = (request.headers.get("accept-language") ?? "")
-    .split(",")
-    .map((item) => item.split(";")[0]?.trim())
-    .filter((item): item is string => Boolean(item));
-  for (const acceptedLanguage of acceptedLanguages) {
-    const suffix = acceptedLanguage.toUpperCase().split("-").at(-1) ?? "";
-    const country = COUNTRIES.find((item) => item.code === suffix);
-    if (country) return country.uiLocale;
-  }
-
-  return "ar-SA";
+  return { locale, countryCode } satisfies InitialStorefrontPreferences;
 });
