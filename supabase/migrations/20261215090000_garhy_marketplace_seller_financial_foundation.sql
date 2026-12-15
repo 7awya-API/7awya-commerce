@@ -214,6 +214,7 @@ create table if not exists public.commerce_financial_entries (
     seller_id uuid references public.commerce_sellers(id) on delete restrict,
     description text not null default '',
     created_at timestamptz not null default now(),
+    unique (id, seller_id, currency_code),
     foreign key (transaction_id, currency_code)
         references public.commerce_financial_transactions(id, currency_code)
         on delete restrict
@@ -284,6 +285,7 @@ create table if not exists public.commerce_settlement_statements (
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     unique (seller_id, period_start, period_end, currency_code),
+    unique (id, seller_id, currency_code),
     check (period_end >= period_start),
     check (gross_sales >= 0 and commission_total >= 0 and other_fee_total >= 0
         and refunds_total >= 0 and reserve_total >= 0)
@@ -291,15 +293,286 @@ create table if not exists public.commerce_settlement_statements (
 
 create table if not exists public.commerce_settlement_statement_entries (
     id uuid primary key default gen_random_uuid(),
-    statement_id uuid not null
-        references public.commerce_settlement_statements(id) on delete restrict,
-    financial_entry_id uuid not null
-        references public.commerce_financial_entries(id) on delete restrict,
+    statement_id uuid not null,
+    seller_id uuid not null,
+    currency_code text not null check (currency_code ~ '^[A-Z]{3}
+
+create table if not exists public.commerce_payout_requests (
+    id uuid primary key default gen_random_uuid(),
+    statement_id uuid not null,
+    seller_id uuid not null references public.commerce_sellers(id) on delete restrict,
+    provider text not null check (length(trim(provider)) between 2 and 80),
+    connected_account_reference text not null
+        check (length(trim(connected_account_reference)) between 2 and 180),
+    provider_transfer_reference text,
+    idempotency_key text not null unique
+        check (length(trim(idempotency_key)) between 8 and 180),
+    currency_code text not null check (currency_code ~ '^[A-Z]{3}$'),
+    amount numeric(14,3) not null check (amount > 0),
+    status text not null default 'pending'
+        check (status in ('pending','submitted','paid','failed','cancelled','on_hold')),
+    failure_code text,
+    submitted_at timestamptz,
+    paid_at timestamptz,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    unique (provider, provider_transfer_reference),
+    foreign key (statement_id, seller_id, currency_code)
+        references public.commerce_settlement_statements(id, seller_id, currency_code)
+        on delete restrict,
+    check (
+        (status = 'paid' and paid_at is not null)
+        or (status <> 'paid' and paid_at is null)
+    )
+);
+
+create index if not exists commerce_settlement_statements_seller_period_idx
+    on public.commerce_settlement_statements (seller_id, period_end desc);
+
+create index if not exists commerce_payout_requests_seller_status_idx
+    on public.commerce_payout_requests (seller_id, status, created_at desc);
+
+create table if not exists public.commerce_seller_audit_events (
+    id bigint generated always as identity primary key,
+    seller_id uuid references public.commerce_sellers(id) on delete restrict,
+    actor_user_id uuid references auth.users(id) on delete set null,
+    event_type text not null check (length(trim(event_type)) between 2 and 100),
+    object_type text not null check (length(trim(object_type)) between 2 and 80),
+    object_id text,
+    reason_code text,
+    request_id text,
+    metadata jsonb not null default '{}'::jsonb
+        check (jsonb_typeof(metadata) = 'object'),
+    created_at timestamptz not null default now()
+);
+
+create index if not exists commerce_seller_audit_events_seller_time_idx
+    on public.commerce_seller_audit_events (seller_id, created_at desc);
+
+-- A journal becomes immutable when posted. Corrections must be new reversal
+-- transactions; never edit or delete a posted transaction or posted entry.
+create or replace function public.commerce_guard_marketplace_posted_transaction()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+    v_transaction_id uuid;
+    v_new_transaction_id uuid;
+    v_is_posted boolean;
+begin
+    if tg_table_name = 'commerce_financial_transactions' then
+        if tg_op = 'DELETE' then
+            if old.status = 'posted' then
+                raise exception 'posted financial transactions are immutable';
+            end if;
+            return old;
+        end if;
+
+        if tg_op = 'UPDATE' and old.status = 'posted' then
+            raise exception 'posted financial transactions are immutable';
+        end if;
+        return new;
+    end if;
+
+    if tg_op = 'DELETE' then
+        v_transaction_id := old.transaction_id;
+    elsif tg_op = 'UPDATE' then
+        v_transaction_id := old.transaction_id;
+        v_new_transaction_id := new.transaction_id;
+    else
+        v_transaction_id := new.transaction_id;
+    end if;
+
+    select exists (
+        select 1
+        from public.commerce_financial_transactions t
+        where t.status = 'posted'
+          and (t.id = v_transaction_id or t.id = v_new_transaction_id)
+    ) into v_is_posted;
+
+    if v_is_posted then
+        raise exception 'entries in a posted financial transaction are immutable';
+    end if;
+
+    if tg_op = 'DELETE' then
+        return old;
+    end if;
+    return new;
+end;
+$$;
+
+drop trigger if exists commerce_financial_transactions_immutable
+    on public.commerce_financial_transactions;
+create trigger commerce_financial_transactions_immutable
+before update or delete on public.commerce_financial_transactions
+for each row execute function public.commerce_guard_marketplace_posted_transaction();
+
+drop trigger if exists commerce_financial_entries_immutable
+    on public.commerce_financial_entries;
+create trigger commerce_financial_entries_immutable
+before insert or update or delete on public.commerce_financial_entries
+for each row execute function public.commerce_guard_marketplace_posted_transaction();
+
+create or replace function public.commerce_assert_marketplace_journal_balanced()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+    v_transaction_id uuid;
+    v_status text;
+    v_entry_count bigint;
+    v_debits numeric(18,3);
+    v_credits numeric(18,3);
+begin
+    if tg_table_name = 'commerce_financial_transactions' then
+        v_transaction_id := new.id;
+    elsif tg_op = 'DELETE' then
+        v_transaction_id := old.transaction_id;
+    else
+        v_transaction_id := new.transaction_id;
+    end if;
+
+    select t.status into v_status
+    from public.commerce_financial_transactions t
+    where t.id = v_transaction_id;
+
+    if v_status is distinct from 'posted' then
+        return null;
+    end if;
+
+    select
+        count(*),
+        coalesce(sum(e.amount) filter (where e.entry_side = 'debit'), 0),
+        coalesce(sum(e.amount) filter (where e.entry_side = 'credit'), 0)
+    into v_entry_count, v_debits, v_credits
+    from public.commerce_financial_entries e
+    where e.transaction_id = v_transaction_id;
+
+    if v_entry_count < 2 or v_debits <= 0 or v_credits <= 0 or v_debits <> v_credits then
+        raise exception 'posted financial transaction must have balanced debit and credit entries';
+    end if;
+
+    return null;
+end;
+$;
+
+drop trigger if exists commerce_financial_transactions_balance_check
+    on public.commerce_financial_transactions;
+create constraint trigger commerce_financial_transactions_balance_check
+after insert or update on public.commerce_financial_transactions
+deferrable initially deferred
+for each row execute function public.commerce_assert_marketplace_journal_balanced();
+
+drop trigger if exists commerce_financial_entries_balance_check
+    on public.commerce_financial_entries;
+create constraint trigger commerce_financial_entries_balance_check
+after insert or update or delete on public.commerce_financial_entries
+deferrable initially deferred
+for each row execute function public.commerce_assert_marketplace_journal_balanced();
+
+-- Touch timestamps for mutable operational records.
+drop trigger if exists commerce_sellers_touch_updated_at on public.commerce_sellers;
+create trigger commerce_sellers_touch_updated_at
+before update on public.commerce_sellers
+for each row execute function public.commerce_touch_updated_at();
+
+drop trigger if exists commerce_seller_memberships_touch_updated_at on public.commerce_seller_memberships;
+create trigger commerce_seller_memberships_touch_updated_at
+before update on public.commerce_seller_memberships
+for each row execute function public.commerce_touch_updated_at();
+
+drop trigger if exists commerce_seller_verification_cases_touch_updated_at on public.commerce_seller_verification_cases;
+create trigger commerce_seller_verification_cases_touch_updated_at
+before update on public.commerce_seller_verification_cases
+for each row execute function public.commerce_touch_updated_at();
+
+drop trigger if exists commerce_product_offers_touch_updated_at on public.commerce_product_offers;
+create trigger commerce_product_offers_touch_updated_at
+before update on public.commerce_product_offers
+for each row execute function public.commerce_touch_updated_at();
+
+drop trigger if exists commerce_commission_rules_touch_updated_at on public.commerce_commission_rules;
+create trigger commerce_commission_rules_touch_updated_at
+before update on public.commerce_commission_rules
+for each row execute function public.commerce_touch_updated_at();
+
+drop trigger if exists commerce_seller_orders_touch_updated_at on public.commerce_seller_orders;
+create trigger commerce_seller_orders_touch_updated_at
+before update on public.commerce_seller_orders
+for each row execute function public.commerce_touch_updated_at();
+
+drop trigger if exists commerce_settlement_statements_touch_updated_at on public.commerce_settlement_statements;
+create trigger commerce_settlement_statements_touch_updated_at
+before update on public.commerce_settlement_statements
+for each row execute function public.commerce_touch_updated_at();
+
+drop trigger if exists commerce_payout_requests_touch_updated_at on public.commerce_payout_requests;
+create trigger commerce_payout_requests_touch_updated_at
+before update on public.commerce_payout_requests
+for each row execute function public.commerce_touch_updated_at();
+
+-- All seller, order-splitting and financial data is server-only.
+do $$
+declare
+    table_name text;
+begin
+    foreach table_name in array array[
+        'commerce_sellers',
+        'commerce_seller_memberships',
+        'commerce_seller_verification_cases',
+        'commerce_product_offers',
+        'commerce_commission_rules',
+        'commerce_seller_orders',
+        'commerce_financial_transactions',
+        'commerce_financial_entries',
+        'commerce_settlement_statements',
+        'commerce_settlement_statement_entries',
+        'commerce_payout_requests',
+        'commerce_seller_audit_events',
+        'commerce_cart_items',
+        'commerce_order_items'
+    ] loop
+        execute format('alter table public.%I enable row level security', table_name);
+        execute format('alter table public.%I force row level security', table_name);
+        execute format('revoke all on table public.%I from public, anon, authenticated', table_name);
+        execute format('grant all on table public.%I to service_role', table_name);
+    end loop;
+end;
+$$;
+
+grant usage, select on all sequences in schema public to service_role;
+
+comment on table public.commerce_sellers is
+'Verified seller organisations. Seller status and verification state gate offer publication and settlement eligibility.';
+comment on table public.commerce_product_offers is
+'Seller-owned offer layer over the canonical GARHY product catalogue. Public offer publication is mediated by server functions.';
+comment on table public.commerce_seller_orders is
+'Seller-specific fulfilment suborders grouped under a customer-facing marketplace order.';
+comment on table public.commerce_financial_transactions is
+'Immutable marketplace financial journal headers. Posted transactions require balanced double-entry lines.';
+comment on table public.commerce_financial_entries is
+'Immutable debit/credit ledger lines for seller payable, platform commission, PSP clearing, refunds, reserves and COD reconciliation.';
+comment on table public.commerce_settlement_statements is
+'Period-based seller financial statements. Totals must be derived from posted ledger entries.';
+comment on table public.commerce_payout_requests is
+'PSP payout instructions and reconciliation references only; no raw bank credentials or payment secrets are stored.';
+
+commit;
+),
+    financial_entry_id uuid not null,
     line_type text not null
         check (line_type in ('sale','commission','fee','refund','reserve','release','adjustment','other')),
     amount numeric(14,3) not null check (amount <> 0),
     description text not null default '',
     created_at timestamptz not null default now(),
+    foreign key (statement_id, seller_id, currency_code)
+        references public.commerce_settlement_statements(id, seller_id, currency_code)
+        on delete restrict,
+    foreign key (financial_entry_id, seller_id, currency_code)
+        references public.commerce_financial_entries(id, seller_id, currency_code)
+        on delete restrict,
     unique (financial_entry_id)
 );
 
@@ -362,7 +635,8 @@ set search_path = ''
 as $$
 declare
     v_transaction_id uuid;
-    v_status text;
+    v_new_transaction_id uuid;
+    v_is_posted boolean;
 begin
     if tg_table_name = 'commerce_financial_transactions' then
         if tg_op = 'DELETE' then
@@ -380,15 +654,21 @@ begin
 
     if tg_op = 'DELETE' then
         v_transaction_id := old.transaction_id;
+    elsif tg_op = 'UPDATE' then
+        v_transaction_id := old.transaction_id;
+        v_new_transaction_id := new.transaction_id;
     else
         v_transaction_id := new.transaction_id;
     end if;
 
-    select t.status into v_status
-    from public.commerce_financial_transactions t
-    where t.id = v_transaction_id;
+    select exists (
+        select 1
+        from public.commerce_financial_transactions t
+        where t.status = 'posted'
+          and (t.id = v_transaction_id or t.id = v_new_transaction_id)
+    ) into v_is_posted;
 
-    if v_status = 'posted' then
+    if v_is_posted then
         raise exception 'entries in a posted financial transaction are immutable';
     end if;
 
@@ -397,7 +677,7 @@ begin
     end if;
     return new;
 end;
-$;
+$$;
 
 drop trigger if exists commerce_financial_transactions_immutable
     on public.commerce_financial_transactions;
