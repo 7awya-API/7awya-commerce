@@ -51,9 +51,8 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         try {
           // Keep database/service-role commerce code inside the server handler.
-          const { listNativeCategories, listNativeProducts } = await import(
-            "@/lib/commerce/native-commerce.server"
-          );
+          const { listNativeCategories, listNativeProducts } =
+            await import("@/lib/commerce/native-commerce.server");
           const preview = !isExplicitProductionRuntime();
 
           // Never expose QA fixture catalogues in a public search sitemap.
