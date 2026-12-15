@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, type CSSProperties } from "react";
 
 import { useLanguage } from "@/hooks/use-language";
+import "@/gt-surface-system.css";
 import { getMarketExperience, type MarketCategoryKey } from "@/lib/commerce/market-experience";
 import { CATEGORY_VISUAL_ASSETS } from "@/lib/commerce/category-visuals";
 
