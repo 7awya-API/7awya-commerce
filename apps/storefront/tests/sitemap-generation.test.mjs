@@ -40,9 +40,7 @@ test("rejects off-origin, query-bearing and fragment URLs", () => {
 });
 
 test("preserves decimal priority precision", () => {
-  const xml = buildSitemapXml([
-    { loc: "https://store.garhy.tech/catalog", priority: 0.65 },
-  ]);
+  const xml = buildSitemapXml([{ loc: "https://store.garhy.tech/catalog", priority: 0.65 }]);
 
   assert.match(xml, /<priority>0\.65<\/priority>/);
 });
