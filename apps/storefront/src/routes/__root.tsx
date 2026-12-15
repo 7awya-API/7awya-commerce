@@ -18,6 +18,7 @@ import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
+import { getInitialStorefrontLocale } from "@/lib/api/market-detection.functions";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
@@ -200,6 +201,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       scripts: [{ type: "application/ld+json", children: STRUCTURED_DATA }],
     };
   },
+  loader: () => getInitialStorefrontLocale(),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -207,9 +209,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const { initialLocale } = Route.useLoaderData();
+  const initialDirection = initialLocale.toLowerCase().startsWith("ar") ? "rtl" : "ltr";
+
   return (
-    <html lang="ar-SA" dir="rtl" suppressHydrationWarning>
+    <html lang={initialLocale} dir={initialDirection} suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              try {
+                const explicit = localStorage.getItem("gt.ui-language.v1");
+                const market = localStorage.getItem("rw_lang");
+                const preferred = explicit === "ar" || explicit === "en" ? explicit : market;
+                if (!preferred || !/^(ar|en)(-|$)/i.test(preferred)) return;
+                const root = document.documentElement;
+                root.lang = preferred;
+                root.dir = preferred.toLowerCase().startsWith("ar") ? "rtl" : "ltr";
+              } catch {
+                // Keep the server-resolved locale if browser storage is unavailable.
+              }
+            })();`,
+          }}
+        />
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`

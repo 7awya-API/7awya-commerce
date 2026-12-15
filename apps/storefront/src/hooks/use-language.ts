@@ -30,8 +30,29 @@ function safeWriteStorage(key: string, value: string) {
   }
 }
 
+function safeWritePreferenceCookie(name: string, value: string) {
+  if (typeof document === "undefined") return;
+  try {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+  } catch {
+    // Cookies are an enhancement; in-memory language switching remains available.
+  }
+}
+
+function safeReadPreferenceCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  try {
+    const prefix = `${name}=`;
+    const item = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix));
+    return item ? decodeURIComponent(item.slice(prefix.length)) : null;
+  } catch {
+    return null;
+  }
+}
+
 function readExplicitLanguagePreference(): StorefrontLanguage | null {
-  const explicit = safeReadStorage(EXPLICIT_LANGUAGE_STORAGE_KEY);
+  const explicit = safeReadStorage(EXPLICIT_LANGUAGE_STORAGE_KEY) ?? safeReadPreferenceCookie("gt_ui_language");
   return explicit === "ar" || explicit === "en" ? explicit : null;
 }
 
@@ -47,6 +68,7 @@ function readStoredLanguageFallback(): StorefrontLanguage | null {
 function persistExplicitLanguage(target: StorefrontLanguage) {
   safeWriteStorage(EXPLICIT_LANGUAGE_STORAGE_KEY, target);
   safeWriteStorage(LANGUAGE_STORAGE_KEY, target);
+  safeWritePreferenceCookie("gt_ui_language", target);
 }
 
 function syncDocumentLanguage(target: StorefrontLanguage) {

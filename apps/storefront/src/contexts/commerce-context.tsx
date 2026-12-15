@@ -85,6 +85,29 @@ const ls = {
   },
 };
 
+function writeMarketPreferenceCookie(code: string) {
+  try {
+    if (typeof document === "undefined") return;
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `gt_market_country=${encodeURIComponent(code)}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+  } catch {
+    // Market cookies are optional; localStorage remains the fallback.
+  }
+}
+
+function hasExplicitLanguagePreference() {
+  try {
+    const local = window.localStorage.getItem("gt.ui-language.v1");
+    if (local === "ar" || local === "en") return true;
+    return document.cookie.split(";").some((part) => {
+      const [name, value] = part.trim().split("=", 2);
+      return name === "gt_ui_language" && (decodeURIComponent(value ?? "") === "ar" || decodeURIComponent(value ?? "") === "en");
+    });
+  } catch {
+    return false;
+  }
+}
+
 export type FxStatus = "idle" | "loading" | "ready" | "stale" | "unavailable";
 
 type CountryCtx = {
@@ -219,6 +242,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     if (!COUNTRIES.some((item) => item.code === code)) return;
     setCountryCode(code);
     ls.set(COUNTRY_KEY, code);
+    writeMarketPreferenceCookie(code);
   }, []);
 
   useEffect(() => {
@@ -227,7 +251,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("rw_lang", target);
     }
-    if ((i18n.resolvedLanguage || i18n.language) !== target) {
+    if (!hasExplicitLanguagePreference() && (i18n.resolvedLanguage || i18n.language) !== target) {
       void i18n.changeLanguage(target);
     }
   }, [country.uiLocale, countryReady]);
