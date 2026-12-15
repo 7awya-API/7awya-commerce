@@ -198,7 +198,10 @@ export function CommerceProvider({
   const initialCountry = hasInitialCountry ? initialCountryCode : "SA";
   const [countryCode, setCountryCode] = useState(initialCountry);
   const [countryReady, setCountryReady] = useState(hasInitialCountry);
-  const getCommerceLocale = () => currentCommerceLocale(i18n.resolvedLanguage || i18n.language);
+  const getCommerceLocale = useCallback(
+    () => currentCommerceLocale(i18n.resolvedLanguage || i18n.language),
+    [i18n],
+  );
   // Prices use the selected or browser-region market's local display currency.
   // The server remains authoritative for settlement and checkout amounts.
   const [storeCurrencyCode, setStoreCurrencyCode] = useState("USD");
@@ -215,6 +218,7 @@ export function CommerceProvider({
       return;
     }
 
+    // A shopper's saved choice takes priority over location detection when no initial market is available.
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
     if (saved && COUNTRIES.some((item) => item.code === saved)) {
       setCountryCode(saved);
@@ -401,7 +405,7 @@ export function CommerceProvider({
         console.error("[cart] Unable to initialize GARHY cart:", error);
         if (savedToken) ls.remove(WOO_CART_TOKEN_STORAGE_KEY);
       });
-  }, [applyCartSnapshot, i18n]);
+  }, [applyCartSnapshot, getCommerceLocale]);
 
   // Product names in the cart come from the server in the active language;
   // refresh them when the shopper switches between Arabic and English.
@@ -419,7 +423,7 @@ export function CommerceProvider({
     return () => {
       i18n.off("languageChanged", onLanguageChanged);
     };
-  }, [applyCartSnapshot, i18n]);
+  }, [applyCartSnapshot, getCommerceLocale, i18n]);
 
   const ensureCartToken = useCallback(async () => {
     if (cartToken) return cartToken;
@@ -428,7 +432,7 @@ export function CommerceProvider({
     });
     applyCartSnapshot(snapshot);
     return snapshot.cartToken;
-  }, [applyCartSnapshot, cartToken, i18n]);
+  }, [applyCartSnapshot, cartToken, getCommerceLocale]);
 
   const add = useCallback<CartCtx["add"]>(
     (product, qty = 1, variantId, origin) => {
@@ -460,7 +464,7 @@ export function CommerceProvider({
         }
       })();
     },
-    [applyCartSnapshot, ensureCartToken, i18n],
+    [applyCartSnapshot, ensureCartToken, getCommerceLocale],
   );
 
   const remove = useCallback(
@@ -475,7 +479,7 @@ export function CommerceProvider({
           toast.error(commerceErrorMessage(error, getCommerceLocale()));
         });
     },
-    [applyCartSnapshot, cartToken, i18n],
+    [applyCartSnapshot, cartToken, getCommerceLocale],
   );
 
   const setQty = useCallback(
@@ -500,7 +504,7 @@ export function CommerceProvider({
         toast.error(commerceErrorMessage(error, getCommerceLocale()));
       });
     },
-    [applyCartSnapshot, cartToken, i18n],
+    [applyCartSnapshot, cartToken, getCommerceLocale],
   );
 
   const clear = useCallback(() => {
@@ -514,7 +518,7 @@ export function CommerceProvider({
     })
       .then(applyCartSnapshot)
       .catch((error) => console.error("[cart] Unable to clear cart:", error));
-  }, [applyCartSnapshot, cartToken, i18n]);
+  }, [applyCartSnapshot, cartToken, getCommerceLocale]);
 
   const count = useMemo(() => lines.reduce((sum, line) => sum + line.qty, 0), [lines]);
   const [wish, setWish] = useState<Product[]>([]);
