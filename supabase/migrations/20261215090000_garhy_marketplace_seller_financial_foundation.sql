@@ -139,21 +139,14 @@ create table if not exists public.commerce_seller_orders (
     check (delivered_at is null or shipped_at is not null)
 );
 
--- Cart lines can distinguish two sellers' offers for the same canonical product.
+-- Reserve an offer reference for the later checkout cutover, but preserve
+-- the current (cart_id, product_id) unique constraint because the live cart
+-- RPC uses ON CONFLICT (cart_id, product_id). Multi-offer carts require a
+-- coordinated RPC and application release and are intentionally not enabled
+-- by this schema-only foundation.
 alter table public.commerce_cart_items
     add column if not exists offer_id uuid
     references public.commerce_product_offers(id) on delete restrict;
-
-alter table public.commerce_cart_items
-    drop constraint if exists commerce_cart_items_cart_id_product_id_key;
-
-create unique index if not exists commerce_cart_items_legacy_product_unique
-    on public.commerce_cart_items (cart_id, product_id)
-    where offer_id is null;
-
-create unique index if not exists commerce_cart_items_offer_unique
-    on public.commerce_cart_items (cart_id, offer_id)
-    where offer_id is not null;
 
 create index if not exists commerce_cart_items_offer_id_idx
     on public.commerce_cart_items (offer_id)
