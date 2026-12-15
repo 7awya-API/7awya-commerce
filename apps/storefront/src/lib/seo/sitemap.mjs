@@ -64,11 +64,15 @@ export function buildSitemapXml(entries) {
     }
 
     if (entry.priority !== undefined) {
-      const priority = Number(entry.priority);
-      if (!Number.isFinite(priority) || priority < 0 || priority > 1) {
-        throw new RangeError("Sitemap priority must be between 0.0 and 1.0.");
+      if (
+        typeof entry.priority !== "number" ||
+        !Number.isFinite(entry.priority) ||
+        entry.priority < 0 ||
+        entry.priority > 1
+      ) {
+        throw new RangeError("Sitemap priority must be a number between 0.0 and 1.0.");
       }
-      parts.push("    <priority>" + priority.toFixed(1) + "</priority>");
+      parts.push("    <priority>" + entry.priority.toFixed(1) + "</priority>");
     }
 
     records.push("  <url>\n" + parts.join("\n") + "\n  </url>");
