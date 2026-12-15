@@ -198,8 +198,7 @@ export function CommerceProvider({
   const initialCountry = hasInitialCountry ? initialCountryCode : "SA";
   const [countryCode, setCountryCode] = useState(initialCountry);
   const [countryReady, setCountryReady] = useState(hasInitialCountry);
-  const getCommerceLocale = () =>
-    currentCommerceLocale(i18n.resolvedLanguage || i18n.language);
+  const getCommerceLocale = () => currentCommerceLocale(i18n.resolvedLanguage || i18n.language);
   // Prices use the selected or browser-region market's local display currency.
   // The server remains authoritative for settlement and checkout amounts.
   const [storeCurrencyCode, setStoreCurrencyCode] = useState("USD");
