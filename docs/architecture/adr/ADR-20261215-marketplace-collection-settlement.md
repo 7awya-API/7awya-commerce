@@ -130,6 +130,8 @@ Do not enable live marketplace collection or seller payouts until all of the fol
 - successful exact-SHA Preview, security, accessibility, browser and financial E2E tests;
 - explicit owner approval for production release.
 
+**Draft implementation status:** this PR adds an additive, server-only schema migration at `supabase/migrations/20261215090000_garhy_marketplace_seller_financial_foundation.sql` for seller organisations and memberships, verification references, seller-owned offers, seller suborders, versioned commission rules, immutable double-entry journal headers/lines, seller statements, payout request references and audit events. The migration has **not** been applied to the live Supabase project. Existing checkout remains single-merchant: the current `(cart_id, product_id)` uniqueness and `ON CONFLICT` RPC contract are preserved, and multi-offer cart creation is not enabled by this migration. Runtime onboarding, seller-scoped APIs, order splitting, settlement calculation, PSP integration and payout execution remain future cutover work and must pass the gates above.
+
 **Current baseline:** the inspected native commerce schema is a single-merchant model; it does not yet contain first-class seller ownership, seller suborders, commission rules or a settlement ledger. The current database audit showed one active payment method (cash on delivery) and no native commerce products or orders. This ADR does not alter live payment methods or move any money.
 
 ## 7. Explicitly out of scope
