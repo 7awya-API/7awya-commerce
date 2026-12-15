@@ -17,6 +17,20 @@ const BASE_ENTRIES: SitemapEntry[] = [
   { loc: ORIGIN + "/policies/privacy", changefreq: "monthly", priority: 0.5 },
 ];
 
+function isExplicitProductionRuntime(): boolean {
+  const runtime = (process.env.GT_RUNTIME_ENV || "").trim().toLowerCase();
+  if (runtime) return runtime === "production";
+
+  const vercel = (process.env.VERCEL_ENV || "").trim().toLowerCase();
+  if (vercel) return vercel === "production";
+
+  const pagesBranch = (process.env.CF_PAGES_BRANCH || "").trim();
+  if (pagesBranch) return pagesBranch === "main";
+
+  // Missing/unknown environment metadata must never be treated as Production.
+  return false;
+}
+
 function sitemapResponse(body: string, preview: boolean): Response {
   return new Response(body, {
     status: 200,
@@ -37,12 +51,10 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         try {
           // Keep database/service-role commerce code inside the server handler.
-          const {
-            garhyRuntimeEnv,
-            listNativeCategories,
-            listNativeProducts,
-          } = await import("@/lib/commerce/native-commerce.server");
-          const preview = garhyRuntimeEnv() !== "production";
+          const { listNativeCategories, listNativeProducts } = await import(
+            "@/lib/commerce/native-commerce.server"
+          );
+          const preview = !isExplicitProductionRuntime();
 
           // Never expose QA fixture catalogues in a public search sitemap.
           const entries: SitemapEntry[] = [...BASE_ENTRIES];
