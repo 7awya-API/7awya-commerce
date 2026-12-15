@@ -361,3 +361,16 @@ test("existing marketplace security and deterministic motion contracts remain in
   assert.match(productPage, /getMarketUi\(locale\)/);
   assert.match(searchOverlay, /recognition\.lang = locale/);
 });
+
+test("shared surface geometry loads before deferred discovery and HANA nav glow stays static", async () => {
+  const [root, discovery, brandCss] = await Promise.all([
+    source("routes/__root.tsx"),
+    source("components/home/gt-premium-discovery.tsx"),
+    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
+  ]);
+
+  assert.match(root, /import gtSurfaceCss from "\.\.\/gt-surface-system\.css\?url";/);
+  assert.match(root, /\{ rel: "stylesheet", href: gtSurfaceCss \}/);
+  assert.doesNotMatch(discovery, /import "@\/gt-surface-system\.css";/);
+  assert.doesNotMatch(brandCss, /animation: gt-hana-nav-glow/);
+});
