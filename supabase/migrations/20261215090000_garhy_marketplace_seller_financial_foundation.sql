@@ -58,8 +58,10 @@ create table if not exists public.commerce_seller_verification_cases (
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     unique (provider, external_case_reference),
-    check ((status = 'verified') = (reviewed_at is not null and reviewer_user_id is not null)
-           or status <> 'verified')
+    check (
+        status <> 'verified'
+        or (reviewed_at is not null and reviewer_user_id is not null)
+    )
 );
 
 create table if not exists public.commerce_product_offers (
@@ -190,7 +192,10 @@ create table if not exists public.commerce_financial_transactions (
     created_at timestamptz not null default now(),
     posted_at timestamptz,
     unique (id, currency_code),
-    check ((status = 'posted') = (posted_at is not null) or status <> 'posted')
+    check (
+        (status = 'posted' and posted_at is not null)
+        or (status <> 'posted' and posted_at is null)
+    )
 );
 
 create table if not exists public.commerce_financial_entries (
@@ -319,7 +324,10 @@ create table if not exists public.commerce_payout_requests (
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     unique (provider, provider_transfer_reference),
-    check ((status = 'paid') = (paid_at is not null) or status <> 'paid')
+    check (
+        (status = 'paid' and paid_at is not null)
+        or (status <> 'paid' and paid_at is null)
+    )
 );
 
 create index if not exists commerce_settlement_statements_seller_period_idx
@@ -351,19 +359,31 @@ create or replace function public.commerce_guard_marketplace_posted_transaction(
 returns trigger
 language plpgsql
 set search_path = ''
-as $$
+as $
 declare
     v_transaction_id uuid;
     v_status text;
 begin
     if tg_table_name = 'commerce_financial_transactions' then
-        if tg_op in ('UPDATE','DELETE') and old.status = 'posted' then
+        if tg_op = 'DELETE' then
+            if old.status = 'posted' then
+                raise exception 'posted financial transactions are immutable';
+            end if;
+            return old;
+        end if;
+
+        if tg_op = 'UPDATE' and old.status = 'posted' then
             raise exception 'posted financial transactions are immutable';
         end if;
-        return coalesce(new, old);
+        return new;
     end if;
 
-    v_transaction_id := coalesce(new.transaction_id, old.transaction_id);
+    if tg_op = 'DELETE' then
+        v_transaction_id := old.transaction_id;
+    else
+        v_transaction_id := new.transaction_id;
+    end if;
+
     select t.status into v_status
     from public.commerce_financial_transactions t
     where t.id = v_transaction_id;
@@ -372,9 +392,12 @@ begin
         raise exception 'entries in a posted financial transaction are immutable';
     end if;
 
-    return coalesce(new, old);
+    if tg_op = 'DELETE' then
+        return old;
+    end if;
+    return new;
 end;
-$$;
+$;
 
 drop trigger if exists commerce_financial_transactions_immutable
     on public.commerce_financial_transactions;
@@ -392,7 +415,7 @@ create or replace function public.commerce_assert_marketplace_journal_balanced()
 returns trigger
 language plpgsql
 set search_path = ''
-as $$
+as $
 declare
     v_transaction_id uuid;
     v_status text;
@@ -402,8 +425,10 @@ declare
 begin
     if tg_table_name = 'commerce_financial_transactions' then
         v_transaction_id := new.id;
+    elsif tg_op = 'DELETE' then
+        v_transaction_id := old.transaction_id;
     else
-        v_transaction_id := coalesce(new.transaction_id, old.transaction_id);
+        v_transaction_id := new.transaction_id;
     end if;
 
     select t.status into v_status
@@ -428,7 +453,7 @@ begin
 
     return null;
 end;
-$$;
+$;
 
 drop trigger if exists commerce_financial_transactions_balance_check
     on public.commerce_financial_transactions;
