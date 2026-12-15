@@ -32,7 +32,8 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
     >
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,.75fr)]">
         <div
-          data-brand-hero-stage className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,19,16,.9)] lg:p-9"
+          data-brand-hero-stage
+          className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,19,16,.9)] lg:p-9"
           style={
             customBackground
               ? {

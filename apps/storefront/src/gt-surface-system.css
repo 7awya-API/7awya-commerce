@@ -1040,7 +1040,12 @@ html[data-gt-appearance="night"] {
 }
 [data-brand-hero-stage] {
   background-image:
-    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 55%) 57%, rgb(23 19 16 / 8%) 100%),
+    linear-gradient(
+      100deg,
+      rgb(23 19 16 / 92%) 0%,
+      rgb(23 19 16 / 55%) 57%,
+      rgb(23 19 16 / 8%) 100%
+    ),
     url("/assets/category-scenes/world.svg");
   background-size: cover;
   background-position: center right;
@@ -1213,7 +1218,12 @@ html[data-gt-appearance="night"] {
   overflow: hidden;
   color: #fff;
   background-image:
-    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 62%) 62%, rgb(23 19 16 / 36%) 100%),
+    linear-gradient(
+      100deg,
+      rgb(23 19 16 / 92%) 0%,
+      rgb(23 19 16 / 62%) 62%,
+      rgb(23 19 16 / 36%) 100%
+    ),
     var(--gt-category-scene, none);
   background-position: center;
   background-size: cover;

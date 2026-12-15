@@ -4,7 +4,10 @@ import { ProductGrid } from "@/components/commerce/product-grid";
 import { MobileReferenceResults } from "@/components/commerce/mobile-reference-results";
 import { useLanguage } from "@/hooks/use-language";
 import { getCatalogProducts, type CatalogProduct } from "@/lib/api/catalog.functions";
-import { CATEGORY_VISUAL_ASSETS, getCategoryVisualKeyFromSlug } from "@/lib/commerce/category-visuals";
+import {
+  CATEGORY_VISUAL_ASSETS,
+  getCategoryVisualKeyFromSlug,
+} from "@/lib/commerce/category-visuals";
 
 export const Route = createFileRoute("/catalog/$category")({
   head: ({ params }) => ({

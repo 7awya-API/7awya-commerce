@@ -80,8 +80,5 @@ const CATEGORY_VISUAL_KEYS_BY_SLUG: Record<string, MarketCategoryKey> = {
 };
 
 export function getCategoryVisualKeyFromSlug(slug: string): MarketCategoryKey {
-  return (
-    CATEGORY_VISUAL_KEYS_BY_SLUG[slug.trim().toLowerCase()] ??
-    "internationalProducts"
-  );
+  return CATEGORY_VISUAL_KEYS_BY_SLUG[slug.trim().toLowerCase()] ?? "internationalProducts";
 }
