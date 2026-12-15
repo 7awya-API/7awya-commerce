@@ -209,7 +209,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const { initialLocale } = Route.useLoaderData();
+  const initialLocale = Route.useLoaderData();
   const initialDirection = initialLocale.toLowerCase().startsWith("ar") ? "rtl" : "ltr";
 
   return (
