@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { buildSitemapXml, type SitemapEntry } from "@/lib/seo/sitemap.mjs";
-import {
-  garhyRuntimeEnv,
-  listNativeCategories,
-  listNativeProducts,
-} from "@/lib/commerce/native-commerce.server";
 
 const ORIGIN = "https://store.garhy.tech";
 const MAX_URLS = 50_000;
@@ -40,9 +35,15 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const preview = garhyRuntimeEnv() !== "production";
-
         try {
+          // Keep database/service-role commerce code inside the server handler.
+          const {
+            garhyRuntimeEnv,
+            listNativeCategories,
+            listNativeProducts,
+          } = await import("@/lib/commerce/native-commerce.server");
+          const preview = garhyRuntimeEnv() !== "production";
+
           // Never expose QA fixture catalogues in a public search sitemap.
           const entries: SitemapEntry[] = [...BASE_ENTRIES];
 
