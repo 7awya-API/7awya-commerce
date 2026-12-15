@@ -362,15 +362,19 @@ test("existing marketplace security and deterministic motion contracts remain in
   assert.match(searchOverlay, /recognition\.lang = locale/);
 });
 
-test("shared surface geometry loads before deferred discovery and HANA nav glow stays static", async () => {
-  const [root, discovery, brandCss] = await Promise.all([
+test("critical geometry is eager while decorative discovery CSS remains deferred", async () => {
+  const [root, discovery, criticalCss, brandCss] = await Promise.all([
     source("routes/__root.tsx"),
     source("components/home/gt-premium-discovery.tsx"),
+    source("critical-layout.css"),
     readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
   ]);
 
-  assert.match(root, /import gtSurfaceCss from "\.\.\/gt-surface-system\.css\?url";/);
-  assert.match(root, /\{ rel: "stylesheet", href: gtSurfaceCss \}/);
-  assert.doesNotMatch(discovery, /import "@\/gt-surface-system\.css";/);
+  assert.match(root, /import criticalLayoutCss from "\.\.\/critical-layout\.css\?url";/);
+  assert.match(root, /\{ rel: "stylesheet", href: criticalLayoutCss \}/);
+  assert.match(discovery, /import "@\/gt-surface-system\.css";/);
+  assert.match(criticalCss, /\[data-home-hero-card\][\s\S]*height: 174px/);
+  assert.match(criticalCss, /\[data-reference-product-card\][\s\S]*height: 286px/);
+  assert.match(criticalCss, /\.category-page-hero[\s\S]*min-height: 230px/);
   assert.doesNotMatch(brandCss, /animation: gt-hana-nav-glow/);
 });
