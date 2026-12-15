@@ -124,9 +124,3 @@
   border-radius: 26px;
 }
 
-/* Reserve the measured desktop masthead geometry before translated content paints. */
-@media (min-width: 1024px) {
-  .gt-desktop-masthead [data-brand-hero-stage] {
-    min-height: 586px;
-  }
-}
