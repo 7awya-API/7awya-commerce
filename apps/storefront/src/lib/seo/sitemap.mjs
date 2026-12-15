@@ -72,7 +72,7 @@ export function buildSitemapXml(entries) {
       ) {
         throw new RangeError("Sitemap priority must be a number between 0.0 and 1.0.");
       }
-      parts.push("    <priority>" + entry.priority.toFixed(1) + "</priority>");
+      parts.push("    <priority>" + String(entry.priority) + "</priority>");
     }
 
     records.push("  <url>\n" + parts.join("\n") + "\n  </url>");
