@@ -22,37 +22,29 @@ function readCookie(request: Request, name: string): string | null {
 
 function isMarketCountry(code: string | null): code is string {
   return Boolean(
-    code &&
-    /^[A-Z]{2}$/.test(code) &&
-    COUNTRIES.some((country) => country.code === code),
+    code && /^[A-Z]{2}$/.test(code) && COUNTRIES.some((country) => country.code === code),
   );
 }
 
-function countryFromRequest(
-  request: Request & { cf?: { country?: string | null } },
-) {
+function countryFromRequest(request: Request & { cf?: { country?: string | null } }) {
   const preferredCountry =
     readCookie(request, MARKET_PREFERENCE_COOKIE)?.trim().toUpperCase() ?? null;
   if (isMarketCountry(preferredCountry)) return preferredCountry;
 
   const edgeCountry =
-    (request.cf?.country ?? request.headers.get("cf-ipcountry"))
-      ?.trim()
-      .toUpperCase() ?? null;
+    (request.cf?.country ?? request.headers.get("cf-ipcountry"))?.trim().toUpperCase() ?? null;
   return isMarketCountry(edgeCountry) ? edgeCountry : null;
 }
 
 /** Resolve a display-market hint from Cloudflare edge metadata or the saved market.
  * This is a personalization hint only; it never affects price or checkout authority.
  */
-export const getMarketFromEdge = createServerFn({ method: "GET" }).handler(
-  () => {
-    const request = getRequest() as Request & {
-      cf?: { country?: string | null };
-    };
-    return countryFromRequest(request);
-  },
-);
+export const getMarketFromEdge = createServerFn({ method: "GET" }).handler(() => {
+  const request = getRequest() as Request & {
+    cf?: { country?: string | null };
+  };
+  return countryFromRequest(request);
+});
 
 /** Resolve the initial HTML locale on the server so lang/dir match the first paint.
  * Explicit language preference wins, then saved market, then Cloudflare country,
@@ -64,18 +56,12 @@ export const getInitialStorefrontLocale = createServerFn({
   const request = getRequest() as Request & {
     cf?: { country?: string | null };
   };
-  const explicitLanguage = readCookie(request, LANGUAGE_PREFERENCE_COOKIE)
-    ?.trim()
-    .toLowerCase();
-  if (explicitLanguage === "ar" || explicitLanguage === "en")
-    return explicitLanguage;
+  const explicitLanguage = readCookie(request, LANGUAGE_PREFERENCE_COOKIE)?.trim().toLowerCase();
+  if (explicitLanguage === "ar" || explicitLanguage === "en") return explicitLanguage;
 
   const countryCode = countryFromRequest(request);
   if (countryCode)
-    return (
-      COUNTRIES.find((country) => country.code === countryCode)?.uiLocale ??
-      "ar-SA"
-    );
+    return COUNTRIES.find((country) => country.code === countryCode)?.uiLocale ?? "ar-SA";
 
   const acceptedLanguages = (request.headers.get("accept-language") ?? "")
     .split(",")

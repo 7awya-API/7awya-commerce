@@ -17,10 +17,7 @@ import {
 } from "@/lib/api/cart.functions";
 import { getDisplayFxRates } from "@/lib/api/fx.functions";
 import { getMarketFromEdge } from "@/lib/api/market-detection.functions";
-import {
-  formatMarketAmount,
-  resolveMarketConversionRate,
-} from "@/lib/commerce/market-currency";
+import { formatMarketAmount, resolveMarketConversionRate } from "@/lib/commerce/market-currency";
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
@@ -30,11 +27,7 @@ import { toast } from "sonner";
 
 /** Commerce payload language follows the active UI language (Arabic default). */
 export function currentCommerceLocale(): "ar" | "en" {
-  const language = (
-    i18n.resolvedLanguage ||
-    i18n.language ||
-    "ar"
-  ).toLowerCase();
+  const language = (i18n.resolvedLanguage || i18n.language || "ar").toLowerCase();
   return language.startsWith("ar") ? "ar" : "en";
 }
 
@@ -78,8 +71,7 @@ const ls = {
   },
   set(key: string, value: unknown) {
     try {
-      if (typeof window !== "undefined")
-        window.localStorage.setItem(key, JSON.stringify(value));
+      if (typeof window !== "undefined") window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
       /* storage is optional */
     }
@@ -111,8 +103,7 @@ function hasExplicitLanguagePreference() {
       const [name, value] = part.trim().split("=", 2);
       return (
         name === "gt_ui_language" &&
-        (decodeURIComponent(value ?? "") === "ar" ||
-          decodeURIComponent(value ?? "") === "en")
+        (decodeURIComponent(value ?? "") === "ar" || decodeURIComponent(value ?? "") === "en")
       );
     });
   } catch {
@@ -140,8 +131,7 @@ type CountryCtx = {
 const CountryContext = createContext<CountryCtx | null>(null);
 export function useCountry() {
   const value = useContext(CountryContext);
-  if (!value)
-    throw new Error("useCountry must be used within CommerceProvider");
+  if (!value) throw new Error("useCountry must be used within CommerceProvider");
   return value;
 }
 
@@ -149,12 +139,7 @@ type CartCtx = {
   lines: CartLine[];
   count: number;
   subtotal: number;
-  add: (
-    product: Product,
-    qty?: number,
-    variantId?: string,
-    origin?: DOMRect,
-  ) => void;
+  add: (product: Product, qty?: number, variantId?: string, origin?: DOMRect) => void;
   remove: (lineId: string) => void;
   setQty: (lineId: string, qty: number) => void;
   clear: () => void;
@@ -181,8 +166,7 @@ type WishCtx = {
 const WishContext = createContext<WishCtx | null>(null);
 export function useWishlist() {
   const value = useContext(WishContext);
-  if (!value)
-    throw new Error("useWishlist must be used within CommerceProvider");
+  if (!value) throw new Error("useWishlist must be used within CommerceProvider");
   return value;
 }
 
@@ -227,10 +211,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     const resolveLocaleCountry = () => {
       try {
         const locale = (navigator.language || "").toUpperCase();
-        return (
-          COUNTRIES.find((item) => locale.endsWith(`-${item.code}`))?.code ??
-          "SA"
-        );
+        return COUNTRIES.find((item) => locale.endsWith(`-${item.code}`))?.code ?? "SA";
       } catch {
         return "SA";
       }
@@ -273,10 +254,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("rw_lang", target);
     }
-    if (
-      !hasExplicitLanguagePreference() &&
-      (i18n.resolvedLanguage || i18n.language) !== target
-    ) {
+    if (!hasExplicitLanguagePreference() && (i18n.resolvedLanguage || i18n.language) !== target) {
       void i18n.changeLanguage(target);
     }
   }, [country.uiLocale, countryReady]);
@@ -333,22 +311,15 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   }, [storeCurrencyCode]);
 
   const conversionRate = useMemo(
-    () =>
-      resolveMarketConversionRate(storeCurrencyCode, country.currency, fxRates),
+    () => resolveMarketConversionRate(storeCurrencyCode, country.currency, fxRates),
     [country.currency, fxRates, storeCurrencyCode],
   );
 
   const isConverted = Boolean(
-    conversionRate &&
-    storeCurrencyCode &&
-    storeCurrencyCode !== country.currency,
+    conversionRate && storeCurrencyCode && storeCurrencyCode !== country.currency,
   );
-  const displayCurrencyCode = conversionRate
-    ? country.currency
-    : storeCurrencyCode;
-  const displayCurrencySymbol = conversionRate
-    ? country.symbol
-    : storeCurrencySymbol;
+  const displayCurrencyCode = conversionRate ? country.currency : storeCurrencyCode;
+  const displayCurrencySymbol = conversionRate ? country.symbol : storeCurrencySymbol;
 
   const format = useCallback(
     (amount: number) =>
@@ -531,17 +502,11 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       .catch((error) => console.error("[cart] Unable to clear cart:", error));
   }, [applyCartSnapshot, cartToken]);
 
-  const count = useMemo(
-    () => lines.reduce((sum, line) => sum + line.qty, 0),
-    [lines],
-  );
+  const count = useMemo(() => lines.reduce((sum, line) => sum + line.qty, 0), [lines]);
   const [wish, setWish] = useState<Product[]>([]);
   useEffect(() => setWish(ls.get<Product[]>(WISH_KEY, [])), []);
   useEffect(() => ls.set(WISH_KEY, wish), [wish]);
-  const wishHas = useCallback(
-    (id: string) => wish.some((item) => item.id === id),
-    [wish],
-  );
+  const wishHas = useCallback((id: string) => wish.some((item) => item.id === id), [wish]);
   const wishToggle = useCallback((product: Product) => {
     setWish((current) =>
       current.some((item) => item.id === product.id)
