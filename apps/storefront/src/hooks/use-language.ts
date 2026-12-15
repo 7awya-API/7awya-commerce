@@ -44,7 +44,10 @@ function safeReadPreferenceCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
   try {
     const prefix = `${name}=`;
-    const item = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix));
+    const item = document.cookie
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(prefix));
     return item ? decodeURIComponent(item.slice(prefix.length)) : null;
   } catch {
     return null;
@@ -52,7 +55,9 @@ function safeReadPreferenceCookie(name: string): string | null {
 }
 
 function readExplicitLanguagePreference(): StorefrontLanguage | null {
-  const explicit = safeReadStorage(EXPLICIT_LANGUAGE_STORAGE_KEY) ?? safeReadPreferenceCookie("gt_ui_language");
+  const explicit =
+    safeReadStorage(EXPLICIT_LANGUAGE_STORAGE_KEY) ??
+    safeReadPreferenceCookie("gt_ui_language");
   return explicit === "ar" || explicit === "en" ? explicit : null;
 }
 
@@ -118,10 +123,15 @@ export function useLanguage() {
         // task runs. Never restore a superseded choice.
         if (readExplicitLanguagePreference() !== explicit) return;
 
-        const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
+        const active = baseLanguage(
+          resolveSupportedLocale(i18n.resolvedLanguage || i18n.language),
+        );
         if (active !== explicit) {
           void i18n.changeLanguage(explicit).catch((error) => {
-            console.error("[GARHY i18n] explicit preference restore failed", error);
+            console.error(
+              "[GARHY i18n] explicit preference restore failed",
+              error,
+            );
           });
         }
       });
@@ -145,7 +155,9 @@ export function useLanguage() {
       syncDocumentLanguage(explicit);
     }
 
-    const active = baseLanguage(resolveSupportedLocale(i18n.resolvedLanguage || i18n.language));
+    const active = baseLanguage(
+      resolveSupportedLocale(i18n.resolvedLanguage || i18n.language),
+    );
     if (active !== target) {
       void i18n.changeLanguage(target).catch((error) => {
         console.error("[GARHY i18n] stored language restore failed", error);
