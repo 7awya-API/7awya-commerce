@@ -135,8 +135,7 @@ create table if not exists public.commerce_seller_orders (
     delivered_at timestamptz,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
-    unique (order_id, seller_id),
-    check (delivered_at is null or shipped_at is not null)
+    unique (order_id, seller_id)
 );
 
 -- Reserve an offer reference for the later checkout cutover, but preserve
@@ -415,7 +414,9 @@ as $$
 declare
     v_transaction_id uuid;
     v_status text;
+    v_header_seller_id uuid;
     v_entry_count bigint;
+    v_mismatched_seller_count bigint;
     v_debits numeric(18,3);
     v_credits numeric(18,3);
 begin
@@ -427,7 +428,8 @@ begin
         v_transaction_id := new.transaction_id;
     end if;
 
-    select t.status into v_status
+    select t.status, t.seller_id
+    into v_status, v_header_seller_id
     from public.commerce_financial_transactions t
     where t.id = v_transaction_id;
 
@@ -437,9 +439,10 @@ begin
 
     select
         count(*),
+        count(*) filter (where e.seller_id is distinct from v_header_seller_id),
         coalesce(sum(e.amount) filter (where e.entry_side = 'debit'), 0),
         coalesce(sum(e.amount) filter (where e.entry_side = 'credit'), 0)
-    into v_entry_count, v_debits, v_credits
+    into v_entry_count, v_mismatched_seller_count, v_debits, v_credits
     from public.commerce_financial_entries e
     where e.transaction_id = v_transaction_id;
 
@@ -447,9 +450,13 @@ begin
         raise exception 'posted financial transaction must have balanced debit and credit entries';
     end if;
 
+    if v_mismatched_seller_count > 0 then
+        raise exception 'financial entry seller does not match its transaction seller';
+    end if;
+
     return null;
 end;
-$;
+$$;
 
 drop trigger if exists commerce_financial_transactions_balance_check
     on public.commerce_financial_transactions;
@@ -464,6 +471,23 @@ create constraint trigger commerce_financial_entries_balance_check
 after insert or update or delete on public.commerce_financial_entries
 deferrable initially deferred
 for each row execute function public.commerce_assert_marketplace_journal_balanced();
+
+-- Audit events are append-only even for privileged server-side writers.
+create or replace function public.commerce_reject_seller_audit_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+    raise exception 'seller audit events are append-only';
+end;
+$;
+
+drop trigger if exists commerce_seller_audit_events_immutable
+    on public.commerce_seller_audit_events;
+create trigger commerce_seller_audit_events_immutable
+before update or delete on public.commerce_seller_audit_events
+for each row execute function public.commerce_reject_seller_audit_mutation();
 
 -- Touch timestamps for mutable operational records.
 drop trigger if exists commerce_sellers_touch_updated_at on public.commerce_sellers;
