@@ -359,7 +359,7 @@ create or replace function public.commerce_guard_marketplace_posted_transaction(
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 declare
     v_transaction_id uuid;
     v_status text;
@@ -415,7 +415,7 @@ create or replace function public.commerce_assert_marketplace_journal_balanced()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 declare
     v_transaction_id uuid;
     v_status text;
