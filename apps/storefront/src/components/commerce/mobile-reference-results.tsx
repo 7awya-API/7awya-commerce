@@ -5,7 +5,10 @@ import { useCountry } from "@/contexts/commerce-context";
 import { useLanguage } from "@/hooks/use-language";
 import { toProduct, type CatalogProduct } from "@/lib/api/catalog.functions";
 import { cn } from "@/lib/utils";
-import { CATEGORY_VISUAL_ASSETS, getCategoryVisualKeyFromSlug } from "@/lib/commerce/category-visuals";
+import {
+  CATEGORY_VISUAL_ASSETS,
+  getCategoryVisualKeyFromSlug,
+} from "@/lib/commerce/category-visuals";
 
 type SortKey = "featured" | "rating" | "price-asc" | "price-desc" | "popular";
 
@@ -257,7 +260,10 @@ export function MobileReferenceResults({
           <h1 className="relative z-10 mt-2 text-[20px] font-black capitalize leading-7 text-white">
             {category.replace(/-/g, " ")}
           </h1>
-          <p className="relative z-10 mt-1 text-[11px] font-semibold text-white/85" aria-live="polite">
+          <p
+            className="relative z-10 mt-1 text-[11px] font-semibold text-white/85"
+            aria-live="polite"
+          >
             {arabic
               ? `${visibleProducts.length} من ${products.length} منتج`
               : `${visibleProducts.length} of ${products.length} products`}
