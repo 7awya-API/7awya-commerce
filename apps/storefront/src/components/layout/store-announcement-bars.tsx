@@ -19,7 +19,9 @@ export function StoreAnnouncementBars({
         const text = arabic ? item.text_ar : item.text_en;
         const rtl = item.direction === "rtl" || (item.direction === "auto" && arabic);
         const content = (
-          <span className="inline-flex min-h-9 items-center gap-3 px-4 text-[11px] font-black tracking-[.03em] sm:min-h-10 sm:text-xs">
+          <span
+            className="inline-flex min-h-9 items-center gap-3 px-4 text-[11px] font-black tracking-[.03em] sm:min-h-10 sm:text-xs"
+          >
             <span aria-hidden className="text-[#ff9b42]">
               ◆
             </span>
@@ -37,7 +39,10 @@ export function StoreAnnouncementBars({
             {item.link_url ? (
               <a
                 href={item.link_url}
-                className="flex min-h-9 items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
+                className={[
+                  "flex min-h-9 items-center justify-center text-center",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70",
+                ].join(" ")}
               >
                 {content}
               </a>
