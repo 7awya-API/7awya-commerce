@@ -159,15 +159,6 @@ html[dir="rtl"] .gt-product-ticker-track {
 }
 
 /* Hana AI — integrated mobile navigation focal action. */
-@keyframes gt-hana-nav-glow {
-  0%, 100% {
-    filter: drop-shadow(0 5px 10px rgba(74, 37, 126, 0.18));
-  }
-  50% {
-    filter: drop-shadow(0 7px 14px rgba(209, 63, 133, 0.32));
-  }
-}
-
 [data-hana-nav-trigger] {
   -webkit-tap-highlight-color: transparent;
 }
