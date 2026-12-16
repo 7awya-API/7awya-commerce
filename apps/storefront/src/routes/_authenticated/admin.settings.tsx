@@ -117,7 +117,7 @@ function StoreStudioPage() {
     priority: 0,
   });
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (slotKey: string) => {
     setLoading(true);
     try {
       const snapshot = await getCommerceStudioSnapshot();
@@ -125,7 +125,7 @@ function StoreStudioPage() {
       setAnnouncements(snapshot.announcements);
       setMedia(snapshot.media);
       const selected =
-        snapshot.visualSlots.find((slot) => slot.slot_key === selectedSlotKey) ??
+        snapshot.visualSlots.find((slot) => slot.slot_key === slotKey) ??
         snapshot.visualSlots[0];
       if (selected) {
         setSelectedSlotKey(selected.slot_key);
@@ -142,10 +142,10 @@ function StoreStudioPage() {
     } finally {
       setLoading(false);
     }
-  }, [arabic, selectedSlotKey]);
+  }, [arabic]);
 
   useEffect(() => {
-    void refresh();
+    void refresh("home.background");
   }, [refresh]);
 
   const selectedSlot = useMemo(
@@ -172,7 +172,7 @@ function StoreStudioPage() {
             ? "تم حفظ المسودة"
             : "Draft saved",
       );
-      await refresh();
+      await refresh(selectedSlotKey);
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : arabic ? "تعذر الحفظ" : "Save failed");
     } finally {
@@ -217,7 +217,7 @@ function StoreStudioPage() {
           ? `تم رفع الصورة — ${formatBytes(optimized.outputBytes)}${optimized.savedPercent ? ` · توفير ${optimized.savedPercent}%` : ""}`
           : `Image uploaded — ${formatBytes(optimized.outputBytes)}${optimized.savedPercent ? ` · ${optimized.savedPercent}% smaller` : ""}`,
       );
-      await refresh();
+      await refresh(selectedSlotKey);
       setTab("media");
     } catch (cause) {
       toast.error(
@@ -242,7 +242,7 @@ function StoreStudioPage() {
       });
       setAnnouncement((current) => ({ ...current, textAr: "", textEn: "", linkUrl: "" }));
       toast.success(arabic ? "تم حفظ الإعلان كمسودة" : "Announcement saved as draft");
-      await refresh();
+      await refresh(selectedSlotKey);
     } catch (cause) {
       toast.error(
         cause instanceof Error
@@ -261,7 +261,7 @@ function StoreStudioPage() {
     try {
       await publishStoreAnnouncement({ data: { id } });
       toast.success(arabic ? "تم نشر الشريط الإعلاني" : "Announcement published");
-      await refresh();
+      await refresh(selectedSlotKey);
     } catch (cause) {
       toast.error(
         cause instanceof Error ? cause.message : arabic ? "تعذر النشر" : "Publish failed",
@@ -292,7 +292,7 @@ function StoreStudioPage() {
         </p>
         <Button
           variant="outline"
-          onClick={() => void refresh()}
+          onClick={() => void refresh(selectedSlotKey)}
           disabled={loading || busy}
           className="min-h-11"
         >
