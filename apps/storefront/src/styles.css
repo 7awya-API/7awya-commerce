@@ -488,10 +488,6 @@ body::before {
   letter-spacing: 0.03em;
 }
 
-.gt-store-announcement__marker {
-  color: #ff9b42;
-}
-
 @media (min-width: 640px) {
   .gt-store-announcement__link,
   .gt-store-announcement__content {
