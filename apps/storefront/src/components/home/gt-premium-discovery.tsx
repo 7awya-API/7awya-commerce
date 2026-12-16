@@ -68,14 +68,46 @@ function InterestRail({ locale }: { locale: string }) {
   const arabic = locale.startsWith("ar");
   const experience = getMarketExperience(locale);
   const rail = useManualRail();
+
   return (
-    <div ref={rail.ref} dir="ltr" className="gt-continuous-viewport" style={{ touchAction: "auto" }} data-continuous-interest-rail data-page-scroll-safe data-rail-direction={rail.direction} data-rail-motion-state="manual" aria-label={arabic ? "تسوق حسب طلبك" : "Shop by your interests"}>
+    <div
+      ref={rail.ref}
+      dir="ltr"
+      className="gt-continuous-viewport"
+      style={{ touchAction: "auto" }}
+      data-continuous-interest-rail
+      data-page-scroll-safe
+      data-rail-direction={rail.direction}
+      data-rail-motion-state="manual"
+      aria-label={arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
+    >
       <div className="gt-continuous-track">
-        <div className="gt-continuous-copy gt-continuous-copy--interest" data-continuous-copy="0">
+        <div
+          className="gt-continuous-copy gt-continuous-copy--interest"
+          data-continuous-copy="0"
+        >
           {INTERESTS.map(({ key, slug, Icon, zone }) => (
-            <Link key={slug} to="/catalog/$category" params={{ category: slug }} dir={arabic ? "rtl" : "ltr"} data-arrowless-card data-interest-key={key} data-zone={zone} style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")` } as CSSProperties} className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-orange-100/70 px-2 text-center text-white shadow-[0_14px_32px_-28px_rgba(23,19,16,.8)] transition-transform active:scale-[.975]">
-              <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#F47721] shadow-sm"><Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden /></span>
-              <strong className="mt-2 line-clamp-2 min-h-9 text-[10px] font-black leading-[1.125rem]">{experience.universe.labels[key]}</strong>
+            <Link
+              key={slug}
+              to="/catalog/$category"
+              params={{ category: slug }}
+              dir={arabic ? "rtl" : "ltr"}
+              data-arrowless-card
+              data-interest-key={key}
+              data-zone={zone}
+              style={
+                {
+                  "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[key]}")`,
+                } as CSSProperties
+              }
+              className="gt-interest-card group flex flex-col items-center justify-center rounded-[22px] border border-orange-100/70 px-2 text-center text-white shadow-[0_14px_32px_-28px_rgba(23,19,16,.8)] transition-transform active:scale-[.975]"
+            >
+              <span className="grid h-12 w-12 place-items-center rounded-[17px] border border-white/90 bg-white/80 text-[#F47721] shadow-sm">
+                <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
+              </span>
+              <strong className="mt-2 line-clamp-2 min-h-9 text-[10px] font-black leading-[1.125rem]">
+                {experience.universe.labels[key]}
+              </strong>
             </Link>
           ))}
         </div>
@@ -83,24 +115,80 @@ function InterestRail({ locale }: { locale: string }) {
     </div>
   );
 }
-
 function CampaignRail({ arabic }: { arabic: boolean }) {
   const rail = useManualRail();
   const campaigns = [
-    { key: "electric", visual: "internationalProducts" as MarketCategoryKey, Icon: Globe2, titleAr: "اكتشف HΛW¥A STORE", titleEn: "Discover HΛW¥A STORE", bodyAr: "تصفح الأقسام والمنتجات المتاحة من واجهة واحدة سريعة وواضحة.", bodyEn: "Browse available categories and products through one fast, clear storefront." },
-    { key: "agro", visual: "agriculturalMachinery" as MarketCategoryKey, Icon: Leaf, titleAr: "منطقة الزراعة والري", titleEn: "Agriculture & irrigation", bodyAr: "بذور ومبيدات وآلات ومعدات ري تظهر حسب الكتالوج الفعلي.", bodyEn: "Seeds, crop protection, machinery and irrigation based on the live catalog." },
-    { key: "automotive", visual: "automotive" as MarketCategoryKey, Icon: Car, titleAr: "السيارات وقطع الغيار", titleEn: "Cars & automotive parts", bodyAr: "بيانات المصنع أو المصدر لا تظهر إلا عندما تكون موثقة في بيانات المنتج.", bodyEn: "Manufacturer or source information appears only when verified in product data." },
+    {
+      key: "electric",
+      visual: "internationalProducts" as MarketCategoryKey,
+      Icon: Globe2,
+      titleAr: "اكتشف HΛW¥A STORE",
+      titleEn: "Discover HΛW¥A STORE",
+      bodyAr: "تصفح الأقسام والمنتجات المتاحة من واجهة واحدة سريعة وواضحة.",
+      bodyEn: "Browse available categories and products through one fast, clear storefront.",
+    },
+    {
+      key: "agro",
+      visual: "agriculturalMachinery" as MarketCategoryKey,
+      Icon: Leaf,
+      titleAr: "منطقة الزراعة والري",
+      titleEn: "Agriculture & irrigation",
+      bodyAr: "بذور ومبيدات وآلات ومعدات ري تظهر حسب الكتالوج الفعلي.",
+      bodyEn: "Seeds, crop protection, machinery and irrigation based on the live catalog.",
+    },
+    {
+      key: "automotive",
+      visual: "automotive" as MarketCategoryKey,
+      Icon: Car,
+      titleAr: "السيارات وقطع الغيار",
+      titleEn: "Cars & automotive parts",
+      bodyAr: "بيانات المصنع أو المصدر لا تظهر إلا عندما تكون موثقة في بيانات المنتج.",
+      bodyEn: "Manufacturer or source information appears only when verified in product data.",
+    },
   ] as const;
+
   return (
-    <div ref={rail.ref} dir="ltr" className="gt-continuous-viewport" style={{ touchAction: "auto" }} data-continuous-campaign-rail data-page-scroll-safe data-rail-direction={rail.direction} data-rail-motion-state="manual" aria-label={arabic ? "مناطق HΛW¥A STORE" : "HΛW¥A STORE marketplace zones"}>
+    <div
+      ref={rail.ref}
+      dir="ltr"
+      className="gt-continuous-viewport"
+      style={{ touchAction: "auto" }}
+      data-continuous-campaign-rail
+      data-page-scroll-safe
+      data-rail-direction={rail.direction}
+      data-rail-motion-state="manual"
+      aria-label={arabic ? "مناطق HΛW¥A STORE" : "HΛW¥A STORE marketplace zones"}
+    >
       <div className="gt-continuous-track">
-        <div className="gt-continuous-copy gt-continuous-copy--campaign" data-continuous-copy="0">
+        <div
+          className="gt-continuous-copy gt-continuous-copy--campaign"
+          data-continuous-copy="0"
+        >
           {campaigns.map(({ key, visual, Icon, titleAr, titleEn, bodyAr, bodyEn }) => (
-            <Link key={key} to="/catalog" dir={arabic ? "rtl" : "ltr"} data-arrowless-card data-campaign={key} data-campaign-visual={visual} style={{ "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")` } as CSSProperties} className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]">
-              <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm"><Icon className="h-5 w-5" aria-hidden /></span>
+            <Link
+              key={key}
+              to="/catalog"
+              dir={arabic ? "rtl" : "ltr"}
+              data-arrowless-card
+              data-campaign={key}
+              data-campaign-visual={visual}
+              style={
+                {
+                  "--gt-category-scene": `url("${CATEGORY_VISUAL_ASSETS[visual]}")`,
+                } as CSSProperties
+              }
+              className="gt-campaign-card relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/15 p-4 text-white shadow-[0_20px_44px_-32px_rgba(3,14,35,.9)]"
+            >
+              <span className="relative z-10 grid h-10 w-10 place-items-center rounded-[14px] border border-white/15 bg-white/10 backdrop-blur-sm">
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
               <span className="relative z-10 min-w-0">
-                <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">{arabic ? titleAr : titleEn}</strong>
-                <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">{arabic ? bodyAr : bodyEn}</span>
+                <strong className="line-clamp-2 block min-h-10 text-[14px] font-black leading-5 md:text-base">
+                  {arabic ? titleAr : titleEn}
+                </strong>
+                <span className="mt-1 block max-w-[235px] text-[10px] font-medium leading-[1.15rem] text-white/80 md:text-[11px]">
+                  {arabic ? bodyAr : bodyEn}
+                </span>
               </span>
             </Link>
           ))}
@@ -109,7 +197,6 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
     </div>
   );
 }
-
 export function GTPremiumDiscovery() {
   const { locale } = useLanguage();
   const arabic = locale.startsWith("ar");
