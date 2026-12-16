@@ -117,32 +117,34 @@ function StoreStudioPage() {
     priority: 0,
   });
 
-  const refresh = useCallback(async (slotKey: string) => {
-    setLoading(true);
-    try {
-      const snapshot = await getCommerceStudioSnapshot();
-      setVisualSlots(snapshot.visualSlots);
-      setAnnouncements(snapshot.announcements);
-      setMedia(snapshot.media);
-      const selected =
-        snapshot.visualSlots.find((slot) => slot.slot_key === slotKey) ??
-        snapshot.visualSlots[0];
-      if (selected) {
-        setSelectedSlotKey(selected.slot_key);
-        setVisual(normalizeVisual(selected.draft_value));
+  const refresh = useCallback(
+    async (slotKey: string) => {
+      setLoading(true);
+      try {
+        const snapshot = await getCommerceStudioSnapshot();
+        setVisualSlots(snapshot.visualSlots);
+        setAnnouncements(snapshot.announcements);
+        setMedia(snapshot.media);
+        const selected =
+          snapshot.visualSlots.find((slot) => slot.slot_key === slotKey) ?? snapshot.visualSlots[0];
+        if (selected) {
+          setSelectedSlotKey(selected.slot_key);
+          setVisual(normalizeVisual(selected.draft_value));
+        }
+      } catch (cause) {
+        toast.error(
+          cause instanceof Error
+            ? cause.message
+            : arabic
+              ? "تعذر تحميل الاستوديو"
+              : "Unable to load studio",
+        );
+      } finally {
+        setLoading(false);
       }
-    } catch (cause) {
-      toast.error(
-        cause instanceof Error
-          ? cause.message
-          : arabic
-            ? "تعذر تحميل الاستوديو"
-            : "Unable to load studio",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [arabic]);
+    },
+    [arabic],
+  );
 
   useEffect(() => {
     void refresh("home.background");
