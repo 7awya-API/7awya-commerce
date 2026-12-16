@@ -324,7 +324,7 @@ test('registration exposes all canonical phone-code markets', async ({ page }) =
   expect(runtimeIssues).toEqual([]);
 });
 
-test('mobile homepage hero is arrowless and advances automatically every five seconds', async ({
+test('mobile homepage hero stays static and campaign banners remain available', async ({
   page,
 }) => {
   const runtimeIssues = watchClientRuntime(page);
@@ -332,19 +332,11 @@ test('mobile homepage hero is arrowless and advances automatically every five se
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  const hero = page.locator('[data-home-auto-hero]');
+  const hero = page.locator('[data-home-static-banner]');
   await expect(hero).toBeVisible();
-  await expect(hero).toHaveAttribute('data-auto-advance-ms', '5000');
-  await expect(
-    page.getByRole('button', { name: /Previous banner|Next banner|العرض السابق|العرض التالي/ }),
-  ).toHaveCount(0);
-
-  const currentDot = hero.locator('button[aria-current="true"]');
-  await expect(currentDot).toHaveCount(1);
-  const before = await currentDot.getAttribute('aria-label');
-  await page.waitForTimeout(5_250);
-  const after = await hero.locator('button[aria-current="true"]').getAttribute('aria-label');
-  expect(after).not.toBe(before);
+  await expect(hero).not.toHaveAttribute('data-auto-advance-ms', /.+/);
+  await expect(hero.locator('button')).toHaveCount(0);
+  await expect(page.locator('[data-store-campaign-banners] a')).toHaveCount(3);
   expect(runtimeIssues).toEqual([]);
 });
 
