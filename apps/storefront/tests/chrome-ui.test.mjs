@@ -150,6 +150,7 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.doesNotMatch(mobileHome, /setInterval|data-auto-advance-ms|onTouchStart|onTouchEnd/);
   assert.match(mobileHome, /StoreCampaignBanners/);
   assert.match(mobileHome, /data-home-banner-media-slot/);
+  assert.doesNotMatch(mobileHome, /viewBox="0 0 120 120"|<path d="M24 20H44/);
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);
   assert.match(mobileHome, /data\.newArrivals/);
@@ -170,6 +171,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(results, /Filters|فلترة/);
 
   assert.match(mobileProductCard, /data-reference-product-card/);
+  assert.match(mobileProductCard, /#17191E|#111317/);
+  assert.doesNotMatch(mobileProductCard, /#1769e0|bg-blue-50|#0b6c9e|#edf3ff|#eef9ff/);
   assert.match(mobileProductCard, /data-added/);
   assert.match(mobileProductCard, /toProduct\(product, lang\)/);
   assert.match(mobileProductCard, /cart\.add\(mapped, 1\)/);
@@ -215,6 +218,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+
+  assert.doesNotMatch(desktopHero, /BrandMark|h-\\[200px\\]/);
 
   const arrowlessCardSources = [
     mobileHome,

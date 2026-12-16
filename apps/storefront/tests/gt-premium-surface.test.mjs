@@ -169,7 +169,7 @@ test("shopper-facing HΛW¥A surfaces never expose the retired GARHY TECH co-bra
   assert.match(universe, /HΛW¥Λ/);
 });
 
-test("continuous motion stays scoped while every rail preserves native vertical page scrolling", async () => {
+test("discovery and campaign rails use native manual scrolling without autoplay", async () => {
   const [discovery, productRail] = await Promise.all([
     read("components/home/gt-premium-discovery.tsx"),
     read("components/commerce/mobile-reference-rail.tsx"),
@@ -177,26 +177,15 @@ test("continuous motion stays scoped while every rail preserves native vertical 
 
   assert.match(discovery, /data-continuous-interest-rail/);
   assert.match(discovery, /data-continuous-campaign-rail/);
-  assert.match(discovery, /useContinuousRail\(24, arabic\)/);
-  assert.match(discovery, /useContinuousRail\(20, arabic\)/);
-  assert.match(discovery, /\[0, 1\]\.map\(\(copy\)/);
-  assert.match(discovery, /data-continuous-copy/);
-  assert.match(discovery, /window\.requestAnimationFrame/);
-  assert.match(discovery, /onPointerDown: beginInteraction/);
-  assert.doesNotMatch(discovery, /onTouchStart: beginInteraction/);
-  assert.match(discovery, /touchAction: "auto"/);
+  assert.match(discovery, /function useManualRail\(/);
+  assert.match(discovery, /data-rail-motion-state="manual"/);
+  assert.match(discovery, /Manual swipe · no autoplay/);
   assert.match(discovery, /data-page-scroll-safe/);
-  assert.match(discovery, /interacting\.current/);
-  assert.match(discovery, /railMotionState = "reduced"/);
-  assert.match(discovery, /railLoopCount/);
+  assert.match(discovery, /touchAction: "auto"/);
   assert.match(discovery, /dir="ltr"/);
-  assert.doesNotMatch(
-    discovery,
-    /data-continuous-product-rail|ProductMotionRail|useContinuousRail\(18/,
-  );
-  assert.doesNotMatch(discovery, /setInterval/);
-  assert.doesNotMatch(discovery, /Chevron|ArrowLeft|ArrowRight/);
-  assert.doesNotMatch(discovery, /preventDefault/);
+  assert.doesNotMatch(discovery, /requestAnimationFrame|cancelAnimationFrame|setInterval|setTimeout|IntersectionObserver|useContinuousRail|data-auto-scroll-speed/);
+  assert.doesNotMatch(discovery, /\[0, 1\]\.map\(\(copy\)/);
+  assert.doesNotMatch(discovery, /onPointerDown|onWheel|interacting\.current|railLoopCount|preventDefault/);
 
   assert.match(productRail, /data-reference-commerce-rail-track/);
   assert.match(productRail, /overflow-x-auto/);

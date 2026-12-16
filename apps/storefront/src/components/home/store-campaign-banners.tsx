@@ -6,8 +6,8 @@ const BANNERS = [
     key: "main",
     image: "/assets/banners/hawya-main.svg",
     href: "/catalog" as const,
-    titleAr: "HΛW¥Λ STORΞ",
-    titleEn: "HΛW¥Λ STORΞ",
+    titleAr: "HΛW¥A STORE",
+    titleEn: "HΛW¥A STORE",
     bodyAr: "وجهتك لاكتشاف الأقسام والمنتجات المتاحة.",
     bodyEn: "Your destination to discover categories and available products.",
   },
@@ -38,7 +38,7 @@ export function StoreCampaignBanners() {
   return (
     <section
       className="gt-store-campaign-banners"
-      aria-label={arabic ? "بنرات HΛW¥Λ STORΞ" : "HΛW¥Λ STORΞ campaign banners"}
+      aria-label={arabic ? "بنرات HΛW¥A STORE" : "HΛW¥A STORE campaign banners"}
       data-store-campaign-banners
     >
       {BANNERS.map((banner) => (

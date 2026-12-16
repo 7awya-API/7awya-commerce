@@ -94,8 +94,8 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    eyebrowAr: "HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE",
+    eyebrowAr: "HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE",
     titleAr: "تسوّق من واجهة أسرع وأوضح",
     titleEn: "Shop through a faster, clearer marketplace",
     bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",
@@ -124,8 +124,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     key: "account",
-    eyebrowAr: "حساب HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE ACCOUNT",
+    eyebrowAr: "حساب HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE ACCOUNT",
     titleAr: "ادخل إلى حسابك وأكمل تجربتك",
     titleEn: "Sign in and continue your shopping experience",
     bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
@@ -272,15 +272,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                         strokeWidth={1.55}
                         aria-hidden
                       />
-                      <svg
-                        className="absolute bottom-1 h-3 w-3 text-white/55"
-                        viewBox="0 0 120 120"
-                        fill="currentColor"
-                        aria-hidden
-                        focusable="false"
-                      >
-                        <path d="M24 20H44V54H76V20H96V100H76V66H44V100H24Z" />
-                      </svg>
                     </div>
                   </div>
                 </div>
