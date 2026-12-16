@@ -67,7 +67,7 @@ for (const width of widths) {
         await expect(page.locator(productCardSelector).first()).toBeVisible();
 
         if (width < 768) {
-          await expect(page.locator('[data-home-auto-hero]')).toBeVisible();
+          await expect(page.locator('[data-home-static-banner]')).toBeVisible();
           await expect(page.locator('[data-reference-bottom-nav]')).toBeVisible();
         } else {
           await expect(page.locator('[data-brand-hero]')).toBeVisible();
