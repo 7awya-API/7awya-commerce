@@ -146,19 +146,16 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
   assert.doesNotMatch(mobileHome, /framer-motion/);
-  assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /5000/);
-  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
-  assert.match(mobileHome, /data-home-auto-hero/);
-  assert.match(mobileHome, /onTouchStart/);
-  assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
+  assert.match(mobileHome, /data-home-static-banner/);
+  assert.doesNotMatch(mobileHome, /setInterval|data-auto-advance-ms|onTouchStart|onTouchEnd/);
+  assert.match(mobileHome, /StoreCampaignBanners/);
   assert.match(mobileHome, /data-home-banner-media-slot/);
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
-  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(mobileHome, /prefers-reduced-motion|setInterval/);
   assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
@@ -360,6 +357,28 @@ test("existing marketplace security and deterministic motion contracts remain in
   assert.match(checkout, /const currencyCode = cart\?\.currencyCode/);
   assert.match(productPage, /getMarketUi\(locale\)/);
   assert.match(searchOverlay, /recognition\.lang = locale/);
+});
+
+
+test("storefront motion is static and localized campaign banners are present", async () => {
+  const [announcements, banners, brandCss, mainBanner, hanaBanner, catalogueBanner] = await Promise.all([
+    source("components/layout/store-announcement-bars.tsx"),
+    source("components/home/store-campaign-banners.tsx"),
+    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
+    readFile(path.resolve("public/assets/banners/hawya-main.svg"), "utf8"),
+    readFile(path.resolve("public/assets/banners/hana-assistant.svg"), "utf8"),
+    readFile(path.resolve("public/assets/banners/catalog-discovery.svg"), "utf8"),
+  ]);
+
+  assert.doesNotMatch(announcements, /@keyframes|animation(Name|Duration|IterationCount)|marquee/);
+  assert.match(announcements, /announcements\.map/);
+  assert.match(banners, /HΛW¥Λ STORΞ/);
+  assert.match(banners, /StoreCampaignBanners/);
+  assert.match(banners, /loading="lazy"/);
+  assert.doesNotMatch(brandCss, /gt-hana-nav-glow/);
+  assert.match(mainBanner, /HΛW¥Λ/);
+  assert.match(hanaBanner, /HΛNΛ/);
+  assert.match(catalogueBanner, /DISCOVER MORE/);
 });
 
 test("critical geometry is eager while decorative discovery CSS remains deferred", async () => {
