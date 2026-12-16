@@ -15,7 +15,6 @@ export function StoreAnnouncementBars({
       {announcements.map((item) => {
         const text = arabic ? item.text_ar : item.text_en;
         const rtl = item.direction === "rtl" || (item.direction === "auto" && arabic);
-        const content = <span className="gt-store-announcement__content">{text}</span>;
 
         return (
           <div
@@ -26,10 +25,12 @@ export function StoreAnnouncementBars({
           >
             {item.link_url ? (
               <a href={item.link_url} className="gt-store-announcement__link">
-                {content}
+                <span className="gt-store-announcement__content">{text}</span>
               </a>
             ) : (
-              <div className="gt-store-announcement__link">{content}</div>
+              <div className="gt-store-announcement__link">
+                <span className="gt-store-announcement__content">{text}</span>
+              </div>
             )}
           </div>
         );
