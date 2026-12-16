@@ -11,10 +11,7 @@ export function StoreAnnouncementBars({
   if (!announcements.length) return null;
 
   return (
-    <div
-      className="gt-store-announcement-bars"
-      aria-label={arabic ? "إعلانات المتجر" : "Store announcements"}
-    >
+    <div className="gt-store-announcement-bars" aria-label={arabic ? "إعلانات المتجر" : "Store announcements"}>
       {announcements.map((item) => {
         const text = arabic ? item.text_ar : item.text_en;
         const rtl = item.direction === "rtl" || (item.direction === "auto" && arabic);
