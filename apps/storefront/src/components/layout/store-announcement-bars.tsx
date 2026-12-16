@@ -15,12 +15,7 @@ export function StoreAnnouncementBars({
       {announcements.map((item) => {
         const text = arabic ? item.text_ar : item.text_en;
         const rtl = item.direction === "rtl" || (item.direction === "auto" && arabic);
-        const content = (
-          <span className="gt-store-announcement__content">
-            <span aria-hidden className="gt-store-announcement__marker">◆</span>
-            <span>{text}</span>
-          </span>
-        );
+        const content = <span className="gt-store-announcement__content">{text}</span>;
 
         return (
           <div
