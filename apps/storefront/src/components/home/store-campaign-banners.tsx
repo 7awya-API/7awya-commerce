@@ -53,7 +53,8 @@ export function StoreCampaignBanners() {
           }
           className={[
             "group relative block min-h-[150px] overflow-hidden rounded-[22px] border border-white/10 bg-[#111317]",
-            "shadow-[0_16px_38px_-28px_rgba(0,0,0,.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f47721] sm:min-h-[190px]",
+            "shadow-[0_16px_38px_-28px_rgba(0,0,0,.85)] focus-visible:outline-none focus-visible:ring-2",
+            "focus-visible:ring-[#f47721] sm:min-h-[190px]",
           ].join(" ")}
         >
           <img
@@ -67,10 +68,16 @@ export function StoreCampaignBanners() {
           {banner.key === "main" ? null : (
             <>
               <span
-                className="absolute inset-0 bg-gradient-to-r from-[#08090b]/95 via-[#08090b]/65 to-transparent"
+                className={[
+                  "absolute inset-0 bg-gradient-to-r",
+                  "from-[#08090b]/95 via-[#08090b]/65 to-transparent",
+                ].join(" ")}
               />
               <span
-                className="relative z-10 flex min-h-[150px] max-w-[72%] flex-col justify-center p-5 text-white sm:min-h-[190px] sm:p-6"
+                className={[
+                  "relative z-10 flex min-h-[150px] max-w-[72%] flex-col justify-center p-5 text-white",
+                  "sm:min-h-[190px] sm:p-6",
+                ].join(" ")}
               >
                 <strong className="text-xl font-black tracking-tight text-[#ff9b42] sm:text-2xl">
                   {arabic ? banner.titleAr : banner.titleEn}
