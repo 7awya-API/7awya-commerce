@@ -107,7 +107,6 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
                 ))}
               </div>
             </div>
-
           </div>
         </div>
 

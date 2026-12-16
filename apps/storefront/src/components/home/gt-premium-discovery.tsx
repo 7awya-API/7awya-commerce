@@ -82,10 +82,7 @@ function InterestRail({ locale }: { locale: string }) {
       aria-label={arabic ? "تسوق حسب طلبك" : "Shop by your interests"}
     >
       <div className="gt-continuous-track">
-        <div
-          className="gt-continuous-copy gt-continuous-copy--interest"
-          data-continuous-copy="0"
-        >
+        <div className="gt-continuous-copy gt-continuous-copy--interest" data-continuous-copy="0">
           {INTERESTS.map(({ key, slug, Icon, zone }) => (
             <Link
               key={slug}
@@ -160,10 +157,7 @@ function CampaignRail({ arabic }: { arabic: boolean }) {
       aria-label={arabic ? "مناطق HΛW¥A STORE" : "HΛW¥A STORE marketplace zones"}
     >
       <div className="gt-continuous-track">
-        <div
-          className="gt-continuous-copy gt-continuous-copy--campaign"
-          data-continuous-copy="0"
-        >
+        <div className="gt-continuous-copy gt-continuous-copy--campaign" data-continuous-copy="0">
           {campaigns.map(({ key, visual, Icon, titleAr, titleEn, bodyAr, bodyEn }) => (
             <Link
               key={key}
