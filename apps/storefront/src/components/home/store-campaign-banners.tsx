@@ -52,8 +52,9 @@ export function StoreCampaignBanners() {
             arabic ? `${banner.titleAr} — استكشف الآن` : `${banner.titleEn} — Explore now`
           }
           className={[
-            "group relative block min-h-[150px] overflow-hidden rounded-[22px] border border-white/10 bg-[#111317]",
-            "shadow-[0_16px_38px_-28px_rgba(0,0,0,.85)] focus-visible:outline-none focus-visible:ring-2",
+            "group relative block min-h-[150px] overflow-hidden rounded-[22px]",
+            "border border-white/10 bg-[#111317] shadow-[0_16px_38px_-28px_rgba(0,0,0,.85)]",
+            "focus-visible:outline-none focus-visible:ring-2",
             "focus-visible:ring-[#f47721] sm:min-h-[190px]",
           ].join(" ")}
         >
@@ -75,9 +76,9 @@ export function StoreCampaignBanners() {
               />
               <span
                 className={[
-                  "relative z-10 flex min-h-[150px] max-w-[72%] flex-col justify-center p-5 text-white",
-                  "sm:min-h-[190px] sm:p-6",
-                ].join(" ")}
+                  "relative z-10 flex min-h-[150px] max-w-[72%] flex-col justify-center p-5",
+                  "text-white sm:min-h-[190px] sm:p-6",
+                  ].join(" ")}
               >
                 <strong className="text-xl font-black tracking-tight text-[#ff9b42] sm:text-2xl">
                   {arabic ? banner.titleAr : banner.titleEn}
