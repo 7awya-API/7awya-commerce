@@ -11,15 +11,16 @@ export function StoreAnnouncementBars({
   if (!announcements.length) return null;
 
   return (
-    <div className="gt-store-announcement-bars" aria-label={arabic ? "إعلانات المتجر" : "Store announcements"}>
+    <div
+      className="gt-store-announcement-bars"
+      aria-label={arabic ? "إعلانات المتجر" : "Store announcements"}
+    >
       {announcements.map((item) => {
         const text = arabic ? item.text_ar : item.text_en;
         const rtl = item.direction === "rtl" || (item.direction === "auto" && arabic);
         const content = (
           <span className="gt-store-announcement__content">
-            <span aria-hidden className="gt-store-announcement__marker">
-              ◆
-            </span>
+            <span aria-hidden className="gt-store-announcement__marker">◆</span>
             <span>{text}</span>
           </span>
         );
