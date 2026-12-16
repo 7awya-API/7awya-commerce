@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 
 import { LivingMasthead } from "@/components/brand/living-masthead";
 import { Hero } from "@/components/home/hero";
+import { StoreCampaignBanners } from "@/components/home/store-campaign-banners";
 import { DeferredHomeSections } from "@/components/home/deferred-home-sections";
 import { MobileReferenceHome } from "@/components/home/mobile-reference-home";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -76,6 +77,7 @@ function HomePage() {
 
         <div className="hidden md:block">
           <Hero visual={heroVisual} />
+          <StoreCampaignBanners />
         </div>
 
         <DeferredHomeSections
