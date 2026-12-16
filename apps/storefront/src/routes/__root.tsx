@@ -299,7 +299,7 @@ function RootShell({ children }: { children: ReactNode }) {
               transform: none !important;
             }
 
-            [data-reference-mobile-home] [data-home-auto-hero] {
+            [data-reference-mobile-home] [data-home-static-banner] {
               -webkit-touch-callout: none;
               user-select: none;
             }
