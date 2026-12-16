@@ -3,6 +3,15 @@ import { useLanguage } from "@/hooks/use-language";
 
 const BANNERS = [
   {
+    key: "main",
+    image: "/assets/banners/hawya-main.svg",
+    href: "/catalog" as const,
+    titleAr: "HΛW¥Λ STORΞ",
+    titleEn: "HΛW¥Λ STORΞ",
+    bodyAr: "وجهتك لاكتشاف الأقسام والمنتجات المتاحة.",
+    bodyEn: "Your destination to discover categories and available products.",
+  },
+  {
     key: "catalog",
     image: "/assets/banners/catalog-discovery.svg",
     href: "/catalog" as const,
