@@ -45,7 +45,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       title={arabic ? `المظهر: ${label}` : `Appearance: ${label}`}
       onClick={() => setTheme(nextMode)}
       className={cn(
-        "inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-white text-neutral-800 shadow-sm transition-[border-color,background-color,box-shadow,transform] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30",
+        "inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-neutral-200 bg-white text-neutral-800 shadow-sm transition-[border-color,background-color,box-shadow,transform] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/30",
         compact ? "w-11 px-0" : "min-w-[78px] px-2.5",
       )}
     >
