@@ -45,7 +45,9 @@ export function StoreCampaignBanners() {
         <Link
           key={banner.key}
           to={banner.href}
-          aria-label={arabic ? `${banner.titleAr} — استكشف الآن` : `${banner.titleEn} — Explore now`}
+          aria-label={
+            arabic ? `${banner.titleAr} — استكشف الآن` : `${banner.titleEn} — Explore now`
+          }
           className="gt-store-campaign-banner"
         >
           <img
