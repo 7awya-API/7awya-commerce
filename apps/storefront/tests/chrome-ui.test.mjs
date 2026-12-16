@@ -399,16 +399,17 @@ test("primary mobile controls expose accessible 44px touch targets", async () =>
 
 
 test("shared storefront chrome uses the approved black-and-orange accent palette", async () => {
-  const [bottomNav, language, theme, country] = await Promise.all([
+  const [bottomNav, language, theme, country, catalog] = await Promise.all([
     source("components/layout/mobile-bottom-nav.tsx"),
     source("components/common/language-toggle.tsx"),
     source("components/common/theme-toggle.tsx"),
     source("components/commerce/country-switcher.tsx"),
+    source("routes/catalog.index.tsx"),
   ]);
-  const sharedChrome = [bottomNav, language, theme, country].join("\n");
+  const sharedChrome = [bottomNav, language, theme, country, catalog].join("\n");
   assert.doesNotMatch(
     sharedChrome,
-    /#1769e0|#1d3f8f|#79b8ff|#9fd0ff|rgba\(23,105,224|bg-blue-|border-blue-|ring-blue-|from-blue-|to-blue-/i,
+    /#1769e0|#1d3f8f|#79b8ff|#9fd0ff|#07152f|#0d326b|#0f3f82|#dce8fb|rgba\(23,105,224|rgba\(15,43,91|bg-blue-|border-blue-|ring-blue-|from-blue-|to-blue-/i,
     "shared controls must use the approved orange accent rather than legacy blue",
   );
   assert.match(sharedChrome, /#f26a21/);
