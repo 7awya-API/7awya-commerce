@@ -287,8 +287,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
               );
             })}
           </>
-
-
         </div>
       </section>
 
