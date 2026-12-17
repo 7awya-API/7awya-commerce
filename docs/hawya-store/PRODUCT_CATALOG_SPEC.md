@@ -61,3 +61,9 @@ Root README and store policy copy describe USD settlement and local currency as 
 - [ ] Discounts, reviews, stock and badges supported by real evidence.
 - [ ] Arabic/English content validated.
 - [ ] Preview fixtures isolated from Production.
+
+
+## 9. Live Production catalog snapshot — 2026-12-17
+Read-only query against Supabase project uogjtebmwlholssfejnm found: commerce_products 0; commerce_brands 0; commerce_categories 26 (all active); variants 0; orders/order items 0; carts 445; cart items 0; shipping rates 13; payment methods 1; commerce_admins 0. The only active payment method is cash on delivery.
+The live 26-category taxonomy does not match the 33-key front-end taxonomy. Treat the 33 keys as a source/test design contract, not populated Production data. Do not publish fictitious products. Current records cannot substantiate a populated marketplace or completed order flow.
+All 13 shipping-rate rows use USD, while Worker GT_COMMERCE_CURRENCY is OMR. Resolve this at the authoritative checkout boundary before taking orders. See PRODUCTION_READ_ONLY_AUDIT.md.
