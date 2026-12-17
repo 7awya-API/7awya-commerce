@@ -62,7 +62,7 @@ Coverage must be reported as PASS items divided by all enumerated required items
 ## 10. Live execution evidence — 2026-12-17
 - GitHub Actions for docs head 1ddb69862da65c9256afab8da2934b92c723deaf: startup_failure; zero jobs. Not authoritative per deploy runbook.
 - Cloudflare Preview build 85fbdb3f-9a2b-42fd-b335-bf2f0236284f: FAIL. Dependency install and pnpm run assets succeeded. pnpm run typecheck completed (Vite development build and tsc --noEmit). pnpm run lint:ci failed Prettier check in five existing files: src/components/commerce/mobile-reference-results.tsx, src/components/home/hero.tsx, src/gt-surface-system.css, src/lib/commerce/category-visuals.ts, src/routes/catalog.$category.tsx. ESLint, unit tests and final build were not reached.
-- Preview-only build 5220734c-c208-41ef-b37b-563b6744863a was queued for exact docs head SHA 1ddb69862da65c9256afab8da2934b92c723deaf; append final result after polling. No production deploy.
+- Preview-only build 5220734c-c208-41ef-b37b-563b6744863a was queued for exact docs head SHA 1ddb69862da65c9256afab8da2934b92c723deaf; Final result: FAIL at 2026-12-17T07:42:02Z. Prettier check failed on the same five source files after typecheck; tests and final build were not reached. No Preview deployment was produced. No production deploy.
 - Historical successful build 16488120-d2c6-4542-8d49-cef30b74478b completed 2026-12-06 for commit 4ad551eaf20c571521b09680075568501255ab39; it does not validate current head.
 - Live browser crawl NOT_VERIFIED: browser context unavailable and public URL fetch failed.
 - Supabase read-only queries and Cloudflare config inspection succeeded; no writes or secret reads. See PRODUCTION_READ_ONLY_AUDIT.md.
