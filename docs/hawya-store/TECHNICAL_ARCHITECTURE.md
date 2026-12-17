@@ -62,3 +62,9 @@ Cloudflare Workers/Workers Builds; DNS and registrar; Supabase project, migratio
 
 ## 9. Sources
 apps/storefront/package.json; apps/storefront/src/lib/api/catalog.functions.ts; apps/storefront/src/lib/commerce/native-commerce.server.ts; apps/storefront/wrangler.jsonc; deploy/cloudflare-storefront-builds.md; docs/architecture/HEADLESS_STOREFRONT_INTEGRATION.md; AGENTS.md; root README; GitHub PR #73.
+
+
+## 10. Live Production infrastructure audit — 2026-12-17
+Cloudflare confirms Worker garhy-market-store and enabled custom domain store.garhy.tech. Active deployment f49f156f-589f-4f20-bce7-de84ae5f3636 sends 100% to version 186d15f0-18ec-4b73-83cc-b9c4157430be (2026-12-06). Workers Builds connects gar7y-tech/gt-marketplace-wordpress, main, root /apps/storefront, build pnpm run ci and deploy pnpm exec wrangler deploy --keep-vars; Preview deploy command is pnpm exec wrangler preview. Non-secret runtime variables confirm production mode, OMR and https://store.garhy.tech. Secret values were not retrieved.
+Supabase uogjtebmwlholssfejnm is ACTIVE_HEALTHY, but migration listing is empty despite existing commerce tables. All commerce tables have RLS enabled; no commerce-specific policies exist among ten public policies. anon/authenticated have table-level grants, but RLS without policies blocks ordinary row access. Keep privileged service-role access server-only and review least-privilege grants. Details in PRODUCTION_READ_ONLY_AUDIT.md.
+This verifies configuration, not public HTTP response or route rendering. Browser connector and public web fetch were unavailable for the production and preview URLs.
