@@ -48,7 +48,7 @@ Build 85fbdb3f-9a2b-42fd-b335-bf2f0236284f:
 - ESLint, unit tests and final pnpm run build were not reached.
 
 ### Current documentation branch Preview build
-Build 5220734c-c208-41ef-b37b-563b6744863a was explicitly queued against exact head SHA 1ddb69862da65c9256afab8da2934b92c723deaf with Preview deploy command only. Its final state must be recorded after polling. This is not a production deployment.
+Build 5220734c-c208-41ef-b37b-563b6744863a was explicitly queued against exact head SHA 1ddb69862da65c9256afab8da2934b92c723deaf with Preview deploy command only. Final status: FAIL (stopped 2026-12-17T07:42:02Z). The same Prettier check failed on the same five source files after dependency installation and typecheck. Unit tests and final build were not reached. This exact-SHA Preview build did not deploy a Preview version. This is not a production deployment.
 
 ### Historical successful build
 Build 16488120-d2c6-4542-8d49-cef30b74478b completed successfully and deployed 2026-12-06 for commit 4ad551eaf20c571521b09680075568501255ab39. This is historical, not validation of current head.
