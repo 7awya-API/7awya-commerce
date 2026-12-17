@@ -472,3 +472,49 @@ Category artwork examples:
 - Record owner sign-off, evidence links, exact commit and date before marking brand identity FINAL/APPROVED.
 
 **Current disposition:** repository public asset inventory is enumerated (54 tracked files, including 33 category SVGs); identity is source-documented but **NOT YET OWNER-APPROVED AS A SINGLE FINAL LOCKUP**. The discrepancies above must be resolved and browser-rendered before the word “final” is defensible.
+
+
+## 13.5 Critical identity conflict audit — 2026-12-17
+
+This section records a focused re-read of the exact source files on `docs/hawya-store-source-of-truth-20261217`. It is an evidence audit, not an owner sign-off and not a production change.
+
+### Logo variants: exact source comparison
+
+| Variant | Source | Source geometry / construction | What the source proves | Disposition |
+|---|---|---|---|---|
+| H symbol | `apps/storefront/public/brand/hawiya-symbol.svg` | `viewBox="0 0 120 120"`; orange rounded rectangle `#f26a21`; white H path; accessible label HΛW¥Λ STORE | A simple H symbol exists as a standalone SVG. Git blob SHA: `5768853dd73bb01a6959bcd43e6ebb7bcb403cc0`. | Candidate symbol only; owner approval of master lockup is not evidenced. |
+| HGT monogram | `apps/storefront/src/components/common/brand-mark.tsx` → `BrandMark` | Same 120×120 coordinate space; orange field; white H; dark lower GT band with white G/T paths | A materially different HGT mark is rendered inline by React. Git blob SHA: `448ac07d67f7c5357959e530b874045f9061255f`. | Conflicting implementation; do not silently treat as identical to the H symbol. |
+| SVG wordmark | `apps/storefront/public/assets/hawiya-wordmark.svg` | `viewBox="0 0 560 150"`; SVG text; white/warm/orange gradients; Segoe UI/Tahoma/system-ui | A separate gradient wordmark exists; rendered glyph metrics depend on installed fonts. Git blob SHA: `c356c9d276a091a80fbfe38af348e7bba917d302`. | Candidate wordmark; visual parity across platforms not proven. |
+| React wordmark | `BrandWordmark` in `brand-mark.tsx` | `viewBox="0 0 260 44"`; one currentColor text line; system-ui/Segoe UI/Arial | A second, materially different wordmark implementation exists in application code. | Conflicting implementation; color and rendered typography depend on context/runtime. |
+
+**Conclusion:** there is no source-backed basis to select one canonical combined symbol + wordmark lockup. The two symbol treatments are not equivalent, and the two wordmarks differ in proportions, layout and color behavior. A master lockup cannot be approved by repository inspection alone. Owner decision is a hard gate.
+
+### Palette deviation: scope and evidence
+
+- `src/styles.css` documents the shopper theme tokens and describes the HΛW¥Λ identity as orange, white and black/warm neutrals.
+- `src/gt-surface-system.css` defines a distinct blue/navy surface vocabulary (including `#07162d`, `#0a2f70`, `#1769e0`, `#67d5ff`) and applies blue-toned gradients to selectors including `[data-global-commerce-header]`, `[data-reference-mobile-home]`, `.gt-surface-aurora`, `.gt-desktop-masthead`, `.gt-mobile-masthead` and `[data-home-auto-hero]`.
+- `living-masthead.tsx` is not simply a navy implementation: its inspected inline CSS uses warm near-black `#050b1a` / `#050403` with orange and warm highlights. It is a dark warm campaign treatment, distinct from the broader blue GT surface tokens.
+- `public/assets/gt-brand.css` is another token layer. The actual import order, selector precedence and computed styles for real shopper routes have not been established in a browser.
+
+**Conclusion:** the blue GT surface system is a verified source-level deviation from the documented warm shopper palette. Whether it is an intentional separate campaign/system skin or an unwanted shopper-brand conflict remains an owner/product decision. Do not globally replace its tokens before tracing usage and obtaining that decision.
+
+### Typography: evidence boundary
+
+The inspected `src/styles.css` declares:
+- Display: Plus Jakarta Sans, Tajawal, system-ui, sans-serif.
+- Body: Inter, Tajawal, system-ui, sans-serif.
+- Arabic: Tajawal, Inter, sans-serif.
+
+The logo SVG declares Segoe UI, Tahoma and system-ui; the React wordmark declares system-ui, -apple-system, Segoe UI and Arial. The inspected repository inventory has no tracked WOFF/WOFF2/TTF/OTF font binaries. This proves only that no such font binaries were present in that tracked inventory; it does not prove whether a runtime stylesheet, operating system or external provider supplies fonts. Actual font loading, rendered fallback, weight coverage, Arabic shaping and licensing remain NOT_VERIFIED.
+
+### Decision register
+
+| Decision | Evidence status | Required closure |
+|---|---|---|
+| Master symbol | OPEN — multiple implementations | Owner selects one exact source asset/implementation. |
+| Master wordmark | OPEN — two distinct implementations | Owner selects one exact wordmark and confirms its pairing with the symbol. |
+| Blue/navy surface system | OPEN — source-level deviation verified | Owner/product confirms separate skin or authorizes scoped warm-palette alignment. |
+| Font family and delivery | OPEN — CSS declarations only | Verify runtime font requests and licenses; approve bundled fonts or explicit system fallback. |
+| CSS cascade | NOT_VERIFIED | Trace stylesheet imports and inspect computed styles on shopper routes in a real browser. |
+
+**No asset, source component, CSS token, deployment or Production setting was modified as part of this audit.** The only change made by this section is documentation. Do not mark the identity FINAL/APPROVED until the owner decisions above and the technical verification gates in §13.4 are closed.
