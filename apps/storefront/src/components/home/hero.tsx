@@ -1,4 +1,3 @@
-import { BrandMark } from "@/components/common/brand-mark";
 import { Link } from "@tanstack/react-router";
 import {
   Grid3X3,
@@ -30,9 +29,10 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
       className="gt-desktop-masthead mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8"
       data-brand-hero
     >
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(280px,.75fr)]">
+      <div className="grid gap-3 lg:grid-cols-1">
         <div
-          data-brand-hero-stage className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,19,16,.9)] lg:p-9"
+          data-brand-hero-stage
+          className="gt-surface-aurora relative min-h-[350px] overflow-hidden rounded-[28px] p-7 text-white shadow-[0_26px_70px_-42px_rgba(23,19,16,.9)] lg:p-9"
           style={
             customBackground
               ? {
@@ -63,11 +63,11 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
             aria-hidden
           />
 
-          <div className="relative z-10 grid min-h-[300px] items-center gap-8 lg:grid-cols-[1fr_300px]">
+          <div className="relative z-10 grid min-h-[300px] items-center gap-8 lg:grid-cols-1">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black tracking-[.12em] text-white/80 backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                HΛW¥Λ STORE
+                HΛW¥A STORE
               </span>
 
               <h1 className="mt-5 max-w-2xl text-4xl font-black leading-[1.08] tracking-[-.04em] sm:text-5xl lg:text-[54px]">
@@ -77,8 +77,8 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
               </h1>
               <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-white/72 sm:text-base">
                 {arabic
-                  ? "واجهة HΛW¥Λ STORE للتصفح والشراء والوصول إلى حسابك وخدمات المتجر من مكان واحد."
-                  : "HΛW¥Λ STORE brings browsing, shopping, account access and store services into one marketplace."}
+                  ? "واجهة HΛW¥A STORE للتصفح والشراء والوصول إلى حسابك وخدمات المتجر من مكان واحد."
+                  : "HΛW¥A STORE brings browsing, shopping, account access and store services into one marketplace."}
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2.5">
@@ -106,15 +106,6 @@ export function Hero({ visual = {} }: { visual?: PublishedVisualValue }) {
                   </Link>
                 ))}
               </div>
-            </div>
-
-            <div
-              aria-hidden
-              className="relative mx-auto grid h-[280px] w-[280px] place-items-center"
-            >
-              <span className="absolute inset-5 rounded-[32px] border border-white/15 bg-white/8 shadow-[inset_0_1px_0_rgba(255,255,255,.2)] backdrop-blur-md" />
-              <span className="absolute inset-12 rounded-full bg-orange-200/10 blur-2xl" />
-              <BrandMark className="relative z-10 h-[200px] w-[200px] drop-shadow-[0_24px_34px_rgba(0,0,0,.38)]" />
             </div>
           </div>
         </div>

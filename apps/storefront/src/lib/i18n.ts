@@ -1,4 +1,4 @@
-import i18n from "i18next";
+import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
 import { ar } from "./locales/ar";
 import { en } from "./locales/en";
@@ -53,26 +53,27 @@ const marketResources = Object.fromEntries(
   MARKET_LOCALES.map((locale) => [locale, { translation: buildMarketResource(locale) }]),
 );
 
-if (!i18n.isInitialized) {
-  i18n.use(initReactI18next).init({
-    resources: {
-      ar: { translation: ar },
-      en: { translation: en },
-      ...marketResources,
-    },
-    // The commerce provider's deterministic first market is Saudi Arabia, so
-    // SSR and the first client render must use the same Saudi Arabic locale.
-    // Persisted market changes are applied after hydration without making the
-    // default route paint in a contradictory language/direction first.
+const STOREFRONT_RESOURCES = {
+  ar: { translation: ar },
+  en: { translation: en },
+  ...marketResources,
+};
+
+/** Create an isolated i18next instance seeded with the server-resolved locale. */
+export function createStorefrontI18n(initialLocale: string) {
+  const instance = createInstance();
+
+  instance.use(initReactI18next).init({
+    resources: STOREFRONT_RESOURCES,
     fallbackLng: "ar-SA",
-    lng: "ar-SA",
+    lng: resolveSupportedLocale(initialLocale),
     supportedLngs: [...SUPPORTED_STOREFRONT_LOCALES],
     interpolation: { escapeValue: false },
     initAsync: false,
   });
-}
 
-export default i18n;
+  return instance;
+}
 
 export function resolveSupportedLocale(value?: string | null): string {
   const normalized = value?.trim();

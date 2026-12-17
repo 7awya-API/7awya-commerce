@@ -146,19 +146,17 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(mobileHome, /campaignTiles/);
   assert.match(mobileHome, /QUICK_CATEGORIES/);
   assert.doesNotMatch(mobileHome, /framer-motion/);
-  assert.match(mobileHome, /setInterval/);
-  assert.match(mobileHome, /5000/);
-  assert.match(mobileHome, /data-auto-advance-ms="5000"/);
-  assert.match(mobileHome, /data-home-auto-hero/);
-  assert.match(mobileHome, /onTouchStart/);
-  assert.match(mobileHome, /onTouchEnd=\{handleTouchEnd\}/);
+  assert.match(mobileHome, /data-home-static-banner/);
+  assert.doesNotMatch(mobileHome, /setInterval|data-auto-advance-ms|onTouchStart|onTouchEnd/);
+  assert.match(mobileHome, /StoreCampaignBanners/);
   assert.match(mobileHome, /data-home-banner-media-slot/);
+  assert.doesNotMatch(mobileHome, /viewBox="0 0 120 120"|<path d="M24 20H44/);
   assert.match(mobileHome, /data-reference-mobile-empty-catalog/);
   assert.match(mobileHome, /We do not show demo inventory/);
   assert.match(mobileHome, /data\.newArrivals/);
   assert.match(mobileHome, /data\.recommended/);
   assert.match(mobileHome, /data\.bestSellers/);
-  assert.match(mobileHome, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(mobileHome, /prefers-reduced-motion|setInterval/);
   assert.doesNotMatch(mobileHome, /Previous banner|Next banner|العرض السابق|العرض التالي/);
   assert.doesNotMatch(mobileHome, /Add your campaign artwork|ضع صورة الحملة/);
   assert.doesNotMatch(mobileHome, /OFFER_TILES/);
@@ -173,6 +171,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(results, /Filters|فلترة/);
 
   assert.match(mobileProductCard, /data-reference-product-card/);
+  assert.match(mobileProductCard, /#17191E|#111317/);
+  assert.doesNotMatch(mobileProductCard, /#1769e0|bg-blue-50|#0b6c9e|#edf3ff|#eef9ff/);
   assert.match(mobileProductCard, /data-added/);
   assert.match(mobileProductCard, /toProduct\(product, lang\)/);
   assert.match(mobileProductCard, /cart\.add\(mapped, 1\)/);
@@ -218,6 +218,8 @@ test("mobile commerce chrome follows the approved marketplace flows without copy
   assert.match(providers, /themes=\{\["day", "sunset", "night"\]\}/);
   assert.match(providers, /root\.dataset\.gtAppearance = mode/);
   assert.match(providers, /root\.classList\.toggle\("dark", mode === "night"\)/);
+
+  assert.doesNotMatch(desktopHero, /BrandMark|h-\\[200px\\]/);
 
   const arrowlessCardSources = [
     mobileHome,
@@ -360,4 +362,79 @@ test("existing marketplace security and deterministic motion contracts remain in
   assert.match(checkout, /const currencyCode = cart\?\.currencyCode/);
   assert.match(productPage, /getMarketUi\(locale\)/);
   assert.match(searchOverlay, /recognition\.lang = locale/);
+});
+
+
+test("storefront motion is static and localized campaign banners are present", async () => {
+  const [announcements, banners, brandCss, mainBanner, hanaBanner, catalogueBanner] = await Promise.all([
+    source("components/layout/store-announcement-bars.tsx"),
+    source("components/home/store-campaign-banners.tsx"),
+    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
+    readFile(path.resolve("public/assets/banners/hawya-main.svg"), "utf8"),
+    readFile(path.resolve("public/assets/banners/hana-assistant.svg"), "utf8"),
+    readFile(path.resolve("public/assets/banners/catalog-discovery.svg"), "utf8"),
+  ]);
+
+  assert.doesNotMatch(announcements, /@keyframes|animation(Name|Duration|IterationCount)|marquee/);
+  assert.match(announcements, /announcements\.map/);
+  assert.match(banners, /HΛW¥Λ STORΞ/);
+  assert.match(banners, /StoreCampaignBanners/);
+  assert.match(banners, /loading="lazy"/);
+  assert.doesNotMatch(brandCss, /gt-hana-nav-glow/);
+  assert.match(mainBanner, /HΛW¥Λ/);
+  assert.match(hanaBanner, /HΛNΛ/);
+  assert.match(catalogueBanner, /DISCOVER MORE/);
+});
+
+test("critical geometry is eager while decorative discovery CSS remains deferred", async () => {
+  const [root, discovery, criticalCss, brandCss] = await Promise.all([
+    source("routes/__root.tsx"),
+    source("components/home/gt-premium-discovery.tsx"),
+    source("critical-layout.css"),
+    readFile(path.resolve("public/assets/gt-brand.css"), "utf8"),
+  ]);
+
+  assert.match(root, /import criticalLayoutCss from "\.\.\/critical-layout\.css\?url";/);
+  assert.match(root, /\{ rel: "stylesheet", href: criticalLayoutCss \}/);
+  assert.match(discovery, /import "@\/gt-surface-system\.css";/);
+  assert.match(criticalCss, /\[data-home-hero-card\][\s\S]*height: 174px/);
+  assert.match(criticalCss, /\[data-reference-product-card\][\s\S]*height: 286px/);
+  assert.match(criticalCss, /\.category-page-hero[\s\S]*min-height: 230px/);
+  assert.doesNotMatch(brandCss, /animation: gt-hana-nav-glow/);
+});
+
+ 
+test("primary mobile controls expose accessible 44px touch targets", async () => {
+  const [language, country, theme, balance, mobileHome] = await Promise.all([
+    source("components/common/language-toggle.tsx"),
+    source("components/commerce/country-switcher.tsx"),
+    source("components/common/theme-toggle.tsx"),
+    source("components/commerce/gt-balance-chip.tsx"),
+    source("components/home/mobile-reference-home.tsx"),
+  ]);
+
+  assert.match(language, /inline-flex h-11 shrink-0/);
+  assert.match(country, /compact \? "h-11 min-w-0 gap-1\.5 px-2"/);
+  assert.match(theme, /inline-flex h-11 items-center/);
+  assert.match(theme, /compact \? "w-11 px-0"/);
+  assert.match(balance, /relative h-11 w-11 justify-center p-0/);
+  assert.match(mobileHome, /inline-flex min-h-11 min-w-11 items-center justify-center/);
+});
+
+
+test("shared storefront chrome uses the approved black-and-orange accent palette", async () => {
+  const [bottomNav, language, theme, country, catalog] = await Promise.all([
+    source("components/layout/mobile-bottom-nav.tsx"),
+    source("components/common/language-toggle.tsx"),
+    source("components/common/theme-toggle.tsx"),
+    source("components/commerce/country-switcher.tsx"),
+    source("routes/catalog.index.tsx"),
+  ]);
+  const sharedChrome = [bottomNav, language, theme, country, catalog].join("\n");
+  assert.doesNotMatch(
+    sharedChrome,
+    /#1769e0|#1d3f8f|#79b8ff|#9fd0ff|#07152f|#0d326b|#0f3f82|#dce8fb|rgba\(23,105,224|rgba\(15,43,91|bg-blue-|border-blue-|ring-blue-|from-blue-|to-blue-/i,
+    "shared controls must use the approved orange accent rather than legacy blue",
+  );
+  assert.match(sharedChrome, /#f26a21/);
 });

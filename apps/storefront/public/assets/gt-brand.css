@@ -159,15 +159,6 @@ html[dir="rtl"] .gt-product-ticker-track {
 }
 
 /* Hana AI — integrated mobile navigation focal action. */
-@keyframes gt-hana-nav-glow {
-  0%, 100% {
-    filter: drop-shadow(0 5px 10px rgba(74, 37, 126, 0.18));
-  }
-  50% {
-    filter: drop-shadow(0 7px 14px rgba(209, 63, 133, 0.32));
-  }
-}
-
 [data-hana-nav-trigger] {
   -webkit-tap-highlight-color: transparent;
 }
@@ -183,7 +174,6 @@ html[dir="rtl"] .gt-product-ticker-track {
     0 0 0 5px rgba(242, 106, 33, 0.10),
     0 0 0 7px rgba(209, 63, 133, 0.055),
     0 12px 22px -13px rgba(91, 44, 131, 0.72);
-  animation: gt-hana-nav-glow 3.4s ease-in-out infinite;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 

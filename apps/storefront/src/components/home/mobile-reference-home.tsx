@@ -15,8 +15,9 @@ import {
   Store,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { MobileReferenceRail } from "@/components/commerce/mobile-reference-rail";
+import { StoreCampaignBanners } from "@/components/home/store-campaign-banners";
 import { useLanguage } from "@/hooks/use-language";
 import type { HomePageData } from "@/lib/api/catalog.functions";
 import { CATEGORY_VISUAL_ASSETS } from "@/lib/commerce/category-visuals";
@@ -93,8 +94,8 @@ type CampaignTile = {
 const HERO_SLIDES: HeroSlide[] = [
   {
     key: "catalog",
-    eyebrowAr: "HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE",
+    eyebrowAr: "HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE",
     titleAr: "تسوّق من واجهة أسرع وأوضح",
     titleEn: "Shop through a faster, clearer marketplace",
     bodyAr: "تصفح الأقسام والمنتجات المتاحة من مكان واحد.",
@@ -123,8 +124,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     key: "account",
-    eyebrowAr: "حساب HΛW¥Λ STORE",
-    eyebrowEn: "HΛW¥Λ STORE ACCOUNT",
+    eyebrowAr: "حساب HΛW¥A STORE",
+    eyebrowEn: "HΛW¥A STORE ACCOUNT",
     titleAr: "ادخل إلى حسابك وأكمل تجربتك",
     titleEn: "Sign in and continue your shopping experience",
     bodyAr: "الوصول للحساب والطلبات والإعدادات من واجهة واحدة.",
@@ -141,28 +142,10 @@ const HERO_SLIDES: HeroSlide[] = [
 export function MobileReferenceHome({ data }: { data: HomePageData }) {
   const { lang } = useLanguage();
   const arabic = lang === "ar";
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const activeSlide = 0;
   const hasProducts = [data.bestSellers, data.recommended, data.newArrivals, data.trending].some(
     (products) => products.length > 0,
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [reducedMotion]);
 
   const campaignTiles = useMemo<CampaignTile[]>(() => {
     const tiles: CampaignTile[] = [
@@ -233,18 +216,6 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
     return tiles;
   }, [data.categories.length, data.flashDeals.length, data.newArrivals.length]);
 
-  const goToSlide = (index: number) => {
-    setActiveSlide((index + HERO_SLIDES.length) % HERO_SLIDES.length);
-  };
-
-  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
-    if (touchStartX.current === null) return;
-    const delta = event.changedTouches[0]?.clientX - touchStartX.current;
-    touchStartX.current = null;
-    if (!delta || Math.abs(delta) < 36) return;
-    goToSlide(activeSlide + (delta < 0 ? 1 : -1));
-  };
-
   return (
     <div className="bg-[#fffaf6] pb-3 md:hidden" data-reference-mobile-home>
       <section
@@ -253,12 +224,7 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
       >
         <div
           className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_-24px_rgba(15,43,91,.85)]"
-          onTouchStart={(event) => {
-            touchStartX.current = event.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={handleTouchEnd}
-          data-home-auto-hero
-          data-auto-advance-ms="5000"
+          data-home-static-banner
         >
           <>
             {HERO_SLIDES.map((slide, index) => {
@@ -306,46 +272,26 @@ export function MobileReferenceHome({ data }: { data: HomePageData }) {
                         strokeWidth={1.55}
                         aria-hidden
                       />
-                      <svg
-                        className="absolute bottom-1 h-3 w-3 text-white/55"
-                        viewBox="0 0 120 120"
-                        fill="currentColor"
-                        aria-hidden
-                        focusable="false"
-                      >
-                        <path d="M24 20H44V54H76V20H96V100H76V66H44V100H24Z" />
-                      </svg>
                     </div>
                   </div>
                 </div>
               );
             })}
           </>
-
-          <div
-            className="absolute bottom-2.5 start-1/2 z-20 flex -translate-x-1/2 gap-1.5"
-            aria-label={arabic ? "مؤشر العروض" : "Banner position"}
-          >
-            {HERO_SLIDES.map((slide, index) => (
-              <button
-                key={slide.key}
-                type="button"
-                aria-label={`${arabic ? "عرض" : "Slide"} ${index + 1}`}
-                aria-current={index === activeSlide ? "true" : undefined}
-                onClick={() => goToSlide(index)}
-                className={`h-1.5 rounded-full transition-[width,background-color] duration-150 ${index === activeSlide ? "w-5 bg-white" : "w-1.5 bg-white/45"}`}
-              />
-            ))}
-          </div>
         </div>
       </section>
+
+      <StoreCampaignBanners />
 
       <section className="border-y border-neutral-100 bg-white py-3">
         <div className="mb-2 flex items-center justify-between px-3">
           <h2 className="text-[14px] font-black text-neutral-950">
             {arabic ? "تسوق حسب القسم" : "Shop by category"}
           </h2>
-          <Link to="/catalog" className="text-[10px] font-black text-[#f26a21]">
+          <Link
+            to="/catalog"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-[10px] font-black text-[#f26a21] transition-colors hover:bg-[#fff0e5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/40"
+          >
             {arabic ? "الكل" : "All"}
           </Link>
         </div>

@@ -13,10 +13,12 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import nightSurfaceCss from "../night-surface-contract.css?url";
+import criticalLayoutCss from "../critical-layout.css?url";
 import { HANA_FACE_CSS } from "@/components/hana/hana-face";
 import { DeferredGlobalUI } from "@/components/layout/deferred-global-ui";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { AppProviders } from "@/components/providers";
+import { getInitialStorefrontPreferences } from "@/lib/api/market-detection.functions";
 
 const canonicalOrigin = "https://store.garhy.tech";
 // Bump ?v= whenever the card changes so Facebook/WhatsApp/X drop their cached copy.
@@ -184,6 +186,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       links: [
         { rel: "stylesheet", href: appCss },
         { rel: "stylesheet", href: nightSurfaceCss },
+        { rel: "stylesheet", href: criticalLayoutCss },
         { rel: "stylesheet", href: "/assets/gt-brand.css" },
         { rel: "manifest", href: "/manifest.webmanifest" },
         { rel: "icon", type: "image/svg+xml", href: "/brand/hawiya-symbol.svg" },
@@ -198,6 +201,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       scripts: [{ type: "application/ld+json", children: STRUCTURED_DATA }],
     };
   },
+  loader: () => getInitialStorefrontPreferences(),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -205,9 +209,46 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const initialPreferences = Route.useLoaderData();
+  const initialLocale = initialPreferences.locale;
+  const initialDirection = initialLocale.toLowerCase().startsWith("ar") ? "rtl" : "ltr";
+
   return (
-    <html lang="ar-SA" dir="rtl" suppressHydrationWarning>
+    <html lang={initialLocale} dir={initialDirection} suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              try {
+                const hasCookie = (name) =>
+                  document.cookie.split(";").some((part) => part.trim().startsWith(name + "="));
+                const secure = location.protocol === "https:" ? "; Secure" : "";
+                const writeMissingCookie = (name, value) => {
+                  if (!value || hasCookie(name)) return false;
+                  document.cookie = name + "=" + encodeURIComponent(value) +
+                    "; Max-Age=31536000; Path=/; SameSite=Lax" + secure;
+                  return hasCookie(name);
+                };
+
+                // Migrate legacy localStorage preferences before the app paints.
+                // Reload only after the browser confirms the cookie was stored,
+                // so the server and hydrated app resolve identical first-paint state.
+                const explicit = localStorage.getItem("gt.ui-language.v1");
+                const country = localStorage.getItem("rwgh.country.v1");
+                const languageMigrated =
+                  (explicit === "ar" || explicit === "en") &&
+                  writeMissingCookie("gt_ui_language", explicit);
+                const marketMigrated =
+                  /^[A-Z]{2}$/.test(country || "") &&
+                  writeMissingCookie("gt_market_country", country);
+
+                if (languageMigrated || marketMigrated) location.reload();
+              } catch {
+                // Storage and preference cookies are optional; use server defaults.
+              }
+            })();`,
+          }}
+        />
         <HeadContent />
         <style>{HANA_FACE_CSS}</style>
         <style>{`
@@ -258,7 +299,7 @@ function RootShell({ children }: { children: ReactNode }) {
               transform: none !important;
             }
 
-            [data-reference-mobile-home] [data-home-auto-hero] {
+            [data-reference-mobile-home] [data-home-static-banner] {
               -webkit-touch-callout: none;
               user-select: none;
             }
@@ -354,7 +395,10 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <AppProviders>
+      <AppProviders
+        initialLocale={Route.useLoaderData().locale}
+        initialCountryCode={Route.useLoaderData().countryCode}
+      >
         <Outlet />
         <DeferredGlobalUI />
         <MobileBottomNav />

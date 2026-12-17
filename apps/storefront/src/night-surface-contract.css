@@ -7,42 +7,6 @@
  * semantic background, card, border and text tokens as the rest of the app.
  */
 
-/* The visual banner dots stay deliberately compact, while their actual hit
- * targets satisfy WCAG 2.2 target-size requirements in every appearance. */
-[data-home-auto-hero] > div[aria-label] > button {
-  display: grid !important;
-  width: 24px !important;
-  min-width: 24px !important;
-  height: 24px !important;
-  min-height: 24px !important;
-  place-items: center;
-  padding: 0 !important;
-  background: transparent !important;
-}
-
-[data-home-auto-hero] > div[aria-label] > button::after {
-  content: "";
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 45%);
-  transition:
-    width 300ms ease,
-    background-color 300ms ease;
-}
-
-[data-home-auto-hero] > div[aria-label] > button[aria-current="true"]::after {
-  width: 20px;
-  background: #fff;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-home-auto-hero] > div[aria-label] > button::after {
-    transition: none;
-  }
-}
-
 html[data-gt-appearance="night"] [data-reference-mobile-home],
 html[data-gt-appearance="night"] [data-reference-mobile-categories] {
   background-color: var(--background) !important;

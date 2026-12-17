@@ -103,13 +103,13 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
               type="button"
               onClick={() => chooseMarket(candidate.code)}
               className={cn(
-                "relative w-full text-start transition-[border-color,background-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/30",
+                "relative w-full text-start transition-[border-color,background-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/30",
                 mobile
                   ? "flex min-h-[86px] flex-col justify-between rounded-2xl border p-3 active:scale-[.985]"
-                  : "flex min-h-14 items-center gap-3 border-b border-neutral-100 px-4 hover:bg-blue-50/45 active:bg-neutral-50",
+                  : "flex min-h-14 items-center gap-3 border-b border-neutral-100 px-4 hover:bg-orange-50/45 active:bg-neutral-50",
                 mobile &&
                   (active
-                    ? "border-[#1769e0] bg-blue-50 shadow-[0_10px_24px_-20px_rgba(23,105,224,.9)]"
+                    ? "border-[#f26a21] bg-orange-50 shadow-[0_10px_24px_-20px_rgba(242,106,33,.9)]"
                     : "border-neutral-200 bg-white"),
               )}
               aria-current={active ? "true" : undefined}
@@ -128,7 +128,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                       className={cn(
                         "grid h-6 w-6 shrink-0 place-items-center rounded-full border",
                         active
-                          ? "border-[#1769e0] bg-[#1769e0] text-white"
+                          ? "border-[#f26a21] bg-[#f26a21] text-white"
                           : "border-neutral-300 bg-white text-transparent",
                       )}
                       aria-hidden
@@ -154,7 +154,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                     className={cn(
                       "grid h-5 w-5 shrink-0 place-items-center rounded-full border",
                       active
-                        ? "border-[#1769e0] bg-[#1769e0] text-white"
+                        ? "border-[#f26a21] bg-[#f26a21] text-white"
                         : "border-neutral-300 text-transparent",
                     )}
                     aria-hidden
@@ -193,9 +193,9 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
   const currencyStatus = (
     <div className="flex items-center gap-2">
       {fxStatus === "loading" ? (
-        <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#1769e0]" aria-hidden />
+        <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#f26a21]" aria-hidden />
       ) : (
-        <CircleDollarSign className="h-3.5 w-3.5 text-[#1769e0]" aria-hidden />
+        <CircleDollarSign className="h-3.5 w-3.5 text-[#f26a21]" aria-hidden />
       )}
       <span>
         {fxStatus === "loading"
@@ -217,8 +217,8 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         aria-label={copy.label}
         data-garhy-market-trigger
         className={cn(
-          "group inline-flex items-center rounded-full border border-neutral-200 bg-white font-semibold shadow-[0_8px_20px_-18px_rgba(15,23,42,.75)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#1769e0]/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769e0]/25",
-          compact ? "h-9 min-w-0 gap-1.5 px-2" : "h-10 gap-2 px-3",
+          "group inline-flex items-center rounded-full border border-neutral-200 bg-white font-semibold shadow-[0_8px_20px_-18px_rgba(15,23,42,.75)] transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-[#f26a21]/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f26a21]/25",
+          compact ? "h-11 min-w-0 gap-1.5 px-2" : "h-10 gap-2 px-3",
         )}
       >
         <span
@@ -235,7 +235,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
         </span>
         <span
           data-garhy-market-value
-          className="hidden rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-extrabold text-[#1769e0] min-[350px]:inline-flex"
+          className="hidden rounded-full bg-orange-50 px-2 py-0.5 text-[9px] font-extrabold text-[#f26a21] min-[350px]:inline-flex"
           dir="ltr"
         >
           {displayCurrencyCode || country.currency}
@@ -259,7 +259,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
             aria-labelledby="garhy-market-selector-title-desktop"
           >
             <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#1769e0]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#f26a21]">
                 <Globe2 className="h-4 w-4" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
@@ -312,7 +312,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                       aria-hidden
                     />
                     <div className="flex items-center gap-3 px-4 pb-3 pt-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-50 to-white text-[#1769e0] shadow-sm ring-1 ring-blue-100">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-50 to-white text-[#f26a21] shadow-sm ring-1 ring-orange-100">
                         <Globe2 className="h-5 w-5" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -325,7 +325,7 @@ export function CountrySwitcher({ compact = false }: { compact?: boolean }) {
                         <p className="mt-0.5 text-[10px] leading-4 text-neutral-500">
                           {copy.subtitle}
                         </p>
-                        <span className="mt-1 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-extrabold text-[#1769e0]">
+                        <span className="mt-1 inline-flex rounded-full bg-orange-50 px-2 py-0.5 text-[9px] font-extrabold text-[#f26a21]">
                           {copy.available}
                         </span>
                       </div>

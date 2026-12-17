@@ -357,3 +357,144 @@ body::before {
     animation: none;
   }
 }
+
+/* Static HΛW¥Λ campaign banners — no carousel or auto-motion. */
+.gt-store-campaign-banners {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 0.25rem 0.75rem 1.25rem;
+}
+
+.gt-store-campaign-banner {
+  position: relative;
+  display: block;
+  min-height: 150px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 22px;
+  background: #111317;
+  box-shadow: 0 16px 38px -28px rgb(0 0 0 / 85%);
+}
+
+.gt-store-campaign-banner:focus-visible {
+  outline: 2px solid #f47721;
+  outline-offset: 3px;
+}
+
+.gt-store-campaign-banner__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gt-store-campaign-banner__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(8 9 11 / 95%), rgb(8 9 11 / 65%) 65%, transparent);
+}
+
+.gt-store-campaign-banner__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 150px;
+  max-width: 72%;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.25rem;
+  color: #fff;
+}
+
+.gt-store-campaign-banner__title {
+  color: #ff9b42;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.gt-store-campaign-banner__body {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: rgb(255 255 255 / 85%);
+}
+
+.gt-store-campaign-banner__cta {
+  margin-top: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 900;
+}
+
+@media (min-width: 640px) {
+  .gt-store-campaign-banners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: 1.5rem;
+  }
+
+  .gt-store-campaign-banner {
+    min-height: 190px;
+  }
+
+  .gt-store-campaign-banner__content {
+    min-height: 190px;
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gt-store-campaign-banners {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline: 2rem;
+  }
+}
+
+/* Announcement bars are static: no marquee, duplicated track or scrolling text. */
+.gt-store-announcement-bars {
+  position: relative;
+  z-index: 40;
+}
+
+.gt-store-announcement {
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.gt-store-announcement__link {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.gt-store-announcement__link:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 70%);
+  outline-offset: -2px;
+}
+
+.gt-store-announcement__content {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+  font-size: 0.6875rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+@media (min-width: 640px) {
+  .gt-store-announcement__link,
+  .gt-store-announcement__content {
+    min-height: 40px;
+  }
+
+  .gt-store-announcement__content {
+    font-size: 0.75rem;
+  }
+}

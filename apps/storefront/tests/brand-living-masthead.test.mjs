@@ -16,14 +16,12 @@ test("living masthead renders on the home page only and stays cheap", async () =
     read("package.json"),
   ]);
 
-  assert.match(home, /<LivingMasthead \/>/);
+  assert.doesNotMatch(home, /LivingMasthead/, "homepage must not stack a second masthead before the actual hero");
   assert.doesNotMatch(header, /LivingMasthead/, "masthead must not push every page down");
-  assert.match(living, /prefers-reduced-motion/);
-  assert.match(living, /IntersectionObserver/);
-  assert.match(living, /animation-play-state:paused/);
-  assert.match(living, /setInterval/);
-  assert.match(living, /className="gt-live__mark"/);
-  assert.match(living, /BRAND_NAME = "HΛW¥Λ STORE"/);
+  assert.doesNotMatch(living, /prefers-reduced-motion|IntersectionObserver|setInterval|requestAnimationFrame|@keyframes/);
+  assert.doesNotMatch(living, /gt-live__mark|<svg/);
+  assert.match(living, /BRAND_NAME = "HΛW¥A STORE"/);
+  assert.match(living, /HΛW¥A STORE/);
   assert.match(cartBanner, /<LivingBackdrop/);
   assert.match(cart, /<CartHeroArtwork/);
 

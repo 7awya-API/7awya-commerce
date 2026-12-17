@@ -5,13 +5,13 @@ import { CART_TAGLINE } from "@/lib/brand-taglines";
 export function CartHeroArtwork({ label: _label }: { label: string }) {
   return (
     <section
-      aria-label="HΛW¥Λ STORE"
+      aria-label="HΛW¥A STORE"
       className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-6 lg:px-8"
       data-cart-hero
     >
       <LivingBackdrop
         lines={[CART_TAGLINE]}
-        eyebrow="HΛW¥Λ STORE"
+        eyebrow="HΛW¥A STORE"
         className="!aspect-auto h-[clamp(120px,34vw,210px)] !max-h-none rounded-3xl border border-white/10 shadow-[0_24px_60px_-34px_rgba(3,18,47,.85)]"
       />
     </section>

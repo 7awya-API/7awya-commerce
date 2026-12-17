@@ -209,17 +209,15 @@ html[data-gt-appearance="night"] {
   opacity: 0.28;
 }
 
-/* The mobile campaign hero is a code-generated commerce surface. The subtle
-   grid remains stable behind cross-fading cards and never introduces a raster
-   stretch, flicker or theme-incompatible layer. */
-[data-home-auto-hero] {
+/* The mobile campaign hero is a static code-generated commerce surface. */
+[data-home-static-banner] {
   isolation: isolate;
   background:
     radial-gradient(circle at 84% 4%, var(--gt-aurora-glow), transparent 58%),
     linear-gradient(132deg, var(--gt-aurora-start), var(--gt-aurora-mid) 58%, var(--gt-aurora-end));
 }
 
-[data-home-auto-hero]::before {
+[data-home-static-banner]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -232,7 +230,7 @@ html[data-gt-appearance="night"] {
   mask-image: linear-gradient(115deg, #000, transparent 76%);
 }
 
-[data-home-auto-hero] > * {
+[data-home-static-banner] > * {
   position: relative;
   z-index: 1;
 }
@@ -728,7 +726,7 @@ html[data-gt-appearance="night"] {
   --gt-cart-blue: #f26a21;
   --gt-cart-deep: #171310;
 }
-[data-home-auto-hero],
+[data-home-static-banner],
 .gt-hero-electric,
 .gt-hero-engineered,
 .gt-hero-account,
@@ -739,9 +737,9 @@ html[data-gt-appearance="night"] {
     radial-gradient(ellipse at 82% 16%, rgb(242 106 33 / 38%), transparent 44%),
     linear-gradient(135deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
 }
-[data-home-auto-hero] [class*="bg-cyan-"],
-[data-home-auto-hero] [class*="bg-blue-"],
-[data-home-auto-hero] [class*="bg-pink-"] {
+[data-home-static-banner] [class*="bg-cyan-"],
+[data-home-static-banner] [class*="bg-blue-"],
+[data-home-static-banner] [class*="bg-pink-"] {
   background-color: rgb(242 106 33 / 25%) !important;
 }
 [data-reference-mobile-home],
@@ -956,14 +954,14 @@ html[data-gt-appearance="night"] {
 [data-reference-mobile-home] > section:nth-of-type(3) {
   background: linear-gradient(180deg, #fffaf6, #f5ebe2) !important;
 }
-[data-home-auto-hero] {
+[data-home-static-banner] {
   background:
     radial-gradient(ellipse at 82% 16%, rgb(242 106 33 / 42%), transparent 46%),
     linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
 }
-[data-home-auto-hero] [class*="bg-cyan-"],
-[data-home-auto-hero] [class*="bg-blue-"],
-[data-home-auto-hero] [class*="bg-pink-"] {
+[data-home-static-banner] [class*="bg-cyan-"],
+[data-home-static-banner] [class*="bg-blue-"],
+[data-home-static-banner] [class*="bg-pink-"] {
   background-color: rgb(242 106 33 / 25%) !important;
 }
 .gt-interest-card:hover,
@@ -1040,7 +1038,12 @@ html[data-gt-appearance="night"] {
 }
 [data-brand-hero-stage] {
   background-image:
-    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 55%) 57%, rgb(23 19 16 / 8%) 100%),
+    linear-gradient(
+      100deg,
+      rgb(23 19 16 / 92%) 0%,
+      rgb(23 19 16 / 55%) 57%,
+      rgb(23 19 16 / 8%) 100%
+    ),
     url("/assets/category-scenes/world.svg");
   background-size: cover;
   background-position: center right;
@@ -1179,22 +1182,22 @@ html[data-gt-appearance="night"] {
   --gt-cart-blue: #f26a21;
   --gt-cart-deep: #171310;
 }
-[data-home-auto-hero],
-[data-home-auto-hero] .gt-surface-aurora {
+[data-home-static-banner],
+[data-home-static-banner] .gt-surface-aurora {
   background:
     radial-gradient(ellipse at 82% 16%, rgb(242 106 33 / 38%), transparent 44%),
     linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
 }
-[data-home-auto-hero] [data-home-hero-card].gt-hero-engineered {
+[data-home-static-banner] [data-home-hero-card].gt-hero-engineered {
   background:
     radial-gradient(circle at 84% 18%, rgb(242 106 33 / 28%), transparent 34%),
     radial-gradient(circle at 12% 88%, rgb(255 177 127 / 18%), transparent 38%),
     linear-gradient(132deg, #171310 0%, #302018 58%, #f26a21 145%) !important;
 }
-[data-home-auto-hero] [data-home-banner-media-slot] > div {
+[data-home-static-banner] [data-home-banner-media-slot] > div {
   background: rgb(242 106 33 / 20%) !important;
 }
-[data-home-auto-hero] [data-home-hero-card] a {
+[data-home-static-banner] [data-home-hero-card] a {
   color: #171310 !important;
 }
 [data-reference-mobile-header] {
@@ -1213,7 +1216,12 @@ html[data-gt-appearance="night"] {
   overflow: hidden;
   color: #fff;
   background-image:
-    linear-gradient(100deg, rgb(23 19 16 / 92%) 0%, rgb(23 19 16 / 62%) 62%, rgb(23 19 16 / 36%) 100%),
+    linear-gradient(
+      100deg,
+      rgb(23 19 16 / 92%) 0%,
+      rgb(23 19 16 / 62%) 62%,
+      rgb(23 19 16 / 36%) 100%
+    ),
     var(--gt-category-scene, none);
   background-position: center;
   background-size: cover;

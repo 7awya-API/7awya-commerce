@@ -21,14 +21,13 @@ import { formatMarketAmount, resolveMarketConversionRate } from "@/lib/commerce/
 import { WOO_CART_TOKEN_STORAGE_KEY } from "@/lib/cart-session";
 import type { AutomotiveVerificationEvidence } from "@/lib/commerce/automotive-verification";
 import { COUNTRIES, type Country } from "@/lib/commerce/markets";
-import i18n from "@/lib/i18n";
+import { useTranslation } from "react-i18next";
 import { commerceErrorMessage } from "@/lib/commerce/commerce-errors";
 import { toast } from "sonner";
 
 /** Commerce payload language follows the active UI language (Arabic default). */
-export function currentCommerceLocale(): "ar" | "en" {
-  const language = (i18n.resolvedLanguage || i18n.language || "ar").toLowerCase();
-  return language.startsWith("ar") ? "ar" : "en";
+export function currentCommerceLocale(language: string | null | undefined = "ar"): "ar" | "en" {
+  return (language || "ar").toLowerCase().startsWith("ar") ? "ar" : "en";
 }
 
 export type Product = {
@@ -84,6 +83,32 @@ const ls = {
     }
   },
 };
+
+function writeMarketPreferenceCookie(code: string) {
+  try {
+    if (typeof document === "undefined") return;
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `gt_market_country=${encodeURIComponent(code)}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+  } catch {
+    // Market cookies are optional; localStorage remains the fallback.
+  }
+}
+
+function hasExplicitLanguagePreference() {
+  try {
+    const local = window.localStorage.getItem("gt.ui-language.v1");
+    if (local === "ar" || local === "en") return true;
+    return document.cookie.split(";").some((part) => {
+      const [name, value] = part.trim().split("=", 2);
+      return (
+        name === "gt_ui_language" &&
+        (decodeURIComponent(value ?? "") === "ar" || decodeURIComponent(value ?? "") === "en")
+      );
+    });
+  } catch {
+    return false;
+  }
+}
 
 export type FxStatus = "idle" | "loading" | "ready" | "stale" | "unavailable";
 
@@ -161,9 +186,22 @@ function validRate(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-export function CommerceProvider({ children }: { children: ReactNode }) {
-  const [countryCode, setCountryCode] = useState("SA");
-  const [countryReady, setCountryReady] = useState(false);
+export function CommerceProvider({
+  children,
+  initialCountryCode,
+}: {
+  children: ReactNode;
+  initialCountryCode: string;
+}) {
+  const { i18n } = useTranslation();
+  const hasInitialCountry = COUNTRIES.some((item) => item.code === initialCountryCode);
+  const initialCountry = hasInitialCountry ? initialCountryCode : "SA";
+  const [countryCode, setCountryCode] = useState(initialCountry);
+  const [countryReady, setCountryReady] = useState(hasInitialCountry);
+  const getCommerceLocale = useCallback(
+    () => currentCommerceLocale(i18n.resolvedLanguage || i18n.language),
+    [i18n],
+  );
   // Prices use the selected or browser-region market's local display currency.
   // The server remains authoritative for settlement and checkout amounts.
   const [storeCurrencyCode, setStoreCurrencyCode] = useState("USD");
@@ -173,11 +211,19 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
   const [fxUpdatedAt, setFxUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
+    if (hasInitialCountry) {
+      // Keep the next server render aligned with this request's seeded market.
+      ls.set(COUNTRY_KEY, initialCountry);
+      writeMarketPreferenceCookie(initialCountry);
+      return;
+    }
+
+    // A shopper's saved choice takes priority over location detection when no initial market is available.
     const saved = ls.get<string | null>(COUNTRY_KEY, null);
     if (saved && COUNTRIES.some((item) => item.code === saved)) {
-      // A shopper's saved choice takes priority over location detection.
       setCountryCode(saved);
       setCountryReady(true);
+      writeMarketPreferenceCookie(saved);
       return;
     }
 
@@ -191,8 +237,6 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    // Cloudflare edge country gives a better market default than language alone.
-    // If unavailable (local dev, VPN/unknown region), fall back to browser locale.
     void getMarketFromEdge()
       .then((edgeCountry) => {
         if (!active) return;
@@ -208,7 +252,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasInitialCountry, initialCountry]);
 
   const country = useMemo(
     () => COUNTRIES.find((item) => item.code === countryCode) || COUNTRIES[0],
@@ -219,6 +263,7 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     if (!COUNTRIES.some((item) => item.code === code)) return;
     setCountryCode(code);
     ls.set(COUNTRY_KEY, code);
+    writeMarketPreferenceCookie(code);
   }, []);
 
   useEffect(() => {
@@ -227,10 +272,10 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("rw_lang", target);
     }
-    if ((i18n.resolvedLanguage || i18n.language) !== target) {
+    if (!hasExplicitLanguagePreference() && (i18n.resolvedLanguage || i18n.language) !== target) {
       void i18n.changeLanguage(target);
     }
-  }, [country.uiLocale, countryReady]);
+  }, [country.uiLocale, countryReady, i18n]);
 
   useEffect(() => {
     const baseCode = storeCurrencyCode.trim().toUpperCase();
@@ -267,7 +312,10 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
         setFxRates(snapshot.rates);
         setFxUpdatedAt(snapshot.updatedAt);
         setFxStatus("ready");
-        ls.set(cacheKey, { ...snapshot, savedAt: Date.now() } satisfies StoredFxSnapshot);
+        ls.set(cacheKey, {
+          ...snapshot,
+          savedAt: Date.now(),
+        } satisfies StoredFxSnapshot);
       })
       .catch((error) => {
         if (!active) return;
@@ -347,14 +395,17 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     ls.remove(LEGACY_CART_KEY);
     const savedToken = ls.get<string | null>(WOO_CART_TOKEN_STORAGE_KEY, null);
     void getStoreCart({
-      data: { cartToken: savedToken ?? undefined, locale: currentCommerceLocale() },
+      data: {
+        cartToken: savedToken ?? undefined,
+        locale: getCommerceLocale(),
+      },
     })
       .then(applyCartSnapshot)
       .catch((error) => {
         console.error("[cart] Unable to initialize GARHY cart:", error);
         if (savedToken) ls.remove(WOO_CART_TOKEN_STORAGE_KEY);
       });
-  }, [applyCartSnapshot]);
+  }, [applyCartSnapshot, getCommerceLocale]);
 
   // Product names in the cart come from the server in the active language;
   // refresh them when the shopper switches between Arabic and English.
@@ -362,7 +413,9 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     const onLanguageChanged = () => {
       const token = ls.get<string | null>(WOO_CART_TOKEN_STORAGE_KEY, null);
       if (!token) return;
-      void getStoreCart({ data: { cartToken: token, locale: currentCommerceLocale() } })
+      void getStoreCart({
+        data: { cartToken: token, locale: getCommerceLocale() },
+      })
         .then(applyCartSnapshot)
         .catch(() => undefined);
     };
@@ -370,16 +423,16 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
     return () => {
       i18n.off("languageChanged", onLanguageChanged);
     };
-  }, [applyCartSnapshot]);
+  }, [applyCartSnapshot, getCommerceLocale, i18n]);
 
   const ensureCartToken = useCallback(async () => {
     if (cartToken) return cartToken;
     const snapshot = await getStoreCart({
-      data: { cartToken: undefined, locale: currentCommerceLocale() },
+      data: { cartToken: undefined, locale: getCommerceLocale() },
     });
     applyCartSnapshot(snapshot);
     return snapshot.cartToken;
-  }, [applyCartSnapshot, cartToken]);
+  }, [applyCartSnapshot, cartToken, getCommerceLocale]);
 
   const add = useCallback<CartCtx["add"]>(
     (product, qty = 1, variantId, origin) => {
@@ -401,32 +454,32 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
                 cartToken: token,
                 productId: requestedId,
                 quantity: Math.max(1, Math.floor(qty)),
-                locale: currentCommerceLocale(),
+                locale: getCommerceLocale(),
               },
             }),
           );
         } catch (error) {
           console.error("[cart] Unable to add item:", error);
-          toast.error(commerceErrorMessage(error, currentCommerceLocale()));
+          toast.error(commerceErrorMessage(error, getCommerceLocale()));
         }
       })();
     },
-    [applyCartSnapshot, ensureCartToken],
+    [applyCartSnapshot, ensureCartToken, getCommerceLocale],
   );
 
   const remove = useCallback(
     (lineId: string) => {
       if (!cartToken) return;
       void removeStoreCartItem({
-        data: { cartToken, key: lineId, locale: currentCommerceLocale() },
+        data: { cartToken, key: lineId, locale: getCommerceLocale() },
       })
         .then(applyCartSnapshot)
         .catch((error) => {
           console.error("[cart] Unable to remove item:", error);
-          toast.error(commerceErrorMessage(error, currentCommerceLocale()));
+          toast.error(commerceErrorMessage(error, getCommerceLocale()));
         });
     },
-    [applyCartSnapshot, cartToken],
+    [applyCartSnapshot, cartToken, getCommerceLocale],
   );
 
   const setQty = useCallback(
@@ -436,17 +489,22 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       const request =
         quantity <= 0
           ? removeStoreCartItem({
-              data: { cartToken, key: lineId, locale: currentCommerceLocale() },
+              data: { cartToken, key: lineId, locale: getCommerceLocale() },
             })
           : updateStoreCartItem({
-              data: { cartToken, key: lineId, quantity, locale: currentCommerceLocale() },
+              data: {
+                cartToken,
+                key: lineId,
+                quantity,
+                locale: getCommerceLocale(),
+              },
             });
       void request.then(applyCartSnapshot).catch((error) => {
         console.error("[cart] Unable to update quantity:", error);
-        toast.error(commerceErrorMessage(error, currentCommerceLocale()));
+        toast.error(commerceErrorMessage(error, getCommerceLocale()));
       });
     },
-    [applyCartSnapshot, cartToken],
+    [applyCartSnapshot, cartToken, getCommerceLocale],
   );
 
   const clear = useCallback(() => {
@@ -455,10 +513,12 @@ export function CommerceProvider({ children }: { children: ReactNode }) {
       setCartSubtotal(0);
       return;
     }
-    void clearStoreCart({ data: { cartToken, locale: currentCommerceLocale() } })
+    void clearStoreCart({
+      data: { cartToken, locale: getCommerceLocale() },
+    })
       .then(applyCartSnapshot)
       .catch((error) => console.error("[cart] Unable to clear cart:", error));
-  }, [applyCartSnapshot, cartToken]);
+  }, [applyCartSnapshot, cartToken, getCommerceLocale]);
 
   const count = useMemo(() => lines.reduce((sum, line) => sum + line.qty, 0), [lines]);
   const [wish, setWish] = useState<Product[]>([]);
