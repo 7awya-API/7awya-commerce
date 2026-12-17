@@ -42,3 +42,8 @@ Use phase-specific branches. Inspect current code before edits. Preserve approve
 Every phase report must state: inspected/changed scope; files; verified facts and evidence; test commands and actual outputs; exact tested SHA; skipped checks and reasons; risks and owner decisions; measured coverage with numerator/denominator; next highest-priority phase.
 
 No false completion percentages. Do not count planned pages as implemented pages.
+
+
+## 7. Live audit update — 2026-12-17
+Phase 2 now has read-only evidence in PRODUCTION_READ_ONLY_AUDIT.md. Worker/domain/deployment and build configuration are confirmed. Supabase is active but migration ledger is empty; live commerce has zero products, brands, orders, variants and cart items, with 26 categories, 445 carts, 13 shipping rates and one active COD method. Worker currency is OMR while shipping rows use USD. Commerce tables have RLS enabled but no commerce-specific policies among ten public policies. These are readiness blockers, not permission to seed data or alter Production.
+Phase 4 Preview CI failed Prettier on five existing files after typecheck; unit tests and final build were not reached. A separate Preview build for exact docs head SHA was queued and its final outcome must be recorded. Browser verification remains blocked by unavailable browser context and inaccessible public URL fetches. Do not promote based on an older successful deployment.
