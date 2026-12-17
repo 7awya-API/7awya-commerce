@@ -96,3 +96,17 @@ After each development phase, update affected source documents on the same task 
 | 2026-12-17 | 1.0.0 | Created evidence-based initial reference set; recorded known identity, architecture, domain and currency conflicts. |
 
 **Owner decisions required:** canonical store domain; internal product naming and operator disclosure; active architecture document; live Cloudflare Worker state; current Production Supabase migration/catalog state.
+
+
+## 12. Live read-only environment audit — 2026-12-17
+Live Cloudflare and Supabase APIs were inspected read-only. Detailed evidence is in PRODUCTION_READ_ONLY_AUDIT.md.
+- Supabase project GARHY Platform (uogjtebmwlholssfejnm, eu-central-1) is ACTIVE_HEALTHY; migration listing returned zero recorded migrations although commerce tables exist.
+- Exact commerce counts: products 0, brands 0, categories 26, variants 0, orders 0, order items 0, carts 445, cart items 0, shipping rates 13, payment methods 1, commerce admins 0.
+- All 13 commerce tables have RLS enabled. Ten public policies exist but none target commerce tables. anon/authenticated have table-level grants; RLS without matching policies blocks their ordinary row access. Privileged server service-role access bypasses RLS. Review server boundary and least-privilege grants.
+- The only active payment method is COD. All 13 shipping rows use USD, while the live Worker runtime uses OMR. This is a material checkout blocker.
+- Cloudflare Worker garhy-market-store exists; store.garhy.tech is enabled. Deployment f49f156f-589f-4f20-bce7-de84ae5f3636 sends 100% to version 186d15f0-18ec-4b73-83cc-b9c4157430be, created 2026-12-06.
+- Worker non-secret variables confirm production mode, OMR currency and https://store.garhy.tech. Secret values were not read.
+- Preview CI failed at Prettier check on five existing source files after typecheck completed; tests and final build were not reached. A separate Preview-only build for exact docs head 1ddb69862da65c9256afab8da2934b92c723deaf was queued; see audit report for final status.
+- GitHub Actions returned startup_failure with no jobs. Repository runbook says Cloudflare Workers Builds is authoritative CI/CD.
+- Browser connector lacked originating browser context; web fetcher could not access production or preview URLs. Live UI/route testing remains NOT_VERIFIED.
+The earlier evidence-limitations section is superseded only for these specific verified items. Full route/control crawl, complete asset census, penetration checks and accessibility/performance measurement remain NOT_VERIFIED.
