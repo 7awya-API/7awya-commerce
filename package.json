@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.62.0",
-    "@types/node": "22.20.1",
+    "@types/node": "26.6.12",
     "@wordpress/env": "11.11.0",
     "@wordpress/scripts": "33.0.0",
     "prettier": "3.9.6",
